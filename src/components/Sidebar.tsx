@@ -4,6 +4,7 @@ import {
   Layers,
   LogOut,
   Settings,
+  ShieldCheck,
   X,
 } from 'lucide-react';
 import { NavSection } from '../types/fleet';
@@ -141,37 +142,73 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </button>
         </div>
 
-        <nav className="px-3 space-y-2" aria-label="Navegação principal">
+        <nav className="px-3.5 space-y-1.5" aria-label="Navegação principal">
+          <div className="px-2 pb-1 text-[11px] font-medium text-blue-200/60">
+            Módulos
+          </div>
+
           <button
             type="button"
             onClick={() => handleSelect('bloco-1')}
             aria-current={isBloco1Active ? 'page' : undefined}
-            className={`group relative w-full flex items-center justify-between gap-2.5 p-3 rounded-xl text-left transition-all duration-200 cursor-pointer border overflow-hidden ${
+            className={`group relative w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-left transition-all duration-150 cursor-pointer border ${
               isBloco1Active
-                ? 'bg-gradient-to-r from-[#257BFF] via-[#1B67EE] to-[#1350C9] border-[#7DD3FC]/55 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_10px_24px_rgba(20,105,242,0.48)]'
-                : 'bg-gradient-to-r from-[#1A5FE0]/95 via-[#154FC4]/95 to-[#0F3CA0]/95 hover:from-[#257BFF] hover:via-[#1B67EE] hover:to-[#1350C9] border-[#60A5FA]/35 hover:border-[#7DD3FC]/55 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_8px_20px_rgba(8,35,112,0.48)]'
+                ? 'bg-gradient-to-r from-white/18 via-white/14 to-white/10 border-white/25 text-white shadow-[0_8px_20px_rgba(0,12,52,0.28)]'
+                : 'bg-white/[0.04] hover:bg-white/[0.09] border-transparent hover:border-white/12 text-blue-100/80 hover:text-white'
             }`}
           >
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/45 to-transparent"
-            />
-
-            <span className="flex items-center gap-2.5 min-w-0">
-              <span className="w-8 h-8 rounded-lg bg-white/15 border border-white/25 flex items-center justify-center shrink-0 shadow-[inset_0_1px_2px_rgba(255,255,255,0.2)] group-hover:bg-white/20 transition-colors">
-                <Layers className="w-4 h-4 text-white" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-[0.84rem] font-extrabold tracking-wider text-white leading-tight truncate">
-                  BLOCO 1
-                </span>
-                <span className="block text-[0.68rem] font-medium text-blue-100/90 leading-tight mt-0.5 truncate">
-                  Documentos da Frota
-                </span>
+            <span className="flex items-center gap-3 min-w-0">
+              <Layers
+                className={`w-[18px] h-[18px] shrink-0 transition-colors ${
+                  isBloco1Active
+                    ? 'text-[#7DD3FC]'
+                    : 'text-blue-200/70 group-hover:text-white'
+                }`}
+              />
+              <span className="font-display text-[0.84rem] font-bold tracking-[0.08em] leading-none truncate">
+                BLOCO 1
               </span>
             </span>
 
-            <ChevronRight className="w-4 h-4 text-blue-100/80 group-hover:text-white group-hover:translate-x-0.5 transition-all shrink-0" />
+            <ChevronRight
+              className={`w-4 h-4 shrink-0 transition-all ${
+                isBloco1Active
+                  ? 'text-white opacity-95 translate-x-0.5'
+                  : 'text-blue-200/45 group-hover:text-white/90 group-hover:translate-x-0.5'
+              }`}
+            />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleSelect('bloco-2')}
+            aria-current={activeSection === 'bloco-2' ? 'page' : undefined}
+            className={`group relative w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-left transition-all duration-150 cursor-pointer border ${
+              activeSection === 'bloco-2'
+                ? 'bg-gradient-to-r from-white/18 via-white/14 to-white/10 border-white/25 text-white shadow-[0_8px_20px_rgba(0,12,52,0.28)]'
+                : 'bg-white/[0.04] hover:bg-white/[0.09] border-transparent hover:border-white/12 text-blue-100/80 hover:text-white'
+            }`}
+          >
+            <span className="flex items-center gap-3 min-w-0">
+              <ShieldCheck
+                className={`w-[18px] h-[18px] shrink-0 transition-colors ${
+                  activeSection === 'bloco-2'
+                    ? 'text-[#7DD3FC]'
+                    : 'text-blue-200/70 group-hover:text-white'
+                }`}
+              />
+              <span className="font-display text-[0.84rem] font-bold tracking-[0.08em] leading-none truncate">
+                BLOCO 2
+              </span>
+            </span>
+
+            <ChevronRight
+              className={`w-4 h-4 shrink-0 transition-all ${
+                activeSection === 'bloco-2'
+                  ? 'text-white opacity-95 translate-x-0.5'
+                  : 'text-blue-200/45 group-hover:text-white/90 group-hover:translate-x-0.5'
+              }`}
+            />
           </button>
         </nav>
       </div>

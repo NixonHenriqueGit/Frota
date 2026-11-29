@@ -20,6 +20,10 @@ const SECTION_HEADERS: Record<NavSection, { context: string; subtitle: string }>
     context: 'Frota Pau Brasil – Brejo',
     subtitle: 'Central de módulos do Bloco 1: documentos legalizados, controle da frota, DPO e laudos',
   },
+  'bloco-2': {
+    context: 'Frota Pau Brasil – Brejo',
+    subtitle: 'Central de módulos do Bloco 2: confiabilidade da frota',
+  },
   'documentos-legalizados': {
     context: 'Frota Pau Brasil – Brejo',
     subtitle:
@@ -73,7 +77,7 @@ const SECTION_HEADERS: Record<NavSection, { context: string; subtitle: string }>
   'tempo-reparo-iv': {
     context: 'Frota Pau Brasil – Brejo',
     subtitle:
-      '1.3.8 Tempo de Reparo e ANS (IV): tempo para corrigir NOKs, resposta a críticos, aderência ao ANS e plano de ação',
+      '1.3.8 Tempo de Reparo e ANS (IV): tempo para corrigir NOKs, resposta a críticos e aderência ao ANS (últimos 3 meses)',
   },
   dto: {
     context: 'Frota Pau Brasil – Brejo',
@@ -118,7 +122,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
   onToggleMenu,
 }) => {
   const { context, subtitle } = SECTION_HEADERS[activeSection];
-  const isInsideSubmodule = activeSection !== 'bloco-1';
+  const isInsideSubmodule = activeSection !== 'bloco-1' && activeSection !== 'bloco-2';
 
   return (
     <header className="sticky top-0 z-30 bg-gradient-to-b from-white via-white to-[#F7FAFE] border-b border-slate-200/90 shadow-[0_2px_12px_rgba(6,41,90,0.05)] px-4 sm:px-5 pt-2.5 pb-2 no-print">
@@ -151,7 +155,9 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
               <span className="text-[#1256BA]">
                 {activeSection === 'bloco-1'
                   ? 'BLOCO 1 · Documentos da Frota'
-                  : activeSection === 'documentos-legalizados'
+                  : activeSection === 'bloco-2'
+                    ? 'BLOCO 2 · Confiabilidade da Frota'
+                    : activeSection === 'documentos-legalizados'
                     ? '1.1.1 Documentos Legalizados'
                     : activeSection === 'processo-garantia'
                       ? '1.1.3 Processo para Garantir Documentação'
@@ -191,6 +197,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
 
       {/* Sub-navigation Menu Rail (1.1.2 Controle de Documentos) */}
       {activeSection !== 'bloco-1' &&
+        activeSection !== 'bloco-2' &&
         activeSection !== 'documentos-legalizados' &&
         activeSection !== 'processo-garantia' &&
         activeSection !== 'laudo-vigilancia' &&

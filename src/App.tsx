@@ -64,6 +64,7 @@ import { LegalizedDocumentsView } from './components/LegalizedDocumentsView';
 import { ProcessGuaranteeView } from './components/ProcessGuaranteeView';
 import { SanitaryLaudoView } from './components/SanitaryLaudoView';
 import { Bloco1HubView } from './components/Bloco1HubView';
+import { Bloco2HubView } from './components/Bloco2HubView';
 import { ComplianceCheckView } from './components/ComplianceCheckView';
 import { EquipmentStandardsView } from './components/EquipmentStandardsView';
 import { VisualStandardsView } from './components/VisualStandardsView';
@@ -807,6 +808,8 @@ export default function App() {
                 />
               )}
 
+              {activeSection === 'bloco-2' && <Bloco2HubView />}
+
               {activeSection === 'documentos-legalizados' && (
                 <LegalizedDocumentsView
                   records={legalized111Docs}
@@ -936,7 +939,6 @@ export default function App() {
                   estratificacaoDocs={estratificacaoDocs}
                   onAddRecords={handleAddLegalizedDocs}
                   onUpdateRecord={handleUpdateLegalizedDoc}
-                  onDeleteRecord={handleDeleteLegalizedDoc}
                 />
               )}
 

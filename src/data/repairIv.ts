@@ -13,11 +13,8 @@ import {
 
 export const REPAIR_IV_CONFIG_MIME = 'application/vnd.pb-repair-iv-config+json';
 export const REPAIR_IV_CONFIG_ID = 'ep-rep-config';
-export const REPAIR_ACTION_MIME = 'application/vnd.pb-repair-action+json';
-export const REPAIR_ACTION_ID_PREFIX = 'ep-act-';
 
 export type RepairAnsBucket = 'No prazo (ANS)' | 'Fora do ANS' | 'Em aberto';
-export type RepairActionStatus = 'Em andamento' | 'Concluído' | 'Atrasado';
 
 export interface RepairIvConfig {
   targetIvPct: number;
@@ -36,50 +33,6 @@ export const DEFAULT_REPAIR_IV_CONFIG: RepairIvConfig = {
   auditorName: 'Gestão Frota PB',
   updatedAt: new Date().toLocaleDateString('pt-BR'),
 };
-
-export interface RepairActionPlanItem {
-  id: string;
-  title: string;
-  focusArea: string;
-  responsible: string;
-  deadline: string;
-  status: RepairActionStatus;
-  impactNote: string;
-  isDefaultSeed?: boolean;
-}
-
-export const DEFAULT_REPAIR_ACTIONS: RepairActionPlanItem[] = [
-  {
-    id: 'ep-act-seed-1',
-    title: 'Estoque rápido de lâmpadas, fusíveis e chicotes no box de saída',
-    focusArea: 'Iluminação · Defeitos Críticos (IMEDIATA)',
-    responsible: 'Manutenção Frota / Líder de Pátio',
-    deadline: 'Contínuo (Últimos 3 meses)',
-    status: 'Em andamento',
-    impactNote: 'Reduzir tempo de resposta de itens críticos na saída para ≤ 1 dia.',
-    isDefaultSeed: true,
-  },
-  {
-    id: 'ep-act-seed-2',
-    title: 'Inspeção prévia de estepe e alarme sonoro no retorno da Puxada',
-    focusArea: 'Estepe & Buzina/Sirene · Puxada',
-    responsible: 'Equipe Pátio / Borracharia',
-    deadline: 'Últimos 3 meses',
-    status: 'Em andamento',
-    impactNote: 'Tratar desvios antes da próxima saída elevando a aderência ao ANS.',
-    isDefaultSeed: true,
-  },
-  {
-    id: 'ep-act-seed-3',
-    title: 'Rotina diária de fechamento de NOKs pendentes com mais de 24h',
-    focusArea: 'Fechamento de Anomalias · Meta ANS',
-    responsible: 'Supervisor de Operação & PCM',
-    deadline: 'Últimos 3 meses',
-    status: 'Concluído',
-    impactNote: 'Eliminar pendências antigas em aberto e estabilizar o IV acima da meta.',
-    isDefaultSeed: true,
-  },
-];
 
 export interface RepairEnrichedRecord extends StratifiedProblemRecord {
   ansLimitDays: number;
@@ -216,69 +169,6 @@ export function buildRepairIvConfigRecord(
     expiryDate: `${config.targetIvPct}%`,
     referenceDate: config.updatedAt || nowDate,
     notes: `Meta ${config.targetIvPct}% · ANS Imediata ${config.ansImediataDays}d / Alta ${config.ansAltaDays}d / Média ${config.ansMediaDays}d`,
-    uploadedAt: nowDate,
-    fileDataUrl: serialized,
-  };
-}
-
-export function parseRepairActionPlans(
-  estratificacaoDocs: LegalizedDocumentRecord[]
-): RepairActionPlanItem[] {
-  const storedMap = new Map<string, RepairActionPlanItem>();
-  for (const doc of estratificacaoDocs) {
-    if (doc.fileType !== REPAIR_ACTION_MIME || !doc.fileDataUrl) continue;
-    try {
-      const parsed = JSON.parse(doc.fileDataUrl) as Partial<RepairActionPlanItem>;
-      if (!parsed.title) continue;
-      storedMap.set(doc.id, {
-        id: doc.id,
-        title: parsed.title,
-        focusArea: parsed.focusArea ?? 'Checklist Frota',
-        responsible: parsed.responsible ?? 'Manutenção Frota',
-        deadline: parsed.deadline ?? 'Últimos 3 meses',
-        status:
-          parsed.status === 'Concluído' ||
-          parsed.status === 'Atrasado' ||
-          parsed.status === 'Em andamento'
-            ? parsed.status
-            : 'Em andamento',
-        impactNote: parsed.impactNote ?? '',
-        isDefaultSeed: Boolean(parsed.isDefaultSeed),
-      });
-    } catch {
-      // ignore malformed
-    }
-  }
-
-  const merged: RepairActionPlanItem[] = [];
-  for (const seed of DEFAULT_REPAIR_ACTIONS) {
-    const override = storedMap.get(seed.id);
-    merged.push(override ?? seed);
-  }
-  for (const [id, item] of storedMap.entries()) {
-    if (!DEFAULT_REPAIR_ACTIONS.some((s) => s.id === id)) {
-      merged.push(item);
-    }
-  }
-  return merged;
-}
-
-export function buildRepairActionRecord(
-  action: RepairActionPlanItem
-): LegalizedDocumentRecord {
-  const serialized = JSON.stringify(action);
-  const nowDate = new Date().toLocaleDateString('pt-BR');
-  return {
-    id: action.id,
-    folder: 'ESTRATIFICAÇÃO PROBLEMAS',
-    subfolder: '',
-    fileName: `ACAO_IV_${action.id}`,
-    fileType: REPAIR_ACTION_MIME,
-    fileSize: serialized.length,
-    plate: 'PLANO-IV',
-    expiryDate: action.status,
-    referenceDate: action.deadline.slice(0, 40),
-    notes: `${action.title} · ${action.responsible}`.slice(0, 500),
     uploadedAt: nowDate,
     fileDataUrl: serialized,
   };

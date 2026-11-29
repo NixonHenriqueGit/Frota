@@ -377,6 +377,7 @@ export interface ComplianceCheckRecord {
 
 export type NavSection =
   | 'bloco-1'
+  | 'bloco-2'
   | 'documentos-legalizados'
   | 'processo-garantia'
   | 'laudo-vigilancia'

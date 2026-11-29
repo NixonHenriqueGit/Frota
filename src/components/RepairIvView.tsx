@@ -40,7 +40,6 @@ interface RepairIvViewProps {
   estratificacaoDocs: LegalizedDocumentRecord[];
   onAddRecords: (items: LegalizedDocumentRecord[]) => void;
   onUpdateRecord: (id: string, patch: Partial<LegalizedDocumentRecord>) => void;
-  onDeleteRecord: (id: string) => void;
 }
 
 const ANS_BUCKET_META: Record<
@@ -838,7 +837,7 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
                   onClick={() =>
                     setSelectedCriticality(active ? 'ALL' : c.criticality)
                   }
-                  className={`w-full text-left rounded-xl p-2 -mx-2 transition-colors cursor-pointer ${
+                  className={`w-full text-left rounded-xl p-2 transition-colors cursor-pointer ${
                     active ? 'bg-blue-50/80' : 'hover:bg-slate-50'
                   }`}
                 >

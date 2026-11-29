@@ -2,10 +2,10 @@ import React from 'react';
 import { ChevronRight, ExternalLink } from 'lucide-react';
 
 export const PLATFORM_CARD_GRID_CLASS =
-  'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3';
+  'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4';
 
 export const PLATFORM_MAIN_CARD_GRID_CLASS =
-  'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4';
+  'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 lg:gap-7';
 
 export interface PlatformCardProps {
   kicker: string;

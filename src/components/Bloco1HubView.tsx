@@ -200,10 +200,10 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
       {
         id: 'tempo-reparo-iv',
         group: '1.3',
-        kicker: '1.3.8 · REPARO, ANS E PLANO DE AÇÃO',
+        kicker: '1.3.8 · TEMPO DE REPARO E ANS',
         title: '1.3.8 TEMPO DE REPARO E ANS (IV)',
         subtitle:
-          'Tempo para corrigir NOKs, resposta a defeitos críticos, aderência ao ANS e plano de ação dos últimos 3 meses',
+          'Tempo para corrigir NOKs, resposta a defeitos críticos e aderência ao ANS nos últimos 3 meses',
         countLabel: `IV ${repairIvPct}%`,
       },
       {
