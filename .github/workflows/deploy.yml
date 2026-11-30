@@ -35,6 +35,8 @@ jobs:
           fi
 
       - name: Build with Vite
+        env:
+          VITE_AI_API_URL: ${{ vars.VITE_AI_API_URL }}
         run: npm run build
 
       - name: Setup Pages

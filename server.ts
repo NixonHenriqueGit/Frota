@@ -281,6 +281,16 @@ async function startServer() {
   const app = express();
   app.use(express.json({ limit: '1mb' }));
 
+  app.use('/api', (req: Request, res: Response, next: express.NextFunction) => {
+    res.header('Access-Control-Allow-Origin', '*');
+    res.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.header('Access-Control-Allow-Headers', 'Content-Type, Accept');
+    if (req.method === 'OPTIONS') {
+      return res.sendStatus(204);
+    }
+    return next();
+  });
+
   app.post('/api/plano-acao/gerar', async (req: Request, res: Response) => {
     const body = (req.body ?? {}) as GeneratePlanRequestBody;
     const veiculo = typeof body.veiculo === 'string' ? body.veiculo.trim() : '';

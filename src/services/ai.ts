@@ -115,9 +115,21 @@ function validatePlanoAcaoJson(
  * Utiliza a rota de servidor (/api/plano-acao/gerar) para manter a GEMINI_API_KEY
  * protegida no backend; pode ser redirecionada facilmente para uma Cloud Function.
  */
+function resolvePlanoAcaoEndpoint(): string {
+  const rawBase =
+    typeof import.meta !== 'undefined' &&
+    import.meta.env &&
+    typeof import.meta.env.VITE_AI_API_URL === 'string'
+      ? import.meta.env.VITE_AI_API_URL.trim()
+      : '';
+  if (!rawBase) return '/api/plano-acao/gerar';
+  return `${rawBase.replace(/\/+$/, '')}/api/plano-acao/gerar`;
+}
+
 export async function gerarPlanoAcaoComIA(
   input: GerarPlanoAcaoInput
 ): Promise<PlanoAcaoGenerated> {
+  const endpoint = resolvePlanoAcaoEndpoint();
   const payload = JSON.stringify({
     veiculo: input.veiculo.trim(),
     tipoManutencao: input.tipoManutencao,
@@ -134,7 +146,7 @@ export async function gerarPlanoAcaoComIA(
 
     let response: Response;
     try {
-      response = await fetch('/api/plano-acao/gerar', {
+      response = await fetch(endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
