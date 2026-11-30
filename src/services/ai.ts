@@ -166,6 +166,11 @@ export async function gerarPlanoAcaoComIA(
     try {
       data = rawBody ? (JSON.parse(rawBody) as { plano?: unknown; error?: string }) : null;
     } catch {
+      if (response.status === 405) {
+        throw new Error(
+          'A geração automática com IA não está disponível neste endereço (erro HTTP 405 — prévia/hospedagem estática sem servidor de API). Use o link de desenvolvimento do aplicativo ou clique em "Preencher manualmente".'
+        );
+      }
       const isTransientGateway =
         response.status === 502 ||
         response.status === 503 ||
@@ -183,6 +188,11 @@ export async function gerarPlanoAcaoComIA(
     }
 
     if (!response.ok) {
+      if (response.status === 405) {
+        throw new Error(
+          'A geração automática com IA não está disponível neste endereço (erro HTTP 405 — prévia/hospedagem estática sem servidor de API). Use o link de desenvolvimento do aplicativo ou clique em "Preencher manualmente".'
+        );
+      }
       const shouldRetry =
         attempt < maxAttempts &&
         (response.status === 502 || response.status === 503 || response.status === 504);

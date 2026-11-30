@@ -194,6 +194,62 @@ export const PlanoAcaoView: React.FC<PlanoAcaoViewProps> = ({
     }
   };
 
+  const handleStartManualPlan = () => {
+    setAiError(null);
+    setActionError(null);
+    setFeedbackMessage(null);
+
+    if (!veiculo.trim()) {
+      setAiError('Informe o veículo ou equipamento antes de iniciar o plano.');
+      return;
+    }
+    if (!dataInicio) {
+      setAiError('Informe a data de início do serviço.');
+      return;
+    }
+    if (dataTermino && dataTermino < dataInicio) {
+      setAiError('A data de término não pode ser anterior à data de início.');
+      return;
+    }
+    if (descricao.trim().length < 5) {
+      setAiError('Descreva o serviço realizado com um pouco mais de detalhe.');
+      return;
+    }
+    if (!fotoEvidencia || !fotoEvidencia.trim().startsWith('data:image/')) {
+      setAiError('Anexe uma foto de evidência obrigatória para iniciar o plano de ação.');
+      return;
+    }
+
+    setDraft({
+      veiculo: veiculo.trim(),
+      tipoManutencao,
+      dataInicio,
+      dataTermino,
+      descricaoServico: descricao.trim(),
+      titulo: `Plano de Ação (${tipoManutencao}) - ${veiculo.trim()}`,
+      problema: descricao.trim(),
+      causa_raiz: 'A preencher',
+      acoes: [
+        {
+          o_que: `${descricao.trim()} (${veiculo.trim()})`,
+          por_que: 'Disponibilidade de Frota / MTTR',
+          como: 'Execução registrada na RPS FROTA em Guarabira.',
+          responsavel: 'Mecânico de Frota',
+          onde: PLANO_ONDE_FIXO,
+          inicio: dataInicio,
+          termino: dataTermino,
+          custo: 'a definir',
+          status: dataTermino ? 'Concluída' : 'Em andamento',
+        },
+      ],
+      acao_preventiva: 'A preencher',
+      indicador_acompanhamento: 'Disponibilidade de Frota / MTTR',
+      resultado_esperado: 'Garantir disponibilidade e confiabilidade do ativo.',
+      fotoEvidencia,
+      fotoNome,
+    });
+  };
+
   const handleSaveDraft = async () => {
     if (!draft) return;
     if (!draft.fotoEvidencia || !draft.fotoEvidencia.trim().startsWith('data:image/')) {
@@ -368,6 +424,7 @@ export const PlanoAcaoView: React.FC<PlanoAcaoViewProps> = ({
             if (dataUrl) setAiError(null);
           }}
           onSubmit={handleGenerateWithAi}
+          onManualCreate={handleStartManualPlan}
         />
 
         {/* Resultado editável antes de salvar */}

@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import {
   AlertCircle,
   Camera,
+  ClipboardEdit,
   Loader2,
   Sparkles,
   Trash2,
@@ -31,6 +32,7 @@ interface FormularioPlanoProps {
   onChangeDescricao: (val: string) => void;
   onChangeFoto: (dataUrl: string, fileName: string) => void;
   onSubmit: (e: React.FormEvent) => void;
+  onManualCreate?: () => void;
 }
 
 export const FormularioPlano: React.FC<FormularioPlanoProps> = ({
@@ -51,6 +53,7 @@ export const FormularioPlano: React.FC<FormularioPlanoProps> = ({
   onChangeDescricao,
   onChangeFoto,
   onSubmit,
+  onManualCreate,
 }) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [photoLoading, setPhotoLoading] = useState(false);
@@ -331,6 +334,17 @@ export const FormularioPlano: React.FC<FormularioPlanoProps> = ({
         )}
 
         <div className="flex flex-wrap items-center justify-end gap-3 pt-1">
+          {onManualCreate && (
+            <button
+              type="button"
+              onClick={onManualCreate}
+              disabled={generating || photoLoading}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[40px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-[#06295A] text-sm font-semibold disabled:opacity-60 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <ClipboardEdit className="w-4 h-4 shrink-0 text-[#0B3C7D]" />
+              <span>Preencher manualmente</span>
+            </button>
+          )}
           <button
             type="submit"
             disabled={generating || photoLoading}
