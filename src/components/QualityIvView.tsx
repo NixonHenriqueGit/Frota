@@ -329,7 +329,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
       ),
       'Auditorias'
     );
-    XLSX.writeFile(wb, '1.3.7_Qualidade_IV_Checklists.xlsx');
+    XLSX.writeFile(wb, '1.3_Item_7_Qualidade_IV_Checklists.xlsx');
     setNotice('Planilha exportada com sucesso.');
     setTimeout(() => setNotice(null), 3000);
   };
@@ -341,7 +341,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div>
             <h2 className="font-display text-lg font-bold text-[#06295A]">
-              1.3.7 Qualidade dos Checklists (IV)
+              1.3 · Item 7 — Qualidade dos Checklists (IV)
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               Indicador de Valor dos checklists realizados · Meta {savedConfig.targetIvPct}%

@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Download,
   Edit3,
@@ -7,6 +7,8 @@ import {
   FileImage,
   FileSpreadsheet,
   FileText,
+  Maximize2,
+  Minimize2,
   Plus,
   Save,
   Search,
@@ -94,11 +96,11 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
   onDeleteRecord,
   folder = DEFAULT_EQUIPMENT_FOLDER,
   idPrefix = 'equip-',
-  headerTitle = '1.2.1 PADRÕES DE EQUIPAMENTOS',
-  headerSubtitle = 'Padrão de Equipamentos de Manuseio, diretrizes operacionais e documentos técnicos da frota',
-  modalHeaderTitle = 'Anexar Documento — 1.2.1 Padrões de Equipamentos',
-  dropHeadline = 'Arraste e solte o arquivo aqui para salvar em 1.2.1 PADRÕES DE EQUIPAMENTOS',
-  emptyTitle = 'Nenhum documento anexado em 1.2.1 Padrões de Equipamentos',
+  headerTitle = '1.2 · Item 1 — PADRÕES DE EQUIPAMENTOS',
+  headerSubtitle = 'Bloco 1 · Parte 1.2 · Item 1 — Padrão de Equipamentos de Manuseio, diretrizes operacionais e documentos técnicos da frota',
+  modalHeaderTitle = 'Anexar Documento — 1.2 · Item 1 — Padrões de Equipamentos',
+  dropHeadline = 'Arraste e solte o arquivo aqui para salvar em 1.2 · Item 1 — PADRÕES DE EQUIPAMENTOS',
+  emptyTitle = 'Nenhum documento anexado em 1.2 · Item 1 — Padrões de Equipamentos',
   summaryAriaLabel = 'Resumo de Padrões de Equipamentos',
   defaultNotesPlaceholder = 'Ex.: Padrão oficial de equipamentos de manuseio...',
 }) => {
@@ -150,6 +152,24 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
 
   // Preview modal state
   const [previewRecord, setPreviewRecord] = useState<LegalizedDocumentRecord | null>(null);
+  const [isPreviewFullscreen, setIsPreviewFullscreen] = useState(false);
+
+  const openDocumentPreview = (rec: LegalizedDocumentRecord, fullscreen = false) => {
+    setIsPreviewFullscreen(fullscreen);
+    setPreviewRecord(rec);
+  };
+
+  useEffect(() => {
+    if (!previewRecord) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setPreviewRecord(null);
+        setIsPreviewFullscreen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [previewRecord]);
 
   const filteredRecords = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -543,12 +563,23 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
                             {renderFileTypeIcon(rec.fileType, rec.fileName)}
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5 flex-wrap">
-                                <span
-                                  className="font-semibold text-[#06295A] truncate max-w-[320px]"
-                                  title={rec.fileName}
-                                >
-                                  {rec.fileName}
-                                </span>
+                                {hasFile ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => openDocumentPreview(rec, true)}
+                                    className="font-semibold text-[#06295A] hover:text-[#1565D8] hover:underline truncate max-w-[320px] text-left cursor-pointer"
+                                    title={`${rec.fileName} — Clique para abrir por inteiro`}
+                                  >
+                                    {rec.fileName}
+                                  </button>
+                                ) : (
+                                  <span
+                                    className="font-semibold text-[#06295A] truncate max-w-[320px]"
+                                    title={rec.fileName}
+                                  >
+                                    {rec.fileName}
+                                  </span>
+                                )}
                                 {!hasFile && (
                                   <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-[0.64rem] font-bold text-amber-700 whitespace-nowrap">
                                     Aguardando arquivo
@@ -658,8 +689,17 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
                                   <>
                                     <button
                                       type="button"
-                                      onClick={() => setPreviewRecord(rec)}
-                                      title="Visualizar detalhes / prévia"
+                                      onClick={() => openDocumentPreview(rec, true)}
+                                      title="Abrir documento por inteiro em tela cheia"
+                                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0B3C7D] hover:bg-[#1256BA] text-white text-[0.72rem] font-semibold shadow-xs transition-colors cursor-pointer mr-1 whitespace-nowrap"
+                                    >
+                                      <Maximize2 className="w-3 h-3" />
+                                      <span>Abrir por inteiro</span>
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => openDocumentPreview(rec, false)}
+                                      title="Visualizar prévia em janela"
                                       className="p-1.5 rounded-lg text-[#0B3C7D] hover:bg-blue-100/70 transition-colors cursor-pointer"
                                     >
                                       <Eye className="w-3.5 h-3.5" />
@@ -941,9 +981,19 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
 
       {/* Preview Modal */}
       {previewRecord && (
-        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-[2px] flex items-center justify-center p-4">
-          <div className="w-full max-w-5xl h-[88vh] rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
-            <div className="px-5 py-3.5 bg-gradient-to-r from-[#072B5E] to-[#1256BA] text-white flex items-center justify-between gap-3 shrink-0">
+        <div
+          className={`fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-[2px] flex items-center justify-center ${
+            isPreviewFullscreen ? 'p-0' : 'p-4'
+          }`}
+        >
+          <div
+            className={`w-full bg-white shadow-2xl overflow-hidden flex flex-col ${
+              isPreviewFullscreen
+                ? 'h-full rounded-none border-0'
+                : 'max-w-5xl h-[88vh] rounded-2xl border border-slate-200'
+            }`}
+          >
+            <div className="px-5 py-3 bg-gradient-to-r from-[#072B5E] to-[#1256BA] text-white flex items-center justify-between gap-3 shrink-0">
               <div className="min-w-0">
                 <h3 className="font-display text-sm font-extrabold truncate">
                   {previewRecord.fileName}
@@ -956,6 +1006,24 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
+                  onClick={() => setIsPreviewFullscreen((prev) => !prev)}
+                  title={isPreviewFullscreen ? 'Restaurar janela' : 'Expandir tela cheia'}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-semibold cursor-pointer transition-colors"
+                >
+                  {isPreviewFullscreen ? (
+                    <>
+                      <Minimize2 className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">Reduzir</span>
+                    </>
+                  ) : (
+                    <>
+                      <Maximize2 className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">Tela cheia</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
                   onClick={() => handleDownload(previewRecord)}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-[#06295A] hover:bg-blue-50 text-xs font-bold cursor-pointer"
                 >
@@ -964,7 +1032,11 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setPreviewRecord(null)}
+                  onClick={() => {
+                    setPreviewRecord(null);
+                    setIsPreviewFullscreen(false);
+                  }}
+                  title="Fechar visualização"
                   className="p-1.5 rounded-lg hover:bg-white/15 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
@@ -972,7 +1044,7 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
               </div>
             </div>
 
-            <div className="flex-1 overflow-auto bg-slate-100 p-4 flex items-center justify-center min-h-[360px]">
+            <div className="flex-1 overflow-auto bg-slate-100 p-3 sm:p-4 flex items-center justify-center min-h-[360px]">
               <DocumentPreviewContent
                 fileDataUrl={previewRecord.fileDataUrl}
                 fileName={previewRecord.fileName}

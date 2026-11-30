@@ -111,6 +111,9 @@ const VALID_LEGALIZED_FOLDERS = new Set<LegalizedFolderName>([
   'ESTRATIFICAÇÃO PROBLEMAS',
   'DTO',
   'RECIBOS',
+  'POLÍTICA DE PEÇAS E REPOSIÇÕES',
+  'IC IV PEÇAS',
+  'PADRÃO MANUTENÇÃO CORRETIVA',
 ]);
 const EQUIPMENT_STANDARD_ID_PREFIX = 'equip-';
 const VISUAL_STANDARD_ID_PREFIX = 'vp-';
@@ -124,6 +127,9 @@ const MELHORIA_PROGRESSIVA_ID_PREFIX = 'mp-';
 const ESTRATIFICACAO_PROBLEMAS_ID_PREFIX = 'ep-';
 const DTO_ID_PREFIX = 'dto-';
 export const RECIBOS_ID_PREFIX = 'rec-';
+const POLITICA_PECAS_ID_PREFIX = 'ppr-';
+const IC_IV_ID_PREFIX = 'ic4-';
+const PADRAO_MANUTENCAO_CORRETIVA_ID_PREFIX = 'pmc-';
 
 function toFirestoreLegalizedFolder(folder: LegalizedFolderName): string {
   if (
@@ -138,7 +144,10 @@ function toFirestoreLegalizedFolder(folder: LegalizedFolderName): string {
     folder === 'MELHORIA PROGRESSIVA' ||
     folder === 'ESTRATIFICAÇÃO PROBLEMAS' ||
     folder === 'DTO' ||
-    folder === 'RECIBOS'
+    folder === 'RECIBOS' ||
+    folder === 'POLÍTICA DE PEÇAS E REPOSIÇÕES' ||
+    folder === 'IC IV PEÇAS' ||
+    folder === 'PADRÃO MANUTENÇÃO CORRETIVA'
   ) {
     return 'ANTT';
   }
@@ -604,9 +613,15 @@ export function mapDocToLegalizedDoc(data: Record<string, unknown>): LegalizedDo
                         ? 'DTO'
                         : id.startsWith(RECIBOS_ID_PREFIX)
                           ? 'RECIBOS'
-                          : VALID_LEGALIZED_FOLDERS.has(data.folder as LegalizedFolderName)
-                            ? (data.folder as LegalizedFolderName)
-                            : 'ANTT';
+                          : id.startsWith(POLITICA_PECAS_ID_PREFIX)
+                            ? 'POLÍTICA DE PEÇAS E REPOSIÇÕES'
+                            : id.startsWith(IC_IV_ID_PREFIX)
+                              ? 'IC IV PEÇAS'
+                              : id.startsWith(PADRAO_MANUTENCAO_CORRETIVA_ID_PREFIX)
+                                ? 'PADRÃO MANUTENÇÃO CORRETIVA'
+                                : VALID_LEGALIZED_FOLDERS.has(data.folder as LegalizedFolderName)
+                                  ? (data.folder as LegalizedFolderName)
+                                  : 'ANTT';
   const rawSub = data.subfolder as CrlvSubfolderName | undefined;
   const subfolder =
     folder === 'CRLV' && rawSub && VALID_CRLV_SUBFOLDERS.has(rawSub) ? rawSub : '';
@@ -1473,7 +1488,13 @@ export async function addLegalizedDocInFirestore(
                           : item.folder === 'RECIBOS' &&
                               !rawSafeId.startsWith(RECIBOS_ID_PREFIX)
                             ? `${RECIBOS_ID_PREFIX}${rawSafeId}`.slice(0, 120)
-                            : rawSafeId;
+                            : item.folder === 'POLÍTICA DE PEÇAS E REPOSIÇÕES' &&
+                                !rawSafeId.startsWith(POLITICA_PECAS_ID_PREFIX)
+                              ? `${POLITICA_PECAS_ID_PREFIX}${rawSafeId}`.slice(0, 120)
+                              : item.folder === 'IC IV PEÇAS' &&
+                                  !rawSafeId.startsWith(IC_IV_ID_PREFIX)
+                                ? `${IC_IV_ID_PREFIX}${rawSafeId}`.slice(0, 120)
+                                : rawSafeId;
   const path = `legalizedDocs/${safeId}`;
   try {
     const rawDataUrl = typeof item.fileDataUrl === 'string' ? item.fileDataUrl : '';

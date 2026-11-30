@@ -1,6 +1,7 @@
 import React, { useId, useState } from 'react';
 import {
   ChevronRight,
+  ClipboardList,
   Layers,
   LogOut,
   Settings,
@@ -93,6 +94,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
     activeSection === 'tempo-reparo-iv' ||
     activeSection === 'dto';
 
+  const isBloco2Active =
+    activeSection === 'bloco-2' ||
+    activeSection === 'politica-pecas' ||
+    activeSection === 'politica-inventario' ||
+    activeSection === 'ic-iv-pecas' ||
+    activeSection === 'padrao-manutencao-corretiva';
+
   const sidebarContent = (
     <aside className="relative flex h-full w-[14.5rem] flex-col justify-between overflow-hidden bg-gradient-to-b from-[#001A6F] via-[#001A6E] to-[#00175E] text-white select-none">
       <div
@@ -182,9 +190,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <button
             type="button"
             onClick={() => handleSelect('bloco-2')}
-            aria-current={activeSection === 'bloco-2' ? 'page' : undefined}
+            aria-current={isBloco2Active ? 'page' : undefined}
             className={`group relative w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-left transition-all duration-150 cursor-pointer border ${
-              activeSection === 'bloco-2'
+              isBloco2Active
                 ? 'bg-gradient-to-r from-white/18 via-white/14 to-white/10 border-white/25 text-white shadow-[0_8px_20px_rgba(0,12,52,0.28)]'
                 : 'bg-white/[0.04] hover:bg-white/[0.09] border-transparent hover:border-white/12 text-blue-100/80 hover:text-white'
             }`}
@@ -192,7 +200,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <span className="flex items-center gap-3 min-w-0">
               <ShieldCheck
                 className={`w-[18px] h-[18px] shrink-0 transition-colors ${
-                  activeSection === 'bloco-2'
+                  isBloco2Active
                     ? 'text-[#7DD3FC]'
                     : 'text-blue-200/70 group-hover:text-white'
                 }`}
@@ -204,7 +212,39 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
             <ChevronRight
               className={`w-4 h-4 shrink-0 transition-all ${
-                activeSection === 'bloco-2'
+                isBloco2Active
+                  ? 'text-white opacity-95 translate-x-0.5'
+                  : 'text-blue-200/45 group-hover:text-white/90 group-hover:translate-x-0.5'
+              }`}
+            />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleSelect('plano-acao')}
+            aria-current={activeSection === 'plano-acao' ? 'page' : undefined}
+            className={`group relative w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-left transition-all duration-150 cursor-pointer border ${
+              activeSection === 'plano-acao'
+                ? 'bg-gradient-to-r from-white/18 via-white/14 to-white/10 border-white/25 text-white shadow-[0_8px_20px_rgba(0,12,52,0.28)]'
+                : 'bg-white/[0.04] hover:bg-white/[0.09] border-transparent hover:border-white/12 text-blue-100/80 hover:text-white'
+            }`}
+          >
+            <span className="flex items-center gap-3 min-w-0">
+              <ClipboardList
+                className={`w-[18px] h-[18px] shrink-0 transition-colors ${
+                  activeSection === 'plano-acao'
+                    ? 'text-[#7DD3FC]'
+                    : 'text-blue-200/70 group-hover:text-white'
+                }`}
+              />
+              <span className="font-display text-[0.84rem] font-bold tracking-[0.08em] leading-none truncate">
+                PLANO DE AÇÃO
+              </span>
+            </span>
+
+            <ChevronRight
+              className={`w-4 h-4 shrink-0 transition-all ${
+                activeSection === 'plano-acao'
                   ? 'text-white opacity-95 translate-x-0.5'
                   : 'text-blue-200/45 group-hover:text-white/90 group-hover:translate-x-0.5'
               }`}

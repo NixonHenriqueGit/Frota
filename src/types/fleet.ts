@@ -167,7 +167,10 @@ export type LegalizedFolderName =
   | 'MELHORIA PROGRESSIVA'
   | 'ESTRATIFICAÇÃO PROBLEMAS'
   | 'DTO'
-  | 'RECIBOS';
+  | 'RECIBOS'
+  | 'POLÍTICA DE PEÇAS E REPOSIÇÕES'
+  | 'IC IV PEÇAS'
+  | 'PADRÃO MANUTENÇÃO CORRETIVA';
 
 export type BlitzKind = 'entrega' | 'puxada' | 'empilhadeira';
 
@@ -378,6 +381,7 @@ export interface ComplianceCheckRecord {
 export type NavSection =
   | 'bloco-1'
   | 'bloco-2'
+  | 'plano-acao'
   | 'documentos-legalizados'
   | 'processo-garantia'
   | 'laudo-vigilancia'
@@ -394,7 +398,63 @@ export type NavSection =
   | 'cadastro'
   | 'documentos'
   | 'evidencias'
-  | 'checklists';
+  | 'checklists'
+  | 'politica-pecas'
+  | 'politica-inventario'
+  | 'ic-iv-pecas'
+  | 'padrao-manutencao-corretiva';
+
+export type TipoManutencaoPlano =
+  | 'Corretiva'
+  | 'Preventiva'
+  | 'Preditiva'
+  | 'Socorro em rota'
+  | 'Pneus'
+  | 'Checklist NOK'
+  | 'Outros';
+
+export type StatusAcao5W2H = 'Concluída' | 'Em andamento' | 'Planejada';
+
+export type StatusPlanoGeral = 'Em andamento' | 'Concluído' | 'Atrasado';
+
+export interface Acao5W2H {
+  o_que: string;
+  por_que: string;
+  como: string;
+  responsavel: string;
+  onde: string;
+  inicio: string; // AAAA-MM-DD
+  termino: string; // AAAA-MM-DD ou ''
+  custo: string;
+  status: StatusAcao5W2H;
+}
+
+export interface PlanoAcaoGenerated {
+  titulo: string;
+  problema: string;
+  causa_raiz: string;
+  acoes: Acao5W2H[];
+  acao_preventiva: string;
+  indicador_acompanhamento: string;
+  resultado_esperado: string;
+}
+
+export interface PlanoAcaoDraft extends PlanoAcaoGenerated {
+  veiculo: string;
+  tipoManutencao: TipoManutencaoPlano;
+  dataInicio: string; // AAAA-MM-DD
+  dataTermino: string; // AAAA-MM-DD ou ''
+  descricaoServico: string;
+  fotoEvidencia?: string; // data URL base64 comprimida
+  fotoNome?: string;
+}
+
+export interface PlanoAcaoRecord extends PlanoAcaoDraft {
+  id: string;
+  ownerId: string;
+  createdAtIso?: string;
+  updatedAtIso?: string;
+}
 
 export type StratifiedProblemCriticality = 'IMEDIATA' | 'ALTA' | 'MÉDIA';
 

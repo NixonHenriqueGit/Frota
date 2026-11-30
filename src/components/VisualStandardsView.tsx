@@ -489,10 +489,10 @@ export const VisualStandardsView: React.FC<VisualStandardsViewProps> = ({
           <section className="rounded-xl bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1256BA] text-white px-5 py-4 shadow-[0_6px_18px_rgba(11,60,125,0.18)] flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <div className="text-[0.68rem] font-bold uppercase tracking-wider text-blue-200/90">
-                1.2.2 · INSPEÇÃO DE PADRÃO VISUAL AMBEV
+                BLOCO 1 · PARTE 1.2 · ITEM 2 — INSPEÇÃO DE PADRÃO VISUAL AMBEV
               </div>
               <h2 className="font-display text-base sm:text-lg font-bold tracking-[0.015em] [word-spacing:0.12em]">
-                1.2.2 PADRÕES VISUAIS — VALIDAÇÃO DE FROTA E ARMAZÉM
+                1.2 · Item 2 — PADRÕES VISUAIS — VALIDAÇÃO DE FROTA E ARMAZÉM
               </h2>
               <p className="text-xs text-blue-100/85 mt-0.5">
                 Selecione um dos dois padrões abaixo para validar os itens obrigatórios de cada carro ou equipamento.

@@ -432,21 +432,21 @@ export function computeQualityIvAnalysis({
     {
       kind: 'entrega',
       familyId: 'blitz-entrega',
-      familyLabel: '1.2.3.2 Blitz de Entrega',
+      familyLabel: '1.2 · Item 3.2 — Blitz de Entrega',
       operation: 'Entrega',
       docs: blitzEntregaDocs,
     },
     {
       kind: 'puxada',
       familyId: 'blitz-puxada',
-      familyLabel: '1.2.3.3 Blitz de Puxada',
+      familyLabel: '1.2 · Item 3.3 — Blitz de Puxada',
       operation: 'Puxada',
       docs: blitzPuxadaDocs,
     },
     {
       kind: 'empilhadeira',
       familyId: 'blitz-empilhadeira',
-      familyLabel: '1.2.3.4 Blitz Empilhadeira',
+      familyLabel: '1.2 · Item 3.4 — Blitz Empilhadeira',
       operation: 'Armazém',
       docs: blitzEmpilhadeiraDocs,
     },
@@ -614,7 +614,7 @@ export function computeQualityIvAnalysis({
     const monthShort = COMPLIANCE_MONTH_TO_SHORT[row.mes] ?? 'JAN';
     const plateKey = `${normPlate(row.placa)}|${monthShort}`;
     mensalByPlateMonth.set(plateKey, {
-      label: '1.2.3.5 Check Caminhões',
+      label: '1.2 · Item 3.5 — Check Caminhões',
       pct: conformityPct,
       plate: normPlate(row.placa),
       month: monthShort,
@@ -629,7 +629,7 @@ export function computeQualityIvAnalysis({
     allExecutions.push({
       id: `q-cm-${row.id}`,
       familyId: 'check-caminhoes',
-      familyLabel: '1.2.3.5 Check Caminhões',
+      familyLabel: '1.2 · Item 3.5 — Check Caminhões',
       operation: 'Entrega',
       month: monthShort,
       date: row.data,
@@ -700,7 +700,7 @@ export function computeQualityIvAnalysis({
     const monthShort = COMPLIANCE_MONTH_TO_SHORT[row.mes] ?? 'JAN';
     const plateKey = `${normPlate(row.placa)}|${monthShort}`;
     mensalByPlateMonth.set(plateKey, {
-      label: '1.2.3.6 Check Puxada',
+      label: '1.2 · Item 3.6 — Check Puxada',
       pct: conformityPct,
       plate: normPlate(row.placa),
       month: monthShort,
@@ -715,7 +715,7 @@ export function computeQualityIvAnalysis({
     allExecutions.push({
       id: `q-px-${row.id}`,
       familyId: 'check-puxada',
-      familyLabel: '1.2.3.6 Check Puxada',
+      familyLabel: '1.2 · Item 3.6 — Check Puxada',
       operation: 'Puxada',
       month: monthShort,
       date: row.data,
@@ -822,7 +822,7 @@ export function computeQualityIvAnalysis({
       allExecutions.push({
         id: `q-ytd-${row.id}-${col.key}`,
         familyId: 'check-seguranca-ytd',
-        familyLabel: '1.2.3.1 Check Segurança YTD',
+        familyLabel: '1.2 · Item 3.1 — Check Segurança YTD',
         operation: op,
         month: monthShort,
         date: `${col.label}/2026`,
@@ -904,7 +904,7 @@ export function computeQualityIvAnalysis({
     allExecutions.push({
       id: `q-vis-${rec.id}`,
       familyId: 'padroes-visuais',
-      familyLabel: '1.2.2 Padrões Visuais',
+      familyLabel: '1.2 · Item 2 — Padrões Visuais',
       operation: scope === 'equipamentos' ? 'Armazém' : 'Frota Geral',
       month: monthShort,
       date: parsed.validatedAt || rec.uploadedAt,
@@ -959,7 +959,7 @@ export function computeQualityIvAnalysis({
     allExecutions.push({
       id: `q-doc-${cc.id}`,
       familyId: 'check-documental',
-      familyLabel: '1.1.5 Check Documental',
+      familyLabel: '1.1 · Item 5 — Check Documental',
       operation: op,
       month: monthShort,
       date: cc.checkDate,
@@ -1027,7 +1027,7 @@ export function computeQualityIvAnalysis({
     allExecutions.push({
       id: `q-v15-${v.id}`,
       familyId: 'frota-15-itens',
-      familyLabel: '1.1.2 Checklist 15 Itens',
+      familyLabel: '1.1 · Item 2 — Checklist 15 Itens',
       operation: op,
       month: 'GERAL',
       date: v.lastUpdated || '',
@@ -1141,55 +1141,55 @@ export function computeQualityIvAnalysis({
   }> = [
     {
       familyId: 'check-seguranca-ytd',
-      label: '1.2.3.1 Check de Segurança YTD',
+      label: '1.2 · Item 3.1 — Check de Segurança YTD',
       shortLabel: 'Check Segurança YTD',
       operation: 'Entrega / Puxada / Armazém',
     },
     {
       familyId: 'blitz-entrega',
-      label: '1.2.3.2 Blitz de Entrega (55 itens)',
+      label: '1.2 · Item 3.2 — Blitz de Entrega (55 itens)',
       shortLabel: 'Blitz de Entrega',
       operation: 'Entrega',
     },
     {
       familyId: 'blitz-puxada',
-      label: '1.2.3.3 Blitz de Puxada (52 itens)',
+      label: '1.2 · Item 3.3 — Blitz de Puxada (52 itens)',
       shortLabel: 'Blitz de Puxada',
       operation: 'Puxada',
     },
     {
       familyId: 'blitz-empilhadeira',
-      label: '1.2.3.4 Blitz Empilhadeira (36 itens)',
+      label: '1.2 · Item 3.4 — Blitz Empilhadeira (36 itens)',
       shortLabel: 'Blitz Empilhadeira',
       operation: 'Armazém',
     },
     {
       familyId: 'check-caminhoes',
-      label: '1.2.3.5 Check Mensal Caminhões (86 itens)',
+      label: '1.2 · Item 3.5 — Check Mensal Caminhões (86 itens)',
       shortLabel: 'Check Caminhões',
       operation: 'Entrega',
     },
     {
       familyId: 'check-puxada',
-      label: '1.2.3.6 Check Mensal Puxada (73 itens)',
+      label: '1.2 · Item 3.6 — Check Mensal Puxada (73 itens)',
       shortLabel: 'Check Puxada',
       operation: 'Puxada',
     },
     {
       familyId: 'padroes-visuais',
-      label: '1.2.2 Padrões Visuais (Frota / Armazém)',
+      label: '1.2 · Item 2 — Padrões Visuais (Frota / Armazém)',
       shortLabel: 'Padrões Visuais',
       operation: 'Frota Geral',
     },
     {
       familyId: 'check-documental',
-      label: '1.1.5 Check Documentação Mensal',
+      label: '1.1 · Item 5 — Check Documentação Mensal',
       shortLabel: 'Check Documental',
       operation: 'Documentação',
     },
     {
       familyId: 'frota-15-itens',
-      label: '1.1.2 Checklists da Frota (15 itens)',
+      label: '1.1 · Item 2 — Checklists da Frota (15 itens)',
       shortLabel: 'Checklist 15 Itens',
       operation: 'Cadastro Frota',
     },

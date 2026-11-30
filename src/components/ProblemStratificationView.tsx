@@ -546,8 +546,8 @@ export const ProblemStratificationView: React.FC<
         ? rows
         : [{ MENSAGEM: 'Sem ocorrências para o filtro selecionado' }]
     );
-    XLSX.utils.book_append_sheet(wb, ws, 'Estratificação 1.3.3.4');
-    XLSX.writeFile(wb, '1.3.3.4_Estratificacao_dos_Problemas.xlsx');
+    XLSX.utils.book_append_sheet(wb, ws, '1.3 Itens 3-4 Estratificação');
+    XLSX.writeFile(wb, '1.3_Itens_3-4_Estratificacao_dos_Problemas.xlsx');
     showNotice('Planilha exportada com sucesso.');
   };
 
@@ -557,10 +557,10 @@ export const ProblemStratificationView: React.FC<
       <section className="rounded-xl bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-white px-5 py-3.5 shadow-[0_6px_18px_rgba(11,60,125,0.18)] flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="text-[0.66rem] font-bold uppercase tracking-wider text-blue-200/90">
-            1.3 CHECK LIST DA FROTA · BLITZ + CHECKS MENSAIS INTEGRADOS
+            BLOCO 1 · PARTE 1.3 — CHECK LIST DA FROTA · ITENS DE VERIFICAÇÃO 3-4
           </div>
           <h2 className="font-display text-base sm:text-lg font-bold tracking-[0.015em] [word-spacing:0.12em]">
-            1.3.3.4 ESTRATIFICAÇÃO DOS PROBLEMAS
+            1.3 · Itens 3-4 — ESTRATIFICAÇÃO DOS PROBLEMAS
           </h2>
         </div>
 
@@ -1218,7 +1218,7 @@ export const ProblemStratificationView: React.FC<
                   id="records-base-modal-title"
                   className="font-display text-sm font-bold tracking-wide"
                 >
-                  Base Analítica Integrada — 1.3.3.4 ({modalFilteredRecords.length})
+                  Base Analítica Integrada — 1.3 · Itens 3-4 ({modalFilteredRecords.length})
                 </h3>
                 <p className="text-[11px] text-blue-100/85">
                   Reúne os NOKs da Blitz e dos Checks Mensais com controle de Saída/Retorno e baixa do prazo de resolução.
@@ -1444,7 +1444,7 @@ export const ProblemStratificationView: React.FC<
                   id="add-strat-problem-title"
                   className="font-display text-sm font-bold tracking-wide"
                 >
-                  Registrar Ocorrência — 1.3.3.4 Estratificação
+                  Registrar Ocorrência — 1.3 · Itens 3-4 (Estratificação)
                 </h3>
                 <p className="text-[11px] text-blue-100/85">
                   Os indicadores e gráficos do painel são atualizados automaticamente ao salvar.

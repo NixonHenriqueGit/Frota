@@ -642,7 +642,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
       'Analise por Passo'
     );
 
-    XLSX.writeFile(wb, '1.3.9_DTO_Checklist_Frota.xlsx');
+    XLSX.writeFile(wb, '1.3_Item_9_DTO_Checklist_Frota.xlsx');
     showNotice('Planilha de DTO exportada com sucesso.');
   };
 
@@ -653,7 +653,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div>
             <h2 className="font-display text-lg font-bold text-[#06295A]">
-              1.3.9 DTO — Checklist Frota & Análises
+              1.3 · Item 9 — DTO — Checklist Frota & Análises
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               Fluxo completo do Diálogo Técnico Operacional (Iniciar DTO → Checklist 19 passos → Finalizar e Analisar)

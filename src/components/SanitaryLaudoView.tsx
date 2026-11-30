@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
   Download,
@@ -8,6 +8,8 @@ import {
   FileImage,
   FileSpreadsheet,
   FileText,
+  Maximize2,
+  Minimize2,
   Plus,
   Save,
   Search,
@@ -106,6 +108,24 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
 
   // Preview modal state
   const [previewRecord, setPreviewRecord] = useState<LegalizedDocumentRecord | null>(null);
+  const [isPreviewFullscreen, setIsPreviewFullscreen] = useState(false);
+
+  const openDocumentPreview = (rec: LegalizedDocumentRecord, fullscreen = false) => {
+    setIsPreviewFullscreen(fullscreen);
+    setPreviewRecord(rec);
+  };
+
+  useEffect(() => {
+    if (!previewRecord) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setPreviewRecord(null);
+        setIsPreviewFullscreen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [previewRecord]);
 
   const startInlineEdit = (rec: LegalizedDocumentRecord) => {
     setInlineEditingId(rec.id);
@@ -636,9 +656,20 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
                             {renderFileTypeIcon(rec.fileType, rec.fileName)}
                             <div className="min-w-0">
                               <div className="flex items-center gap-2">
-                                <span className="font-semibold text-[#06295A] truncate max-w-[260px]">
-                                  {rec.fileName}
-                                </span>
+                                {rec.fileDataUrl ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => openDocumentPreview(rec, true)}
+                                    className="font-semibold text-[#06295A] hover:text-[#1565D8] hover:underline truncate max-w-[260px] text-left cursor-pointer"
+                                    title={`${rec.fileName} — Clique para abrir por inteiro`}
+                                  >
+                                    {rec.fileName}
+                                  </button>
+                                ) : (
+                                  <span className="font-semibold text-[#06295A] truncate max-w-[260px]">
+                                    {rec.fileName}
+                                  </span>
+                                )}
                                 {!rec.fileDataUrl && (
                                   <span className="text-[0.68rem] font-semibold text-amber-700 shrink-0">
                                     · Aguardando PDF
@@ -746,8 +777,17 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
                                   <>
                                     <button
                                       type="button"
-                                      onClick={() => setPreviewRecord(rec)}
-                                      title="Visualizar arquivo"
+                                      onClick={() => openDocumentPreview(rec, true)}
+                                      title="Abrir documento por inteiro em tela cheia"
+                                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0B3C7D] hover:bg-[#1256BA] text-white text-[0.72rem] font-semibold shadow-xs transition-colors cursor-pointer mr-1 whitespace-nowrap"
+                                    >
+                                      <Maximize2 className="w-3 h-3" />
+                                      <span>Abrir por inteiro</span>
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => openDocumentPreview(rec, false)}
+                                      title="Visualizar prévia em janela"
                                       className="p-1.5 rounded-md text-[#1565D8] hover:bg-blue-50 cursor-pointer"
                                     >
                                       <Eye className="w-3.5 h-3.5" />
@@ -899,7 +939,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
           <div className="w-full max-w-lg rounded-xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between px-5 py-3.5 bg-[#06295A] text-white">
               <h3 className="font-display text-sm font-bold text-white">
-                Anexar em 1.1.4 Laudo de Vigilância Sanitária
+                Anexar em 1.1 · Item 4 — Laudo de Vigilância Sanitária
               </h3>
               <button
                 type="button"
@@ -1133,29 +1173,61 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
 
       {/* Preview Modal */}
       {previewRecord && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4">
-          <div className="w-full max-w-4xl h-[85vh] rounded-xl bg-white border border-slate-200 shadow-2xl flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-3 bg-[#06295A] text-white shrink-0">
+        <div
+          className={`fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-[2px] ${
+            isPreviewFullscreen ? 'p-0' : 'p-4'
+          }`}
+        >
+          <div
+            className={`w-full bg-white shadow-2xl flex flex-col overflow-hidden ${
+              isPreviewFullscreen
+                ? 'h-full rounded-none border-0'
+                : 'max-w-5xl h-[88vh] rounded-2xl border border-slate-200'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-3 px-5 py-3 bg-gradient-to-r from-[#072B5E] to-[#1256BA] text-white shrink-0">
               <div className="min-w-0">
                 <h3 className="font-display text-sm font-bold text-white truncate">
                   {previewRecord.fileName}
                 </h3>
                 <p className="text-[0.7rem] text-blue-100">
-                  1.1.4 Laudo de Vigilância Sanitária · {previewRecord.plate || 'GERAL'}
+                  1.1 · Item 4 — Laudo de Vigilância Sanitária · {previewRecord.plate || 'GERAL'}
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
+                  onClick={() => setIsPreviewFullscreen((prev) => !prev)}
+                  title={isPreviewFullscreen ? 'Restaurar janela' : 'Expandir tela cheia'}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-semibold cursor-pointer transition-colors"
+                >
+                  {isPreviewFullscreen ? (
+                    <>
+                      <Minimize2 className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">Reduzir</span>
+                    </>
+                  ) : (
+                    <>
+                      <Maximize2 className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">Tela cheia</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
                   onClick={() => handleDownload(previewRecord)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-[#06295A] hover:bg-blue-50 text-xs font-bold cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Baixar</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => setPreviewRecord(null)}
+                  onClick={() => {
+                    setPreviewRecord(null);
+                    setIsPreviewFullscreen(false);
+                  }}
+                  title="Fechar visualização"
                   className="p-1.5 rounded-lg hover:bg-white/15 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
@@ -1163,7 +1235,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
               </div>
             </div>
 
-            <div className="flex-1 bg-slate-100 flex items-center justify-center p-4 overflow-auto">
+            <div className="flex-1 bg-slate-100 flex items-center justify-center p-3 sm:p-4 overflow-auto min-h-[360px]">
               <DocumentPreviewContent
                 fileDataUrl={previewRecord.fileDataUrl}
                 fileName={previewRecord.fileName}

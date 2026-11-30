@@ -197,7 +197,7 @@ export const ClusterizacaoWorkspace: React.FC<ClusterizacaoWorkspaceProps> = ({
       ];
       XLSX.utils.book_append_sheet(wb, ws, meta.shortLabel);
     }
-    XLSX.writeFile(wb, '1.2.3_Clusterizacao_Frota.xlsx');
+    XLSX.writeFile(wb, '1.2_Item_3.7_Clusterizacao_Frota.xlsx');
   };
 
   const hasActiveFilters =

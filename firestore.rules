@@ -252,6 +252,56 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidAcao5W2H(acao) {
+      return acao is map &&
+        hasExactKeys(acao, [
+          'o_que', 'por_que', 'como', 'responsavel', 'onde',
+          'inicio', 'termino', 'custo', 'status'
+        ]) &&
+        acao.o_que is string && acao.o_que.size() >= 1 && acao.o_que.size() <= 400 &&
+        acao.por_que is string && acao.por_que.size() >= 1 && acao.por_que.size() <= 400 &&
+        acao.como is string && acao.como.size() >= 1 && acao.como.size() <= 600 &&
+        acao.responsavel is string && acao.responsavel.size() >= 1 && acao.responsavel.size() <= 120 &&
+        acao.onde is string && acao.onde.size() >= 1 && acao.onde.size() <= 160 &&
+        acao.inicio is string && acao.inicio.size() <= 20 &&
+        acao.termino is string && acao.termino.size() <= 20 &&
+        acao.custo is string && acao.custo.size() >= 1 && acao.custo.size() <= 120 &&
+        acao.status in ['Concluída', 'Em andamento', 'Planejada'];
+    }
+
+    function isValidPlanoAcao(data) {
+      return hasExactKeys(data, [
+          'id', 'ownerId', 'titulo', 'veiculo', 'tipoManutencao',
+          'dataInicio', 'dataTermino', 'descricaoServico', 'problema',
+          'causa_raiz', 'acoes', 'acao_preventiva',
+          'indicador_acompanhamento', 'resultado_esperado',
+          'fotoEvidencia', 'fotoNome',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.ownerId) &&
+        data.titulo is string && data.titulo.size() >= 1 && data.titulo.size() <= 200 &&
+        data.veiculo is string && data.veiculo.size() >= 1 && data.veiculo.size() <= 120 &&
+        data.tipoManutencao in [
+          'Corretiva', 'Preventiva', 'Preditiva',
+          'Socorro em rota', 'Pneus', 'Checklist NOK', 'Outros'
+        ] &&
+        data.dataInicio is string && data.dataInicio.size() >= 1 && data.dataInicio.size() <= 20 &&
+        data.dataTermino is string && data.dataTermino.size() <= 20 &&
+        data.descricaoServico is string && data.descricaoServico.size() >= 1 && data.descricaoServico.size() <= 2500 &&
+        data.problema is string && data.problema.size() >= 1 && data.problema.size() <= 1200 &&
+        data.causa_raiz is string && data.causa_raiz.size() >= 1 && data.causa_raiz.size() <= 1200 &&
+        data.acoes is list && data.acoes.size() >= 1 && data.acoes.size() <= 25 &&
+        isValidAcao5W2H(data.acoes[0]) &&
+        data.acao_preventiva is string && data.acao_preventiva.size() >= 1 && data.acao_preventiva.size() <= 1200 &&
+        data.indicador_acompanhamento is string && data.indicador_acompanhamento.size() >= 1 && data.indicador_acompanhamento.size() <= 300 &&
+        data.resultado_esperado is string && data.resultado_esperado.size() >= 1 && data.resultado_esperado.size() <= 1200 &&
+        data.fotoEvidencia is string && data.fotoEvidencia.size() <= 450000 &&
+        data.fotoNome is string && data.fotoNome.size() <= 160 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
     // --- Collection Rules ---
 
     // PII & RBAC collections remain closed when login is disabled
@@ -444,6 +494,30 @@ service cloud.firestore {
           ])
         );
       allow delete: if isValidId(checkId) && existing().ownerId == 'pau-brasil-brejo';
+    }
+
+    match /planos_acao/{planoId} {
+      allow get: if isValidId(planoId);
+      allow list: if existing().ownerId == 'pau-brasil-brejo';
+      allow create: if isValidId(planoId) &&
+        isValidPlanoAcao(incoming()) &&
+        incoming().ownerId == 'pau-brasil-brejo' &&
+        incoming().id == planoId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(planoId) &&
+        isValidPlanoAcao(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'titulo', 'veiculo', 'tipoManutencao', 'dataInicio', 'dataTermino',
+          'descricaoServico', 'problema', 'causa_raiz', 'acoes',
+          'acao_preventiva', 'indicador_acompanhamento', 'resultado_esperado',
+          'fotoEvidencia', 'fotoNome', 'updatedAt'
+        ]);
+      allow delete: if isValidId(planoId) && existing().ownerId == 'pau-brasil-brejo';
     }
   }
 }

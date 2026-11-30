@@ -532,7 +532,7 @@ export const EQUIPAMENTOS_VISUAL_ITEMS: VisualChecklistItemDef[] = [
 export const VISUAL_STANDARD_DECKS: Record<VisualStandardScope, VisualStandardDeckMeta> = {
   frota: {
     scope: 'frota',
-    code: '1.2.2.1 · FROTA',
+    code: '1.2 · ITEM 2.1 · FROTA',
     title: 'CONFORMIDADE DA FROTA — CAMINHÕES, CARRETAS E PALETEIRAS',
     shortTitle: 'Frota (Caminhões, Carretas, Paleteiras)',
     subtitle:
@@ -549,7 +549,7 @@ export const VISUAL_STANDARD_DECKS: Record<VisualStandardScope, VisualStandardDe
   },
   equipamentos: {
     scope: 'equipamentos',
-    code: '1.2.2.2 · ARMAZÉM',
+    code: '1.2 · ITEM 2.2 · ARMAZÉM',
     title: 'CONFORMIDADE DOS EQUIPAMENTOS DE ARMAZÉM',
     shortTitle: 'Equipamentos de Armazém',
     subtitle:

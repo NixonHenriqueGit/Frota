@@ -541,7 +541,7 @@ export const CaminhoesCheckWorkspace: React.FC<CaminhoesCheckWorkspaceProps> = (
 
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, `CAMINHOES_${abbr}`);
-    XLSX.writeFile(wb, `1.2.3_Caminhoes_${abbr}.xlsx`);
+    XLSX.writeFile(wb, `1.2_Item_3.5_Caminhoes_${abbr}.xlsx`);
     showNotice(`Planilha CAMINHÕES (${abbr}) exportada com 86 colunas.`);
   };
 

@@ -573,7 +573,7 @@ export const QualitySafetyRequirementsView: React.FC<
       XLSX.utils.book_append_sheet(wb, ws, opMeta.blitzTabLabel.slice(0, 31));
     }
 
-    XLSX.writeFile(wb, '1.2.3_Check_de_Seguranca_YTD.xlsx');
+    XLSX.writeFile(wb, '1.2_Item_3_Check_de_Seguranca_YTD.xlsx');
     showNotice('Planilha Check de Segurança exportada com sucesso.');
   };
 
@@ -588,10 +588,10 @@ export const QualitySafetyRequirementsView: React.FC<
           <section className="rounded-xl bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1256BA] text-white px-5 py-4 shadow-[0_6px_18px_rgba(11,60,125,0.18)] flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <div className="text-[0.68rem] font-bold uppercase tracking-wider text-blue-200/90">
-                1.2.3 · QUALIDADE E SEGURANÇA
+                BLOCO 1 · PARTE 1.2 · ITEM 3 — QUALIDADE E SEGURANÇA
               </div>
               <h2 className="font-display text-base sm:text-lg font-bold tracking-[0.015em] [word-spacing:0.12em]">
-                1.2.3 LISTA DE REQUISITOS - QUALIDADE E SEGURANÇA
+                1.2 · Item 3 — LISTA DE REQUISITOS - QUALIDADE E SEGURANÇA
               </h2>
               <p className="text-xs text-blue-100/85 mt-0.5">
                 Selecione um requisito abaixo para abrir o acompanhamento por operação e placa.
@@ -616,7 +616,7 @@ export const QualitySafetyRequirementsView: React.FC<
           <section aria-label="Requisitos de Qualidade e Segurança">
             <div className={PLATFORM_CARD_GRID_CLASS}>
               <PlatformCard
-                kicker="1.2.3.1 · SEGURANÇA"
+                kicker="1.2 · ITEM 3.1 · SEGURANÇA"
                 countLabel={`${String(overallMetrics.totalRows).padStart(2, '0')} placas`}
                 title="CHECK DE SEGURANÇA"
                 subtitle="Acompanhamento mensal YTD de Entrega, Puxada e Armazém (Jan a Dez)"
@@ -626,42 +626,42 @@ export const QualitySafetyRequirementsView: React.FC<
                 }}
               />
               <PlatformCard
-                kicker="1.2.3.2 · BLITZ DE ENTREGA"
+                kicker="1.2 · ITEM 3.2 · BLITZ DE ENTREGA"
                 countLabel={`${String(blitzRecords.length).padStart(2, '0')} blitz`}
                 title="BLITZ DE ENTREGA"
                 subtitle="Checklist rápido de 55 itens (Cabine, Frente, Baú, Traseira, Pneus e Elétrica) com cálculo de %"
                 onClick={() => setOpenedSection('blitz-entrega')}
               />
               <PlatformCard
-                kicker="1.2.3.3 · BLITZ DE PUXADA"
+                kicker="1.2 · ITEM 3.3 · BLITZ DE PUXADA"
                 countLabel={`${String(blitzPuxadaRecords.length).padStart(2, '0')} blitz`}
                 title="BLITZ DE PUXADA"
                 subtitle="Checklist rápido de 52 itens (Cabine, Frente, Carreta/Sider, Traseira, Pneus e Elétrica) com cálculo de %"
                 onClick={() => setOpenedSection('blitz-puxada')}
               />
               <PlatformCard
-                kicker="1.2.3.4 · BLITZ EMPILHADEIRA"
+                kicker="1.2 · ITEM 3.4 · BLITZ EMPILHADEIRA"
                 countLabel={`${String(blitzEmpilhadeiraRecords.length).padStart(2, '0')} blitz`}
                 title="BLITZ EMPILHADEIRA"
                 subtitle="Checklist rápido de 36 itens (Segurança, Torre/Garfos, Sinalização, Pneus/Rodas, Visual e Elétrica)"
                 onClick={() => setOpenedSection('blitz-empilhadeira')}
               />
               <PlatformCard
-                kicker="1.2.3.5 · CAMINHÕES"
+                kicker="1.2 · ITEM 3.5 · CAMINHÕES"
                 countLabel={`${String(caminhoesRecords.length > 0 ? caminhoesRecords.length : CAMINHOES_SEED_ROWS.length).padStart(2, '0')} checks`}
                 title="CAMINHÕES"
                 subtitle="Check mensal de 86 itens (Cabine, Frontal, Baú, Traseira, Pneus e Itens Extras) com % de Conformidades"
                 onClick={() => setOpenedSection('caminhoes')}
               />
               <PlatformCard
-                kicker="1.2.3.6 · PUXADA"
+                kicker="1.2 · ITEM 3.6 · PUXADA"
                 countLabel={`${String(puxadaCheckRecords.length > 0 ? puxadaCheckRecords.length : PUXADA_SEED_ROWS.length).padStart(2, '0')} checks`}
                 title="PUXADA"
                 subtitle="Check mensal de 73 itens (Cabine, Frontal, Sider, Plataforma Elevatória, Traseira, Pneus e Itens Extras)"
                 onClick={() => setOpenedSection('puxada-check')}
               />
               <PlatformCard
-                kicker="1.2.3.7 · CLUSTERIZAÇÃO"
+                kicker="1.2 · ITEM 3.7 · CLUSTERIZAÇÃO"
                 countLabel="03 modais"
                 title="CLUSTERIZAÇÃO"
                 subtitle="Critérios oficiais de classificação e gravidade (Caminhões, Puxada e Empilhadeira)"

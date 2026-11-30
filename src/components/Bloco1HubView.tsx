@@ -37,19 +37,19 @@ interface ModuleCardConfig {
   externalUrl?: string;
 }
 
-const GROUP_1_1_TITLE = '1.1 DOCUMENTOS E AUTORIZAÇÕES';
+const GROUP_1_1_TITLE = '1.1 — DOCUMENTOS E AUTORIZAÇÕES';
 const GROUP_1_1_SUBTITLE =
   'Documentos legalizados, controle de frota, processo DPO, laudos sanitários e conformidade mensal';
 
-const GROUP_1_2_TITLE = '1.2 PADRÕES DE FROTA';
+const GROUP_1_2_TITLE = '1.2 — PADRÕES DE FROTA';
 const GROUP_1_2_SUBTITLE =
   'Padrões de equipamentos de manuseio, padrões visuais de bloqueio e lista de requisitos de qualidade e segurança';
 
-const GROUP_1_3_TITLE = '1.3 CHECK LIST DA FROTA';
+const GROUP_1_3_TITLE = '1.3 — CHECK LIST DA FROTA';
 const GROUP_1_3_SUBTITLE =
   'Inspeções preventivas, verificação diária e conformidade operacional dos veículos da frota';
 
-const GROUP_1_4_TITLE = '1.4 DESCARTE DE RESÍDUOS DA MANUTENÇÃO';
+const GROUP_1_4_TITLE = '1.4 — DESCARTE DE RESÍDUOS DA MANUTENÇÃO';
 const GROUP_1_4_SUBTITLE = '';
 
 export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
@@ -76,8 +76,8 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
       {
         id: 'documentos-legalizados',
         group: '1.1',
-        kicker: '1.1.1 · PASTAS OFICIAIS',
-        title: '1.1.1 DOCUMENTOS LEGALIZADOS',
+        kicker: '1.1 · ITEM 1',
+        title: 'DOCUMENTOS LEGALIZADOS',
         subtitle:
           'ANTT, Contrato de Locação Veicular, CRLV (Entrega, Frota Leve e Puxada) e Cronotacógrafos',
         countLabel: `${String(legalizedCount).padStart(2, '0')} arq.`,
@@ -85,8 +85,8 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
       {
         id: 'visao-geral',
         group: '1.1',
-        kicker: '1.1.2 · GESTÃO DE FROTA',
-        title: '1.1.2 CONTROLE DE DOCUMENTOS',
+        kicker: '1.1 · ITEM 2',
+        title: 'CONTROLE DE DOCUMENTOS',
         subtitle:
           'Visão geral, cadastro de frota, vencimentos de certidões, evidências e checklists',
         countLabel: `${String(vehiclesCount).padStart(2, '0')} veíc.`,
@@ -94,8 +94,8 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
       {
         id: 'processo-garantia',
         group: '1.1',
-        kicker: '1.1.3 · PADRÃO DPO AMBEV',
-        title: '1.1.3 PROCESSO PARA GARANTIR DOCUMENTAÇÃO',
+        kicker: '1.1 · ITEM 3',
+        title: 'PROCESSO PARA GARANTIR DOCUMENTAÇÃO',
         subtitle:
           'Anexo 1 RACI de Controle de Documentos, Controle de Chaves e Padrão Pilar Frota',
         countLabel: '03 docs.',
@@ -103,8 +103,8 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
       {
         id: 'laudo-vigilancia',
         group: '1.1',
-        kicker: '1.1.4 · VIGILÂNCIA SANITÁRIA',
-        title: '1.1.4 LAUDO DE VIGILÂNCIA SANITÁRIA',
+        kicker: '1.1 · ITEM 4',
+        title: 'LAUDO DE VIGILÂNCIA SANITÁRIA',
         subtitle:
           'Laudo técnico da Vigilância Sanitária, alvarás sanitários e certidões oficiais',
         countLabel: `${String(sanitaryCount).padStart(2, '0')} ${sanitaryCount === 1 ? 'laudo' : 'laudos'}`,
@@ -112,8 +112,8 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
       {
         id: 'check-conformidade',
         group: '1.1',
-        kicker: '1.1.5 · CONFORMIDADE MENSAL',
-        title: '1.1.5 CHECK DOCUMENTAÇÃO FORA DE CONFORMIDADE',
+        kicker: '1.1 · ITEM 5',
+        title: 'CHECK DOCUMENTAÇÃO FORA DE CONFORMIDADE',
         subtitle:
           'Acompanhamento mensal por placa de CRLV do Ano, Cronotacógrafo, ANTT e Contrato de Locação',
         countLabel: `${String(complianceCount).padStart(2, '0')} checks`,
@@ -127,8 +127,8 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
       {
         id: 'padroes-equipamentos',
         group: '1.2',
-        kicker: '1.2.1 · PADRÕES TÉCNICOS',
-        title: '1.2.1 PADRÕES DE EQUIPAMENTOS',
+        kicker: '1.2 · ITEM 1',
+        title: 'PADRÕES DE EQUIPAMENTOS',
         subtitle:
           'Padrão de Equipamentos de Manuseio e documentos técnicos da frota (Word / PDF)',
         countLabel: `${String(equipmentCount).padStart(2, '0')} arq.`,
@@ -136,8 +136,8 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
       {
         id: 'padroes-visuais',
         group: '1.2',
-        kicker: '1.2.2 · VALIDAÇÃO VISUAL',
-        title: '1.2.2 PADRÕES VISUAIS',
+        kicker: '1.2 · ITEM 2',
+        title: 'PADRÕES VISUAIS',
         subtitle:
           'Checklist de Conformidade da Frota (Caminhões, Carretas, Paleteiras) e Equipamentos de Armazém',
         countLabel: `${String(visualStandardsCount).padStart(2, '0')} val.`,
@@ -145,8 +145,8 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
       {
         id: 'lista-requisitos',
         group: '1.2',
-        kicker: '1.2.3 · QUALIDADE E SEGURANÇA',
-        title: '1.2.3 LISTA DE REQUISITOS - QUALIDADE E SEGURANÇA',
+        kicker: '1.2 · ITEM 3',
+        title: 'LISTA DE REQUISITOS - QUALIDADE E SEGURANÇA',
         subtitle:
           'Check de Segurança mensal e Blitz rápidas (Entrega, Puxada e Empilhadeira)',
         countLabel: `${String(safetyChecksCount).padStart(2, '0')} placas`,
@@ -160,8 +160,8 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
       {
         id: 'checklist-digital',
         group: '1.3',
-        kicker: '1.3.1 · PORTAL EXTERNO',
-        title: '1.3.1 CHECKLIST DIGITAL',
+        kicker: '1.3 · ITEM 1',
+        title: 'CHECKLIST DIGITAL',
         subtitle:
           'Painel de checklists de manutenção no Gestran (abre em nova guia)',
         countLabel: 'Gestran',
@@ -173,8 +173,8 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
       {
         id: 'melhoria-progressiva',
         group: '1.3',
-        kicker: '1.3.2 · PADRÃO DPO / CHECK',
-        title: '1.3.2 MELHORIA PROGRESSIVA',
+        kicker: '1.3 · ITEM 2',
+        title: 'MELHORIA PROGRESSIVA',
         subtitle:
           'Padrão Gestão de Checklists DPO - Pilar Frota e documentos de melhoria contínua (Word / PDF)',
         countLabel: `${String(progressiveImprovementCount).padStart(2, '0')} arq.`,
@@ -182,8 +182,8 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
       {
         id: 'estratificacao-problemas',
         group: '1.3',
-        kicker: '1.3.3.4 · ESTRATIFICAÇÃO DIGITAL',
-        title: '1.3.3.4 ESTRATIFICAÇÃO DOS PROBLEMAS',
+        kicker: '1.3 · ITENS 3-4',
+        title: 'ESTRATIFICAÇÃO DOS PROBLEMAS',
         subtitle:
           'Estratificação por veículo/equipamento de manuseio, tipo de ocorrência, motorista/operador e criticidade',
         countLabel: `${String(problemStratificationCount).padStart(2, '0')} ocorr.`,
@@ -191,8 +191,8 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
       {
         id: 'qualidade-iv',
         group: '1.3',
-        kicker: '1.3.7 · INDICADOR DE VALOR',
-        title: '1.3.7 QUALIDADE (IV)',
+        kicker: '1.3 · ITEM 7',
+        title: 'QUALIDADE (IV)',
         subtitle:
           'Indicador de Valor (IV) para medir a qualidade dos checklists realizados: cobertura, rastreio, rigor e tratativa',
         countLabel: `IV ${qualityIvPct}%`,
@@ -200,8 +200,8 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
       {
         id: 'tempo-reparo-iv',
         group: '1.3',
-        kicker: '1.3.8 · TEMPO DE REPARO E ANS',
-        title: '1.3.8 TEMPO DE REPARO E ANS (IV)',
+        kicker: '1.3 · ITEM 8',
+        title: 'TEMPO DE REPARO E ANS (IV)',
         subtitle:
           'Tempo para corrigir NOKs, resposta a defeitos críticos e aderência ao ANS nos últimos 3 meses',
         countLabel: `IV ${repairIvPct}%`,
@@ -209,8 +209,8 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
       {
         id: 'dto',
         group: '1.3',
-        kicker: '1.3.9 · DIÁLOGO TÉCNICO OPERACIONAL',
-        title: '1.3.9 DTO',
+        kicker: '1.3 · ITEM 9',
+        title: 'DTO',
         subtitle:
           'Checklist Frota (19 passos) realizado pela liderança para condutores de veículos e equipamentos, com análises mensais',
         countLabel: `${String(dtoCount).padStart(2, '0')} DTO${dtoCount === 1 ? '' : 's'}`,
@@ -261,7 +261,7 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
     () => [
       {
         id: '1.1' as const,
-        kicker: '1.1 · BLOCO 1',
+        kicker: 'BLOCO 1 · PARTE 1.1',
         title: GROUP_1_1_TITLE,
         subtitle: GROUP_1_1_SUBTITLE,
         countLabel: `${String(modules11.length).padStart(2, '0')} móds.`,
@@ -269,7 +269,7 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
       },
       {
         id: '1.2' as const,
-        kicker: '1.2 · BLOCO 1',
+        kicker: 'BLOCO 1 · PARTE 1.2',
         title: GROUP_1_2_TITLE,
         subtitle: GROUP_1_2_SUBTITLE,
         countLabel: `${String(modules12.length).padStart(2, '0')} móds.`,
@@ -277,7 +277,7 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
       },
       {
         id: '1.3' as const,
-        kicker: '1.3 · BLOCO 1',
+        kicker: 'BLOCO 1 · PARTE 1.3',
         title: GROUP_1_3_TITLE,
         subtitle: GROUP_1_3_SUBTITLE,
         countLabel: `${String(modules13.length).padStart(2, '0')} móds.`,
@@ -285,7 +285,7 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
       },
       {
         id: '1.4' as const,
-        kicker: '1.4 · BLOCO 1',
+        kicker: 'BLOCO 1 · PARTE 1.4',
         title: GROUP_1_4_TITLE,
         subtitle: GROUP_1_4_SUBTITLE,
         countLabel: '00 móds.',
@@ -458,7 +458,7 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
                 Nenhum módulo encontrado para &ldquo;{search}&rdquo;.
               </p>
               <p className="text-xs text-slate-500 mt-1">
-                Tente buscar pelo código (1.1, 1.2, 1.3, 1.4, 1.1.1 a 1.1.5, 1.2.1 a 1.2.3) ou pelo nome do módulo.
+                Tente buscar pela parte (1.1, 1.2, 1.3, 1.4), pelo item (Item 1, Itens 3-4, Item 7) ou pelo nome do módulo.
               </p>
               <button
                 type="button"

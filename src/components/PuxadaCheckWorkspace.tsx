@@ -516,7 +516,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
 
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, `PUXADA_${abbr}`);
-    XLSX.writeFile(wb, `1.2.3_Puxada_${abbr}.xlsx`);
+    XLSX.writeFile(wb, `1.2_Item_3.6_Puxada_${abbr}.xlsx`);
     showNotice(`Planilha PUXADA (${abbr}) exportada com 73 colunas.`);
   };
 

@@ -12,6 +12,7 @@ import {
   DocumentStatus,
   LegalizedDocumentRecord,
   NavSection,
+  PlanoAcaoRecord,
   Vehicle,
   VehicleDocumentRecord,
 } from './types/fleet';
@@ -65,8 +66,12 @@ import { ProcessGuaranteeView } from './components/ProcessGuaranteeView';
 import { SanitaryLaudoView } from './components/SanitaryLaudoView';
 import { Bloco1HubView } from './components/Bloco1HubView';
 import { Bloco2HubView } from './components/Bloco2HubView';
+import { PlanoAcaoView } from './components/PlanoAcaoView';
+import { mapDocToPlanoAcao } from './services/planosAcaoFirestore';
 import { ComplianceCheckView } from './components/ComplianceCheckView';
 import { EquipmentStandardsView } from './components/EquipmentStandardsView';
+import { PoliticaInventarioView } from './components/PoliticaInventarioView';
+import { IcIvPecasView } from './components/IcIvPecasView';
 import { VisualStandardsView } from './components/VisualStandardsView';
 import { QualitySafetyRequirementsView } from './components/QualitySafetyRequirementsView';
 import { ProblemStratificationView } from './components/ProblemStratificationView';
@@ -100,12 +105,15 @@ export default function App() {
   const [evidences, setEvidences] = useState<EvidenceFirestoreDoc[]>([]);
   const [legalizedDocs, setLegalizedDocs] = useState<LegalizedDocFirestoreDoc[]>([]);
   const [complianceChecks, setComplianceChecks] = useState<ComplianceCheckFirestoreDoc[]>([]);
+  const [planosAcao, setPlanosAcao] = useState<PlanoAcaoRecord[]>([]);
+  const [planosAcaoError, setPlanosAcaoError] = useState<string | null>(null);
   const [remotePhotoByVehicleId, setRemotePhotoByVehicleId] = useState<Record<string, string>>({});
   const [lastUpdated, setLastUpdated] = useState<string>(() => nowTimestamp());
   const [firestoreLoaded, setFirestoreLoaded] = useState(false);
 
   const [activeSection, setActiveSection] = useState<NavSection>('bloco-1');
   const [bloco1Group, setBloco1Group] = useState<'1.1' | '1.2' | '1.3' | '1.4' | null>(null);
+  const [bloco2Group, setBloco2Group] = useState<'2.4' | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>('');
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -294,6 +302,30 @@ export default function App() {
         )
     );
 
+    const unsubPlanosAcao = onSnapshot(
+      buildCollectionQuery('planos_acao'),
+      (snapshot) => {
+        if (!active) return;
+        const list = snapshot.docs.map((d) =>
+          mapDocToPlanoAcao(d.data() as Record<string, unknown>)
+        );
+        list.sort((a, b) =>
+          (b.createdAtIso ?? b.dataInicio).localeCompare(a.createdAtIso ?? a.dataInicio)
+        );
+        setPlanosAcao(list);
+        setPlanosAcaoError(null);
+      },
+      (error) => {
+        if (!active) return;
+        const msg = error instanceof Error ? error.message : String(error);
+        setPlanosAcaoError(
+          msg.toLowerCase().includes('permission')
+            ? 'Permissão pendente no Firestore para a coleção "planos_acao". Publique as regras atualizadas em firestore.rules para salvar e listar planos.'
+            : `Não foi possível carregar os planos de ação: ${msg}`
+        );
+      }
+    );
+
     return () => {
       active = false;
       unsubVehicles();
@@ -303,6 +335,7 @@ export default function App() {
       unsubLegalized();
       unsubCompliance();
       unsubMeta();
+      unsubPlanosAcao();
     };
   }, [captureAsyncError]);
 
@@ -321,7 +354,10 @@ export default function App() {
           d.folder !== 'PUXADA' &&
           d.folder !== 'MELHORIA PROGRESSIVA' &&
           d.folder !== 'ESTRATIFICAÇÃO PROBLEMAS' &&
-          d.folder !== 'DTO'
+          d.folder !== 'DTO' &&
+          d.folder !== 'POLÍTICA DE PEÇAS E REPOSIÇÕES' &&
+          d.folder !== 'IC IV PEÇAS' &&
+          d.folder !== 'PADRÃO MANUTENÇÃO CORRETIVA'
       ),
     [legalizedDocs]
   );
@@ -383,6 +419,21 @@ export default function App() {
 
   const dtoDocs = useMemo(
     () => legalizedDocs.filter((d) => d.folder === 'DTO'),
+    [legalizedDocs]
+  );
+
+  const politicaPecasDocs = useMemo(
+    () => legalizedDocs.filter((d) => d.folder === 'POLÍTICA DE PEÇAS E REPOSIÇÕES'),
+    [legalizedDocs]
+  );
+
+  const icIvPecasDocs = useMemo(
+    () => legalizedDocs.filter((d) => d.folder === 'IC IV PEÇAS'),
+    [legalizedDocs]
+  );
+
+  const padraoManutencaoCorretivaDocs = useMemo(
+    () => legalizedDocs.filter((d) => d.folder === 'PADRÃO MANUTENÇÃO CORRETIVA'),
     [legalizedDocs]
   );
 
@@ -759,6 +810,7 @@ export default function App() {
         activeSection={activeSection}
         onSelectSection={(sec) => {
           if (sec === 'bloco-1') setBloco1Group(null);
+          if (sec === 'bloco-2') setBloco2Group(null);
           setActiveSection(sec);
         }}
         mobileOpen={mobileMenuOpen}
@@ -808,7 +860,23 @@ export default function App() {
                 />
               )}
 
-              {activeSection === 'bloco-2' && <Bloco2HubView />}
+              {activeSection === 'bloco-2' && (
+                <Bloco2HubView
+                  onSelectSection={setActiveSection}
+                  politicaPecasCount={politicaPecasDocs.length}
+                  padraoCorretivaCount={padraoManutencaoCorretivaDocs.length}
+                  activeGroup={bloco2Group}
+                  onSelectGroup={setBloco2Group}
+                />
+              )}
+
+              {activeSection === 'plano-acao' && (
+                <PlanoAcaoView
+                  planos={planosAcao}
+                  vehicles={vehicles}
+                  firestoreError={planosAcaoError}
+                />
+              )}
 
               {activeSection === 'documentos-legalizados' && (
                 <LegalizedDocumentsView
@@ -886,13 +954,62 @@ export default function App() {
                   onDeleteRecord={handleDeleteLegalizedDoc}
                   folder="MELHORIA PROGRESSIVA"
                   idPrefix="mp-"
-                  headerTitle="1.3.2 MELHORIA PROGRESSIVA"
-                  headerSubtitle="DPO - Pilar Frota - Padrão Gestão de Checklists e documentos oficiais de melhoria progressiva"
-                  modalHeaderTitle="Anexar Documento — 1.3.2 Melhoria Progressiva"
-                  dropHeadline="Arraste e solte o arquivo Word (.docx) ou PDF aqui para salvar em 1.3.2 MELHORIA PROGRESSIVA"
-                  emptyTitle="Nenhum documento anexado em 1.3.2 Melhoria Progressiva"
+                  headerTitle="1.3 · Item 2 — MELHORIA PROGRESSIVA"
+                  headerSubtitle="Bloco 1 · Parte 1.3 · Item 2 — DPO Pilar Frota: Padrão Gestão de Checklists e documentos oficiais"
+                  modalHeaderTitle="Anexar Documento — 1.3 · Item 2 — Melhoria Progressiva"
+                  dropHeadline="Arraste e solte o arquivo Word (.docx) ou PDF aqui para salvar em 1.3 · Item 2 — MELHORIA PROGRESSIVA"
+                  emptyTitle="Nenhum documento anexado em 1.3 · Item 2 — Melhoria Progressiva"
                   summaryAriaLabel="Resumo de Melhoria Progressiva"
                   defaultNotesPlaceholder="Ex.: DPO - Pilar Frota - Padrão Gestão de Checklists..."
+                />
+              )}
+
+              {activeSection === 'politica-pecas' && (
+                <EquipmentStandardsView
+                  records={politicaPecasDocs}
+                  onAddRecords={handleAddLegalizedDocs}
+                  onUpdateRecord={handleUpdateLegalizedDoc}
+                  onDeleteRecord={handleDeleteLegalizedDoc}
+                  folder="POLÍTICA DE PEÇAS E REPOSIÇÕES"
+                  idPrefix="ppr-"
+                  headerTitle="2.4 · Item 1 — POLÍTICA DE PEÇAS E REPOSIÇÕES"
+                  headerSubtitle="Bloco 2 · Parte 2.4 · Item 1 — Política padrão de peças e reposições e documentos técnicos da frota (Word / PDF)"
+                  modalHeaderTitle="Anexar Documento — 2.4 · Item 1 — Política de Peças e Reposições"
+                  dropHeadline="Arraste e solte o arquivo Word (.docx) ou PDF aqui para salvar em 2.4 · Item 1 — POLÍTICA DE PEÇAS E REPOSIÇÕES"
+                  emptyTitle="Nenhum documento anexado em 2.4 · Item 1 — Política de Peças e Reposições"
+                  summaryAriaLabel="Resumo da Política de Peças e Reposições"
+                  defaultNotesPlaceholder="Ex.: Política padrão de peças e reposições da frota..."
+                />
+              )}
+
+              {activeSection === 'politica-inventario' && (
+                <PoliticaInventarioView />
+              )}
+
+              {activeSection === 'ic-iv-pecas' && (
+                <IcIvPecasView
+                  records={icIvPecasDocs}
+                  vehicles={vehicles}
+                  onAddRecords={handleAddLegalizedDocs}
+                  onUpdateRecord={handleUpdateLegalizedDoc}
+                />
+              )}
+
+              {activeSection === 'padrao-manutencao-corretiva' && (
+                <EquipmentStandardsView
+                  records={padraoManutencaoCorretivaDocs}
+                  onAddRecords={handleAddLegalizedDocs}
+                  onUpdateRecord={handleUpdateLegalizedDoc}
+                  onDeleteRecord={handleDeleteLegalizedDoc}
+                  folder="PADRÃO MANUTENÇÃO CORRETIVA"
+                  idPrefix="pmc-"
+                  headerTitle="1.2.1 — PADRÃO DE MANUTENÇÃO CORRETIVA"
+                  headerSubtitle="Bloco 2 · Item 1.2.1 — Documentos padrão de manutenção corretiva (Entrega e Puxada / Armazém — Word / PDF)"
+                  modalHeaderTitle="Anexar Documento — 1.2.1 — Padrão de Manutenção Corretiva"
+                  dropHeadline="Arraste e solte os arquivos Word (.docx) ou PDF aqui para salvar em 1.2.1 — PADRÃO DE MANUTENÇÃO CORRETIVA"
+                  emptyTitle="Nenhum documento anexado em 1.2.1 — Padrão de Manutenção Corretiva"
+                  summaryAriaLabel="Resumo do Padrão de Manutenção Corretiva"
+                  defaultNotesPlaceholder="Ex.: DPO - Pilar Frota - Padrão Manutenção Corretiva (Entrega e Puxada / Armazém)..."
                 />
               )}
 
