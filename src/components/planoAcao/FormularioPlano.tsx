@@ -93,7 +93,7 @@ export const FormularioPlano: React.FC<FormularioPlanoProps> = ({
             Novo Plano de Ação · Padrão RPS Frota
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Descreva o serviço executado para a IA preencher automaticamente todas as colunas do plano (Área: <strong>FROTA</strong> · Reunião: <strong>RPS FROTA</strong> · Onde: <strong>GUARABIRA</strong>).
+            Gera <strong>1 ação por vez</strong> listada uma abaixo da outra na planilha (Área: <strong>FROTA</strong> · Reunião: <strong>RPS FROTA</strong> · Onde: <strong>GUARABIRA</strong>).
           </p>
         </div>
         <span className="text-[11px] font-semibold text-[#0B3C7D] bg-[#EEF4FC] border border-[#CFE0F5] rounded-md px-2.5 py-1 whitespace-nowrap">

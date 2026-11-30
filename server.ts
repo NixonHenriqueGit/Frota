@@ -105,7 +105,7 @@ function validateAndNormalizePlan(
     indicador_acompanhamento || 'Disponibilidade de Frota / MTTR';
 
   const acoes = raw.acoes
-    .slice(0, 12)
+    .slice(0, 1)
     .map((item, idx) => {
       const a = (item ?? {}) as RawAcao5W2H;
       const rawInicio = typeof a.inicio === 'string' ? a.inicio.trim() : '';
@@ -349,9 +349,8 @@ async function startServer() {
 }
 Regras obrigatórias:
 1. O campo "onde" deve ser SEMPRE "GUARABIRA" em todas as ações.
-2. A primeira ação deve ser o serviço principal descrito, usando exatamente a data de início e a de término que informei, com status "Concluída" (ou "Em andamento" se não houver término — neste caso deixe termino como "").
-3. Inclua de 2 a 4 ações adicionais (preventivas, verificação pós-serviço e acompanhamento RPS FROTA), SEMPRE preenchendo "inicio" e "termino" (coluna Final) com datas coerentes em ordem cronológica (ex.: +1 dia, +3 dias, +7 dias após a data base) para que Prazo, Atraso e Farol sejam calculados automaticamente.
-4. Preencha "o_que" citando o veículo/equipamento informado para que cada ação listada uma abaixo da outra fique clara por si só, preencha "por_que" com o nome objetivo do Indicador e "como" com uma observação prática para a coluna "Obs do Responsável:". Não invente fatos técnicos não informados.`;
+2. Gere EXATAMENTE 1 (uma) única ação no array "acoes" (somente 1 objeto dentro de "acoes") por solicitação, representando a ação/serviço principal informado, usando exatamente a data de início e a de término informadas, com status "Concluída" (ou "Em andamento" se não houver término — neste caso deixe termino como "").
+3. Preencha "o_que" citando o veículo/equipamento informado para que a ação fique clara por si só na linha da planilha, preencha "por_que" com o nome objetivo do Indicador e "como" com uma observação prática para a coluna "Obs do Responsável:". Não invente fatos técnicos não informados.`;
 
     const userPrompt = `Dados do serviço informado (Área fixa: FROTA | Reunião fixa: RPS FROTA | Onde fixo: GUARABIRA):
 - Veículo / Equipamento: ${veiculo}

@@ -48,7 +48,7 @@ function validatePlanoAcaoJson(
     ? obj.indicador_acompanhamento.trim()
     : 'Disponibilidade de Frota / MTTR';
 
-  const acoes: Acao5W2H[] = obj.acoes.map((rawItem, idx) => {
+  const acoes: Acao5W2H[] = obj.acoes.slice(0, 1).map((rawItem, idx) => {
     const item = (rawItem ?? {}) as Record<string, unknown>;
     const rawStatus = typeof item.status === 'string' ? item.status.trim() : '';
     const status: StatusAcao5W2H = VALID_STATUSES.has(rawStatus as StatusAcao5W2H)

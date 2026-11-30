@@ -5,14 +5,13 @@ import {
   Check,
   CheckCircle2,
   Copy,
+  Eye,
   Loader2,
   Plus,
   Printer,
   Save,
   Trash2,
-  Upload,
   X,
-  ZoomIn,
 } from 'lucide-react';
 import {
   PLANO_AREA_FIXA,
@@ -41,6 +40,9 @@ interface CardPlanoProps {
   mode: 'draft' | 'detail';
   saving?: boolean;
   deleting?: boolean;
+  rowEvidences?: Record<number, { dataUrl: string; fileName: string }>;
+  onRowEvidenceChange?: (index: number, dataUrl: string, fileName: string) => void;
+  onRemoveActionRow?: (index: number) => void;
   onChange: (next: PlanoAcaoDraft) => void;
   onSave: () => void;
   onPrint?: () => void;
@@ -75,6 +77,9 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
   mode,
   saving = false,
   deleting = false,
+  rowEvidences,
+  onRowEvidenceChange,
+  onRemoveActionRow,
   onChange,
   onSave,
   onPrint,
@@ -84,9 +89,10 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [photoLoading, setPhotoLoading] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
-  const [zoomOpen, setZoomOpen] = useState(false);
+  const [zoomPreview, setZoomPreview] = useState<{ src: string; alt: string } | null>(null);
   const [copiedTable, setCopiedTable] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const targetEvidenceRowRef = useRef<number | null>(null);
 
   const statusGeral = computePlanoStatus(plano);
   const overdueCount = plano.acoes.filter((a) => isAcaoAtrasada(a)).length;
@@ -101,12 +107,21 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
     });
   };
 
+  const triggerPhotoUploadForRow = (rowIndex: number) => {
+    targetEvidenceRowRef.current = rowIndex;
+    fileInputRef.current?.click();
+  };
+
   const handlePhotoFile = async (file: File | undefined | null) => {
     if (!file) return;
+    const rowIdx = targetEvidenceRowRef.current;
     setPhotoError(null);
     setPhotoLoading(true);
     try {
       const { dataUrl, fileName } = await compressEvidenceImageFile(file);
+      if (rowIdx !== null && onRowEvidenceChange) {
+        onRowEvidenceChange(rowIdx, dataUrl, fileName);
+      }
       onChange({
         ...plano,
         fotoEvidencia: dataUrl,
@@ -118,6 +133,7 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
       );
     } finally {
       setPhotoLoading(false);
+      targetEvidenceRowRef.current = null;
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
       }
@@ -157,6 +173,7 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
 
   const removeActionRow = (index: number) => {
     if (plano.acoes.length <= 1) return;
+    onRemoveActionRow?.(index);
     updateField(
       'acoes',
       plano.acoes.filter((_, idx) => idx !== index)
@@ -374,110 +391,20 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
           </div>
         )}
 
-        {/* Evidência Fotográfica */}
-        <div
-          className={`rounded-xl border p-3.5 ${
-            plano.fotoEvidencia
-              ? 'border-slate-200 bg-slate-50/50'
-              : 'border-rose-300 bg-rose-50/40'
-          }`}
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-            <div>
-              <h3 className="font-display text-xs font-bold text-[#06295A]">
-                Evidência Fotográfica do Serviço <span className="text-rose-600">*</span>
-              </h3>
-              <p className="text-[11px] text-slate-500">
-                Obrigatória para comprovação visual do serviço em auditoria DPO.
-              </p>
-            </div>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          onChange={(e) => void handlePhotoFile(e.target.files?.[0])}
+          className="hidden"
+          disabled={photoLoading || saving}
+        />
 
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              onChange={(e) => void handlePhotoFile(e.target.files?.[0])}
-              className="hidden"
-              disabled={photoLoading || saving}
-            />
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={photoLoading || saving}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#CFE0F5] bg-[#EEF4FC] hover:bg-[#DFEBFB] text-xs font-semibold text-[#0B3C7D] transition-colors cursor-pointer disabled:opacity-50"
-              >
-                {photoLoading ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : plano.fotoEvidencia ? (
-                  <Upload className="w-3.5 h-3.5" />
-                ) : (
-                  <Camera className="w-3.5 h-3.5" />
-                )}
-                <span>
-                  {photoLoading
-                    ? 'Processando...'
-                    : plano.fotoEvidencia
-                      ? 'Trocar foto'
-                      : 'Anexar foto'}
-                </span>
-              </button>
-
-              {plano.fotoEvidencia && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    onChange({ ...plano, fotoEvidencia: '', fotoNome: '' })
-                  }
-                  disabled={photoLoading || saving}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-xs font-semibold text-rose-700 transition-colors cursor-pointer"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>Remover</span>
-                </button>
-              )}
-            </div>
+        {photoError && (
+          <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+            {photoError}
           </div>
-
-          {photoError && (
-            <p className="mb-2 text-xs font-medium text-rose-600">{photoError}</p>
-          )}
-
-          {plano.fotoEvidencia ? (
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3.5">
-              <button
-                type="button"
-                onClick={() => setZoomOpen(true)}
-                className="group relative rounded-lg overflow-hidden border border-slate-200 bg-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1565D8]"
-                title="Ampliar foto de evidência"
-              >
-                <img
-                  src={plano.fotoEvidencia}
-                  alt={plano.fotoNome || `Evidência de ${plano.veiculo}`}
-                  className="max-h-48 w-auto max-w-full object-contain"
-                />
-                <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-md bg-slate-900/75 px-2 py-1 text-[10px] font-semibold text-white opacity-90 group-hover:opacity-100">
-                  <ZoomIn className="w-3 h-3" />
-                  <span>Ampliar</span>
-                </span>
-              </button>
-
-              <div className="text-xs text-slate-600 space-y-1">
-                <div className="font-semibold text-slate-800">
-                  {plano.fotoNome || 'evidencia.jpg'}
-                </div>
-                <p className="text-[11px] text-slate-500">
-                  Clique na imagem para visualizar em tela cheia. Esta foto também será impressa no relatório PDF.
-                </p>
-              </div>
-            </div>
-          ) : (
-            <div className="text-xs font-medium text-rose-700 py-1.5">
-              Foto obrigatória pendente. Clique em &ldquo;Anexar foto&rdquo; para incluir a evidência visual antes de salvar.
-            </div>
-          )}
-        </div>
+        )}
 
         {/* Cards Problema & Causa Raiz */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -508,13 +435,77 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
 
         {/* Tabela Padrão Planilha RPS Frota (13 colunas em ordem, uma ação abaixo da outra) */}
         <div>
+          {(() => {
+            const totalAcoes = plano.acoes.length;
+            const atrasadas = plano.acoes.filter((a) => isAcaoAtrasada(a)).length;
+            const finalizadas = plano.acoes.filter((a) => a.status === 'Concluída').length;
+            const emAndamento = Math.max(0, totalAcoes - finalizadas - atrasadas);
+            const parado = 0;
+            const pct = (n: number) =>
+              totalAcoes > 0 ? `${Math.round((n / totalAcoes) * 100)}%` : '0%';
+
+            return (
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+                <div className="overflow-x-auto">
+                  <table className="border-collapse border border-slate-400 text-xs font-mono-tabular text-center">
+                    <thead>
+                      <tr>
+                        <th className="bg-[#00B050] text-white font-bold px-3 py-1 border border-slate-400 min-w-[82px]">
+                          Finalizado
+                        </th>
+                        <th className="bg-[#FFC000] text-white font-bold px-3 py-1 border border-slate-400 min-w-[98px]">
+                          Em Andamento
+                        </th>
+                        <th className="bg-[#FF0000] text-white font-bold px-3 py-1 border border-slate-400 min-w-[66px]">
+                          Atras.
+                        </th>
+                        <th className="bg-[#000000] text-white font-bold px-3 py-1 border border-slate-400 min-w-[66px]">
+                          Parado
+                        </th>
+                        <th className="bg-[#7F7F7F] text-white font-bold px-3 py-1 border border-slate-400 min-w-[60px]">
+                          TT
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr className="bg-white font-semibold text-slate-800">
+                        <td className="px-3 py-1 border border-slate-300 bg-emerald-50 text-emerald-800">
+                          {pct(finalizadas)}
+                        </td>
+                        <td className="px-3 py-1 border border-slate-300 bg-amber-50 text-amber-800">
+                          {pct(emAndamento)}
+                        </td>
+                        <td className="px-3 py-1 border border-slate-300 bg-rose-50 text-rose-800">
+                          {pct(atrasadas)}
+                        </td>
+                        <td className="px-3 py-1 border border-slate-300 bg-slate-50 text-slate-700">
+                          {pct(parado)}
+                        </td>
+                        <td className="px-3 py-1 border border-slate-300 bg-slate-100 font-bold text-slate-900">
+                          {totalAcoes}
+                        </td>
+                      </tr>
+                      <tr className="bg-[#595959] text-white font-bold">
+                        <td className="px-3 py-1 border border-slate-400">{finalizadas}</td>
+                        <td className="px-3 py-1 border border-slate-400">{emAndamento}</td>
+                        <td className="px-3 py-1 border border-slate-400">{atrasadas}</td>
+                        <td className="px-3 py-1 border border-slate-400">{parado}</td>
+                        <td className="px-3 py-1 border border-slate-400">{totalAcoes}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            );
+          })()}
+
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
             <div>
               <h3 className="font-display text-sm font-bold text-[#06295A]">
-                Ações Geradas · Planilha RPS Frota (uma ação abaixo da outra)
+                Ações Geradas · Planilha RPS Frota (1 ação por vez, listada uma abaixo da outra)
               </h3>
               <p className="text-[11px] text-slate-500">
-                Colunas fixas (<strong>FROTA</strong>, <strong>RPS FROTA</strong>, <strong>GUARABIRA</strong>) aplicadas automaticamente. Cada ação fica em uma linha pronta para salvar ou colar no Excel.
+                Colunas fixas (<strong>FROTA</strong>, <strong>RPS FROTA</strong>, <strong>GUARABIRA</strong>) aplicadas automaticamente. Cada clique gera 1 ação na linha abaixo.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -557,7 +548,7 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
           </div>
 
           <div className="overflow-x-auto border border-slate-400 rounded-lg">
-            <table className="w-full min-w-[1480px] text-left border-collapse text-xs">
+            <table className="w-full min-w-[1580px] text-left border-collapse text-xs">
               <thead>
                 <tr className="bg-[#595959] text-white text-[11px] font-semibold tracking-wide">
                   <th className="py-2.5 px-2.5 border-r border-slate-400 text-center whitespace-nowrap">Área</th>
@@ -574,6 +565,7 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
                   <th className="py-2.5 px-2.5 border-r border-slate-400 text-center whitespace-nowrap">Farol</th>
                   <th className="py-2.5 px-2.5 border-r border-slate-400 text-center min-w-[210px]">Obs do Responsável:</th>
                   <th className="py-2.5 px-1.5 text-center w-[66px]">Ações</th>
+                  <th className="py-2.5 px-2 border-l border-slate-400 text-center whitespace-nowrap w-[108px]">Evidência</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-300">
@@ -582,6 +574,8 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
                   const atrasoInfo = computeAtrasoAcao(acao);
                   const farolInfo = computeFarolAcao(acao);
                   const overdue = atrasoInfo.atrasado;
+                  const evUrl = rowEvidences?.[idx]?.dataUrl || plano.fotoEvidencia;
+                  const evName = rowEvidences?.[idx]?.fileName || plano.fotoNome;
 
                   return (
                     <tr
@@ -788,6 +782,53 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
                           </button>
                         </div>
                       </td>
+
+                      {/* Evidência (visualizar ou anexar foto após Ações) */}
+                      <td className="p-1.5 border-l border-slate-300 text-center align-middle whitespace-nowrap">
+                        {evUrl ? (
+                          <div className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setZoomPreview({
+                                  src: evUrl,
+                                  alt: evName || `Evidência da ação ${idx + 1}`,
+                                })
+                              }
+                              title={
+                                evName
+                                  ? `Visualizar evidência: ${evName}`
+                                  : 'Visualizar foto de evidência'
+                              }
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded border border-[#CFE0F5] bg-[#EEF4FC] hover:bg-[#DFEBFB] text-[11px] font-semibold text-[#0B3C7D] transition-colors cursor-pointer"
+                            >
+                              <Eye className="w-3.5 h-3.5 shrink-0" />
+                              <span>Ver foto</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => triggerPhotoUploadForRow(idx)}
+                              disabled={photoLoading || saving}
+                              title="Trocar foto de evidência"
+                              aria-label={`Trocar foto da ação ${idx + 1}`}
+                              className="p-1 rounded border border-slate-200 bg-white hover:bg-slate-50 text-slate-500 hover:text-[#0B3C7D] transition-colors cursor-pointer disabled:opacity-50"
+                            >
+                              <Camera className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => triggerPhotoUploadForRow(idx)}
+                            disabled={photoLoading || saving}
+                            title="Anexar foto de evidência"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded border border-rose-200 bg-rose-50 hover:bg-rose-100 text-[11px] font-semibold text-rose-700 transition-colors cursor-pointer disabled:opacity-50"
+                          >
+                            <Camera className="w-3.5 h-3.5 shrink-0" />
+                            <span>Anexar</span>
+                          </button>
+                        )}
+                      </td>
                     </tr>
                   );
                 })}
@@ -837,28 +878,34 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
       </div>
 
       {/* Lightbox de ampliação da foto */}
-      {zoomOpen && plano.fotoEvidencia && (
+      {zoomPreview && (
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/85 p-4"
-          onClick={() => setZoomOpen(false)}
+          className="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-slate-950/85 p-4 gap-3"
+          onClick={() => setZoomPreview(null)}
           role="dialog"
           aria-modal="true"
           aria-label="Visualização ampliada da foto de evidência"
         >
           <button
             type="button"
-            onClick={() => setZoomOpen(false)}
+            onClick={() => setZoomPreview(null)}
             aria-label="Fechar visualização"
             className="absolute top-4 right-4 p-2 rounded-full bg-white/15 hover:bg-white/25 text-white cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
           <img
-            src={plano.fotoEvidencia}
-            alt={plano.fotoNome || 'Evidência fotográfica'}
-            className="max-h-[90vh] max-w-[92vw] rounded-xl object-contain shadow-2xl"
+            src={zoomPreview.src}
+            alt={zoomPreview.alt}
+            className="max-h-[85vh] max-w-[92vw] rounded-xl object-contain shadow-2xl bg-white/5"
             onClick={(e) => e.stopPropagation()}
           />
+          <div
+            className="rounded-full bg-slate-900/80 px-3.5 py-1 text-xs font-medium text-white/90"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {zoomPreview.alt}
+          </div>
         </div>
       )}
     </div>
