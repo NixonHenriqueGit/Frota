@@ -62,14 +62,19 @@ function cleanText(val: unknown, fallback = 'a confirmar'): string {
 }
 
 function sanitizeJsonText(raw: string): string {
-  const trimmed = raw.trim();
-  if (trimmed.startsWith('```')) {
-    return trimmed
+  let cleaned = raw.trim();
+  if (cleaned.startsWith('```')) {
+    cleaned = cleaned
       .replace(/^```(?:json)?\s*/i, '')
       .replace(/\s*```$/, '')
       .trim();
   }
-  return trimmed;
+  const firstBrace = cleaned.indexOf('{');
+  const lastBrace = cleaned.lastIndexOf('}');
+  if (firstBrace !== -1 && lastBrace > firstBrace) {
+    return cleaned.slice(firstBrace, lastBrace + 1);
+  }
+  return cleaned;
 }
 
 const PLANO_ONDE_FIXO = 'GUARABIRA';
@@ -240,17 +245,36 @@ function isTransientGeminiError(err: unknown): boolean {
   return (
     code === 503 ||
     code === 500 ||
+    code === 504 ||
     code === 429 ||
     lower.includes('unavailable') ||
     lower.includes('overloaded') ||
     lower.includes('resource_exhausted') ||
     lower.includes('econnreset') ||
-    lower.includes('fetch failed')
+    lower.includes('fetch failed') ||
+    lower.includes('timeout') ||
+    lower.includes('aborted')
   );
 }
 
 async function sleep(ms: number): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+          reject(new Error(`Timeout (${timeoutMs}ms) ao aguardar ${label}.`));
+        }, timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
 }
 
 async function startServer() {
@@ -417,10 +441,10 @@ Regras obrigatórias:
       const candidatePlans: Array<{
         model: string;
         thinkingLevel: ThinkingLevel;
+        timeoutMs: number;
       }> = [
-        { model: 'gemini-4-hydrogen', thinkingLevel: ThinkingLevel.LOW },
-        { model: 'gemini-4-hydrogen', thinkingLevel: ThinkingLevel.LOW },
-        { model: 'gemini-3.1-flash-lite', thinkingLevel: ThinkingLevel.LOW },
+        { model: 'gemini-3.1-flash-lite', thinkingLevel: ThinkingLevel.MINIMAL, timeoutMs: 14000 },
+        { model: 'gemini-4-hydrogen', thinkingLevel: ThinkingLevel.LOW, timeoutMs: 16000 },
       ];
 
       let response: Awaited<ReturnType<typeof ai.models.generateContent>> | null = null;
@@ -429,19 +453,23 @@ Regras obrigatórias:
       for (let i = 0; i < candidatePlans.length; i++) {
         const candidate = candidatePlans[i];
         try {
-          response = await ai.models.generateContent({
-            model: candidate.model,
-            contents: userPrompt,
-            config: {
-              ...sharedConfig,
-              thinkingConfig: { thinkingLevel: candidate.thinkingLevel },
-            },
-          });
+          response = await withTimeout(
+            ai.models.generateContent({
+              model: candidate.model,
+              contents: userPrompt,
+              config: {
+                ...sharedConfig,
+                thinkingConfig: { thinkingLevel: candidate.thinkingLevel },
+              },
+            }),
+            candidate.timeoutMs,
+            candidate.model
+          );
           break;
         } catch (err) {
           lastError = err;
           if (i < candidatePlans.length - 1 && isTransientGeminiError(err)) {
-            await sleep(800);
+            await sleep(500);
             continue;
           }
           throw err;
@@ -469,6 +497,31 @@ Regras obrigatórias:
       return res.status(mapped.status).json({ error: mapped.message });
     }
   });
+
+  app.all('/api/*', (_req: Request, res: Response) => {
+    return res.status(404).json({ error: 'Rota de API não encontrada.' });
+  });
+
+  app.use(
+    (
+      err: unknown,
+      req: Request,
+      res: Response,
+      next: express.NextFunction
+    ) => {
+      if (req.path.startsWith('/api/')) {
+        console.error('Erro na rota de API:', err);
+        const status =
+          err && typeof err === 'object' && 'status' in err && typeof (err as { status?: unknown }).status === 'number'
+            ? ((err as { status: number }).status)
+            : 400;
+        return res.status(status).json({
+          error: 'Requisição inválida ao servidor de IA. Verifique os dados e tente novamente.',
+        });
+      }
+      return next(err);
+    }
+  );
 
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');

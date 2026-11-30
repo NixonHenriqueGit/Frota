@@ -118,42 +118,86 @@ function validatePlanoAcaoJson(
 export async function gerarPlanoAcaoComIA(
   input: GerarPlanoAcaoInput
 ): Promise<PlanoAcaoGenerated> {
-  let response: Response;
-  try {
-    response = await fetch('/api/plano-acao/gerar', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        veiculo: input.veiculo.trim(),
-        tipoManutencao: input.tipoManutencao,
-        dataInicio: input.dataInicio,
-        dataTermino: input.dataTermino,
-        descricao: input.descricao.trim(),
-      }),
-    });
-  } catch {
-    throw new Error(
-      'Falha de conexão ao tentar comunicar com o servidor de IA. Verifique sua rede e tente novamente.'
-    );
+  const payload = JSON.stringify({
+    veiculo: input.veiculo.trim(),
+    tipoManutencao: input.tipoManutencao,
+    dataInicio: input.dataInicio,
+    dataTermino: input.dataTermino,
+    descricao: input.descricao.trim(),
+  });
+
+  const maxAttempts = 2;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 45000);
+
+    let response: Response;
+    try {
+      response = await fetch('/api/plano-acao/gerar', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: payload,
+        signal: controller.signal,
+      });
+    } catch (err) {
+      window.clearTimeout(timeoutId);
+      if (attempt < maxAttempts) {
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        continue;
+      }
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        throw new Error(
+          'A geração do plano demorou mais que o esperado. Tente novamente em instantes.'
+        );
+      }
+      throw new Error(
+        'Falha de conexão ao tentar comunicar com o servidor de IA. Verifique sua rede e tente novamente.'
+      );
+    } finally {
+      window.clearTimeout(timeoutId);
+    }
+
+    const rawBody = await response.text();
+    let data: { plano?: unknown; error?: string } | null = null;
+    try {
+      data = rawBody ? (JSON.parse(rawBody) as { plano?: unknown; error?: string }) : null;
+    } catch {
+      const isTransientGateway =
+        response.status === 502 ||
+        response.status === 503 ||
+        response.status === 504 ||
+        rawBody.trim().startsWith('<');
+      if (attempt < maxAttempts && isTransientGateway) {
+        await new Promise((resolve) => setTimeout(resolve, 1200));
+        continue;
+      }
+      throw new Error(
+        response.ok
+          ? 'O servidor retornou uma resposta inesperada ao gerar o plano. Tente novamente.'
+          : `O servidor de IA retornou erro HTTP ${response.status}. Aguarde alguns segundos e tente novamente.`
+      );
+    }
+
+    if (!response.ok) {
+      const shouldRetry =
+        attempt < maxAttempts &&
+        (response.status === 502 || response.status === 503 || response.status === 504);
+      if (shouldRetry) {
+        await new Promise((resolve) => setTimeout(resolve, 1200));
+        continue;
+      }
+      throw new Error(
+        data?.error ||
+          `Não foi possível gerar o plano de ação com a IA (HTTP ${response.status}). Verifique os dados e tente novamente.`
+      );
+    }
+
+    return validatePlanoAcaoJson(data?.plano, input);
   }
 
-  let data: { plano?: unknown; error?: string } | null = null;
-  try {
-    data = (await response.json()) as { plano?: unknown; error?: string };
-  } catch {
-    throw new Error(
-      'O servidor retornou uma resposta inesperada ao gerar o plano. Tente novamente.'
-    );
-  }
-
-  if (!response.ok) {
-    throw new Error(
-      data?.error ||
-        'Não foi possível gerar o plano de ação com a IA. Verifique os dados e tente novamente.'
-    );
-  }
-
-  return validatePlanoAcaoJson(data?.plano, input);
+  throw new Error('Não foi possível gerar o plano de ação. Tente novamente.');
 }
