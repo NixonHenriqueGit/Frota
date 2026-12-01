@@ -114,6 +114,7 @@ const VALID_LEGALIZED_FOLDERS = new Set<LegalizedFolderName>([
   'POLÍTICA DE PEÇAS E REPOSIÇÕES',
   'IC IV PEÇAS',
   'PADRÃO MANUTENÇÃO CORRETIVA',
+  'BLOQUEIO DOCUMENTAL',
 ]);
 const EQUIPMENT_STANDARD_ID_PREFIX = 'equip-';
 const VISUAL_STANDARD_ID_PREFIX = 'vp-';
@@ -130,6 +131,7 @@ export const RECIBOS_ID_PREFIX = 'rec-';
 const POLITICA_PECAS_ID_PREFIX = 'ppr-';
 const IC_IV_ID_PREFIX = 'ic4-';
 const PADRAO_MANUTENCAO_CORRETIVA_ID_PREFIX = 'pmc-';
+export const BLOQUEIO_DOCUMENTAL_ID_PREFIX = 'blq-';
 
 function toFirestoreLegalizedFolder(folder: LegalizedFolderName): string {
   if (
@@ -147,7 +149,8 @@ function toFirestoreLegalizedFolder(folder: LegalizedFolderName): string {
     folder === 'RECIBOS' ||
     folder === 'POLÍTICA DE PEÇAS E REPOSIÇÕES' ||
     folder === 'IC IV PEÇAS' ||
-    folder === 'PADRÃO MANUTENÇÃO CORRETIVA'
+    folder === 'PADRÃO MANUTENÇÃO CORRETIVA' ||
+    folder === 'BLOQUEIO DOCUMENTAL'
   ) {
     return 'ANTT';
   }
@@ -619,9 +622,11 @@ export function mapDocToLegalizedDoc(data: Record<string, unknown>): LegalizedDo
                               ? 'IC IV PEÇAS'
                               : id.startsWith(PADRAO_MANUTENCAO_CORRETIVA_ID_PREFIX)
                                 ? 'PADRÃO MANUTENÇÃO CORRETIVA'
-                                : VALID_LEGALIZED_FOLDERS.has(data.folder as LegalizedFolderName)
-                                  ? (data.folder as LegalizedFolderName)
-                                  : 'ANTT';
+                                : id.startsWith(BLOQUEIO_DOCUMENTAL_ID_PREFIX)
+                                  ? 'BLOQUEIO DOCUMENTAL'
+                                  : VALID_LEGALIZED_FOLDERS.has(data.folder as LegalizedFolderName)
+                                    ? (data.folder as LegalizedFolderName)
+                                    : 'ANTT';
   const rawSub = data.subfolder as CrlvSubfolderName | undefined;
   const subfolder =
     folder === 'CRLV' && rawSub && VALID_CRLV_SUBFOLDERS.has(rawSub) ? rawSub : '';
@@ -1142,6 +1147,28 @@ export async function toggleVehicleStatusInFirestore(
   }
 }
 
+export async function setVehicleLockStatusInFirestore(
+  vehicle: VehicleFirestoreDoc,
+  locked: boolean,
+  reasonSummary: string,
+  ownerId: string,
+  lastUpdatedDisplay: string
+): Promise<void> {
+  const path = `vehicles/${vehicle.id}`;
+  try {
+    await updateDoc(doc(db, 'vehicles', vehicle.id), {
+      status: locked ? 'Parado' : 'Ativo',
+      status2: clampStr(locked ? 'Bloqueado' : 'Em Operação', 60),
+      finalStatus: clampStr(locked ? reasonSummary : 'Ativo', 80),
+      lastUpdated: clampStr(lastUpdatedDisplay, 40),
+      updatedAt: serverTimestamp(),
+    });
+    await upsertFleetMeta(ownerId, lastUpdatedDisplay, true);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
 export async function saveVehiclePhotoInFirestore(
   vehicle: VehicleFirestoreDoc,
   dataUrl: string,
@@ -1494,7 +1521,13 @@ export async function addLegalizedDocInFirestore(
                               : item.folder === 'IC IV PEÇAS' &&
                                   !rawSafeId.startsWith(IC_IV_ID_PREFIX)
                                 ? `${IC_IV_ID_PREFIX}${rawSafeId}`.slice(0, 120)
-                                : rawSafeId;
+                                : item.folder === 'PADRÃO MANUTENÇÃO CORRETIVA' &&
+                                    !rawSafeId.startsWith(PADRAO_MANUTENCAO_CORRETIVA_ID_PREFIX)
+                                  ? `${PADRAO_MANUTENCAO_CORRETIVA_ID_PREFIX}${rawSafeId}`.slice(0, 120)
+                                  : item.folder === 'BLOQUEIO DOCUMENTAL' &&
+                                      !rawSafeId.startsWith(BLOQUEIO_DOCUMENTAL_ID_PREFIX)
+                                    ? `${BLOQUEIO_DOCUMENTAL_ID_PREFIX}${rawSafeId}`.slice(0, 120)
+                                    : rawSafeId;
   const path = `legalizedDocs/${safeId}`;
   try {
     const rawDataUrl = typeof item.fileDataUrl === 'string' ? item.fileDataUrl : '';

@@ -88,7 +88,7 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
         kicker: '1.1 · ITEM 2',
         title: 'CONTROLE DE DOCUMENTOS',
         subtitle:
-          'Visão geral, cadastro de frota, vencimentos de certidões, evidências e checklists',
+          'Visão geral, cadastro de frota e bloqueio de veículos por documento vencido, perdido ou roubado',
         countLabel: `${String(vehiclesCount).padStart(2, '0')} veíc.`,
       },
       {

@@ -47,6 +47,7 @@ import {
   reassembleLegalizedDocs,
   saveVehicleBundle,
   saveVehiclePhotoInFirestore,
+  setVehicleLockStatusInFirestore,
   toggleEvidenceFieldInFirestore,
   toggleVehicleStatusInFirestore,
   updateComplianceCheckInFirestore,
@@ -89,6 +90,15 @@ import { VehicleModal } from './components/VehicleModal';
 import { ImportFleetModal } from './components/ImportFleetModal';
 import { LoginScreen } from './components/LoginScreen';
 import { UserSettingsModal, RegisteredUser } from './components/UserSettingsModal';
+import {
+  LockVehiclePayload,
+  UnlockVehiclePayload,
+  VehicleBlockView,
+} from './components/VehicleBlockView';
+import {
+  parseVehicleBlockRecords,
+  serializeVehicleBlockNotes,
+} from './data/vehicleBlock';
 
 function nowTimestamp(): string {
   const d = new Date();
@@ -426,9 +436,20 @@ export default function App() {
           d.folder !== 'DTO' &&
           d.folder !== 'POLÍTICA DE PEÇAS E REPOSIÇÕES' &&
           d.folder !== 'IC IV PEÇAS' &&
-          d.folder !== 'PADRÃO MANUTENÇÃO CORRETIVA'
+          d.folder !== 'PADRÃO MANUTENÇÃO CORRETIVA' &&
+          d.folder !== 'BLOQUEIO DOCUMENTAL'
       ),
     [legalizedDocs]
+  );
+
+  const bloqueioDocs = useMemo(
+    () => legalizedDocs.filter((d) => d.folder === 'BLOQUEIO DOCUMENTAL'),
+    [legalizedDocs]
+  );
+
+  const parsedBlockRecords = useMemo(
+    () => parseVehicleBlockRecords(bloqueioDocs),
+    [bloqueioDocs]
   );
 
   const sanitaryLaudoDocs = useMemo(
@@ -666,10 +687,187 @@ export default function App() {
     if (!guardWrite()) return;
     const target = rawVehicles.find((v) => v.id === vehicleId);
     if (!target) return;
+    if (target.status === 'Parado') {
+      const activeBlock = parsedBlockRecords.find(
+        (b) =>
+          b.blockStatus === 'Bloqueado' &&
+          (b.vehicleId === target.id ||
+            b.plate.toUpperCase() === target.plate.toUpperCase())
+      );
+      if (activeBlock) {
+        setReadOnlyNotice(
+          `Veículo ${target.plate} bloqueado por ${activeBlock.docType} (${activeBlock.reason}). Regularize na aba Bloqueio de Veículos.`
+        );
+        return;
+      }
+    }
     const ts = nowTimestamp();
     setLastUpdated(ts);
 
     void toggleVehicleStatusInFirestore(target, SHARED_WORKSPACE_ID, ts).catch(captureAsyncError);
+  };
+
+  const handleLockVehicle = ({
+    record,
+    vehicle,
+    reason,
+    docType,
+  }: LockVehiclePayload) => {
+    if (!guardWrite()) return;
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    const target = rawVehicles.find((v) => v.id === vehicle.id);
+
+    void addLegalizedDocInFirestore(record, SHARED_WORKSPACE_ID, ts).catch(captureAsyncError);
+    if (target) {
+      void setVehicleLockStatusInFirestore(
+        target,
+        true,
+        `Bloqueado (${reason}: ${docType})`,
+        SHARED_WORKSPACE_ID,
+        ts
+      ).catch(captureAsyncError);
+    }
+  };
+
+  const handleUnlockVehicle = ({
+    block,
+    existingDoc,
+    regularizedNotes,
+    regularizedAt,
+    newExpiryDate,
+    fileName,
+    fileType,
+    fileSize,
+    fileDataUrl,
+  }: UnlockVehiclePayload) => {
+    if (!guardWrite()) return;
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+
+    const updatedNotes = serializeVehicleBlockNotes({
+      blockStatus: 'Regularizado',
+      reason: block.reason,
+      docType: block.docType,
+      protocol: block.protocol,
+      responsible: block.responsible,
+      observation: block.observation,
+      regularizedAt,
+      regularizedNotes,
+      vehicleId: block.vehicleId,
+    });
+
+    const patch: Partial<LegalizedDocumentRecord> = {
+      notes: updatedNotes,
+      expiryDate: newExpiryDate ?? existingDoc.expiryDate,
+    };
+    if (fileDataUrl) {
+      patch.fileName = fileName;
+      patch.fileType = fileType;
+      patch.fileSize = fileSize;
+      patch.fileDataUrl = fileDataUrl;
+    }
+
+    const existingLegalized = legalizedDocs.find((d) => d.id === existingDoc.id);
+    if (existingLegalized) {
+      void updateLegalizedDocInFirestore(
+        existingLegalized,
+        patch,
+        SHARED_WORKSPACE_ID,
+        ts
+      ).catch(captureAsyncError);
+    }
+
+    // Update matching expired/expiring VehicleDocumentRecord if found
+    const matchingDocRecord = documents.find(
+      (d) =>
+        d.plate.toUpperCase() === block.plate.toUpperCase() &&
+        d.type.toLowerCase() === block.docType.toLowerCase() &&
+        d.status !== 'Regular'
+    );
+    if (matchingDocRecord) {
+      void updateDocumentInFirestore(
+        matchingDocRecord.id,
+        'Regular',
+        newExpiryDate || matchingDocRecord.expiryDate,
+        SHARED_WORKSPACE_ID,
+        ts
+      ).catch(captureAsyncError);
+    }
+
+    const remainingActive = parsedBlockRecords.find(
+      (b) =>
+        b.id !== block.id &&
+        b.blockStatus === 'Bloqueado' &&
+        (b.vehicleId === block.vehicleId ||
+          b.plate.toUpperCase() === block.plate.toUpperCase())
+    );
+    const target = rawVehicles.find(
+      (v) =>
+        v.id === block.vehicleId ||
+        v.plate.toUpperCase() === block.plate.toUpperCase()
+    );
+    if (target) {
+      if (remainingActive) {
+        void setVehicleLockStatusInFirestore(
+          target,
+          true,
+          `Bloqueado (${remainingActive.reason}: ${remainingActive.docType})`,
+          SHARED_WORKSPACE_ID,
+          ts
+        ).catch(captureAsyncError);
+      } else {
+        void setVehicleLockStatusInFirestore(
+          target,
+          false,
+          'Ativo',
+          SHARED_WORKSPACE_ID,
+          ts
+        ).catch(captureAsyncError);
+      }
+    }
+  };
+
+  const handleDeleteBlockRecord = (block: {
+    id: string;
+    vehicleId: string;
+    plate: string;
+    blockStatus: 'Bloqueado' | 'Regularizado';
+  }) => {
+    if (!guardWrite()) return;
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    const existing = legalizedDocs.find((d) => d.id === block.id);
+    void deleteLegalizedDocInFirestore(
+      block.id,
+      SHARED_WORKSPACE_ID,
+      ts,
+      existing?.rawFileDataUrl
+    ).catch(captureAsyncError);
+
+    if (block.blockStatus === 'Bloqueado') {
+      const remainingActive = parsedBlockRecords.find(
+        (b) =>
+          b.id !== block.id &&
+          b.blockStatus === 'Bloqueado' &&
+          (b.vehicleId === block.vehicleId ||
+            b.plate.toUpperCase() === block.plate.toUpperCase())
+      );
+      const target = rawVehicles.find(
+        (v) =>
+          v.id === block.vehicleId ||
+          v.plate.toUpperCase() === block.plate.toUpperCase()
+      );
+      if (target && !remainingActive) {
+        void setVehicleLockStatusInFirestore(
+          target,
+          false,
+          'Ativo',
+          SHARED_WORKSPACE_ID,
+          ts
+        ).catch(captureAsyncError);
+      }
+    }
   };
 
   const handleUpdateVehiclePhoto = (vehicleId: string, photoUrl: string) => {
@@ -1280,6 +1478,21 @@ export default function App() {
                   onInspectVehicle={(id) => {
                     setSelectedVehicleId(id);
                     setActiveSection('visao-geral');
+                  }}
+                />
+              )}
+
+              {activeSection === 'bloqueios' && (
+                <VehicleBlockView
+                  vehicles={vehicles}
+                  documents={documents}
+                  blockDocs={bloqueioDocs}
+                  onLockVehicle={handleLockVehicle}
+                  onUnlockVehicle={handleUnlockVehicle}
+                  onDeleteBlockRecord={handleDeleteBlockRecord}
+                  readOnly={currentUserRole === 'visita'}
+                  onReadOnlyBlocked={() => {
+                    guardWrite();
                   }}
                 />
               )}

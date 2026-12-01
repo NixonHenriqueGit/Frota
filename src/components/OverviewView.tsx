@@ -11,7 +11,6 @@ import {
   Edit3,
   Eye,
   FileText,
-  Fuel,
   Gauge,
   MapPin,
   Maximize2,
@@ -42,6 +41,7 @@ import {
 } from '../data/fleetSeed';
 import { formatKmOrHours } from '../utils/formatters';
 import { VehicleStatusBadge } from './StatusBadges';
+import { OverviewCharts } from './OverviewCharts';
 
 interface OverviewViewProps {
   vehicles: Vehicle[];
@@ -70,7 +70,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   selectedVehicleId,
   onFiltersChange,
   onSelectVehicle,
-  onNavigate,
   onEditVehicle,
   onUpdateVehiclePhoto,
   onAddVehicle,
@@ -156,25 +155,92 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     currentPage * pageSize
   );
 
-  const activeCount = useMemo(
-    () => filteredVehicles.filter((v) => v.status === 'Ativo').length,
-    [filteredVehicles]
-  );
-
-  const maintenanceCount = useMemo(
-    () => vehicles.filter((v) => v.status === 'Parado' || v.finalStatus?.toLowerCase().includes('manutenção')).length,
+  const operationalCount = useMemo(
+    () =>
+      vehicles.filter(
+        (v) =>
+          v.status === 'Ativo' &&
+          !v.finalStatus?.toLowerCase().includes('manutenção')
+      ).length,
     [vehicles]
   );
 
-  const docAlertsCount = useMemo(
-    () => documents.filter((d) => d.status === 'Vencido' || d.status === 'A vencer').length,
+  const maintenanceCount = useMemo(
+    () => Math.max(0, vehicles.length - operationalCount),
+    [vehicles.length, operationalCount]
+  );
+
+  const operationalPct = useMemo(
+    () =>
+      vehicles.length > 0
+        ? Math.round((operationalCount / vehicles.length) * 100)
+        : 0,
+    [vehicles.length, operationalCount]
+  );
+
+  const maintenancePct = useMemo(
+    () =>
+      vehicles.length > 0
+        ? Math.round((maintenanceCount / vehicles.length) * 100)
+        : 0,
+    [vehicles.length, maintenanceCount]
+  );
+
+  const docRegularCount = useMemo(
+    () => documents.filter((d) => d.status === 'Regular').length,
     [documents]
   );
 
-  const docValidCount = useMemo(
-    () => Math.max(0, vehicles.length - docAlertsCount),
-    [vehicles, docAlertsCount]
+  const docExpiredCount = useMemo(
+    () => documents.filter((d) => d.status === 'Vencido').length,
+    [documents]
   );
+
+  const docExpiringCount = useMemo(
+    () => documents.filter((d) => d.status === 'A vencer').length,
+    [documents]
+  );
+
+  const docAlertsCount = docExpiredCount + docExpiringCount;
+
+  const docCompliancePct = useMemo(
+    () =>
+      documents.length > 0
+        ? Math.round((docRegularCount / documents.length) * 100)
+        : 100,
+    [documents.length, docRegularCount]
+  );
+
+  const docAlertsPct = useMemo(
+    () =>
+      documents.length > 0
+        ? Math.round((docAlertsCount / documents.length) * 100)
+        : 0,
+    [documents.length, docAlertsCount]
+  );
+
+  const topSectorInfo = useMemo(() => {
+    if (vehicles.length === 0) {
+      return { sector: 'Sem registros', count: 0, pct: 0 };
+    }
+    const map = new Map<string, number>();
+    for (const v of vehicles) {
+      map.set(v.sector, (map.get(v.sector) ?? 0) + 1);
+    }
+    let bestSector = 'Distribuição';
+    let bestCount = 0;
+    for (const [sec, cnt] of map.entries()) {
+      if (cnt > bestCount) {
+        bestSector = sec;
+        bestCount = cnt;
+      }
+    }
+    return {
+      sector: bestSector,
+      count: bestCount,
+      pct: Math.round((bestCount / vehicles.length) * 100),
+    };
+  }, [vehicles]);
 
   const selectedVehicle = useMemo(() => {
     return (
@@ -272,171 +338,131 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
   return (
     <div className="flex-1 flex flex-col gap-4">
-      {/* 4 Top Summary KPI Cards with refined enterprise design */}
+      {/* 4 Top Summary KPI Cards with real metrics & progress bars */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-md transition-all duration-200 border-t-4 border-t-blue-600 flex flex-col justify-between">
+        <div className="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-md transition-all duration-200 border-t-4 border-t-blue-600 flex flex-col justify-between gap-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Total de Equipamentos</span>
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+              Total de Equipamentos
+            </span>
             <div className="w-9 h-9 rounded-xl bg-blue-50 flex items-center justify-center text-[#1565D8] shadow-xs">
               <Truck className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-3 flex items-baseline justify-between">
+          <div className="flex items-baseline justify-between gap-2">
             <span className="font-display text-3xl font-black text-[#06295A] tabular-nums">
               {vehicles.length}
             </span>
-            <span className="inline-flex items-center gap-1 text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full shadow-2xs">
-              ↑ +2%
+            <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#0B3C7D] bg-blue-50 border border-blue-200/70 px-2.5 py-0.5 rounded-lg">
+              {operationalCount} ativos
             </span>
+          </div>
+          <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-[#0B3C7D] to-[#1565D8] transition-all duration-300"
+              style={{ width: `${operationalPct}%` }}
+            />
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-md transition-all duration-200 border-t-4 border-t-emerald-500 flex flex-col justify-between">
+        <div className="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-md transition-all duration-200 border-t-4 border-t-emerald-500 flex flex-col justify-between gap-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Documentação em Dia</span>
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+              Documentação em Dia
+            </span>
             <div className="w-9 h-9 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 shadow-xs">
               <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-3 flex items-baseline justify-between">
+          <div className="flex items-baseline justify-between gap-2">
             <span className="font-display text-3xl font-black text-[#06295A] tabular-nums">
-              {docValidCount}
+              {docRegularCount}
             </span>
-            <span className="inline-flex items-center gap-1 text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full shadow-2xs">
-              ↑ +88%
+            <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2.5 py-0.5 rounded-lg font-mono-tabular">
+              {docCompliancePct}% regular
             </span>
+          </div>
+          <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+              style={{ width: `${docCompliancePct}%` }}
+            />
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-md transition-all duration-200 border-t-4 border-t-amber-500 flex flex-col justify-between">
+        <div className="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-md transition-all duration-200 border-t-4 border-t-amber-500 flex flex-col justify-between gap-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Documentação Vencida</span>
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+              Pendências Documentais
+            </span>
             <div className="w-9 h-9 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600 shadow-xs">
               <AlertTriangle className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-3 flex items-baseline justify-between">
+          <div className="flex items-baseline justify-between gap-2">
             <span className="font-display text-3xl font-black text-[#06295A] tabular-nums">
               {docAlertsCount}
             </span>
-            <span className="inline-flex items-center gap-1 text-xs font-extrabold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-full shadow-2xs">
-              ↓ -12%
+            <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-rose-700 bg-rose-50 border border-rose-200/70 px-2.5 py-0.5 rounded-lg font-mono-tabular">
+              {docExpiredCount} venc. · {docExpiringCount} a vencer
             </span>
+          </div>
+          <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-amber-500 transition-all duration-300"
+              style={{ width: `${docAlertsPct}%` }}
+            />
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-md transition-all duration-200 border-t-4 border-t-indigo-600 flex flex-col justify-between">
+        <div className="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-md transition-all duration-200 border-t-4 border-t-indigo-600 flex flex-col justify-between gap-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Em Manutenção</span>
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+              Em Manutenção
+            </span>
             <div className="w-9 h-9 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-700 shadow-xs">
               <Wrench className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-3 flex items-baseline justify-between">
+          <div className="flex items-baseline justify-between gap-2">
             <span className="font-display text-3xl font-black text-[#06295A] tabular-nums">
               {maintenanceCount}
             </span>
-            <span className="inline-flex items-center gap-1 text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full shadow-2xs">
-              ↑ +1%
+            <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-indigo-700 bg-indigo-50 border border-indigo-200/70 px-2.5 py-0.5 rounded-lg font-mono-tabular">
+              {maintenanceCount === 0
+                ? '100% disponível'
+                : `${maintenancePct}% indisponível`}
             </span>
           </div>
-        </div>
-      </section>
-
-      {/* Middle 3 Analytics Cards with polished charts */}
-      <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {/* Card 1: Por Tipo de Equipamento */}
-        <div className="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)] flex flex-col justify-between">
-          <div className="font-display text-xs font-extrabold text-[#06295A] uppercase tracking-wider mb-2">
-            Por Tipo de Equipamento
-          </div>
-          <div className="flex items-center justify-around my-auto py-3">
-            <div className="relative w-28 h-28 rounded-full border-8 border-blue-600 flex items-center justify-center bg-blue-50/60 shadow-inner">
-              <div className="text-center">
-                <span className="font-display text-2xl font-black text-[#06295A]">{vehicles.length}</span>
-                <div className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Total</div>
-              </div>
-            </div>
-            <div className="space-y-2 text-xs">
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-blue-600 shadow-2xs"></span>
-                <span className="text-slate-700 font-semibold">Caminhão</span>
-                <span className="font-mono-tabular font-extrabold text-[#06295A] ml-auto">22 (46%)</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-amber-500 shadow-2xs"></span>
-                <span className="text-slate-700 font-semibold">Carreta</span>
-                <span className="font-mono-tabular font-extrabold text-[#06295A] ml-auto">12 (25%)</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-emerald-500 shadow-2xs"></span>
-                <span className="text-slate-700 font-semibold">Empilhadeira</span>
-                <span className="font-mono-tabular font-extrabold text-[#06295A] ml-auto">8 (17%)</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-purple-600 shadow-2xs"></span>
-                <span className="text-slate-700 font-semibold">Van</span>
-                <span className="font-mono-tabular font-extrabold text-[#06295A] ml-auto">6 (12%)</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Card 2: Status Operacional */}
-        <div className="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)] flex flex-col justify-between">
-          <div className="font-display text-xs font-extrabold text-[#06295A] uppercase tracking-wider mb-2">
-            Status Operacional
-          </div>
-          <div className="flex items-center justify-around my-auto py-3">
-            <div className="relative w-28 h-28 rounded-full border-8 border-emerald-500 flex items-center justify-center bg-emerald-50/60 shadow-inner">
-              <div className="text-center">
-                <span className="font-display text-xl font-black text-emerald-700">88%</span>
-                <div className="text-[9px] font-black text-emerald-600 uppercase tracking-wider">Operacionais</div>
-              </div>
-            </div>
-            <div className="space-y-2.5 text-xs">
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-emerald-500 shadow-2xs"></span>
-                <span className="text-slate-700 font-semibold">Operacionais</span>
-                <span className="font-mono-tabular font-extrabold text-emerald-700 ml-auto">{activeCount}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-rose-500 shadow-2xs"></span>
-                <span className="text-slate-700 font-semibold">Indisponíveis</span>
-                <span className="font-mono-tabular font-extrabold text-rose-600 ml-auto">{maintenanceCount}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Card 3: Telemetria em Tempo Real */}
-        <div className="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)] flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <div className="font-display text-xs font-extrabold text-[#06295A] uppercase tracking-wider">
-              Telemetria em Tempo Real
-            </div>
-            <div className="w-8 h-8 rounded-xl bg-blue-50 flex items-center justify-center text-[#1565D8]">
-              <Fuel className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="my-1">
-            <div className="flex items-baseline gap-2">
-              <span className="font-display text-3xl font-black text-[#06295A] tabular-nums">
-                12,8 km/l
-              </span>
-              <span className="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
-                ↑ +3%
-              </span>
-            </div>
-            <div className="text-[11px] font-medium text-slate-500 mt-0.5">Média de Consumo Geral</div>
+          <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-indigo-600 transition-all duration-300"
+              style={{ width: `${maintenancePct}%` }}
+            />
           </div>
         </div>
       </section>
 
-      {/* Main 2-Column Section: Equipment Table (Left) + Selected Vehicle Photo/Details Card (Right) */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        {/* Left: Comprehensive Equipment Table */}
-        <div className="lg:col-span-7 rounded-2xl bg-white border border-slate-200/90 shadow-[0_4px_20px_rgba(15,23,42,0.04)] overflow-hidden flex flex-col">
+      {/* Interactive SVG Analytics Charts */}
+      <OverviewCharts
+        vehicles={vehicles}
+        documents={documents}
+        selectedTypeFilter={selectedTypeFilter}
+        onSelectTypeFilter={(category) => {
+          setPage(1);
+          setSelectedTypeFilter(category);
+        }}
+        statusFilter={filters.status}
+        onSelectStatusFilter={(status) => {
+          setPage(1);
+          onFiltersChange({ ...filters, status });
+        }}
+      />
+
+      {/* Main Section: Full-Width Equipment Table + Selected Vehicle Card */}
+      <section className="flex flex-col gap-4">
+        {/* Equipment Table (Full Width so all columns are visible) */}
+        <div className="w-full rounded-2xl bg-white border border-slate-200/90 shadow-[0_4px_20px_rgba(15,23,42,0.04)] overflow-hidden flex flex-col">
           <div className="px-4 py-3.5 bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-white flex flex-wrap items-center justify-between gap-2 shadow-sm">
             <div className="flex items-center gap-2">
               <Truck className="w-4 h-4 text-blue-200" />
@@ -563,27 +589,27 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
           {/* Table */}
           <div className="overflow-x-auto flex-1">
-            <table className="w-full text-left border-collapse text-xs">
-               <thead>
-                <tr className="bg-slate-100/90 border-b border-slate-200 text-slate-700 font-extrabold uppercase tracking-wider text-[11px]">
-                  <th className="py-3 px-3">Placa</th>
-                  <th className="py-3 px-3">Tipo</th>
-                  <th className="py-3 px-3">Nº do Bem</th>
-                  <th className="py-3 px-3">VIN / Série</th>
-                  <th className="py-3 px-3">Fabricante</th>
-                  <th className="py-3 px-3">Ano/Mod</th>
-                  <th className="py-3 px-3">Km / Horas</th>
-                  <th className="py-3 px-3">Capacidade</th>
-                  <th className="py-3 px-3">Localização</th>
-                  <th className="py-3 px-3">Telemetria</th>
-                  <th className="py-3 px-3">Status Docs</th>
-                  <th className="py-3 px-3 text-right">Ações</th>
+            <table className="w-full text-left border-collapse text-[11px]">
+              <thead>
+                <tr className="bg-slate-100/90 border-b border-slate-200 text-slate-700 font-extrabold uppercase tracking-wider text-[10px]">
+                  <th className="py-2.5 pl-3 pr-2 whitespace-nowrap">Placa</th>
+                  <th className="py-2.5 px-2 whitespace-nowrap">Tipo</th>
+                  <th className="py-2.5 px-2 whitespace-nowrap">Nº Bem</th>
+                  <th className="py-2.5 px-2 whitespace-nowrap">VIN / Série</th>
+                  <th className="py-2.5 px-2 whitespace-nowrap">Fabricante</th>
+                  <th className="py-2.5 px-2 whitespace-nowrap">Ano/Mod</th>
+                  <th className="py-2.5 px-2 whitespace-nowrap">Km / Horas</th>
+                  <th className="py-2.5 px-2 whitespace-nowrap">Capacidade</th>
+                  <th className="py-2.5 px-2 whitespace-nowrap">Localização</th>
+                  <th className="py-2.5 px-2 whitespace-nowrap">Telemetria</th>
+                  <th className="py-2.5 px-2 whitespace-nowrap">Status Docs</th>
+                  <th className="py-2.5 pl-2 pr-3 text-right whitespace-nowrap">Ações</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-medium">
                 {paginatedVehicles.length === 0 ? (
                   <tr>
-                    <td colSpan={12} className="py-12 text-center text-slate-500">
+                    <td colSpan={12} className="py-12 text-center text-slate-500 text-xs">
                       Nenhum equipamento encontrado com os filtros atuais.
                     </td>
                   </tr>
@@ -601,60 +627,71 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                         key={v.id}
                         onClick={() => onSelectVehicle(v.id)}
                         className={`cursor-pointer transition-colors ${
-                          isSelected ? 'bg-blue-50/90 font-bold ring-1 ring-blue-200' : 'hover:bg-slate-50/80'
+                          isSelected
+                            ? 'bg-blue-50/90 font-bold ring-1 ring-inset ring-blue-200'
+                            : 'hover:bg-slate-50/80'
                         }`}
                       >
-                        <td className="py-3 px-3 font-mono-tabular font-extrabold text-[#06295A] whitespace-nowrap flex items-center gap-1.5">
-                          <Truck className="w-3.5 h-3.5 text-[#1565D8] shrink-0" />
-                          <span>{v.plate}</span>
+                        <td className="py-2.5 pl-3 pr-2 font-mono-tabular font-extrabold text-[#06295A] whitespace-nowrap">
+                          <div className="flex items-center gap-1.5">
+                            <Truck className="w-3.5 h-3.5 text-[#1565D8] shrink-0" />
+                            <span>{v.plate}</span>
+                          </div>
                         </td>
-                        <td className="py-3 px-3 whitespace-nowrap text-slate-900 font-bold">
+                        <td className="py-2.5 px-2 text-slate-900 font-bold leading-tight max-w-[120px]">
                           {v.category}
                         </td>
-                        <td className="py-3 px-3 font-mono-tabular text-slate-700 whitespace-nowrap">
+                        <td className="py-2.5 px-2 font-mono-tabular text-slate-700 whitespace-nowrap">
                           {v.fleetNumber || '10234'}
                         </td>
-                        <td className="py-3 px-3 font-mono-tabular text-slate-600 text-[11px] whitespace-nowrap">
-                          {v.chassi ? v.chassi.slice(0, 14) + '...' : '9BM93356...'}
+                        <td
+                          className="py-2.5 px-2 font-mono-tabular text-slate-600 whitespace-nowrap"
+                          title={v.chassi || undefined}
+                        >
+                          {v.chassi ? v.chassi.slice(0, 9) + '…' : '9BM93356…'}
                         </td>
-                        <td className="py-3 px-3 text-slate-800 whitespace-nowrap">
+                        <td className="py-2.5 px-2 text-slate-800 whitespace-nowrap">
                           {v.manufacturer || 'Volvo'}
                         </td>
-                        <td className="py-3 px-3 font-mono-tabular text-slate-700 whitespace-nowrap">
+                        <td className="py-2.5 px-2 font-mono-tabular text-slate-700 whitespace-nowrap">
                           {v.yearFab}/{v.yearMod}
                         </td>
-                        <td className="py-3 px-3 font-mono-tabular text-slate-700 whitespace-nowrap">
+                        <td className="py-2.5 px-2 font-mono-tabular text-slate-700 whitespace-nowrap">
                           {formatKmOrHours(v.kmOrHours, v.unit)}
                         </td>
-                        <td className="py-3 px-3 font-mono-tabular text-slate-700 whitespace-nowrap">
+                        <td className="py-2.5 px-2 font-mono-tabular text-slate-700 whitespace-nowrap">
                           {v.cargoCapacity || v.capacityPallets || '32 ton'}
                         </td>
-                        <td className="py-3 px-3 text-slate-700 whitespace-nowrap">
-                          {v.sector === 'Distribuição' ? 'CD Manaus' : v.sector === 'Vendas' ? 'Filial SP' : 'CD Salvador'}
+                        <td className="py-2.5 px-2 text-slate-700 whitespace-nowrap">
+                          {v.sector === 'Distribuição'
+                            ? 'CD Manaus'
+                            : v.sector === 'Vendas'
+                              ? 'Filial SP'
+                              : 'CD Salvador'}
                         </td>
-                        <td className="py-3 px-3 whitespace-nowrap">
-                          <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/50">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
+                        <td className="py-2.5 px-2 whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/50">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
                             Online
                           </span>
                         </td>
-                        <td className="py-3 px-3 whitespace-nowrap">
+                        <td className="py-2.5 px-2 whitespace-nowrap">
                           {!isVencido && !isPendente ? (
-                            <span className="inline-flex items-center text-[11px] font-extrabold text-emerald-800 bg-emerald-100/80 px-2.5 py-1 rounded-md border border-emerald-200">
+                            <span className="inline-flex items-center text-[10px] font-extrabold text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded-md border border-emerald-200">
                               Em Dia
                             </span>
                           ) : isPendente ? (
-                            <span className="inline-flex items-center text-[11px] font-extrabold text-amber-900 bg-amber-100 px-2.5 py-1 rounded-md border border-amber-200">
+                            <span className="inline-flex items-center text-[10px] font-extrabold text-amber-900 bg-amber-100 px-2 py-0.5 rounded-md border border-amber-200">
                               Pendente
                             </span>
                           ) : (
-                            <span className="inline-flex items-center text-[11px] font-extrabold text-rose-800 bg-rose-100 px-2.5 py-1 rounded-md border border-rose-200">
+                            <span className="inline-flex items-center text-[10px] font-extrabold text-rose-800 bg-rose-100 px-2 py-0.5 rounded-md border border-rose-200">
                               Vencido
                             </span>
                           )}
                         </td>
-                        <td className="py-3 px-3 text-right whitespace-nowrap">
-                          <div className="flex items-center justify-end gap-1.5">
+                        <td className="py-2.5 pl-2 pr-3 text-right whitespace-nowrap">
+                          <div className="flex items-center justify-end gap-1">
                             <button
                               type="button"
                               onClick={(e) => {
@@ -718,10 +755,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           )}
         </div>
 
-        {/* Right: Selected Vehicle Summary & Photo Card */}
-        <div className="lg:col-span-5 flex flex-col">
+        {/* Selected Vehicle Summary & Photo Card */}
+        <div>
           {selectedVehicle ? (
-            <div className="rounded-2xl bg-white border border-slate-200/90 shadow-[0_4px_20px_rgba(15,23,42,0.04)] overflow-hidden flex-1 flex flex-col">
+            <div className="rounded-2xl bg-white border border-slate-200/90 shadow-[0_4px_20px_rgba(15,23,42,0.04)] overflow-hidden flex flex-col">
               <div className="px-4 py-3.5 bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-white flex items-center justify-between gap-2 shadow-sm">
                 <div className="min-w-0 flex items-center gap-2">
                   <span className="font-mono-tabular font-black text-sm">
@@ -743,9 +780,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 )}
               </div>
 
-              <div className="p-4 flex-1 flex flex-col justify-between gap-4">
+              <div className="p-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
                 {/* Vehicle Photo with resolveVehiclePhoto */}
-                <div>
+                <div className="md:col-span-5">
                   <input
                     ref={photoInputRef}
                     type="file"
@@ -823,77 +860,72 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   })()}
                 </div>
 
-                {/* Details Grid */}
-                <div className="grid grid-cols-2 gap-2.5 text-xs">
-                  <div className="rounded-xl bg-slate-50 border border-slate-200/90 px-3.5 py-2.5 shadow-2xs">
-                    <div className="text-[11px] text-slate-500 font-semibold">Categoria / Setor</div>
-                    <div className="font-extrabold text-[#06295A] truncate mt-0.5">
-                      {selectedVehicle.category} · {selectedVehicle.sector}
+                {/* Details Grid & Checklist Progress */}
+                <div className="md:col-span-7 flex flex-col gap-3">
+                  <div className="grid grid-cols-2 gap-2.5 text-xs">
+                    <div className="rounded-xl bg-slate-50 border border-slate-200/90 px-3.5 py-2.5 shadow-2xs">
+                      <div className="text-[11px] text-slate-500 font-semibold">Categoria / Setor</div>
+                      <div className="font-extrabold text-[#06295A] truncate mt-0.5">
+                        {selectedVehicle.category} · {selectedVehicle.sector}
+                      </div>
+                    </div>
+                    <div className="rounded-xl bg-slate-50 border border-slate-200/90 px-3.5 py-2.5 shadow-2xs">
+                      <div className="text-[11px] text-slate-500 font-semibold">Km / Horímetro</div>
+                      <div className="font-mono-tabular font-extrabold text-[#06295A] mt-0.5">
+                        {formatKmOrHours(selectedVehicle.kmOrHours, selectedVehicle.unit)}
+                      </div>
+                    </div>
+                    <div className="rounded-xl bg-slate-50 border border-slate-200/90 px-3.5 py-2.5 shadow-2xs">
+                      <div className="text-[11px] text-slate-500 font-semibold">CRLV Vencimento</div>
+                      <div className="font-mono-tabular font-extrabold text-[#06295A] mt-0.5">
+                        {selectedVehicle.expiryDates.crlv || 'Não informado'}
+                      </div>
+                    </div>
+                    <div className="rounded-xl bg-slate-50 border border-slate-200/90 px-3.5 py-2.5 shadow-2xs">
+                      <div className="text-[11px] text-slate-500 font-semibold">ANTT / Tacógrafo</div>
+                      <div className="font-mono-tabular font-extrabold text-[#06295A] truncate mt-0.5">
+                        {selectedVehicle.expiryDates.antt || '—'} ·{' '}
+                        {selectedVehicle.expiryDates.cronotacografo || '—'}
+                      </div>
                     </div>
                   </div>
-                  <div className="rounded-xl bg-slate-50 border border-slate-200/90 px-3.5 py-2.5 shadow-2xs">
-                    <div className="text-[11px] text-slate-500 font-semibold">Km / Horímetro</div>
-                    <div className="font-mono-tabular font-extrabold text-[#06295A] mt-0.5">
-                      {formatKmOrHours(selectedVehicle.kmOrHours, selectedVehicle.unit)}
-                    </div>
-                  </div>
-                  <div className="rounded-xl bg-slate-50 border border-slate-200/90 px-3.5 py-2.5 shadow-2xs">
-                    <div className="text-[11px] text-slate-500 font-semibold">CRLV Vencimento</div>
-                    <div className="font-mono-tabular font-extrabold text-[#06295A] mt-0.5">
-                      {selectedVehicle.expiryDates.crlv || 'Não informado'}
-                    </div>
-                  </div>
-                  <div className="rounded-xl bg-slate-50 border border-slate-200/90 px-3.5 py-2.5 shadow-2xs">
-                    <div className="text-[11px] text-slate-500 font-semibold">ANTT / Tacógrafo</div>
-                    <div className="font-mono-tabular font-extrabold text-[#06295A] truncate mt-0.5">
-                      {selectedVehicle.expiryDates.antt || '—'} ·{' '}
-                      {selectedVehicle.expiryDates.cronotacografo || '—'}
-                    </div>
-                  </div>
-                </div>
 
-                {/* Checklist & Evidences Progress */}
-                <div className="rounded-xl border border-blue-200/80 p-3.5 bg-blue-50/30 space-y-2.5 shadow-2xs">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-extrabold text-[#06295A]">
-                      Checklist 15 Itens ({selectedVehicleChecklistStats.done}/{selectedVehicleChecklistStats.total})
-                    </span>
-                    <span className="font-mono-tabular font-black text-[#1565D8]">
-                      {selectedVehicleChecklistStats.pct}%
-                    </span>
-                  </div>
-                  <div className="h-2.5 w-full rounded-full bg-slate-200/80 overflow-hidden shadow-inner">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-blue-600 to-[#1565D8] transition-all"
-                      style={{ width: `${selectedVehicleChecklistStats.pct}%` }}
-                    />
-                  </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs">
-                    <span className="inline-flex items-center gap-1.5 text-slate-700 font-bold">
-                      <CheckCircle2
-                        className={`w-4 h-4 ${
-                          selectedVehicleEvidence?.crlv &&
-                          selectedVehicleEvidence?.cnt &&
-                          selectedVehicleEvidence?.antt
-                            ? 'text-emerald-600'
-                            : 'text-amber-500'
-                        }`}
+                  {/* Checklist & Evidences Progress */}
+                  <div className="rounded-xl border border-blue-200/80 p-3.5 bg-blue-50/30 space-y-2.5 shadow-2xs">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-extrabold text-[#06295A]">
+                        Checklist 15 Itens ({selectedVehicleChecklistStats.done}/{selectedVehicleChecklistStats.total})
+                      </span>
+                      <span className="font-mono-tabular font-black text-[#1565D8]">
+                        {selectedVehicleChecklistStats.pct}%
+                      </span>
+                    </div>
+                    <div className="h-2.5 w-full rounded-full bg-slate-200/80 overflow-hidden shadow-inner">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-blue-600 to-[#1565D8] transition-all"
+                        style={{ width: `${selectedVehicleChecklistStats.pct}%` }}
                       />
-                      Evidências: {selectedVehicleEvidence ? 'Anexadas' : 'Pendentes'}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('checklists')}
-                      className="font-extrabold text-[#1565D8] hover:underline cursor-pointer"
-                    >
-                      Abrir checklists →
-                    </button>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs">
+                      <span className="inline-flex items-center gap-1.5 text-slate-700 font-bold">
+                        <CheckCircle2
+                          className={`w-4 h-4 ${
+                            selectedVehicleEvidence?.crlv &&
+                            selectedVehicleEvidence?.cnt &&
+                            selectedVehicleEvidence?.antt
+                              ? 'text-emerald-600'
+                              : 'text-amber-500'
+                          }`}
+                        />
+                        Evidências: {selectedVehicleEvidence ? 'Anexadas' : 'Pendentes'}
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
           ) : (
-            <div className="rounded-2xl bg-white border border-slate-200/90 p-8 text-center text-xs text-slate-500 flex-1 flex flex-col items-center justify-center gap-2">
+            <div className="rounded-2xl bg-white border border-slate-200/90 p-8 text-center text-xs text-slate-500 flex flex-col items-center justify-center gap-2">
               <Truck className="w-8 h-8 text-slate-300" />
               <p>Nenhum veículo selecionado.</p>
             </div>
@@ -905,61 +937,101 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div className="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-md transition-all">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Conformidade Documental</span>
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+              Conformidade Documental
+            </span>
             <div className="w-7 h-7 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600">
               <CheckCircle2 className="w-3.5 h-3.5" />
             </div>
           </div>
           <div className="flex items-baseline justify-between mb-2">
-            <span className="font-display text-xl font-black text-[#06295A]">88%</span>
+            <span className="font-display text-xl font-black text-[#06295A] tabular-nums">
+              {docCompliancePct}%
+            </span>
+            <span className="text-[11px] font-mono-tabular text-slate-500">
+              {docRegularCount}/{documents.length}
+            </span>
           </div>
           <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden shadow-inner">
-            <div className="h-full rounded-full bg-emerald-500 w-[88%]" />
+            <div
+              className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+              style={{ width: `${docCompliancePct}%` }}
+            />
           </div>
         </div>
 
         <div className="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-md transition-all">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Equipamentos em Manutenção</span>
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+              Equipamentos em Manutenção
+            </span>
             <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center text-[#1565D8]">
               <Wrench className="w-3.5 h-3.5" />
             </div>
           </div>
           <div className="flex items-baseline justify-between mb-2">
-            <span className="font-display text-xl font-black text-[#06295A]">{maintenanceCount}</span>
+            <span className="font-display text-xl font-black text-[#06295A] tabular-nums">
+              {maintenanceCount}
+            </span>
+            <span className="text-[11px] font-mono-tabular text-slate-500">
+              {maintenancePct}% da frota
+            </span>
           </div>
           <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden shadow-inner">
-            <div className="h-full rounded-full bg-[#1565D8] w-[25%]" />
+            <div
+              className="h-full rounded-full bg-[#1565D8] transition-all duration-300"
+              style={{ width: `${maintenancePct}%` }}
+            />
           </div>
         </div>
 
         <div className="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-md transition-all">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Principais Localizações</span>
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+              Principal Operação
+            </span>
             <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center text-[#1565D8]">
               <MapPin className="w-3.5 h-3.5" />
             </div>
           </div>
           <div className="flex items-baseline justify-between mb-2">
-            <span className="font-display text-sm font-extrabold text-[#06295A]">CD Manaus (35%)</span>
+            <span className="font-display text-sm font-extrabold text-[#06295A] truncate">
+              {topSectorInfo.sector} ({topSectorInfo.pct}%)
+            </span>
+            <span className="text-[11px] font-mono-tabular text-slate-500">
+              {topSectorInfo.count} unid.
+            </span>
           </div>
           <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden shadow-inner">
-            <div className="h-full rounded-full bg-blue-600 w-[35%]" />
+            <div
+              className="h-full rounded-full bg-blue-600 transition-all duration-300"
+              style={{ width: `${topSectorInfo.pct}%` }}
+            />
           </div>
         </div>
 
         <div className="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-md transition-all">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Alertas Ativos</span>
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+              Alertas Ativos
+            </span>
             <div className="w-7 h-7 rounded-lg bg-rose-50 flex items-center justify-center text-rose-600">
               <AlertTriangle className="w-3.5 h-3.5" />
             </div>
           </div>
           <div className="flex items-baseline justify-between mb-2">
-            <span className="font-display text-xl font-black text-rose-600">{docAlertsCount}</span>
+            <span className="font-display text-xl font-black text-rose-600 tabular-nums">
+              {docAlertsCount}
+            </span>
+            <span className="text-[11px] font-mono-tabular text-slate-500">
+              {docAlertsPct}% dos docs
+            </span>
           </div>
           <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden shadow-inner">
-            <div className="h-full rounded-full bg-rose-500 w-[15%]" />
+            <div
+              className="h-full rounded-full bg-rose-500 transition-all duration-300"
+              style={{ width: `${docAlertsPct}%` }}
+            />
           </div>
         </div>
       </section>

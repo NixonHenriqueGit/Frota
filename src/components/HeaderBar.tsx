@@ -1,9 +1,9 @@
 import React from 'react';
 import {
   ArrowLeft,
-  ClipboardCheck,
   Home,
   Menu,
+  ShieldAlert,
   Truck,
 } from 'lucide-react';
 import { NavSection } from '../types/fleet';
@@ -98,6 +98,11 @@ const SECTION_HEADERS: Record<NavSection, { context: string; subtitle: string }>
     context: 'Cadastro de Frota',
     subtitle: 'Bloco 1 · Parte 1.1 · Item 2 — Gerencie os veículos, especificações técnicas e importação em lote',
   },
+  bloqueios: {
+    context: 'Bloqueio Documental',
+    subtitle:
+      'Bloco 1 · Parte 1.1 · Item 2 — Processo que mantém o veículo bloqueado até regularizar documento vencido, perdido ou roubado',
+  },
   documentos: {
     context: 'Vencimentos e Certidões',
     subtitle: 'Bloco 1 · Parte 1.1 · Item 2 — Monitore vencimentos de CRLV, IPVA, ANTT, Cronotacógrafo e Extintores',
@@ -144,7 +149,7 @@ const SUB_TABS: {
 }[] = [
   { id: 'visao-geral', label: 'Visão Geral', icon: Home },
   { id: 'cadastro', label: 'Cadastro de Frota', icon: Truck },
-  { id: 'checklists', label: 'Checklists', icon: ClipboardCheck },
+  { id: 'bloqueios', label: 'Bloqueio de Veículos', icon: ShieldAlert },
 ];
 
 export const HeaderBar: React.FC<HeaderBarProps> = ({

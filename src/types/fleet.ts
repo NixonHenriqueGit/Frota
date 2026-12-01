@@ -170,7 +170,8 @@ export type LegalizedFolderName =
   | 'RECIBOS'
   | 'POLÍTICA DE PEÇAS E REPOSIÇÕES'
   | 'IC IV PEÇAS'
-  | 'PADRÃO MANUTENÇÃO CORRETIVA';
+  | 'PADRÃO MANUTENÇÃO CORRETIVA'
+  | 'BLOQUEIO DOCUMENTAL';
 
 export type BlitzKind = 'entrega' | 'puxada' | 'empilhadeira';
 
@@ -396,6 +397,7 @@ export type NavSection =
   | 'dto'
   | 'visao-geral'
   | 'cadastro'
+  | 'bloqueios'
   | 'documentos'
   | 'evidencias'
   | 'checklists'
@@ -404,6 +406,28 @@ export type NavSection =
   | 'ic-iv-pecas'
   | 'padrao-manutencao-corretiva'
   | 'manutencoes-sistema-frota';
+
+export type DocumentBlockReason = 'Vencido' | 'Perdido' | 'Roubado';
+
+export type VehicleBlockStatus = 'Bloqueado' | 'Regularizado';
+
+export interface VehicleBlockRecord {
+  id: string;
+  vehicleId: string;
+  plate: string;
+  docType: string;
+  reason: DocumentBlockReason;
+  blockStatus: VehicleBlockStatus;
+  protocol: string;
+  responsible: string;
+  observation: string;
+  blockedAt: string;
+  regularizedAt: string;
+  regularizedNotes: string;
+  fileName?: string;
+  fileType?: string;
+  fileDataUrl?: string;
+}
 
 export interface SistemaManutencaoRecord {
   id: string;

@@ -83,6 +83,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     activeSection === 'documentos-legalizados' ||
     activeSection === 'visao-geral' ||
     activeSection === 'cadastro' ||
+    activeSection === 'bloqueios' ||
     activeSection === 'documentos' ||
     activeSection === 'evidencias' ||
     activeSection === 'checklists' ||

@@ -267,6 +267,7 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
       'POLÍTICA DE PEÇAS E REPOSIÇÕES': 0,
       'IC IV PEÇAS': 0,
       'PADRÃO MANUTENÇÃO CORRETIVA': 0,
+      'BLOQUEIO DOCUMENTAL': 0,
     };
     for (const r of records) {
       if (counts[r.folder] !== undefined) {
