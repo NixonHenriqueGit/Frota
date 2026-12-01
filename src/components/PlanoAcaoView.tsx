@@ -9,30 +9,39 @@ import {
   computeFarolAcao,
   computePlanoStatus,
   computePrazoAcao,
+  deletePlanoAcaoInFirestore,
   formatIsoDateToBr,
   getTodayIsoDate,
   savePlanoAcaoInFirestore,
+  updatePlanoAcaoInFirestore,
 } from '../services/planosAcaoFirestore';
 import {
   PlanoAcaoDraft,
   PlanoAcaoRecord,
+  StatusPlanoGeral,
   TipoManutencaoPlano,
   Vehicle,
 } from '../types/fleet';
 import { Indicadores } from './planoAcao/Indicadores';
 import { FormularioPlano } from './planoAcao/FormularioPlano';
 import { CardPlano } from './planoAcao/CardPlano';
+import { Filtros } from './planoAcao/Filtros';
+import { TabelaPlanos } from './planoAcao/TabelaPlanos';
 
 interface PlanoAcaoViewProps {
   planos: PlanoAcaoRecord[];
   vehicles: Vehicle[];
   firestoreError?: string | null;
+  readOnly?: boolean;
+  onReadOnlyBlocked?: () => void;
 }
 
 export const PlanoAcaoView: React.FC<PlanoAcaoViewProps> = ({
   planos,
   vehicles,
   firestoreError = null,
+  readOnly = false,
+  onReadOnlyBlocked,
 }) => {
   // Estado do formulário
   const [veiculo, setVeiculo] = useState('');
@@ -52,6 +61,15 @@ export const PlanoAcaoView: React.FC<PlanoAcaoViewProps> = ({
     Record<number, { dataUrl: string; fileName: string }>
   >({});
   const [savingDraft, setSavingDraft] = useState(false);
+
+  // Estados de listagem e filtro de planos salvos
+  const [veiculoSearch, setVeiculoSearch] = useState('');
+  const [tipoFilter, setTipoFilter] = useState<'Todos' | TipoManutencaoPlano>('Todos');
+  const [statusFilter, setStatusFilter] = useState<'Todos' | StatusPlanoGeral>('Todos');
+  const [viewMode, setViewMode] = useState<'planos' | 'planilha'>('planilha');
+  const [selectedPlanoRecord, setSelectedPlanoRecord] = useState<PlanoAcaoRecord | null>(null);
+  const [updatingSaved, setUpdatingSaved] = useState(false);
+  const [deletingSaved, setDeletingSaved] = useState(false);
 
   // Estado de feedback e erro de persistência
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
@@ -101,8 +119,67 @@ export const PlanoAcaoView: React.FC<PlanoAcaoViewProps> = ({
     };
   }, [planos]);
 
+  const filteredPlanos = useMemo(() => {
+    return planos.filter((p) => {
+      const matchVeiculo =
+        !veiculoSearch.trim() ||
+        p.veiculo.toLowerCase().includes(veiculoSearch.toLowerCase()) ||
+        p.titulo.toLowerCase().includes(veiculoSearch.toLowerCase());
+      const matchTipo = tipoFilter === 'Todos' || p.tipoManutencao === tipoFilter;
+      const st = computePlanoStatus(p);
+      const matchStatus = statusFilter === 'Todos' || st === statusFilter;
+      return matchVeiculo && matchTipo && matchStatus;
+    });
+  }, [planos, veiculoSearch, tipoFilter, statusFilter]);
+
+  const handleUpdateSavedPlan = async () => {
+    if (readOnly) {
+      onReadOnlyBlocked?.();
+      return;
+    }
+    if (!selectedPlanoRecord) return;
+    setUpdatingSaved(true);
+    setActionError(null);
+    try {
+      await updatePlanoAcaoInFirestore(selectedPlanoRecord.id, selectedPlanoRecord);
+      setSelectedPlanoRecord(null);
+      setFeedbackMessage('Plano de ação atualizado com sucesso.');
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : 'Erro ao atualizar plano de ação.'
+      );
+    } finally {
+      setUpdatingSaved(false);
+    }
+  };
+
+  const handleDeleteSavedPlan = async () => {
+    if (readOnly) {
+      onReadOnlyBlocked?.();
+      return;
+    }
+    if (!selectedPlanoRecord) return;
+    setDeletingSaved(true);
+    setActionError(null);
+    try {
+      await deletePlanoAcaoInFirestore(selectedPlanoRecord.id);
+      setSelectedPlanoRecord(null);
+      setFeedbackMessage('Plano de ação excluído com sucesso.');
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : 'Erro ao excluir plano de ação.'
+      );
+    } finally {
+      setDeletingSaved(false);
+    }
+  };
+
   const handleGenerateWithAi = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (readOnly) {
+      onReadOnlyBlocked?.();
+      return;
+    }
     setAiError(null);
     setActionError(null);
     setFeedbackMessage(null);
@@ -188,6 +265,10 @@ export const PlanoAcaoView: React.FC<PlanoAcaoViewProps> = ({
   };
 
   const handleStartManualPlan = () => {
+    if (readOnly) {
+      onReadOnlyBlocked?.();
+      return;
+    }
     setAiError(null);
     setActionError(null);
     setFeedbackMessage(null);
@@ -271,6 +352,10 @@ export const PlanoAcaoView: React.FC<PlanoAcaoViewProps> = ({
   };
 
   const handleSaveDraft = async () => {
+    if (readOnly) {
+      onReadOnlyBlocked?.();
+      return;
+    }
     if (!draft) return;
     if (!draft.fotoEvidencia || !draft.fotoEvidencia.trim().startsWith('data:image/')) {
       setActionError('A foto de evidência é obrigatória para salvar o plano de ação.');
@@ -356,6 +441,7 @@ export const PlanoAcaoView: React.FC<PlanoAcaoViewProps> = ({
           }}
           onSubmit={handleGenerateWithAi}
           onManualCreate={handleStartManualPlan}
+          readOnly={readOnly}
         />
 
         {/* Resultado editável antes de salvar */}
@@ -364,6 +450,7 @@ export const PlanoAcaoView: React.FC<PlanoAcaoViewProps> = ({
             plano={draft}
             mode="draft"
             saving={savingDraft}
+            readOnly={readOnly}
             rowEvidences={rowEvidences}
             onRowEvidenceChange={(idx, dataUrl, fileName) =>
               setRowEvidences((prev) => ({
@@ -394,6 +481,140 @@ export const PlanoAcaoView: React.FC<PlanoAcaoViewProps> = ({
               setActionError(null);
             }}
           />
+        )}
+
+        {/* Planos de Ação Salvos */}
+        <div className="rounded-xl bg-white border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 className="font-display text-sm sm:text-base font-bold text-[#06295A]">
+                Planos de Ação Salvos ({filteredPlanos.length} de {planos.length})
+              </h2>
+              <p className="text-xs text-slate-500">
+                Clique em qualquer linha da tabela para visualizar, editar campos, concluir ações ou imprimir em PDF.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-1.5 self-start sm:self-auto bg-slate-100 p-1 rounded-lg">
+              <button
+                type="button"
+                onClick={() => setViewMode('planilha')}
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                  viewMode === 'planilha'
+                    ? 'bg-white text-[#0B3C7D] shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Visão Planilha
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('planos')}
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                  viewMode === 'planos'
+                    ? 'bg-white text-[#0B3C7D] shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Por Plano
+              </button>
+            </div>
+          </div>
+
+          <Filtros
+            veiculoSearch={veiculoSearch}
+            tipoFilter={tipoFilter}
+            statusFilter={statusFilter}
+            totalFiltered={filteredPlanos.length}
+            hasAnyPlans={planos.length > 0}
+            onChangeVeiculoSearch={setVeiculoSearch}
+            onChangeTipoFilter={setTipoFilter}
+            onChangeStatusFilter={setStatusFilter}
+            onClearFilters={() => {
+              setVeiculoSearch('');
+              setTipoFilter('Todos');
+              setStatusFilter('Todos');
+            }}
+            onExportExcel={() => {
+              const header = [
+                'Área',
+                'Reunião',
+                'Responsável',
+                'Indicador',
+                'O que fazer',
+                'Onde',
+                'Início',
+                'Final',
+                'Prazo',
+                'Atraso',
+                'Status',
+                'Farol',
+                'Obs do Responsável:',
+              ].join('\t');
+              const rows = filteredPlanos.flatMap((p) =>
+                p.acoes.map((a) =>
+                  [
+                    PLANO_AREA_FIXA,
+                    PLANO_REUNIAO_FIXA,
+                    a.responsavel,
+                    a.por_que,
+                    a.o_que,
+                    PLANO_ONDE_FIXO,
+                    formatIsoDateToBr(a.inicio),
+                    a.termino ? formatIsoDateToBr(a.termino) : 'Em aberto',
+                    computePrazoAcao(a),
+                    computeAtrasoAcao(a).label,
+                    a.status,
+                    computeFarolAcao(a).label,
+                    a.como,
+                  ].join('\t')
+                )
+              );
+              void navigator.clipboard.writeText([header, ...rows].join('\n'));
+              setFeedbackMessage('Tabela completa copiada para a área de transferência.');
+            }}
+          />
+
+          <TabelaPlanos
+            planos={filteredPlanos}
+            selectedPlanoId={selectedPlanoRecord?.id}
+            viewMode={viewMode}
+            onSelectPlano={(plano) => {
+              setSelectedPlanoRecord(plano);
+            }}
+          />
+        </div>
+
+        {/* Modal de Detalhes / Edição de Plano Salvo */}
+        {selectedPlanoRecord && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 overflow-y-auto"
+            onClick={() => setSelectedPlanoRecord(null)}
+          >
+            <div
+              className="w-full max-w-5xl bg-white rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto p-2"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <CardPlano
+                plano={selectedPlanoRecord}
+                mode="detail"
+                saving={updatingSaved}
+                deleting={deletingSaved}
+                readOnly={readOnly}
+                onChange={(next) => {
+                  if (readOnly) return;
+                  setSelectedPlanoRecord({
+                    ...selectedPlanoRecord,
+                    ...next,
+                  });
+                }}
+                onSave={handleUpdateSavedPlan}
+                onPrint={() => triggerPrint(selectedPlanoRecord)}
+                onDiscardOrClose={() => setSelectedPlanoRecord(null)}
+                onDelete={handleDeleteSavedPlan}
+              />
+            </div>
+          </div>
         )}
 
       </div>

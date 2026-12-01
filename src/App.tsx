@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { doc, getDoc, onSnapshot } from 'firebase/firestore';
+import { Lock } from 'lucide-react';
 import {
   ChecklistKey,
   ComplianceCheckRecord,
@@ -78,6 +79,7 @@ import { ProblemStratificationView } from './components/ProblemStratificationVie
 import { QualityIvView } from './components/QualityIvView';
 import { RepairIvView } from './components/RepairIvView';
 import { DtoView } from './components/DtoView';
+import { ManutencoesSistemaFrotaView } from './components/ManutencoesSistemaFrotaView';
 import { SAFETY_CHECK_SEED_ROWS } from './data/safetyCheckSeed';
 import { collectStratifiedProblems } from './data/problemStratification';
 import { computeQualityIvAnalysis } from './data/qualityIv';
@@ -86,6 +88,7 @@ import { parseDtoRecords } from './data/dtoChecklist';
 import { VehicleModal } from './components/VehicleModal';
 import { ImportFleetModal } from './components/ImportFleetModal';
 import { LoginScreen } from './components/LoginScreen';
+import { UserSettingsModal, RegisteredUser } from './components/UserSettingsModal';
 
 function nowTimestamp(): string {
   const d = new Date();
@@ -95,6 +98,38 @@ function nowTimestamp(): string {
     minute: '2-digit',
   });
   return `${datePart} ${timePart}`;
+}
+
+const REGISTERED_USERS_STORAGE_KEY = 'pb_registered_users_v1';
+const DEFAULT_MASTER_USER: RegisteredUser = {
+  matricula: 'G1009',
+  senha: 'Frota01',
+  name: 'Gestor Frota',
+  role: 'usuario',
+  isSystemDefault: true,
+};
+
+function loadRegisteredUsers(): RegisteredUser[] {
+  try {
+    const raw = window.localStorage.getItem(REGISTERED_USERS_STORAGE_KEY);
+    if (!raw) return [DEFAULT_MASTER_USER];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [DEFAULT_MASTER_USER];
+    const valid = parsed.filter(
+      (u): u is RegisteredUser =>
+        Boolean(u) &&
+        typeof u.matricula === 'string' &&
+        typeof u.senha === 'string' &&
+        (u.role === 'usuario' || u.role === 'visita') &&
+        typeof u.name === 'string'
+    );
+    const withoutMaster = valid.filter(
+      (u) => u.matricula.trim().toUpperCase() !== DEFAULT_MASTER_USER.matricula
+    );
+    return [DEFAULT_MASTER_USER, ...withoutMaster];
+  } catch {
+    return [DEFAULT_MASTER_USER];
+  }
 }
 
 export default function App() {
@@ -130,6 +165,15 @@ export default function App() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
   const [importModalOpen, setImportModalOpen] = useState(false);
+  const [settingsModalOpen, setSettingsModalOpen] = useState(false);
+  const [sessionBaseRole, setSessionBaseRole] = useState<'usuario' | 'visita'>('usuario');
+  const [currentUserRole, setCurrentUserRole] = useState<'usuario' | 'visita'>('usuario');
+  const [currentUserName, setCurrentUserName] = useState<string>(DEFAULT_MASTER_USER.name);
+  const [currentUserMatricula, setCurrentUserMatricula] = useState<string>(
+    DEFAULT_MASTER_USER.matricula
+  );
+  const [registeredUsers, setRegisteredUsers] = useState<RegisteredUser[]>(loadRegisteredUsers);
+  const [readOnlyNotice, setReadOnlyNotice] = useState<string | null>(null);
 
   const metaInitCheckedRef = useRef(false);
 
@@ -140,6 +184,31 @@ export default function App() {
   const captureAsyncError = useCallback((err: unknown) => {
     setFatalError(err instanceof Error ? err : new Error(String(err)));
   }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        REGISTERED_USERS_STORAGE_KEY,
+        JSON.stringify(registeredUsers)
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [registeredUsers]);
+
+  useEffect(() => {
+    if (!readOnlyNotice) return;
+    const timer = window.setTimeout(() => setReadOnlyNotice(null), 3500);
+    return () => window.clearTimeout(timer);
+  }, [readOnlyNotice]);
+
+  const guardWrite = useCallback((): boolean => {
+    if (currentUserRole === 'visita') {
+      setReadOnlyNotice('Modo Visita: somente leitura. Alterações não são permitidas.');
+      return false;
+    }
+    return true;
+  }, [currentUserRole]);
 
   useEffect(() => {
     let active = true;
@@ -534,6 +603,7 @@ export default function App() {
   }, [vehicles, selectedVehicleId]);
 
   const handleSaveVehicle = (vehicle: Vehicle, isEdit: boolean) => {
+    if (!guardWrite()) return;
     const ts = nowTimestamp();
     setLastUpdated(ts);
     const existingVeh = rawVehicles.find((v) => v.id === vehicle.id);
@@ -554,6 +624,7 @@ export default function App() {
   };
 
   const handleImportVehicles = (imported: Vehicle[], mode: 'merge' | 'replace') => {
+    if (!guardWrite()) return;
     const ts = nowTimestamp();
     setLastUpdated(ts);
 
@@ -575,6 +646,7 @@ export default function App() {
   };
 
   const handleDeleteVehicle = (vehicleId: string) => {
+    if (!guardWrite()) return;
     const ts = nowTimestamp();
     setLastUpdated(ts);
     const hasEv = evidences.some((e) => e.vehicleId === vehicleId);
@@ -591,6 +663,7 @@ export default function App() {
   };
 
   const handleToggleVehicleStatus = (vehicleId: string) => {
+    if (!guardWrite()) return;
     const target = rawVehicles.find((v) => v.id === vehicleId);
     if (!target) return;
     const ts = nowTimestamp();
@@ -600,6 +673,7 @@ export default function App() {
   };
 
   const handleUpdateVehiclePhoto = (vehicleId: string, photoUrl: string) => {
+    if (!guardWrite()) return;
     const target = rawVehicles.find((v) => v.id === vehicleId);
     if (!target || !photoUrl.startsWith('data:')) return;
     const ts = nowTimestamp();
@@ -611,6 +685,7 @@ export default function App() {
   };
 
   const handleToggleChecklistItem = (vehicleId: string, key: ChecklistKey) => {
+    if (!guardWrite()) return;
     const target = rawVehicles.find((v) => v.id === vehicleId);
     if (!target) return;
     const ts = nowTimestamp();
@@ -626,6 +701,7 @@ export default function App() {
   };
 
   const handleMarkAllChecklist = (vehicleId: string, value: boolean) => {
+    if (!guardWrite()) return;
     const target = rawVehicles.find((v) => v.id === vehicleId);
     if (!target) return;
     const ts = nowTimestamp();
@@ -647,6 +723,7 @@ export default function App() {
     status: DocumentStatus,
     expiryDate: string
   ) => {
+    if (!guardWrite()) return;
     const ts = nowTimestamp();
     setLastUpdated(ts);
 
@@ -656,6 +733,7 @@ export default function App() {
   };
 
   const handleAddDocument = (docRecord: VehicleDocumentRecord) => {
+    if (!guardWrite()) return;
     const ts = nowTimestamp();
     setLastUpdated(ts);
     const targetVehicle = rawVehicles.find((v) => v.id === docRecord.vehicleId);
@@ -669,6 +747,7 @@ export default function App() {
     field: 'crlv' | 'cnt' | 'antt',
     fileName?: string
   ) => {
+    if (!guardWrite()) return;
     const target = evidences.find((e) => e.vehicleId === vehicleId);
     if (!target) return;
     const ts = nowTimestamp();
@@ -680,6 +759,7 @@ export default function App() {
   };
 
   const handleClearAllData = () => {
+    if (!guardWrite()) return;
     const ts = nowTimestamp();
     setLastUpdated(ts);
     setSelectedVehicleId('');
@@ -695,6 +775,7 @@ export default function App() {
   };
 
   const handleLoadDefaultFleet = () => {
+    if (!guardWrite()) return;
     const ts = nowTimestamp();
     setLastUpdated(ts);
 
@@ -708,6 +789,7 @@ export default function App() {
   };
 
   const handleUpdateLegalizedDoc = (id: string, patch: Partial<LegalizedDocumentRecord>) => {
+    if (!guardWrite()) return;
     const ts = nowTimestamp();
     setLastUpdated(ts);
     const existing = legalizedDocs.find((d) => d.id === id);
@@ -719,6 +801,7 @@ export default function App() {
   };
 
   const handleAddLegalizedDocs = (items: LegalizedDocumentRecord[]) => {
+    if (!guardWrite()) return;
     const baseName = (name: string) =>
       name
         .replace(/\.[^.]+$/, '')
@@ -759,6 +842,7 @@ export default function App() {
   };
 
   const handleDeleteLegalizedDoc = (id: string) => {
+    if (!guardWrite()) return;
     const ts = nowTimestamp();
     setLastUpdated(ts);
     const existing = legalizedDocs.find((d) => d.id === id);
@@ -772,6 +856,7 @@ export default function App() {
   };
 
   const handleAddComplianceChecks = (items: ComplianceCheckRecord[]) => {
+    if (!guardWrite()) return;
     if (items.length === 0) return;
     const ts = nowTimestamp();
     setLastUpdated(ts);
@@ -783,6 +868,7 @@ export default function App() {
     id: string,
     patch: Partial<ComplianceCheckRecord>
   ) => {
+    if (!guardWrite()) return;
     const existing = complianceChecks.find((r) => r.id === id);
     if (!existing) return;
     const ts = nowTimestamp();
@@ -794,14 +880,66 @@ export default function App() {
   };
 
   const handleDeleteComplianceCheck = (id: string) => {
+    if (!guardWrite()) return;
     const ts = nowTimestamp();
     setLastUpdated(ts);
 
     void deleteComplianceCheckInFirestore(id, SHARED_WORKSPACE_ID, ts).catch(captureAsyncError);
   };
 
+  const handleAddUser = (user: RegisteredUser) => {
+    if (!guardWrite()) return;
+    setRegisteredUsers((prev) => [...prev, user]);
+  };
+
+  const handleDeleteUser = (matricula: string) => {
+    if (!guardWrite()) return;
+    setRegisteredUsers((prev) =>
+      prev.filter(
+        (u) =>
+          u.isSystemDefault ||
+          u.matricula.trim().toUpperCase() !== matricula.trim().toUpperCase()
+      )
+    );
+  };
+
+  const handleSwitchRole = (
+    role: 'usuario' | 'visita',
+    name?: string,
+    matricula?: string
+  ) => {
+    if (sessionBaseRole !== 'usuario') return;
+    setCurrentUserRole(role);
+    if (name) setCurrentUserName(name);
+    if (matricula) setCurrentUserMatricula(matricula);
+    if (role === 'visita') {
+      setModalOpen(false);
+      setImportModalOpen(false);
+    }
+  };
+
+  const handleLogout = () => {
+    setSettingsModalOpen(false);
+    setModalOpen(false);
+    setImportModalOpen(false);
+    setIsLoggedIn(false);
+  };
+
   if (!isLoggedIn) {
-    return <LoginScreen onLogin={() => setIsLoggedIn(true)} />;
+    return (
+      <LoginScreen
+        users={registeredUsers}
+        onLogin={(user) => {
+          setSessionBaseRole(user.role);
+          setCurrentUserRole(user.role);
+          setCurrentUserName(user.name);
+          setCurrentUserMatricula(user.matricula);
+          setSettingsModalOpen(false);
+          setReadOnlyNotice(null);
+          setIsLoggedIn(true);
+        }}
+      />
+    );
   }
 
   return (
@@ -815,7 +953,8 @@ export default function App() {
         }}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
-        onLogout={() => setIsLoggedIn(false)}
+        onLogout={handleLogout}
+        onOpenSettings={() => setSettingsModalOpen(true)}
       />
 
       <div className="flex-1 min-w-0 flex flex-col">
@@ -824,6 +963,7 @@ export default function App() {
           lastUpdated={lastUpdated}
           onSelectSection={setActiveSection}
           onToggleMenu={() => setMobileMenuOpen(true)}
+          userRole={currentUserRole}
         />
 
         <main className="flex-1 flex flex-col px-4 py-2.5 sm:px-5 sm:py-2.5 w-full">
@@ -875,6 +1015,10 @@ export default function App() {
                   planos={planosAcao}
                   vehicles={vehicles}
                   firestoreError={planosAcaoError}
+                  readOnly={currentUserRole === 'visita'}
+                  onReadOnlyBlocked={() => {
+                    guardWrite();
+                  }}
                 />
               )}
 
@@ -1013,6 +1157,15 @@ export default function App() {
                 />
               )}
 
+              {activeSection === 'manutencoes-sistema-frota' && (
+                <ManutencoesSistemaFrotaView
+                  readOnly={currentUserRole === 'visita'}
+                  onReadOnlyBlocked={() => {
+                    guardWrite();
+                  }}
+                />
+              )}
+
               {activeSection === 'estratificacao-problemas' && (
                 <ProblemStratificationView
                   vehicles={vehicles}
@@ -1081,16 +1234,25 @@ export default function App() {
                   onToggleChecklistItem={handleToggleChecklistItem}
                   onNavigate={setActiveSection}
                   onEditVehicle={(v) => {
+                    if (!guardWrite()) return;
                     setEditingVehicle(v);
                     setModalOpen(true);
                   }}
                   onUpdateVehiclePhoto={handleUpdateVehiclePhoto}
                   onAddVehicle={() => {
+                    if (!guardWrite()) return;
                     setEditingVehicle(null);
                     setModalOpen(true);
                   }}
-                  onOpenImportModal={() => setImportModalOpen(true)}
+                  onOpenImportModal={() => {
+                    if (!guardWrite()) return;
+                    setImportModalOpen(true);
+                  }}
                   onLoadDefaultFleet={handleLoadDefaultFleet}
+                  readOnly={currentUserRole === 'visita'}
+                  onReadOnlyBlocked={() => {
+                    guardWrite();
+                  }}
                 />
               )}
 
@@ -1098,13 +1260,18 @@ export default function App() {
                 <FleetRegistryView
                   vehicles={vehicles}
                   onAddVehicle={() => {
+                    if (!guardWrite()) return;
                     setEditingVehicle(null);
                     setModalOpen(true);
                   }}
-                  onImportPlanilha={() => setImportModalOpen(true)}
+                  onImportPlanilha={() => {
+                    if (!guardWrite()) return;
+                    setImportModalOpen(true);
+                  }}
                   onLoadDefaultFleet={handleLoadDefaultFleet}
                   onClearAllFleet={handleClearAllData}
                   onEditVehicle={(v) => {
+                    if (!guardWrite()) return;
                     setEditingVehicle(v);
                     setModalOpen(true);
                   }}
@@ -1163,6 +1330,31 @@ export default function App() {
         onClose={() => setImportModalOpen(false)}
         onConfirmImport={handleImportVehicles}
       />
+
+      <UserSettingsModal
+        isOpen={settingsModalOpen}
+        onClose={() => setSettingsModalOpen(false)}
+        users={registeredUsers}
+        onAddUser={handleAddUser}
+        onDeleteUser={handleDeleteUser}
+        currentRole={currentUserRole}
+        sessionBaseRole={sessionBaseRole}
+        currentUserName={currentUserName}
+        currentUserMatricula={currentUserMatricula}
+        onSwitchRole={handleSwitchRole}
+        onLogout={handleLogout}
+      />
+
+      {readOnlyNotice && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-4 right-4 z-[80] flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-bold text-amber-900 shadow-lg"
+        >
+          <Lock className="w-4 h-4 text-amber-700 shrink-0" />
+          <span>{readOnlyNotice}</span>
+        </div>
+      )}
     </div>
   );
 }

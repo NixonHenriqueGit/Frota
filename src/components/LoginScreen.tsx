@@ -3,11 +3,22 @@ import { Eye, EyeOff } from 'lucide-react';
 import { PauBrasilTreeMark } from './Sidebar';
 import fleetTruckImg from '../assets/images/fleet_delivery_truck_1795777643031.jpg';
 
+import { RegisteredUser } from './UserSettingsModal';
+
 interface LoginScreenProps {
-  onLogin: () => void;
+  users: RegisteredUser[];
+  onLogin: (user: RegisteredUser) => void;
 }
 
-export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin }) => {
+const FALLBACK_MASTER_USER: RegisteredUser = {
+  matricula: 'G1009',
+  senha: 'Frota01',
+  name: 'Gestor Frota',
+  role: 'usuario',
+  isSystemDefault: true,
+};
+
+export const LoginScreen: React.FC<LoginScreenProps> = ({ users, onLogin }) => {
   const [matricula, setMatricula] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -23,14 +34,25 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin }) => {
       setErrorMsg('Por favor, preencha a matrícula e a senha para acessar.');
       return;
     }
-    if (normalizedMatricula !== 'G1009' || password !== 'Frota01') {
+    const matchedUser =
+      users.find(
+        (u) =>
+          u.matricula.trim().toUpperCase() === normalizedMatricula &&
+          u.senha === password
+      ) ??
+      (normalizedMatricula === FALLBACK_MASTER_USER.matricula &&
+      password === FALLBACK_MASTER_USER.senha
+        ? FALLBACK_MASTER_USER
+        : undefined);
+
+    if (!matchedUser) {
       setNotice(null);
       setErrorMsg('Matrícula ou senha inválidas. Verifique seus dados e tente novamente.');
       return;
     }
     setErrorMsg(null);
     setNotice(null);
-    onLogin();
+    onLogin(matchedUser);
   };
 
   const handleSupport = () => {

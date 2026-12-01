@@ -402,7 +402,51 @@ export type NavSection =
   | 'politica-pecas'
   | 'politica-inventario'
   | 'ic-iv-pecas'
-  | 'padrao-manutencao-corretiva';
+  | 'padrao-manutencao-corretiva'
+  | 'manutencoes-sistema-frota';
+
+export interface SistemaManutencaoRecord {
+  id: string;
+  razaoSocial: string;
+  nome: string;
+  numeroOs: string;
+  emissaoOs: string;
+  detalhamentoConclusaoOs: string;
+  unidadeNegocio: string;
+  tipoParada: string;
+  placa: string;
+  numeroFrota: string;
+  fabricanteVeiculo: string;
+  modeloVeiculo: string;
+  afericaoAbertura: string;
+  statusOs: string;
+  dataEncerramento: string;
+  afericaoEncerramento: string;
+  tipoExecucao: string;
+  prazoConclusao: string;
+  diasEmAtraso: string;
+  fornecedor: string;
+  numeroServico: string;
+  sequencia: string;
+  componente: string;
+  servico: string;
+  statusServico: string;
+  executorServico: string;
+  detalhamento: string;
+  numeroChecklist: string;
+  observacaoChecklist: string;
+  docDespesa: string;
+  numeroDocDespesa: string;
+  serieDocDespesa: string;
+  emissaoDespesa: string;
+  competencia: string;
+  produtoServico: string;
+  quantidade: string;
+  valorUnitario: string;
+  valorTotal: string;
+  statusIntegracao: string;
+  prioridade: string;
+}
 
 export type TipoManutencaoPlano =
   | 'Corretiva'

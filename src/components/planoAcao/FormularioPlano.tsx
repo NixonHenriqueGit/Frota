@@ -33,6 +33,7 @@ interface FormularioPlanoProps {
   onChangeFoto: (dataUrl: string, fileName: string) => void;
   onSubmit: (e: React.FormEvent) => void;
   onManualCreate?: () => void;
+  readOnly?: boolean;
 }
 
 export const FormularioPlano: React.FC<FormularioPlanoProps> = ({
@@ -54,6 +55,7 @@ export const FormularioPlano: React.FC<FormularioPlanoProps> = ({
   onChangeFoto,
   onSubmit,
   onManualCreate,
+  readOnly = false,
 }) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [photoLoading, setPhotoLoading] = useState(false);
@@ -100,6 +102,12 @@ export const FormularioPlano: React.FC<FormularioPlanoProps> = ({
           Fixo: FROTA · RPS FROTA · GUARABIRA
         </span>
       </div>
+
+      {readOnly && (
+        <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
+          Modo Visita: criação e edição de planos de ação desabilitadas (somente visualização).
+        </div>
+      )}
 
       <form onSubmit={onSubmit} className="mt-4 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
@@ -338,8 +346,8 @@ export const FormularioPlano: React.FC<FormularioPlanoProps> = ({
             <button
               type="button"
               onClick={onManualCreate}
-              disabled={generating || photoLoading}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[40px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-[#06295A] text-sm font-semibold disabled:opacity-60 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
+              disabled={generating || photoLoading || readOnly}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[40px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-[#06295A] text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
             >
               <ClipboardEdit className="w-4 h-4 shrink-0 text-[#0B3C7D]" />
               <span>Preencher manualmente</span>
@@ -347,8 +355,8 @@ export const FormularioPlano: React.FC<FormularioPlanoProps> = ({
           )}
           <button
             type="submit"
-            disabled={generating || photoLoading}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[40px] rounded-xl bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1565D8] hover:brightness-110 text-white text-sm font-semibold shadow-sm disabled:opacity-60 disabled:cursor-not-allowed transition-all cursor-pointer whitespace-nowrap"
+            disabled={generating || photoLoading || readOnly}
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[40px] rounded-xl bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1565D8] hover:brightness-110 text-white text-sm font-semibold shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer whitespace-nowrap"
           >
             {generating ? (
               <>

@@ -13,6 +13,7 @@ interface HeaderBarProps {
   lastUpdated: string;
   onSelectSection: (section: NavSection) => void;
   onToggleMenu: () => void;
+  userRole?: 'usuario' | 'visita';
 }
 
 const SECTION_HEADERS: Record<NavSection, { context: string; subtitle: string }> = {
@@ -129,6 +130,11 @@ const SECTION_HEADERS: Record<NavSection, { context: string; subtitle: string }>
     subtitle:
       'Bloco 2 · 1.2.1 — Padrão de Manutenção Corretiva (Entrega e Puxada / Armazém — Word / PDF)',
   },
+  'manutencoes-sistema-frota': {
+    context: 'Frota Pau Brasil – Brejo',
+    subtitle:
+      'Bloco 2 · 2.1.2.3 — Manutenções no Sistema de Frota (Painel corretiva, KPIs e relatório)',
+  },
 };
 
 const SUB_TABS: {
@@ -143,8 +149,10 @@ const SUB_TABS: {
 
 export const HeaderBar: React.FC<HeaderBarProps> = ({
   activeSection,
+  lastUpdated,
   onSelectSection,
   onToggleMenu,
+  userRole,
 }) => {
   const { context, subtitle } = SECTION_HEADERS[activeSection];
   const isInsideSubmodule =
@@ -155,7 +163,8 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
     activeSection === 'politica-pecas' ||
     activeSection === 'politica-inventario' ||
     activeSection === 'ic-iv-pecas' ||
-    activeSection === 'padrao-manutencao-corretiva';
+    activeSection === 'padrao-manutencao-corretiva' ||
+    activeSection === 'manutencoes-sistema-frota';
 
   return (
     <header className="sticky top-0 z-30 bg-gradient-to-b from-white via-white to-[#F7FAFE] border-b border-slate-200/90 shadow-[0_2px_12px_rgba(6,41,90,0.05)] px-4 sm:px-5 pt-2.5 pb-2 no-print">
@@ -230,7 +239,9 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                                                     ? '2.4 · Item 6 — A Unidade Está Acompanhando o IC (IV)'
                                                     : activeSection === 'padrao-manutencao-corretiva'
                                                       ? '1.2.1 — Padrão de Manutenção Corretiva'
-                                                      : '1.1 · Item 2 — Controle de Documentos'}
+                                                      : activeSection === 'manutencoes-sistema-frota'
+                                                        ? '2.1.2.3 — Manutenções no Sistema de Frota'
+                                                        : '1.1 · Item 2 — Controle de Documentos'}
               </span>
               <span className="mx-2 text-slate-300 font-normal" aria-hidden="true">
                 |
@@ -241,6 +252,17 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
               {subtitle}
             </p>
           </div>
+        </div>
+
+        <div className="flex items-center gap-3 shrink-0">
+          {userRole === 'visita' && (
+            <span className="px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 text-xs font-black uppercase tracking-wider shadow-2xs">
+              Modo Visita (Somente Leitura)
+            </span>
+          )}
+          <span className="text-xs text-slate-500 font-medium hidden sm:inline">
+            Atualizado: {lastUpdated}
+          </span>
         </div>
       </div>
 
@@ -263,7 +285,8 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
         activeSection !== 'politica-pecas' &&
         activeSection !== 'politica-inventario' &&
         activeSection !== 'ic-iv-pecas' &&
-        activeSection !== 'padrao-manutencao-corretiva' && (
+        activeSection !== 'padrao-manutencao-corretiva' &&
+        activeSection !== 'manutencoes-sistema-frota' && (
         <div className="pt-1.5 border-t border-slate-200/70">
           <nav
             aria-label="Subseções de 1.1 · Item 2 — Controle de Documentos"

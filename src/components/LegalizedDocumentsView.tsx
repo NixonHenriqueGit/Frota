@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Boxes,
+  Car,
   CheckCircle2,
   Download,
   Edit3,
@@ -711,22 +713,23 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
 
         {/* CRLV Subfolders Strip (ENTREGA, FROTA LEVE, PUXADA) */}
         {selectedFolder === 'CRLV' && (
-          <div className="px-4 py-2.5 bg-[#F6F9FE] border-b border-slate-200/80">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <span className="text-[0.69rem] font-bold uppercase tracking-wider text-slate-500">
-                Subdivisões de CRLV
+          <div className="px-4 py-3 bg-[#EEF4FF] border-b-2 border-blue-200/90 shadow-inner">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <span className="text-[0.72rem] font-bold uppercase tracking-wider text-[#0B3C7D] flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-[#1565D8] animate-pulse"></span>
+                Subdivisões de CRLV (Clique para filtrar)
               </span>
               {selectedCrlvSubfolder !== 'ALL' && (
                 <button
                   type="button"
                   onClick={() => setSelectedCrlvSubfolder('ALL')}
-                  className="text-xs font-semibold text-[#1565D8] hover:underline cursor-pointer"
+                  className="text-xs font-bold text-[#1565D8] hover:underline cursor-pointer bg-white px-2.5 py-1 rounded-md border border-blue-200 shadow-xs transition-all"
                 >
-                  Mostrar todas as subdivisões ({folderCounts.CRLV})
+                  Mostrar todas ({folderCounts.CRLV})
                 </button>
               )}
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {CRLV_SUBFOLDERS.map((sub) => {
                 const isSubActive = selectedCrlvSubfolder === sub.id;
                 const subCount = crlvSubfolderCounts[sub.id];
@@ -739,31 +742,38 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                         prev === sub.id ? 'ALL' : sub.id
                       )
                     }
-                    className={`flex items-center justify-between gap-2.5 rounded-lg border px-3 py-2 text-left transition-all duration-150 cursor-pointer ${
+                    className={`flex items-center justify-between gap-3 rounded-xl border-2 px-3.5 py-3 text-left transition-all duration-200 cursor-pointer ${
                       isSubActive
-                        ? 'bg-[#0B3C7D] border-[#0B3C7D] text-white shadow-sm'
-                        : 'bg-white border-slate-200/90 text-[#06295A] hover:border-[#60A5FA] hover:bg-blue-50/30'
+                        ? 'bg-[#0B3C7D] border-[#0B3C7D] text-white shadow-md ring-2 ring-[#0B3C7D]/30 scale-[1.01]'
+                        : 'bg-white border-blue-200 text-[#06295A] hover:border-[#1565D8] hover:bg-blue-50/70 shadow-sm hover:shadow'
                     }`}
                   >
-                    <div className="min-w-0">
-                      <div
-                        className={`font-display text-xs font-bold tracking-[0.015em] [word-spacing:0.12em] truncate ${
-                          isSubActive ? 'text-white' : 'text-[#06295A]'
-                        }`}
-                      >
-                        {sub.title}
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className={`p-2 rounded-lg shrink-0 ${isSubActive ? 'bg-white/20 text-white' : 'bg-blue-50 text-[#1565D8] border border-blue-100'}`}>
+                        {sub.id === 'ENTREGA' && <Truck className="w-5 h-5" />}
+                        {sub.id === 'FROTA LEVE' && <Car className="w-5 h-5" />}
+                        {sub.id === 'PUXADA' && <Boxes className="w-5 h-5" />}
                       </div>
-                      <div
-                        className={`text-[0.67rem] truncate ${
-                          isSubActive ? 'text-blue-100/85' : 'text-slate-500'
-                        }`}
-                      >
-                        {sub.subtitle}
+                      <div className="min-w-0">
+                        <div
+                          className={`font-display text-xs font-extrabold tracking-[0.02em] [word-spacing:0.12em] truncate ${
+                            isSubActive ? 'text-white' : 'text-[#06295A]'
+                          }`}
+                        >
+                          {sub.title}
+                        </div>
+                        <div
+                          className={`text-[0.68rem] truncate font-medium ${
+                            isSubActive ? 'text-blue-100/90' : 'text-slate-600'
+                          }`}
+                        >
+                          {sub.subtitle}
+                        </div>
                       </div>
                     </div>
                     <span
-                      className={`font-mono-tabular text-sm font-extrabold leading-none shrink-0 ${
-                        isSubActive ? 'text-white' : 'text-[#06295A]'
+                      className={`font-mono-tabular text-sm font-black px-2.5 py-1 rounded-lg shrink-0 ${
+                        isSubActive ? 'bg-white text-[#0B3C7D]' : 'bg-blue-50 text-[#1565D8] border border-blue-200/80 shadow-2xs'
                       }`}
                     >
                       {String(subCount).padStart(2, '0')}

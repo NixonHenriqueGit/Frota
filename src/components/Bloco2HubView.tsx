@@ -63,6 +63,20 @@ export const Bloco2HubView: React.FC<Bloco2HubViewProps> = ({
     [padraoCorretivaCount]
   );
 
+  const moduleManutencaoFrota: Bloco2ModuleCardConfig = useMemo(
+    () => ({
+      id: 'manutencoes-sistema-frota',
+      group: null,
+      kicker: 'BLOCO 2 · 2.1.2.3',
+      title: '2.1.2.3 MANUTENÇÕES NO SISTEMA DE FROTA',
+      subtitle:
+        'Painel completo de manutenção corretiva, KPIs, gráficos de meta vs realizado e importação de relatório',
+      countLabel: 'Painel',
+      statusLabel: 'Ativo',
+    }),
+    []
+  );
+
   const modules24: Bloco2ModuleCardConfig[] = useMemo(
     () => [
       {
@@ -96,7 +110,10 @@ export const Bloco2HubView: React.FC<Bloco2HubViewProps> = ({
     [politicaPecasCount]
   );
 
-  const allModules = useMemo(() => [module121, ...modules24], [module121, modules24]);
+  const allModules = useMemo(
+    () => [module121, moduleManutencaoFrota, ...modules24],
+    [module121, moduleManutencaoFrota, modules24]
+  );
   const query = search.trim().toLowerCase();
 
   const currentGroupModules = activeGroup === '2.4' ? modules24 : allModules;
@@ -130,6 +147,17 @@ export const Bloco2HubView: React.FC<Bloco2HubViewProps> = ({
           'Documentos padrão de manutenção corretiva (Entrega e Puxada / Armazém — Word / PDF)',
         countLabel: `${String(padraoCorretivaCount).padStart(2, '0')} arq.`,
         statusLabel: 'Documento padrão',
+      },
+      {
+        id: '2.1.2.3',
+        group: null,
+        section: 'manutencoes-sistema-frota',
+        kicker: 'BLOCO 2 · ABA 2.1.2.3',
+        title: '2.1.2.3 MANUTENÇÕES NO SISTEMA DE FROTA',
+        subtitle:
+          'Painel completo de manutenção corretiva, KPIs, gráficos de meta vs realizado e importação de relatório',
+        countLabel: 'Painel',
+        statusLabel: 'Ativo',
       },
       {
         id: '2.4',

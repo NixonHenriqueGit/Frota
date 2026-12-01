@@ -1,5 +1,6 @@
 import React, { useId, useState } from 'react';
 import {
+  ChevronLeft,
   ChevronRight,
   ClipboardList,
   Layers,
@@ -16,6 +17,7 @@ interface SidebarProps {
   mobileOpen: boolean;
   onCloseMobile: () => void;
   onLogout?: () => void;
+  onOpenSettings?: () => void;
 }
 
 const MARK_VIEWBOX = '10.2 21.7 209.0 250.7';
@@ -66,8 +68,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
   mobileOpen,
   onCloseMobile,
   onLogout,
+  onOpenSettings,
 }) => {
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
   const handleSelect = (id: NavSection) => {
     onSelectSection(id);
@@ -99,10 +103,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
     activeSection === 'politica-pecas' ||
     activeSection === 'politica-inventario' ||
     activeSection === 'ic-iv-pecas' ||
-    activeSection === 'padrao-manutencao-corretiva';
+    activeSection === 'padrao-manutencao-corretiva' ||
+    activeSection === 'manutencoes-sistema-frota';
 
   const sidebarContent = (
-    <aside className="relative flex h-full w-[14.5rem] flex-col justify-between overflow-hidden bg-gradient-to-b from-[#001A6F] via-[#001A6E] to-[#00175E] text-white select-none">
+    <aside
+      className={`relative flex h-full transition-all duration-200 ${
+        collapsed ? 'w-20' : 'w-[14.5rem]'
+      } flex-col justify-between overflow-hidden bg-gradient-to-b from-[#001A6F] via-[#001A6E] to-[#00175E] text-white select-none`}
+    >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute z-0 inset-x-0 bottom-[5.25rem] flex justify-center"
@@ -119,8 +128,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
       </div>
 
-      <div className="relative z-10 flex-1 overflow-y-auto">
-        <div className="relative px-4 pt-4 pb-5 text-center">
+      <div className="relative z-10 flex-1 overflow-y-auto overflow-x-hidden">
+        <div className="relative px-3 pt-3 pb-4 text-center">
           <button
             type="button"
             onClick={onCloseMobile}
@@ -137,29 +146,38 @@ export const Sidebar: React.FC<SidebarProps> = ({
             aria-label="Voltar para o Bloco 1"
             className="mx-auto block w-full rounded-xl py-1 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] transition-colors cursor-pointer"
           >
-            <div className="mx-auto w-[3.5rem] h-[4.2rem] flex items-center justify-center mb-1.5">
+            <div className={`mx-auto ${collapsed ? 'w-10 h-10' : 'w-[3.5rem] h-[4.2rem]'} flex items-center justify-center mb-1 transition-all`}>
               <PauBrasilTreeMark className="w-full h-full drop-shadow-[0_4px_14px_rgba(56,189,248,0.28)]" />
             </div>
-            <div className="font-display text-[1.4rem] leading-none tracking-[0.1em] text-white whitespace-nowrap">
-              <span className="font-light">PAU</span>
-              <span className="font-extrabold">BRASIL</span>
-            </div>
-            <div className="font-display text-[0.84rem] font-semibold text-white/95 tracking-tight mt-1">
-              distribuidora ambev
-            </div>
+            {!collapsed && (
+              <>
+                <div className="font-display text-[1.4rem] leading-none tracking-[0.1em] text-white whitespace-nowrap">
+                  <span className="font-light">PAU</span>
+                  <span className="font-extrabold">BRASIL</span>
+                </div>
+                <div className="font-display text-[0.84rem] font-semibold text-white/95 tracking-tight mt-1">
+                  distribuidora ambev
+                </div>
+              </>
+            )}
           </button>
         </div>
 
-        <nav className="px-3.5 space-y-1.5" aria-label="Navegação principal">
-          <div className="px-2 pb-1 text-[11px] font-medium text-blue-200/60">
-            Módulos
-          </div>
+        <nav className={`px-2.5 space-y-1.5 ${collapsed ? 'px-2' : ''}`} aria-label="Navegação principal">
+          {!collapsed && (
+            <div className="px-2 pb-1 text-[11px] font-medium text-blue-200/60">
+              Módulos
+            </div>
+          )}
 
           <button
             type="button"
             onClick={() => handleSelect('bloco-1')}
             aria-current={isBloco1Active ? 'page' : undefined}
-            className={`group relative w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-left transition-all duration-150 cursor-pointer border ${
+            title="Bloco 1"
+            className={`group relative w-full flex items-center ${
+              collapsed ? 'justify-center px-2 py-3' : 'justify-between px-3.5 py-2.5'
+            } gap-3 rounded-xl text-left transition-all duration-150 cursor-pointer border ${
               isBloco1Active
                 ? 'bg-gradient-to-r from-white/18 via-white/14 to-white/10 border-white/25 text-white shadow-[0_8px_20px_rgba(0,12,52,0.28)]'
                 : 'bg-white/[0.04] hover:bg-white/[0.09] border-transparent hover:border-white/12 text-blue-100/80 hover:text-white'
@@ -173,25 +191,32 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     : 'text-blue-200/70 group-hover:text-white'
                 }`}
               />
-              <span className="font-display text-[0.84rem] font-bold tracking-[0.08em] leading-none truncate">
-                BLOCO 1
-              </span>
+              {!collapsed && (
+                <span className="font-display text-[0.84rem] font-bold tracking-[0.08em] leading-none truncate">
+                  BLOCO 1
+                </span>
+              )}
             </span>
 
-            <ChevronRight
-              className={`w-4 h-4 shrink-0 transition-all ${
-                isBloco1Active
-                  ? 'text-white opacity-95 translate-x-0.5'
-                  : 'text-blue-200/45 group-hover:text-white/90 group-hover:translate-x-0.5'
-              }`}
-            />
+            {!collapsed && (
+              <ChevronRight
+                className={`w-4 h-4 shrink-0 transition-all ${
+                  isBloco1Active
+                    ? 'text-white opacity-95 translate-x-0.5'
+                    : 'text-blue-200/45 group-hover:text-white/90 group-hover:translate-x-0.5'
+                }`}
+              />
+            )}
           </button>
 
           <button
             type="button"
             onClick={() => handleSelect('bloco-2')}
             aria-current={isBloco2Active ? 'page' : undefined}
-            className={`group relative w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-left transition-all duration-150 cursor-pointer border ${
+            title="Bloco 2"
+            className={`group relative w-full flex items-center ${
+              collapsed ? 'justify-center px-2 py-3' : 'justify-between px-3.5 py-2.5'
+            } gap-3 rounded-xl text-left transition-all duration-150 cursor-pointer border ${
               isBloco2Active
                 ? 'bg-gradient-to-r from-white/18 via-white/14 to-white/10 border-white/25 text-white shadow-[0_8px_20px_rgba(0,12,52,0.28)]'
                 : 'bg-white/[0.04] hover:bg-white/[0.09] border-transparent hover:border-white/12 text-blue-100/80 hover:text-white'
@@ -205,25 +230,32 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     : 'text-blue-200/70 group-hover:text-white'
                 }`}
               />
-              <span className="font-display text-[0.84rem] font-bold tracking-[0.08em] leading-none truncate">
-                BLOCO 2
-              </span>
+              {!collapsed && (
+                <span className="font-display text-[0.84rem] font-bold tracking-[0.08em] leading-none truncate">
+                  BLOCO 2
+                </span>
+              )}
             </span>
 
-            <ChevronRight
-              className={`w-4 h-4 shrink-0 transition-all ${
-                isBloco2Active
-                  ? 'text-white opacity-95 translate-x-0.5'
-                  : 'text-blue-200/45 group-hover:text-white/90 group-hover:translate-x-0.5'
-              }`}
-            />
+            {!collapsed && (
+              <ChevronRight
+                className={`w-4 h-4 shrink-0 transition-all ${
+                  isBloco2Active
+                    ? 'text-white opacity-95 translate-x-0.5'
+                    : 'text-blue-200/45 group-hover:text-white/90 group-hover:translate-x-0.5'
+                }`}
+              />
+            )}
           </button>
 
           <button
             type="button"
             onClick={() => handleSelect('plano-acao')}
             aria-current={activeSection === 'plano-acao' ? 'page' : undefined}
-            className={`group relative w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-left transition-all duration-150 cursor-pointer border ${
+            title="Plano de Ação"
+            className={`group relative w-full flex items-center ${
+              collapsed ? 'justify-center px-2 py-3' : 'justify-between px-3.5 py-2.5'
+            } gap-3 rounded-xl text-left transition-all duration-150 cursor-pointer border ${
               activeSection === 'plano-acao'
                 ? 'bg-gradient-to-r from-white/18 via-white/14 to-white/10 border-white/25 text-white shadow-[0_8px_20px_rgba(0,12,52,0.28)]'
                 : 'bg-white/[0.04] hover:bg-white/[0.09] border-transparent hover:border-white/12 text-blue-100/80 hover:text-white'
@@ -237,18 +269,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     : 'text-blue-200/70 group-hover:text-white'
                 }`}
               />
-              <span className="font-display text-[0.84rem] font-bold tracking-[0.08em] leading-none truncate">
-                PLANO DE AÇÃO
-              </span>
+              {!collapsed && (
+                <span className="font-display text-[0.84rem] font-bold tracking-[0.08em] leading-none truncate">
+                  PLANO DE AÇÃO
+                </span>
+              )}
             </span>
 
-            <ChevronRight
-              className={`w-4 h-4 shrink-0 transition-all ${
-                activeSection === 'plano-acao'
-                  ? 'text-white opacity-95 translate-x-0.5'
-                  : 'text-blue-200/45 group-hover:text-white/90 group-hover:translate-x-0.5'
-              }`}
-            />
+            {!collapsed && (
+              <ChevronRight
+                className={`w-4 h-4 shrink-0 transition-all ${
+                  activeSection === 'plano-acao'
+                    ? 'text-white opacity-95 translate-x-0.5'
+                    : 'text-blue-200/45 group-hover:text-white/90 group-hover:translate-x-0.5'
+                }`}
+              />
+            )}
           </button>
         </nav>
       </div>
@@ -265,35 +301,59 @@ export const Sidebar: React.FC<SidebarProps> = ({
               className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-rose-200 hover:bg-rose-500/20 transition-colors cursor-pointer text-left"
             >
               <LogOut className="w-3.5 h-3.5 text-rose-300 shrink-0" />
-              <span>Encerrar Sessão (Sair)</span>
+              {!collapsed && <span>Encerrar Sessão (Sair)</span>}
             </button>
           </div>
         )}
 
-        <div className="mx-5 border-t border-[#1B3FA8]" />
-        <div className="px-5 py-4 flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <div className="text-[14px] font-bold text-white leading-tight truncate">
-              Pau Brasil
+        <div className={`${collapsed ? 'mx-2' : 'mx-5'} border-t border-[#1B3FA8]`} />
+        <div
+          className={`${
+            collapsed ? 'px-2 py-3 justify-center' : 'px-5 py-4 justify-between'
+          } flex items-center gap-2`}
+        >
+          {!collapsed && (
+            <div className="min-w-0">
+              <div className="text-[14px] font-bold text-white leading-tight truncate">
+                Pau Brasil
+              </div>
+              <div className="text-[12.5px] text-white/75 mt-0.5 truncate">
+                Gestão de Frota v1.0
+              </div>
             </div>
-            <div className="text-[12.5px] text-white/75 mt-0.5 truncate">
-              Gestão de Frota v1.0
-            </div>
-          </div>
+          )}
 
-          <button
-            type="button"
-            onClick={() => setSettingsOpen((prev) => !prev)}
-            title="Configurações e Conta"
-            aria-label="Configurações e Conta"
-            className={`p-1.5 rounded-lg transition-colors cursor-pointer shrink-0 ${
-              settingsOpen
-                ? 'bg-white/20 text-white'
-                : 'text-blue-200/80 hover:text-white hover:bg-white/10'
-            }`}
-          >
-            <Settings className="w-4 h-4" />
-          </button>
+          <div className={`flex items-center ${collapsed ? 'gap-1' : 'gap-1.5'} shrink-0`}>
+            <button
+              type="button"
+              onClick={() => setCollapsed(!collapsed)}
+              title={collapsed ? 'Expandir barra de menu' : 'Minimizar barra de menu'}
+              aria-label={collapsed ? 'Expandir barra de menu' : 'Minimizar barra de menu'}
+              className="p-1.5 rounded-lg transition-colors cursor-pointer text-blue-200/80 hover:text-white hover:bg-white/10"
+            >
+              {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (onOpenSettings) {
+                  onOpenSettings();
+                  onCloseMobile();
+                } else {
+                  setSettingsOpen((prev) => !prev);
+                }
+              }}
+              title="Configurações e Conta"
+              aria-label="Configurações e Conta"
+              className={`p-1.5 rounded-lg transition-colors cursor-pointer shrink-0 ${
+                settingsOpen
+                  ? 'bg-white/20 text-white'
+                  : 'text-blue-200/80 hover:text-white hover:bg-white/10'
+              }`}
+            >
+              <Settings className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </div>
     </aside>

@@ -48,6 +48,7 @@ interface CardPlanoProps {
   onPrint?: () => void;
   onDiscardOrClose?: () => void;
   onDelete?: () => void;
+  readOnly?: boolean;
 }
 
 const ACTION_STATUS_OPTIONS: StatusAcao5W2H[] = [
@@ -85,6 +86,7 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
   onPrint,
   onDiscardOrClose,
   onDelete,
+  readOnly = false,
 }) => {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [photoLoading, setPhotoLoading] = useState(false);
@@ -101,6 +103,7 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
     key: K,
     value: PlanoAcaoDraft[K]
   ) => {
+    if (readOnly) return;
     onChange({
       ...plano,
       [key]: value,
@@ -108,12 +111,13 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
   };
 
   const triggerPhotoUploadForRow = (rowIndex: number) => {
+    if (readOnly) return;
     targetEvidenceRowRef.current = rowIndex;
     fileInputRef.current?.click();
   };
 
   const handlePhotoFile = async (file: File | undefined | null) => {
-    if (!file) return;
+    if (!file || readOnly) return;
     const rowIdx = targetEvidenceRowRef.current;
     setPhotoError(null);
     setPhotoLoading(true);
@@ -141,6 +145,7 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
   };
 
   const updateAction = (index: number, patch: Partial<Acao5W2H>) => {
+    if (readOnly) return;
     const nextAcoes = plano.acoes.map((a, idx) =>
       idx === index ? { ...a, ...patch, onde: PLANO_ONDE_FIXO } : a
     );
@@ -148,6 +153,7 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
   };
 
   const toggleActionConcluded = (index: number) => {
+    if (readOnly) return;
     const target = plano.acoes[index];
     if (!target) return;
     const nextStatus: StatusAcao5W2H =
@@ -156,6 +162,7 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
   };
 
   const addActionRow = () => {
+    if (readOnly) return;
     const baseDate = plano.dataTermino || plano.dataInicio || getTodayIsoDate();
     const newRow: Acao5W2H = {
       o_que: '',
@@ -172,7 +179,7 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
   };
 
   const removeActionRow = (index: number) => {
-    if (plano.acoes.length <= 1) return;
+    if (readOnly || plano.acoes.length <= 1) return;
     onRemoveActionRow?.(index);
     updateField(
       'acoes',
@@ -253,21 +260,23 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={onSave}
-              disabled={saving || deleting || photoLoading}
-              className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[38px] rounded-lg bg-[#0B3C7D] hover:bg-[#072B5E] text-white text-xs font-semibold shadow-xs disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
-            >
-              {saving ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
-              ) : (
-                <Save className="w-3.5 h-3.5 shrink-0" />
-              )}
-              <span>{mode === 'draft' ? 'Salvar plano' : 'Salvar alterações'}</span>
-            </button>
+            {!readOnly && (
+              <button
+                type="button"
+                onClick={onSave}
+                disabled={saving || deleting || photoLoading}
+                className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[38px] rounded-lg bg-[#0B3C7D] hover:bg-[#072B5E] text-white text-xs font-semibold shadow-xs disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                {saving ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                ) : (
+                  <Save className="w-3.5 h-3.5 shrink-0" />
+                )}
+                <span>{mode === 'draft' ? 'Salvar plano' : 'Salvar alterações'}</span>
+              </button>
+            )}
 
-            {mode === 'detail' && onDelete && (
+            {!readOnly && mode === 'detail' && onDelete && (
               confirmingDelete ? (
                 <div className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1">
                   <span className="text-xs font-semibold text-rose-800">Excluir?</span>
@@ -535,15 +544,17 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
               >
                 <span>Com cabeçalho</span>
               </button>
-              <button
-                type="button"
-                onClick={addActionRow}
-                disabled={plano.acoes.length >= 25}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#CFE0F5] bg-[#EEF4FC] hover:bg-[#DFEBFB] text-xs font-semibold text-[#0B3C7D] transition-colors cursor-pointer disabled:opacity-50"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Adicionar ação</span>
-              </button>
+              {!readOnly && (
+                <button
+                  type="button"
+                  onClick={addActionRow}
+                  disabled={plano.acoes.length >= 25}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#CFE0F5] bg-[#EEF4FC] hover:bg-[#DFEBFB] text-xs font-semibold text-[#0B3C7D] transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Adicionar ação</span>
+                </button>
+              )}
             </div>
           </div>
 
@@ -748,39 +759,43 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
 
                       {/* Controles rápidos da linha */}
                       <td className="p-1.5 text-center align-middle whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => toggleActionConcluded(idx)}
-                            title={
-                              acao.status === 'Concluída'
-                                ? 'Reabrir ação'
-                                : 'Marcar ação como concluída'
-                            }
-                            aria-label={
-                              acao.status === 'Concluída'
-                                ? `Ação ${idx + 1} concluída`
-                                : `Marcar ação ${idx + 1} como concluída`
-                            }
-                            className={`inline-flex items-center justify-center w-6 h-6 rounded border transition-colors cursor-pointer ${
-                              acao.status === 'Concluída'
-                                ? 'bg-emerald-600 border-emerald-600 text-white'
-                                : 'bg-white border-slate-300 text-slate-400 hover:border-emerald-500 hover:text-emerald-600'
-                            }`}
-                          >
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => removeActionRow(idx)}
-                            disabled={plano.acoes.length <= 1}
-                            title="Remover ação"
-                            aria-label={`Remover ação ${idx + 1}`}
-                            className="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
+                        {readOnly ? (
+                          <span className="text-[11px] text-slate-400">—</span>
+                        ) : (
+                          <div className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => toggleActionConcluded(idx)}
+                              title={
+                                acao.status === 'Concluída'
+                                  ? 'Reabrir ação'
+                                  : 'Marcar ação como concluída'
+                              }
+                              aria-label={
+                                acao.status === 'Concluída'
+                                  ? `Ação ${idx + 1} concluída`
+                                  : `Marcar ação ${idx + 1} como concluída`
+                              }
+                              className={`inline-flex items-center justify-center w-6 h-6 rounded border transition-colors cursor-pointer ${
+                                acao.status === 'Concluída'
+                                  ? 'bg-emerald-600 border-emerald-600 text-white'
+                                  : 'bg-white border-slate-300 text-slate-400 hover:border-emerald-500 hover:text-emerald-600'
+                              }`}
+                            >
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => removeActionRow(idx)}
+                              disabled={plano.acoes.length <= 1}
+                              title="Remover ação"
+                              aria-label={`Remover ação ${idx + 1}`}
+                              className="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        )}
                       </td>
 
                       {/* Evidência (visualizar ou anexar foto após Ações) */}
@@ -805,17 +820,21 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
                               <Eye className="w-3.5 h-3.5 shrink-0" />
                               <span>Ver foto</span>
                             </button>
-                            <button
-                              type="button"
-                              onClick={() => triggerPhotoUploadForRow(idx)}
-                              disabled={photoLoading || saving}
-                              title="Trocar foto de evidência"
-                              aria-label={`Trocar foto da ação ${idx + 1}`}
-                              className="p-1 rounded border border-slate-200 bg-white hover:bg-slate-50 text-slate-500 hover:text-[#0B3C7D] transition-colors cursor-pointer disabled:opacity-50"
-                            >
-                              <Camera className="w-3.5 h-3.5" />
-                            </button>
+                            {!readOnly && (
+                              <button
+                                type="button"
+                                onClick={() => triggerPhotoUploadForRow(idx)}
+                                disabled={photoLoading || saving}
+                                title="Trocar foto de evidência"
+                                aria-label={`Trocar foto da ação ${idx + 1}`}
+                                className="p-1 rounded border border-slate-200 bg-white hover:bg-slate-50 text-slate-500 hover:text-[#0B3C7D] transition-colors cursor-pointer disabled:opacity-50"
+                              >
+                                <Camera className="w-3.5 h-3.5" />
+                              </button>
+                            )}
                           </div>
+                        ) : readOnly ? (
+                          <span className="text-[11px] text-slate-400">Sem foto</span>
                         ) : (
                           <button
                             type="button"
