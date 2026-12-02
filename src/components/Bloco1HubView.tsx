@@ -16,18 +16,21 @@ interface Bloco1HubViewProps {
   equipmentCount: number;
   visualStandardsCount: number;
   safetyChecksCount: number;
+  outOfStandardPlanCount: number;
   progressiveImprovementCount: number;
   problemStratificationCount: number;
+  updatedAssetChecklistCount: number;
   qualityIvPct: number;
   repairIvPct: number;
   dtoCount: number;
+  nonConformityPct: number;
   activeGroup: '1.1' | '1.2' | '1.3' | '1.4' | null;
   onSelectGroup: (group: '1.1' | '1.2' | '1.3' | '1.4' | null) => void;
 }
 
 interface ModuleCardConfig {
   id: NavSection | 'checklist-digital';
-  group: '1.1' | '1.2' | '1.3';
+  group: '1.1' | '1.2' | '1.3' | null;
   kicker: string;
   title: string;
   subtitle: string;
@@ -35,6 +38,17 @@ interface ModuleCardConfig {
   statusLabel?: string;
   actionLabel?: string;
   externalUrl?: string;
+}
+
+interface Bloco1RootCardConfig {
+  id: string;
+  group: '1.1' | '1.2' | '1.3' | '1.4' | null;
+  section?: NavSection;
+  kicker: string;
+  title: string;
+  subtitle: string;
+  countLabel: string;
+  statusLabel: string;
 }
 
 const GROUP_1_1_TITLE = '1.1 — DOCUMENTOS E AUTORIZAÇÕES';
@@ -61,11 +75,14 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
   equipmentCount,
   visualStandardsCount,
   safetyChecksCount,
+  outOfStandardPlanCount,
   progressiveImprovementCount,
   problemStratificationCount,
+  updatedAssetChecklistCount,
   qualityIvPct,
   repairIvPct,
   dtoCount,
+  nonConformityPct,
   activeGroup,
   onSelectGroup,
 }) => {
@@ -151,8 +168,17 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
           'Check de Segurança mensal e Blitz rápidas (Entrega, Puxada e Empilhadeira)',
         countLabel: `${String(safetyChecksCount).padStart(2, '0')} placas`,
       },
+      {
+        id: 'plano-acao-fora-padrao',
+        group: '1.2',
+        kicker: '1.2 · ITEM 4',
+        title: 'PLANO DE AÇÃO — FORA DO PADRÃO',
+        subtitle:
+          'Tratativa 5W2H, prazos e evidências para veículos e equipamentos fora do padrão (Padrões Visuais, Blitz e Checks)',
+        countLabel: `${String(outOfStandardPlanCount).padStart(2, '0')} planos`,
+      },
     ],
-    [equipmentCount, visualStandardsCount, safetyChecksCount]
+    [equipmentCount, visualStandardsCount, safetyChecksCount, outOfStandardPlanCount]
   );
 
   const modules13: ModuleCardConfig[] = useMemo(
@@ -189,6 +215,15 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
         countLabel: `${String(problemStratificationCount).padStart(2, '0')} ocorr.`,
       },
       {
+        id: 'checklist-atualizado-ativos',
+        group: '1.3',
+        kicker: '1.3 · ITEM 5',
+        title: 'CHECKLIST ATUALIZADO DOS ATIVOS',
+        subtitle:
+          'Checklist atualizado com novos itens dos ativos (lasers, luzes de segregação, câmera de ré, telemetria e bloqueios)',
+        countLabel: `${String(updatedAssetChecklistCount).padStart(2, '0')} itens`,
+      },
+      {
         id: 'qualidade-iv',
         group: '1.3',
         kicker: '1.3 · ITEM 7',
@@ -219,15 +254,30 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
     [
       progressiveImprovementCount,
       problemStratificationCount,
+      updatedAssetChecklistCount,
       qualityIvPct,
       repairIvPct,
       dtoCount,
     ]
   );
 
+  const module115: ModuleCardConfig = useMemo(
+    () => ({
+      id: 'conformidade-documental',
+      group: null,
+      kicker: 'BLOCO 1 · 1.1.5',
+      title: '1.1.5 CONFORMIDADE DOCUMENTAL',
+      subtitle:
+        '% de não conformidade rastreado ao longo do tempo e revisado com ferramentas de gestão',
+      countLabel: `${nonConformityPct.toFixed(1).replace('.', ',')}% NC`,
+      statusLabel: 'Módulo ativo',
+    }),
+    [nonConformityPct]
+  );
+
   const allModules = useMemo(
-    () => [...modules11, ...modules12, ...modules13],
-    [modules11, modules12, modules13]
+    () => [...modules11, ...modules12, ...modules13, module115],
+    [modules11, modules12, modules13, module115]
   );
 
   const query = search.trim().toLowerCase();
@@ -257,10 +307,11 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
     );
   }, [currentGroupModules, activeGroup, modules11, modules12, modules13, query]);
 
-  const rootGroupCards = useMemo(
+  const rootGroupCards: Bloco1RootCardConfig[] = useMemo(
     () => [
       {
-        id: '1.1' as const,
+        id: '1.1',
+        group: '1.1',
         kicker: 'BLOCO 1 · PARTE 1.1',
         title: GROUP_1_1_TITLE,
         subtitle: GROUP_1_1_SUBTITLE,
@@ -268,7 +319,8 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
         statusLabel: 'Módulo ativo',
       },
       {
-        id: '1.2' as const,
+        id: '1.2',
+        group: '1.2',
         kicker: 'BLOCO 1 · PARTE 1.2',
         title: GROUP_1_2_TITLE,
         subtitle: GROUP_1_2_SUBTITLE,
@@ -276,7 +328,8 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
         statusLabel: 'Módulo ativo',
       },
       {
-        id: '1.3' as const,
+        id: '1.3',
+        group: '1.3',
         kicker: 'BLOCO 1 · PARTE 1.3',
         title: GROUP_1_3_TITLE,
         subtitle: GROUP_1_3_SUBTITLE,
@@ -284,15 +337,27 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
         statusLabel: 'Módulo ativo',
       },
       {
-        id: '1.4' as const,
+        id: '1.4',
+        group: '1.4',
         kicker: 'BLOCO 1 · PARTE 1.4',
         title: GROUP_1_4_TITLE,
         subtitle: GROUP_1_4_SUBTITLE,
         countLabel: '00 móds.',
         statusLabel: 'Em preparação',
       },
+      {
+        id: '1.1.5',
+        group: null,
+        section: 'conformidade-documental',
+        kicker: 'BLOCO 1 · ABA 1.1.5',
+        title: '1.1.5 CONFORMIDADE DOCUMENTAL',
+        subtitle:
+          '% de não conformidade rastreado ao longo do tempo e revisado com ferramentas de gestão',
+        countLabel: `${nonConformityPct.toFixed(1).replace('.', ',')}% NC`,
+        statusLabel: 'Módulo ativo',
+      },
     ],
-    [modules11.length, modules12.length, modules13.length]
+    [modules11.length, modules12.length, modules13.length, nonConformityPct]
   );
 
   const matchingRootGroups = useMemo(() => {
@@ -389,7 +454,7 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
                       ·
                     </span>
                     <span className="font-mono-tabular text-blue-100/90">
-                      04 grupos · {allModules.length} módulos
+                      05 seções · {allModules.length} módulos
                     </span>
                   </>
                 )}
@@ -445,7 +510,14 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
                 title={group.title}
                 subtitle={group.subtitle}
                 statusLabel={group.statusLabel}
-                onClick={() => onSelectGroup(group.id)}
+                onClick={() => {
+                  if (group.section) {
+                    onSelectGroup(null);
+                    onSelectSection(group.section);
+                  } else {
+                    onSelectGroup(group.group);
+                  }
+                }}
               />
             ))}
           </div>
@@ -458,7 +530,7 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
                 Nenhum módulo encontrado para &ldquo;{search}&rdquo;.
               </p>
               <p className="text-xs text-slate-500 mt-1">
-                Tente buscar pela parte (1.1, 1.2, 1.3, 1.4), pelo item (Item 1, Itens 3-4, Item 7) ou pelo nome do módulo.
+                Tente buscar pela parte (1.1, 1.2, 1.3, 1.4, 1.1.5), pelo item (Item 1, Itens 3-4, Item 7) ou pelo nome do módulo.
               </p>
               <button
                 type="button"

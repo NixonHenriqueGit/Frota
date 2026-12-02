@@ -22,6 +22,7 @@ import { LegalizedDocumentRecord, Vehicle } from '../types/fleet';
 import { DocumentPreviewContent } from './DocumentPreviewContent';
 import { MAX_LEGALIZED_FILE_BYTES } from '../services/fleetFirestore';
 import { detectPlateFromFilename } from '../utils/plateMatcher';
+import { getDaysToExpiryInfo } from '../utils/expiryCountdown';
 
 const SANITARY_FOLDER = 'LAUDO DE VIGILÂNCIA SANITÁRIA' as const;
 
@@ -628,6 +629,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
                     <th className="py-2.5 px-3">Vínculo</th>
                     <th className="py-2.5 px-3">Data Ref.</th>
                     <th className="py-2.5 px-3">Validade</th>
+                    <th className="py-2.5 px-3 whitespace-nowrap">Dias p/ Vencer</th>
                     <th className="py-2.5 px-3">Observação</th>
                     <th className="py-2.5 px-4 text-right">Ações</th>
                   </tr>
@@ -635,7 +637,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
                 <tbody className="divide-y divide-slate-100">
                   {filteredRecords.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-12 px-4 text-center">
+                      <td colSpan={7} className="py-12 px-4 text-center">
                         <div className="max-w-sm mx-auto space-y-2">
                           <FileText className="w-9 h-9 text-slate-300 mx-auto" />
                           <p className="text-sm font-bold text-[#06295A]">
@@ -715,6 +717,21 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
                               {rec.expiryDate || '—'}
                             </button>
                           )}
+                        </td>
+                        <td className="py-2.5 px-3 whitespace-nowrap">
+                          {(() => {
+                            const info = getDaysToExpiryInfo(rec.expiryDate);
+                            if (!info) {
+                              return <span className="text-slate-400">—</span>;
+                            }
+                            return (
+                              <span
+                                className={`inline-flex items-center px-2.5 py-0.5 rounded-md border text-[11px] font-bold font-mono-tabular ${info.badgeClass}`}
+                              >
+                                {info.label}
+                              </span>
+                            );
+                          })()}
                         </td>
                         <td className="py-2 px-3 text-slate-600 max-w-[260px]">
                           {inlineEditingId === rec.id ? (
@@ -888,7 +905,20 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
                       {v.sector}
                     </td>
                     <td className="py-2.5 px-3 font-mono-tabular text-slate-700 whitespace-nowrap">
-                      {alvara}
+                      <div className="inline-flex items-center gap-2">
+                        <span>{alvara}</span>
+                        {(() => {
+                          const info = getDaysToExpiryInfo(alvara);
+                          if (!info) return null;
+                          return (
+                            <span
+                              className={`inline-flex items-center px-2 py-0.5 rounded-md border text-[10px] font-bold ${info.badgeClass}`}
+                            >
+                              {info.label}
+                            </span>
+                          );
+                        })()}
+                      </div>
                     </td>
                     <td className="py-2.5 px-3 whitespace-nowrap">
                       {attached.length > 0 ? (

@@ -247,7 +247,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ users, onLogin }) => {
             <div className="space-y-2.5">
               <div className="w-16 h-1 rounded-full bg-emerald-400" />
               <h2 className="font-display text-2xl sm:text-[1.75rem] font-extrabold tracking-tight leading-[1.15] [text-wrap:balance] drop-shadow-sm">
-                Disponibilidade de Frota Pau Brasil
+                Disponibilidade de Frota Pau Brasil Brejo
               </h2>
             </div>
           </div>

@@ -12,7 +12,6 @@ import {
   Eye,
   FileText,
   Gauge,
-  MapPin,
   Maximize2,
   MoreHorizontal,
   RotateCcw,
@@ -42,6 +41,7 @@ import {
 import { formatKmOrHours } from '../utils/formatters';
 import { VehicleStatusBadge } from './StatusBadges';
 import { OverviewCharts } from './OverviewCharts';
+import { getDaysToExpiryInfo } from '../utils/expiryCountdown';
 
 interface OverviewViewProps {
   vehicles: Vehicle[];
@@ -129,7 +129,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       if (filters.status !== 'Todos' && v.status !== filters.status) return false;
       if (selectedTypeFilter !== 'Todos' && v.category !== selectedTypeFilter) return false;
       if (selectedManufacturerFilter !== 'Todos' && v.manufacturer !== selectedManufacturerFilter) return false;
-      if (selectedLocationFilter !== 'Todas' && !v.sector.toLowerCase().includes(selectedLocationFilter.toLowerCase())) return false;
+      if (selectedLocationFilter !== 'Todas' && selectedLocationFilter !== 'Guarabira') return false;
       if (selectedDocStatusFilter !== 'Todos') {
         const isVencido = documents.some((d) => d.plate === v.plate && d.status === 'Vencido');
         if (selectedDocStatusFilter === 'Em Dia' && isVencido) return false;
@@ -218,29 +218,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         : 0,
     [documents.length, docAlertsCount]
   );
-
-  const topSectorInfo = useMemo(() => {
-    if (vehicles.length === 0) {
-      return { sector: 'Sem registros', count: 0, pct: 0 };
-    }
-    const map = new Map<string, number>();
-    for (const v of vehicles) {
-      map.set(v.sector, (map.get(v.sector) ?? 0) + 1);
-    }
-    let bestSector = 'Distribuição';
-    let bestCount = 0;
-    for (const [sec, cnt] of map.entries()) {
-      if (cnt > bestCount) {
-        bestSector = sec;
-        bestCount = cnt;
-      }
-    }
-    return {
-      sector: bestSector,
-      count: bestCount,
-      pct: Math.round((bestCount / vehicles.length) * 100),
-    };
-  }, [vehicles]);
 
   const selectedVehicle = useMemo(() => {
     return (
@@ -340,103 +317,103 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     <div className="flex-1 flex flex-col gap-4">
       {/* 4 Top Summary KPI Cards with real metrics & progress bars */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-md transition-all duration-200 border-t-4 border-t-blue-600 flex flex-col justify-between gap-2.5">
+        <div className="rounded-2xl bg-gradient-to-br from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-white p-4 shadow-[0_6px_22px_rgba(11,60,125,0.22)] hover:shadow-[0_10px_28px_rgba(11,60,125,0.3)] transition-all duration-200 flex flex-col justify-between gap-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+            <span className="text-xs font-bold text-blue-100 uppercase tracking-wider">
               Total de Equipamentos
             </span>
-            <div className="w-9 h-9 rounded-xl bg-blue-50 flex items-center justify-center text-[#1565D8] shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-sky-200 backdrop-blur-xs">
               <Truck className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-baseline justify-between gap-2">
-            <span className="font-display text-3xl font-black text-[#06295A] tabular-nums">
+            <span className="font-display text-3xl font-black text-white tabular-nums">
               {vehicles.length}
             </span>
-            <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#0B3C7D] bg-blue-50 border border-blue-200/70 px-2.5 py-0.5 rounded-lg">
+            <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-white bg-white/15 border border-white/25 px-2.5 py-0.5 rounded-lg">
               {operationalCount} ativos
             </span>
           </div>
-          <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+          <div className="h-1.5 w-full rounded-full bg-white/20 overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#0B3C7D] to-[#1565D8] transition-all duration-300"
+              className="h-full rounded-full bg-sky-300 transition-all duration-300"
               style={{ width: `${operationalPct}%` }}
             />
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-md transition-all duration-200 border-t-4 border-t-emerald-500 flex flex-col justify-between gap-2.5">
+        <div className="rounded-2xl bg-gradient-to-br from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-white p-4 shadow-[0_6px_22px_rgba(11,60,125,0.22)] hover:shadow-[0_10px_28px_rgba(11,60,125,0.3)] transition-all duration-200 flex flex-col justify-between gap-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+            <span className="text-xs font-bold text-blue-100 uppercase tracking-wider">
               Documentação em Dia
             </span>
-            <div className="w-9 h-9 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-sky-200 backdrop-blur-xs">
               <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-baseline justify-between gap-2">
-            <span className="font-display text-3xl font-black text-[#06295A] tabular-nums">
+            <span className="font-display text-3xl font-black text-white tabular-nums">
               {docRegularCount}
             </span>
-            <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2.5 py-0.5 rounded-lg font-mono-tabular">
+            <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-white bg-white/15 border border-white/25 px-2.5 py-0.5 rounded-lg font-mono-tabular">
               {docCompliancePct}% regular
             </span>
           </div>
-          <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+          <div className="h-1.5 w-full rounded-full bg-white/20 overflow-hidden">
             <div
-              className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+              className="h-full rounded-full bg-sky-300 transition-all duration-300"
               style={{ width: `${docCompliancePct}%` }}
             />
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-md transition-all duration-200 border-t-4 border-t-amber-500 flex flex-col justify-between gap-2.5">
+        <div className="rounded-2xl bg-gradient-to-br from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-white p-4 shadow-[0_6px_22px_rgba(11,60,125,0.22)] hover:shadow-[0_10px_28px_rgba(11,60,125,0.3)] transition-all duration-200 flex flex-col justify-between gap-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+            <span className="text-xs font-bold text-blue-100 uppercase tracking-wider">
               Pendências Documentais
             </span>
-            <div className="w-9 h-9 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600 shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-sky-200 backdrop-blur-xs">
               <AlertTriangle className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-baseline justify-between gap-2">
-            <span className="font-display text-3xl font-black text-[#06295A] tabular-nums">
+            <span className="font-display text-3xl font-black text-white tabular-nums">
               {docAlertsCount}
             </span>
-            <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-rose-700 bg-rose-50 border border-rose-200/70 px-2.5 py-0.5 rounded-lg font-mono-tabular">
+            <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-white bg-white/15 border border-white/25 px-2.5 py-0.5 rounded-lg font-mono-tabular">
               {docExpiredCount} venc. · {docExpiringCount} a vencer
             </span>
           </div>
-          <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+          <div className="h-1.5 w-full rounded-full bg-white/20 overflow-hidden">
             <div
-              className="h-full rounded-full bg-amber-500 transition-all duration-300"
+              className="h-full rounded-full bg-sky-300 transition-all duration-300"
               style={{ width: `${docAlertsPct}%` }}
             />
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-md transition-all duration-200 border-t-4 border-t-indigo-600 flex flex-col justify-between gap-2.5">
+        <div className="rounded-2xl bg-gradient-to-br from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-white p-4 shadow-[0_6px_22px_rgba(11,60,125,0.22)] hover:shadow-[0_10px_28px_rgba(11,60,125,0.3)] transition-all duration-200 flex flex-col justify-between gap-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+            <span className="text-xs font-bold text-blue-100 uppercase tracking-wider">
               Em Manutenção
             </span>
-            <div className="w-9 h-9 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-700 shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-sky-200 backdrop-blur-xs">
               <Wrench className="w-4 h-4" />
             </div>
           </div>
           <div className="flex items-baseline justify-between gap-2">
-            <span className="font-display text-3xl font-black text-[#06295A] tabular-nums">
+            <span className="font-display text-3xl font-black text-white tabular-nums">
               {maintenanceCount}
             </span>
-            <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-indigo-700 bg-indigo-50 border border-indigo-200/70 px-2.5 py-0.5 rounded-lg font-mono-tabular">
+            <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-white bg-white/15 border border-white/25 px-2.5 py-0.5 rounded-lg font-mono-tabular">
               {maintenanceCount === 0
                 ? '100% disponível'
                 : `${maintenancePct}% indisponível`}
             </span>
           </div>
-          <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+          <div className="h-1.5 w-full rounded-full bg-white/20 overflow-hidden">
             <div
-              className="h-full rounded-full bg-indigo-600 transition-all duration-300"
+              className="h-full rounded-full bg-sky-300 transition-all duration-300"
               style={{ width: `${maintenancePct}%` }}
             />
           </div>
@@ -554,12 +531,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               className="h-9 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 cursor-pointer shadow-2xs"
             >
               <option value="Todas">Localização</option>
-              <option value="Manaus">CD Manaus</option>
-              <option value="SP">Filial SP</option>
-              <option value="Salvador">CD Salvador</option>
-              <option value="RJ">Filial RJ</option>
-              <option value="Recife">CD Recife</option>
-              <option value="Cuiabá">CD Cuiabá</option>
+              <option value="Guarabira">Guarabira</option>
             </select>
 
             <select
@@ -663,11 +635,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                           {v.cargoCapacity || v.capacityPallets || '32 ton'}
                         </td>
                         <td className="py-2.5 px-2 text-slate-700 whitespace-nowrap">
-                          {v.sector === 'Distribuição'
-                            ? 'CD Manaus'
-                            : v.sector === 'Vendas'
-                              ? 'Filial SP'
-                              : 'CD Salvador'}
+                          Guarabira
                         </td>
                         <td className="py-2.5 px-2 whitespace-nowrap">
                           <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/50">
@@ -877,15 +845,46 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     </div>
                     <div className="rounded-xl bg-slate-50 border border-slate-200/90 px-3.5 py-2.5 shadow-2xs">
                       <div className="text-[11px] text-slate-500 font-semibold">CRLV Vencimento</div>
-                      <div className="font-mono-tabular font-extrabold text-[#06295A] mt-0.5">
-                        {selectedVehicle.expiryDates.crlv || 'Não informado'}
+                      <div className="font-mono-tabular font-extrabold text-[#06295A] mt-0.5 flex items-center gap-1.5 flex-wrap">
+                        <span>{selectedVehicle.expiryDates.crlv || 'Não informado'}</span>
+                        {(() => {
+                          const info = getDaysToExpiryInfo(selectedVehicle.expiryDates.crlv);
+                          if (!info) return null;
+                          return (
+                            <span
+                              className={`inline-flex items-center px-2 py-0.5 rounded-md border text-[10px] font-bold ${info.badgeClass}`}
+                            >
+                              {info.label}
+                            </span>
+                          );
+                        })()}
                       </div>
                     </div>
                     <div className="rounded-xl bg-slate-50 border border-slate-200/90 px-3.5 py-2.5 shadow-2xs">
                       <div className="text-[11px] text-slate-500 font-semibold">ANTT / Tacógrafo</div>
-                      <div className="font-mono-tabular font-extrabold text-[#06295A] truncate mt-0.5">
-                        {selectedVehicle.expiryDates.antt || '—'} ·{' '}
-                        {selectedVehicle.expiryDates.cronotacografo || '—'}
+                      <div className="font-mono-tabular font-extrabold text-[#06295A] mt-0.5 flex items-center gap-1.5 flex-wrap">
+                        <span>
+                          {selectedVehicle.expiryDates.antt || '—'} ·{' '}
+                          {selectedVehicle.expiryDates.cronotacografo || '—'}
+                        </span>
+                        {(() => {
+                          const anttInfo = getDaysToExpiryInfo(selectedVehicle.expiryDates.antt);
+                          const tacoInfo = getDaysToExpiryInfo(selectedVehicle.expiryDates.cronotacografo);
+                          const urgent =
+                            anttInfo && tacoInfo
+                              ? anttInfo.diffDays <= tacoInfo.diffDays
+                                ? anttInfo
+                                : tacoInfo
+                              : anttInfo || tacoInfo;
+                          if (!urgent) return null;
+                          return (
+                            <span
+                              className={`inline-flex items-center px-2 py-0.5 rounded-md border text-[10px] font-bold ${urgent.badgeClass}`}
+                            >
+                              {urgent.label}
+                            </span>
+                          );
+                        })()}
                       </div>
                     </div>
                   </div>
@@ -930,109 +929,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <p>Nenhum veículo selecionado.</p>
             </div>
           )}
-        </div>
-      </section>
-
-      {/* Bottom 4 Summary Cards */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-md transition-all">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-              Conformidade Documental
-            </span>
-            <div className="w-7 h-7 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <div className="flex items-baseline justify-between mb-2">
-            <span className="font-display text-xl font-black text-[#06295A] tabular-nums">
-              {docCompliancePct}%
-            </span>
-            <span className="text-[11px] font-mono-tabular text-slate-500">
-              {docRegularCount}/{documents.length}
-            </span>
-          </div>
-          <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden shadow-inner">
-            <div
-              className="h-full rounded-full bg-emerald-500 transition-all duration-300"
-              style={{ width: `${docCompliancePct}%` }}
-            />
-          </div>
-        </div>
-
-        <div className="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-md transition-all">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-              Equipamentos em Manutenção
-            </span>
-            <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center text-[#1565D8]">
-              <Wrench className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <div className="flex items-baseline justify-between mb-2">
-            <span className="font-display text-xl font-black text-[#06295A] tabular-nums">
-              {maintenanceCount}
-            </span>
-            <span className="text-[11px] font-mono-tabular text-slate-500">
-              {maintenancePct}% da frota
-            </span>
-          </div>
-          <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden shadow-inner">
-            <div
-              className="h-full rounded-full bg-[#1565D8] transition-all duration-300"
-              style={{ width: `${maintenancePct}%` }}
-            />
-          </div>
-        </div>
-
-        <div className="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-md transition-all">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-              Principal Operação
-            </span>
-            <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center text-[#1565D8]">
-              <MapPin className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <div className="flex items-baseline justify-between mb-2">
-            <span className="font-display text-sm font-extrabold text-[#06295A] truncate">
-              {topSectorInfo.sector} ({topSectorInfo.pct}%)
-            </span>
-            <span className="text-[11px] font-mono-tabular text-slate-500">
-              {topSectorInfo.count} unid.
-            </span>
-          </div>
-          <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden shadow-inner">
-            <div
-              className="h-full rounded-full bg-blue-600 transition-all duration-300"
-              style={{ width: `${topSectorInfo.pct}%` }}
-            />
-          </div>
-        </div>
-
-        <div className="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-md transition-all">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-              Alertas Ativos
-            </span>
-            <div className="w-7 h-7 rounded-lg bg-rose-50 flex items-center justify-center text-rose-600">
-              <AlertTriangle className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <div className="flex items-baseline justify-between mb-2">
-            <span className="font-display text-xl font-black text-rose-600 tabular-nums">
-              {docAlertsCount}
-            </span>
-            <span className="text-[11px] font-mono-tabular text-slate-500">
-              {docAlertsPct}% dos docs
-            </span>
-          </div>
-          <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden shadow-inner">
-            <div
-              className="h-full rounded-full bg-rose-500 transition-all duration-300"
-              style={{ width: `${docAlertsPct}%` }}
-            />
-          </div>
         </div>
       </section>
 

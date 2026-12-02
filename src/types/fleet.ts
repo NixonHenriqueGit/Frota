@@ -171,7 +171,10 @@ export type LegalizedFolderName =
   | 'POLÍTICA DE PEÇAS E REPOSIÇÕES'
   | 'IC IV PEÇAS'
   | 'PADRÃO MANUTENÇÃO CORRETIVA'
-  | 'BLOQUEIO DOCUMENTAL';
+  | 'BLOQUEIO DOCUMENTAL'
+  | 'CONFORMIDADE DOCUMENTAL'
+  | 'PLANO FORA DO PADRÃO'
+  | 'CHECKLIST ATIVOS';
 
 export type BlitzKind = 'entrega' | 'puxada' | 'empilhadeira';
 
@@ -405,7 +408,140 @@ export type NavSection =
   | 'politica-inventario'
   | 'ic-iv-pecas'
   | 'padrao-manutencao-corretiva'
-  | 'manutencoes-sistema-frota';
+  | 'manutencoes-sistema-frota'
+  | 'conformidade-documental'
+  | 'plano-acao-fora-padrao'
+  | 'checklist-atualizado-ativos';
+
+export type ManagementToolType =
+  | 'PDCA'
+  | '5W2H'
+  | 'Ishikawa (6M)'
+  | '5 Porquês'
+  | 'Matriz GUT';
+
+export type ConformityReviewStatus = 'Em andamento' | 'Concluída' | 'Validada DPO';
+
+export interface DocumentConformitySnapshot {
+  id: string;
+  month: ComplianceMonth;
+  referenceDate: string;
+  totalChecked: number;
+  nonCompliantCount: number;
+  nonConformityPct: number;
+  mainDriverDoc: string;
+  notes: string;
+  source: 'manual' | 'auto';
+}
+
+export interface DocumentConformityReview {
+  id: string;
+  month: ComplianceMonth;
+  reviewDate: string;
+  tool: ManagementToolType;
+  focusDoc: string;
+  ncPctAtReview: string;
+  responsible: string;
+  status: ConformityReviewStatus;
+  rootCause: string;
+  actionPlan: string;
+  verificationResult: string;
+  fileName?: string;
+  fileType?: string;
+  fileDataUrl?: string;
+}
+
+export interface DocumentConformityConfig {
+  id?: string;
+  targetMaxNcPct: number;
+  ownerName: string;
+}
+
+export type OutOfStandardOrigin =
+  | '1.2 · Item 2 (Padrões Visuais)'
+  | '1.2 · Item 3 (Blitz / Check)'
+  | '1.2 · Item 1 (Equipamentos)'
+  | 'Outro (1.2)';
+
+export type OutOfStandardSeverity = 'Bloqueio Imediato' | 'Grave' | 'Leve/Médio';
+
+export type OutOfStandardPlanStatus =
+  | 'Em aberto'
+  | 'Em andamento'
+  | 'Concluído'
+  | 'Cancelado';
+
+export interface OutOfStandardActionPlan {
+  id: string;
+  plate: string;
+  origin: OutOfStandardOrigin;
+  severity: OutOfStandardSeverity;
+  status: OutOfStandardPlanStatus;
+  itemOutOfStandard: string;
+  rootCause: string;
+  correctiveAction: string;
+  responsible: string;
+  dueDate: string; // DD/MM/YYYY
+  completedAt: string;
+  createdAt: string;
+  linkedKey?: string;
+  fileName?: string;
+  fileType?: string;
+  fileSize?: number;
+  fileDataUrl?: string;
+}
+
+export interface DetectedOutOfStandardItem {
+  key: string;
+  plate: string;
+  sourceLabel: string;
+  origin: OutOfStandardOrigin;
+  itemName: string;
+  detail: string;
+  severity: OutOfStandardSeverity;
+  date: string;
+  linkedPlan?: OutOfStandardActionPlan;
+}
+
+export type AssetChecklistCategory =
+  | 'Lasers & Luzes de Segregação'
+  | 'Câmeras, Sensores & Telemetria'
+  | 'Segurança Ativa & Bloqueios'
+  | 'Iluminação LED & Energia';
+
+export type AssetChecklistModalType =
+  | 'Entrega (Caminhão)'
+  | 'Puxada (Carreta/Cavalo)'
+  | 'Armazém (Empilhadeira)'
+  | 'Frota Leve';
+
+export interface UpdatedAssetChecklistItemDef {
+  id: string;
+  code: string;
+  category: AssetChecklistCategory;
+  name: string;
+  description: string;
+  modals: AssetChecklistModalType[];
+  severity: 'Bloqueio Imediato' | 'Grave' | 'Leve/Médio';
+  isCustom?: boolean;
+  active?: boolean;
+}
+
+export interface UpdatedAssetInspectionEntry {
+  id: string;
+  plate: string;
+  modal: AssetChecklistModalType;
+  month: ComplianceMonth;
+  inspectionDate: string;
+  inspector: string;
+  generalNotes: string;
+  items: Record<string, BlitzItemStatus>;
+  itemNotes?: Record<string, string>;
+  percentual: number;
+  okCount: number;
+  nokCount: number;
+  naCount: number;
+}
 
 export type DocumentBlockReason = 'Vencido' | 'Perdido' | 'Roubado';
 

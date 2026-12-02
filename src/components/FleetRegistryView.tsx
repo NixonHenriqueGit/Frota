@@ -22,6 +22,7 @@ import {
 } from '../utils/formatters';
 import { sanitizeFleetAgeYearMonths } from '../utils/fleetSpreadsheet';
 import { VehicleStatusBadge } from './StatusBadges';
+import { getDaysToExpiryInfo } from '../utils/expiryCountdown';
 
 interface FleetRegistryViewProps {
   vehicles: Vehicle[];
@@ -344,6 +345,7 @@ export const FleetRegistryView: React.FC<FleetRegistryViewProps> = ({
                   <th className="py-2.5 px-3 whitespace-nowrap">Empresa</th>
                   <th className="py-2.5 px-3 whitespace-nowrap text-right">Km/Horas</th>
                   <th className="py-2.5 px-3 whitespace-nowrap">CRLV</th>
+                  <th className="py-2.5 px-3 whitespace-nowrap">Dias p/ Vencer</th>
                   <th className="py-2.5 px-3 whitespace-nowrap">Status</th>
                   <th className="py-2.5 px-3 text-right whitespace-nowrap">Ações</th>
                 </tr>
@@ -351,7 +353,7 @@ export const FleetRegistryView: React.FC<FleetRegistryViewProps> = ({
               <tbody className="divide-y divide-slate-100">
                 {filtered.length === 0 ? (
                   <tr>
-                    <td colSpan={10} className="py-12 text-center text-slate-500">
+                    <td colSpan={11} className="py-12 text-center text-slate-500">
                       Nenhum veículo cadastrado ainda. Clique em{' '}
                       <button
                         type="button"
@@ -416,6 +418,21 @@ export const FleetRegistryView: React.FC<FleetRegistryViewProps> = ({
                       </td>
                       <td className="py-2.5 px-3 font-mono-tabular text-slate-700 whitespace-nowrap">
                         {v.expiryDates.crlv || '—'}
+                      </td>
+                      <td className="py-2.5 px-3 whitespace-nowrap">
+                        {(() => {
+                          const info = getDaysToExpiryInfo(v.expiryDates.crlv);
+                          if (!info) {
+                            return <span className="text-slate-400">—</span>;
+                          }
+                          return (
+                            <span
+                              className={`inline-flex items-center px-2.5 py-0.5 rounded-md border text-[11px] font-bold font-mono-tabular ${info.badgeClass}`}
+                            >
+                              {info.label}
+                            </span>
+                          );
+                        })()}
                       </td>
                       <td className="py-2.5 px-3 whitespace-nowrap">
                         <VehicleStatusBadge status={v.status} />
@@ -671,27 +688,31 @@ export const FleetRegistryView: React.FC<FleetRegistryViewProps> = ({
                     <td className="py-2.5 px-3 font-mono-tabular text-slate-700 whitespace-nowrap">
                       {v.chassi}
                     </td>
-                    <td className="py-2.5 px-3 font-mono-tabular text-slate-700 whitespace-nowrap">
-                      {v.expiryDates.crlv}
-                    </td>
-                    <td className="py-2.5 px-3 font-mono-tabular text-slate-700 whitespace-nowrap">
-                      {v.expiryDates.ipva}
-                    </td>
-                    <td className="py-2.5 px-3 font-mono-tabular text-slate-700 whitespace-nowrap">
-                      {v.expiryDates.antt}
-                    </td>
-                    <td className="py-2.5 px-3 font-mono-tabular text-slate-700 whitespace-nowrap">
-                      {v.expiryDates.cnt}
-                    </td>
-                    <td className="py-2.5 px-3 font-mono-tabular text-slate-700 whitespace-nowrap">
-                      {v.expiryDates.alvaraSanitario}
-                    </td>
-                    <td className="py-2.5 px-3 font-mono-tabular text-slate-700 whitespace-nowrap">
-                      {v.expiryDates.extintor}
-                    </td>
-                    <td className="py-2.5 px-3 font-mono-tabular text-slate-700 whitespace-nowrap">
-                      {v.expiryDates.cronotacografo}
-                    </td>
+                    {[
+                      v.expiryDates.crlv,
+                      v.expiryDates.ipva,
+                      v.expiryDates.antt,
+                      v.expiryDates.cnt,
+                      v.expiryDates.alvaraSanitario,
+                      v.expiryDates.extintor,
+                      v.expiryDates.cronotacografo,
+                    ].map((dateVal, idx) => {
+                      const info = getDaysToExpiryInfo(dateVal);
+                      return (
+                        <td key={idx} className="py-2.5 px-3 font-mono-tabular text-slate-700 whitespace-nowrap">
+                          <div className="inline-flex items-center gap-1.5">
+                            <span>{dateVal}</span>
+                            {info && (
+                              <span
+                                className={`inline-flex items-center px-1.5 py-0.5 rounded border text-[10px] font-bold ${info.badgeClass}`}
+                              >
+                                {info.label}
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                      );
+                    })}
                     <td className="py-2.5 px-3 font-mono-tabular text-slate-700 whitespace-nowrap">
                       {v.extinguisherSerial}
                     </td>

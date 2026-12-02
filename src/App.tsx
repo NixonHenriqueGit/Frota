@@ -81,11 +81,16 @@ import { QualityIvView } from './components/QualityIvView';
 import { RepairIvView } from './components/RepairIvView';
 import { DtoView } from './components/DtoView';
 import { ManutencoesSistemaFrotaView } from './components/ManutencoesSistemaFrotaView';
+import { DocumentConformityView } from './components/DocumentConformityView';
+import { OutOfStandardActionPlanView } from './components/OutOfStandardActionPlanView';
+import { UpdatedAssetChecklistView } from './components/UpdatedAssetChecklistView';
 import { SAFETY_CHECK_SEED_ROWS } from './data/safetyCheckSeed';
 import { collectStratifiedProblems } from './data/problemStratification';
 import { computeQualityIvAnalysis } from './data/qualityIv';
 import { computeRepairIvAnalysis } from './data/repairIv';
 import { parseDtoRecords } from './data/dtoChecklist';
+import { computeDocumentConformitySummary } from './data/documentConformity';
+import { parseUpdatedAssetCatalog } from './data/updatedAssetChecklist';
 import { VehicleModal } from './components/VehicleModal';
 import { ImportFleetModal } from './components/ImportFleetModal';
 import { LoginScreen } from './components/LoginScreen';
@@ -437,13 +442,26 @@ export default function App() {
           d.folder !== 'POLÍTICA DE PEÇAS E REPOSIÇÕES' &&
           d.folder !== 'IC IV PEÇAS' &&
           d.folder !== 'PADRÃO MANUTENÇÃO CORRETIVA' &&
-          d.folder !== 'BLOQUEIO DOCUMENTAL'
+          d.folder !== 'BLOQUEIO DOCUMENTAL' &&
+          d.folder !== 'CONFORMIDADE DOCUMENTAL' &&
+          d.folder !== 'PLANO FORA DO PADRÃO' &&
+          d.folder !== 'CHECKLIST ATIVOS'
       ),
     [legalizedDocs]
   );
 
   const bloqueioDocs = useMemo(
     () => legalizedDocs.filter((d) => d.folder === 'BLOQUEIO DOCUMENTAL'),
+    [legalizedDocs]
+  );
+
+  const conformidadeDocs = useMemo(
+    () => legalizedDocs.filter((d) => d.folder === 'CONFORMIDADE DOCUMENTAL'),
+    [legalizedDocs]
+  );
+
+  const planoForaPadraoDocs = useMemo(
+    () => legalizedDocs.filter((d) => d.folder === 'PLANO FORA DO PADRÃO'),
     [legalizedDocs]
   );
 
@@ -505,6 +523,18 @@ export default function App() {
   const estratificacaoDocs = useMemo(
     () => legalizedDocs.filter((d) => d.folder === 'ESTRATIFICAÇÃO PROBLEMAS'),
     [legalizedDocs]
+  );
+
+  const checklistAtivosDocs = useMemo(
+    () => legalizedDocs.filter((d) => d.folder === 'CHECKLIST ATIVOS'),
+    [legalizedDocs]
+  );
+
+  const updatedAssetChecklistCount = useMemo(
+    () =>
+      parseUpdatedAssetCatalog(checklistAtivosDocs).filter((item) => item.active !== false)
+        .length,
+    [checklistAtivosDocs]
   );
 
   const dtoDocs = useMemo(
@@ -610,6 +640,18 @@ export default function App() {
       puxadaCheckDocs,
       estratificacaoDocs,
     ]
+  );
+
+  const nonConformityPct = useMemo(
+    () =>
+      computeDocumentConformitySummary({
+        vehicles,
+        documents,
+        complianceChecks,
+        blockRecords: parsedBlockRecords,
+        conformityDocs: conformidadeDocs,
+      }).currentNcPct,
+    [vehicles, documents, complianceChecks, parsedBlockRecords, conformidadeDocs]
   );
 
   useEffect(() => {
@@ -1188,11 +1230,14 @@ export default function App() {
                       ? safetyCheckDocs.length
                       : SAFETY_CHECK_SEED_ROWS.length
                   }
+                  outOfStandardPlanCount={planoForaPadraoDocs.length}
                   progressiveImprovementCount={melhoriaProgressivaDocs.length}
                   problemStratificationCount={problemStratificationCount}
+                  updatedAssetChecklistCount={updatedAssetChecklistCount}
                   qualityIvPct={qualityIvPct}
                   repairIvPct={repairIvPct}
                   dtoCount={dtoCount}
+                  nonConformityPct={nonConformityPct}
                   activeGroup={bloco1Group}
                   onSelectGroup={setBloco1Group}
                 />
@@ -1288,6 +1333,26 @@ export default function App() {
                 />
               )}
 
+              {activeSection === 'plano-acao-fora-padrao' && (
+                <OutOfStandardActionPlanView
+                  vehicles={vehicles}
+                  planDocs={planoForaPadraoDocs}
+                  visualStandardDocs={visualStandardDocs}
+                  blitzEntregaDocs={blitzEntregaDocs}
+                  blitzPuxadaDocs={blitzPuxadaDocs}
+                  blitzEmpilhadeiraDocs={blitzEmpilhadeiraDocs}
+                  caminhoesDocs={caminhoesDocs}
+                  puxadaCheckDocs={puxadaCheckDocs}
+                  onAddRecords={handleAddLegalizedDocs}
+                  onUpdateRecord={handleUpdateLegalizedDoc}
+                  onDeleteRecord={handleDeleteLegalizedDoc}
+                  readOnly={currentUserRole === 'visita'}
+                  onReadOnlyBlocked={() => {
+                    guardWrite();
+                  }}
+                />
+              )}
+
               {activeSection === 'melhoria-progressiva' && (
                 <EquipmentStandardsView
                   records={melhoriaProgressivaDocs}
@@ -1379,6 +1444,20 @@ export default function App() {
                 />
               )}
 
+              {activeSection === 'checklist-atualizado-ativos' && (
+                <UpdatedAssetChecklistView
+                  vehicles={vehicles}
+                  checklistDocs={checklistAtivosDocs}
+                  onAddRecords={handleAddLegalizedDocs}
+                  onUpdateRecord={handleUpdateLegalizedDoc}
+                  onDeleteRecord={handleDeleteLegalizedDoc}
+                  readOnly={currentUserRole === 'visita'}
+                  onReadOnlyBlocked={() => {
+                    guardWrite();
+                  }}
+                />
+              )}
+
               {activeSection === 'qualidade-iv' && (
                 <QualityIvView
                   vehicles={vehicles}
@@ -1417,6 +1496,23 @@ export default function App() {
                   onAddRecords={handleAddLegalizedDocs}
                   onUpdateRecord={handleUpdateLegalizedDoc}
                   onDeleteRecord={handleDeleteLegalizedDoc}
+                />
+              )}
+
+              {activeSection === 'conformidade-documental' && (
+                <DocumentConformityView
+                  vehicles={vehicles}
+                  documents={documents}
+                  complianceChecks={complianceChecks}
+                  blockRecords={parsedBlockRecords}
+                  conformityDocs={conformidadeDocs}
+                  onAddRecords={handleAddLegalizedDocs}
+                  onUpdateRecord={handleUpdateLegalizedDoc}
+                  onDeleteRecord={handleDeleteLegalizedDoc}
+                  readOnly={currentUserRole === 'visita'}
+                  onReadOnlyBlocked={() => {
+                    guardWrite();
+                  }}
                 />
               )}
 

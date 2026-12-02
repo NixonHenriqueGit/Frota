@@ -16,6 +16,7 @@ import {
 } from '../types/fleet';
 import { DOCUMENT_TYPES } from '../data/fleetSeed';
 import { DocumentStatusBadge } from './StatusBadges';
+import { getDaysToExpiryInfo } from '../utils/expiryCountdown';
 
 interface DocumentsViewProps {
   documents: VehicleDocumentRecord[];
@@ -215,6 +216,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
                 <th className="py-2.5 px-3">Documento</th>
                 <th className="py-2.5 px-3">Protocolo</th>
                 <th className="py-2.5 px-3">Vencimento</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">Dias p/ Vencer</th>
                 <th className="py-2.5 px-3">Situação</th>
                 <th className="py-2.5 px-3 text-right">Ação</th>
               </tr>
@@ -222,7 +224,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
             <tbody className="divide-y divide-slate-100">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-10 text-center text-slate-500">
+                  <td colSpan={9} className="py-10 text-center text-slate-500">
                     Nenhum documento cadastrado.
                   </td>
                 </tr>
@@ -246,6 +248,21 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
                     </td>
                     <td className="py-2.5 px-3 font-mono-tabular text-slate-800 whitespace-nowrap">
                       {doc.expiryDate}
+                    </td>
+                    <td className="py-2.5 px-3 whitespace-nowrap">
+                      {(() => {
+                        const info = getDaysToExpiryInfo(doc.expiryDate);
+                        if (!info) {
+                          return <span className="text-slate-400">—</span>;
+                        }
+                        return (
+                          <span
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-md border text-[11px] font-bold font-mono-tabular ${info.badgeClass}`}
+                          >
+                            {info.label}
+                          </span>
+                        );
+                      })()}
                     </td>
                     <td className="py-2.5 px-3 whitespace-nowrap">
                       <DocumentStatusBadge status={doc.status} />

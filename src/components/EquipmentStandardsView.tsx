@@ -20,6 +20,7 @@ import {
 import { LegalizedDocumentRecord, LegalizedFolderName } from '../types/fleet';
 import { DocumentPreviewContent } from './DocumentPreviewContent';
 import { MAX_LEGALIZED_FILE_BYTES } from '../services/fleetFirestore';
+import { getDaysToExpiryInfo } from '../utils/expiryCountdown';
 
 const DEFAULT_EQUIPMENT_FOLDER: LegalizedFolderName = 'PADRÕES DE EQUIPAMENTOS';
 
@@ -549,6 +550,7 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
                     <th className="py-2.5 px-3">Tipo</th>
                     <th className="py-2.5 px-3">Data Ref.</th>
                     <th className="py-2.5 px-3">Validade / Revisão</th>
+                    <th className="py-2.5 px-3 whitespace-nowrap">Dias p/ Vencer</th>
                     <th className="py-2.5 px-3">Observação</th>
                     <th className="py-2.5 pl-3 pr-4 text-right">Ações</th>
                   </tr>
@@ -627,6 +629,21 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
                               {rec.expiryDate || '—'}
                             </button>
                           )}
+                        </td>
+                        <td className="py-2.5 px-3 whitespace-nowrap">
+                          {(() => {
+                            const info = getDaysToExpiryInfo(rec.expiryDate);
+                            if (!info) {
+                              return <span className="text-slate-400">—</span>;
+                            }
+                            return (
+                              <span
+                                className={`inline-flex items-center px-2.5 py-0.5 rounded-md border text-[11px] font-bold font-mono-tabular ${info.badgeClass}`}
+                              >
+                                {info.label}
+                              </span>
+                            );
+                          })()}
                         </td>
                         <td className="py-2 px-3 text-slate-600 max-w-[240px]" title={rec.notes}>
                           {inlineEditingId === rec.id ? (

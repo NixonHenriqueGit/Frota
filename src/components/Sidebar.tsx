@@ -95,9 +95,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
     activeSection === 'lista-requisitos' ||
     activeSection === 'melhoria-progressiva' ||
     activeSection === 'estratificacao-problemas' ||
+    activeSection === 'checklist-atualizado-ativos' ||
     activeSection === 'qualidade-iv' ||
     activeSection === 'tempo-reparo-iv' ||
-    activeSection === 'dto';
+    activeSection === 'dto' ||
+    activeSection === 'conformidade-documental' ||
+    activeSection === 'plano-acao-fora-padrao';
 
   const isBloco2Active =
     activeSection === 'bloco-2' ||

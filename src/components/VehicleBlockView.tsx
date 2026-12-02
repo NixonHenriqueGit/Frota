@@ -37,6 +37,7 @@ import {
   BLOQUEIO_DOCUMENTAL_ID_PREFIX,
   MAX_LEGALIZED_FILE_BYTES,
 } from '../services/fleetFirestore';
+import { getDaysToExpiryInfo } from '../utils/expiryCountdown';
 
 export interface LockVehiclePayload {
   record: LegalizedDocumentRecord;
@@ -531,8 +532,19 @@ export const VehicleBlockView: React.FC<VehicleBlockViewProps> = ({
                       {alert.docType}
                     </span>
                   </div>
-                  <div className="text-[11px] text-slate-500 truncate mt-0.5">
-                    {alert.model} · Venc.: {alert.expiryDate}
+                  <div className="text-[11px] text-slate-500 truncate mt-0.5 flex items-center gap-1.5 flex-wrap">
+                    <span className="truncate">{alert.model} · Venc.: {alert.expiryDate}</span>
+                    {(() => {
+                      const info = getDaysToExpiryInfo(alert.expiryDate);
+                      if (!info) return null;
+                      return (
+                        <span
+                          className={`inline-flex items-center px-1.5 py-0.5 rounded border text-[10px] font-bold font-mono-tabular ${info.badgeClass}`}
+                        >
+                          {info.label}
+                        </span>
+                      );
+                    })()}
                   </div>
                 </div>
                 <button

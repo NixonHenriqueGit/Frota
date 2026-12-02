@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Plus, Search, Trash2, Users, X } from 'lucide-react';
 import { Driver, Sector, Vehicle } from '../types/fleet';
+import { getDaysToExpiryInfo } from '../utils/expiryCountdown';
 
 interface DriversViewProps {
   drivers: Driver[];
@@ -129,6 +130,7 @@ export const DriversView: React.FC<DriversViewProps> = ({
                 <th className="py-2.5 px-3">CNH</th>
                 <th className="py-2.5 px-3 text-center">Cat.</th>
                 <th className="py-2.5 px-3">Validade CNH</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">Dias p/ Vencer</th>
                 <th className="py-2.5 px-3">Telefone</th>
                 <th className="py-2.5 px-3">Setor</th>
                 <th className="py-2.5 px-3">Placas Associadas</th>
@@ -139,7 +141,7 @@ export const DriversView: React.FC<DriversViewProps> = ({
             <tbody className="divide-y divide-slate-100">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="py-10 text-center text-slate-500">
+                  <td colSpan={10} className="py-10 text-center text-slate-500">
                     Nenhum condutor cadastrado.
                   </td>
                 </tr>
@@ -157,6 +159,21 @@ export const DriversView: React.FC<DriversViewProps> = ({
                     </td>
                     <td className="py-2.5 px-3 font-mono-tabular text-slate-700 whitespace-nowrap">
                       {drv.cnhExpiry}
+                    </td>
+                    <td className="py-2.5 px-3 whitespace-nowrap">
+                      {(() => {
+                        const info = getDaysToExpiryInfo(drv.cnhExpiry);
+                        if (!info) {
+                          return <span className="text-slate-400">—</span>;
+                        }
+                        return (
+                          <span
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-md border text-[11px] font-bold font-mono-tabular ${info.badgeClass}`}
+                          >
+                            {info.label}
+                          </span>
+                        );
+                      })()}
                     </td>
                     <td className="py-2.5 px-3 font-mono-tabular text-slate-600 whitespace-nowrap">
                       {drv.phone}

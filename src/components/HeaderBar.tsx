@@ -50,6 +50,11 @@ const SECTION_HEADERS: Record<NavSection, { context: string; subtitle: string }>
     subtitle:
       'Bloco 1 · Parte 1.1 · Item 5 — Acompanhamento mensal de documentos obrigatórios por placa (CRLV, Cronotacógrafo, ANTT e Contrato)',
   },
+  'conformidade-documental': {
+    context: 'Frota Pau Brasil – Brejo',
+    subtitle:
+      'Bloco 1 · Aba 1.1.5 — % de não conformidade rastreado ao longo do tempo e revisado com ferramentas de gestão',
+  },
   'padroes-equipamentos': {
     context: 'Frota Pau Brasil – Brejo',
     subtitle:
@@ -65,6 +70,11 @@ const SECTION_HEADERS: Record<NavSection, { context: string; subtitle: string }>
     subtitle:
       'Bloco 1 · Parte 1.2 · Item 3 — Lista de Requisitos - Qualidade e Segurança: Check de Segurança mensal por operação e placa',
   },
+  'plano-acao-fora-padrao': {
+    context: 'Frota Pau Brasil – Brejo',
+    subtitle:
+      'Bloco 1 · Parte 1.2 · Item 4 — Plano de Ação para itens fora do padrão (Padrões Visuais, Blitz e Checks)',
+  },
   'melhoria-progressiva': {
     context: 'Frota Pau Brasil – Brejo',
     subtitle:
@@ -74,6 +84,11 @@ const SECTION_HEADERS: Record<NavSection, { context: string; subtitle: string }>
     context: 'Frota Pau Brasil – Brejo',
     subtitle:
       'Bloco 1 · Parte 1.3 · Itens 3-4 — Estratificação dos Problemas: análise digital por veículo/equipamento, ocorrência, condutor e criticidade',
+  },
+  'checklist-atualizado-ativos': {
+    context: 'Frota Pau Brasil – Brejo',
+    subtitle:
+      'Bloco 1 · Parte 1.3 · Item 5 — Checklist atualizado com novos itens dos ativos (lasers, luzes de segregação, câmera de ré, telemetria e bloqueios)',
   },
   'qualidade-iv': {
     context: 'Frota Pau Brasil – Brejo',
@@ -230,7 +245,9 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                                       ? '1.3 · Item 2 — Melhoria Progressiva'
                                       : activeSection === 'estratificacao-problemas'
                                         ? '1.3 · Itens 3-4 — Estratificação dos Problemas'
-                                        : activeSection === 'qualidade-iv'
+                                        : activeSection === 'checklist-atualizado-ativos'
+                                          ? '1.3 · Item 5 — Checklist Atualizado dos Ativos'
+                                          : activeSection === 'qualidade-iv'
                                           ? '1.3 · Item 7 — Qualidade (IV)'
                                           : activeSection === 'tempo-reparo-iv'
                                             ? '1.3 · Item 8 — Tempo de Reparo e ANS (IV)'
@@ -246,7 +263,11 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                                                       ? '1.2.1 — Padrão de Manutenção Corretiva'
                                                       : activeSection === 'manutencoes-sistema-frota'
                                                         ? '2.1.2.3 — Manutenções no Sistema de Frota'
-                                                        : '1.1 · Item 2 — Controle de Documentos'}
+                                                        : activeSection === 'conformidade-documental'
+                                                          ? '1.1.5 — CONFORMIDADE DOCUMENTAL'
+                                                          : activeSection === 'plano-acao-fora-padrao'
+                                                            ? '1.2 · Item 4 — Plano de Ação — Fora do Padrão'
+                                                            : '1.1 · Item 2 — Controle de Documentos'}
               </span>
               <span className="mx-2 text-slate-300 font-normal" aria-hidden="true">
                 |
@@ -284,6 +305,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
         activeSection !== 'lista-requisitos' &&
         activeSection !== 'melhoria-progressiva' &&
         activeSection !== 'estratificacao-problemas' &&
+        activeSection !== 'checklist-atualizado-ativos' &&
         activeSection !== 'qualidade-iv' &&
         activeSection !== 'tempo-reparo-iv' &&
         activeSection !== 'dto' &&
@@ -291,7 +313,9 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
         activeSection !== 'politica-inventario' &&
         activeSection !== 'ic-iv-pecas' &&
         activeSection !== 'padrao-manutencao-corretiva' &&
-        activeSection !== 'manutencoes-sistema-frota' && (
+        activeSection !== 'manutencoes-sistema-frota' &&
+        activeSection !== 'conformidade-documental' &&
+        activeSection !== 'plano-acao-fora-padrao' && (
         <div className="pt-1.5 border-t border-slate-200/70">
           <nav
             aria-label="Subseções de 1.1 · Item 2 — Controle de Documentos"
