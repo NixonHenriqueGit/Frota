@@ -202,6 +202,13 @@ export interface ComputeQualityIvInput {
   selectedPlate?: string | 'ALL';
 }
 
+export interface QualityUncoveredAsset {
+  plate: string;
+  model: string;
+  sector: string;
+  category: string;
+}
+
 export interface QualityIvAnalysis {
   ivScorePct: number;
   grade: QualityGrade;
@@ -224,6 +231,7 @@ export interface QualityIvAnalysis {
     cleanExecutionsPct: number;
     crossCheckCount: number;
     crossCheckConsistentCount: number;
+    crossCheckAvgDiffPp: number;
   };
   answerComposition: {
     okTotal: number;
@@ -240,6 +248,7 @@ export interface QualityIvAnalysis {
   plateRankingTop: QualityPlateRankItem[];
   inspectorRanking: QualityPersonRankItem[];
   driverRanking: QualityPersonRankItem[];
+  uncoveredActivePlates: QualityUncoveredAsset[];
   heatmapMonths: StratifiedMonthShort[];
   heatmapRows: QualityHeatmapRow[];
   families: QualityFamilySummary[];
@@ -1104,6 +1113,16 @@ export function computeQualityIvAnalysis({
       coveredPlateSet.add(e.plate);
     }
   }
+  const uncoveredActivePlates: QualityUncoveredAsset[] = activeVehicles
+    .filter((v) => !coveredPlateSet.has(normPlate(v.plate)))
+    .map((v) => ({
+      plate: normPlate(v.plate),
+      model: v.manufacturerModel || v.model || v.category,
+      sector: v.sector || 'Distribuição',
+      category: v.category,
+    }))
+    .sort((a, b) => a.plate.localeCompare(b.plate));
+
   const coberturaPct =
     activePlateSet.size > 0
       ? Math.min(100, Math.round((coveredPlateSet.size / activePlateSet.size) * 100))
@@ -1480,6 +1499,11 @@ export function computeQualityIvAnalysis({
       ? Math.round(((totalExecs - flaggedExecutionsCount) / totalExecs) * 100)
       : 100;
 
+  const crossCheckAvgDiffPp =
+    filteredCrossChecks.length > 0
+      ? Math.round(avg(filteredCrossChecks.map((c) => c.diffPp)) * 10) / 10
+      : 0;
+
   return {
     ivScorePct,
     grade: classifyGrade(ivScorePct),
@@ -1502,6 +1526,7 @@ export function computeQualityIvAnalysis({
       cleanExecutionsPct,
       crossCheckCount: filteredCrossChecks.length,
       crossCheckConsistentCount: filteredCrossChecks.filter((c) => c.consistent).length,
+      crossCheckAvgDiffPp,
     },
     answerComposition: {
       okTotal,
@@ -1518,6 +1543,7 @@ export function computeQualityIvAnalysis({
     plateRankingTop,
     inspectorRanking,
     driverRanking,
+    uncoveredActivePlates,
     heatmapMonths,
     heatmapRows,
     families,

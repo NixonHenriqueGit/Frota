@@ -56,7 +56,7 @@ import {
   updateVehicleChecklistInFirestore,
   upsertFleetMeta,
 } from './services/fleetFirestore';
-import { Sidebar } from './components/Sidebar';
+import { PauBrasilTreeMark, Sidebar } from './components/Sidebar';
 import { HeaderBar } from './components/HeaderBar';
 import { OverviewView } from './components/OverviewView';
 import { FleetRegistryView } from './components/FleetRegistryView';
@@ -84,6 +84,7 @@ import { ManutencoesSistemaFrotaView } from './components/ManutencoesSistemaFrot
 import { DocumentConformityView } from './components/DocumentConformityView';
 import { OutOfStandardActionPlanView } from './components/OutOfStandardActionPlanView';
 import { UpdatedAssetChecklistView } from './components/UpdatedAssetChecklistView';
+import { WasteOilTireView } from './components/WasteOilTireView';
 import { SAFETY_CHECK_SEED_ROWS } from './data/safetyCheckSeed';
 import { collectStratifiedProblems } from './data/problemStratification';
 import { computeQualityIvAnalysis } from './data/qualityIv';
@@ -234,10 +235,24 @@ export default function App() {
     let photosReady = false;
     let legalizedReady = false;
     let complianceReady = false;
+    let coreTimeoutId: number | null = null;
+
+    const unlockUi = () => {
+      if (active) {
+        setFirestoreLoaded(true);
+      }
+    };
+
+    const hardFallbackTimeoutId = window.setTimeout(unlockUi, 4500);
 
     const checkAllLoaded = async () => {
+      if (!active) return;
+
+      if (vehiclesReady && docsReady && evsReady && complianceReady && coreTimeoutId === null) {
+        coreTimeoutId = window.setTimeout(unlockUi, 1200);
+      }
+
       if (
-        !active ||
         !vehiclesReady ||
         !docsReady ||
         !evsReady ||
@@ -246,6 +261,10 @@ export default function App() {
         !complianceReady
       ) {
         return;
+      }
+      window.clearTimeout(hardFallbackTimeoutId);
+      if (coreTimeoutId !== null) {
+        window.clearTimeout(coreTimeoutId);
       }
       setFirestoreLoaded(true);
 
@@ -283,13 +302,18 @@ export default function App() {
       buildCollectionQuery('vehicles'),
       (snapshot) => {
         if (!active) return;
-        const list = snapshot.docs.map((d) =>
-          mapDocToVehicle(d.data() as Record<string, unknown>)
-        );
-        list.sort((a, b) => a.plate.localeCompare(b.plate));
-        setRawVehicles(list);
-        vehiclesReady = true;
-        void checkAllLoaded();
+        try {
+          const list = snapshot.docs.map((d) =>
+            mapDocToVehicle(d.data() as Record<string, unknown>)
+          );
+          list.sort((a, b) => String(a.plate ?? '').localeCompare(String(b.plate ?? '')));
+          setRawVehicles(list);
+        } catch (err) {
+          console.error('Erro ao processar veículos:', err);
+        } finally {
+          vehiclesReady = true;
+          void checkAllLoaded();
+        }
       },
       (error) => handleListenerError(error, OperationType.LIST, 'vehicles')
     );
@@ -298,12 +322,17 @@ export default function App() {
       buildCollectionQuery('documents'),
       (snapshot) => {
         if (!active) return;
-        const list = snapshot.docs.map((d) =>
-          mapDocToVehicleDocument(d.data() as Record<string, unknown>)
-        );
-        setDocuments(list);
-        docsReady = true;
-        void checkAllLoaded();
+        try {
+          const list = snapshot.docs.map((d) =>
+            mapDocToVehicleDocument(d.data() as Record<string, unknown>)
+          );
+          setDocuments(list);
+        } catch (err) {
+          console.error('Erro ao processar documentos:', err);
+        } finally {
+          docsReady = true;
+          void checkAllLoaded();
+        }
       },
       (error) => handleListenerError(error, OperationType.LIST, 'documents')
     );
@@ -312,12 +341,17 @@ export default function App() {
       buildCollectionQuery('evidences'),
       (snapshot) => {
         if (!active) return;
-        const list = snapshot.docs.map((d) =>
-          mapDocToVehicleEvidence(d.data() as Record<string, unknown>)
-        );
-        setEvidences(list);
-        evsReady = true;
-        void checkAllLoaded();
+        try {
+          const list = snapshot.docs.map((d) =>
+            mapDocToVehicleEvidence(d.data() as Record<string, unknown>)
+          );
+          setEvidences(list);
+        } catch (err) {
+          console.error('Erro ao processar evidências:', err);
+        } finally {
+          evsReady = true;
+          void checkAllLoaded();
+        }
       },
       (error) => handleListenerError(error, OperationType.LIST, 'evidences')
     );
@@ -326,16 +360,21 @@ export default function App() {
       buildCollectionQuery('vehiclePhotos'),
       (snapshot) => {
         if (!active) return;
-        const nextMap: Record<string, string> = {};
-        snapshot.docs.forEach((docSnap) => {
-          const data = docSnap.data() as { vehicleId?: string; dataUrl?: string };
-          if (data?.dataUrl) {
-            nextMap[data.vehicleId || docSnap.id] = data.dataUrl;
-          }
-        });
-        setRemotePhotoByVehicleId(nextMap);
-        photosReady = true;
-        void checkAllLoaded();
+        try {
+          const nextMap: Record<string, string> = {};
+          snapshot.docs.forEach((docSnap) => {
+            const data = docSnap.data() as { vehicleId?: string; dataUrl?: string };
+            if (typeof data?.dataUrl === 'string' && data.dataUrl) {
+              nextMap[data.vehicleId || docSnap.id] = data.dataUrl;
+            }
+          });
+          setRemotePhotoByVehicleId(nextMap);
+        } catch (err) {
+          console.error('Erro ao processar fotos da frota:', err);
+        } finally {
+          photosReady = true;
+          void checkAllLoaded();
+        }
       },
       (error) => handleListenerError(error, OperationType.LIST, 'vehiclePhotos')
     );
@@ -344,12 +383,17 @@ export default function App() {
       buildCollectionQuery('legalizedDocs'),
       (snapshot) => {
         if (!active) return;
-        const list = reassembleLegalizedDocs(
-          snapshot.docs.map((d) => d.data() as Record<string, unknown>)
-        );
-        setLegalizedDocs(list);
-        legalizedReady = true;
-        void checkAllLoaded();
+        try {
+          const list = reassembleLegalizedDocs(
+            snapshot.docs.map((d) => d.data() as Record<string, unknown>)
+          );
+          setLegalizedDocs(list);
+        } catch (err) {
+          console.error('Erro ao processar documentos legalizados:', err);
+        } finally {
+          legalizedReady = true;
+          void checkAllLoaded();
+        }
       },
       (error) => handleListenerError(error, OperationType.LIST, 'legalizedDocs')
     );
@@ -358,13 +402,18 @@ export default function App() {
       buildCollectionQuery('complianceChecks'),
       (snapshot) => {
         if (!active) return;
-        const list = snapshot.docs.map((d) =>
-          mapDocToComplianceCheck(d.data() as Record<string, unknown>)
-        );
-        list.sort((a, b) => a.plate.localeCompare(b.plate));
-        setComplianceChecks(list);
-        complianceReady = true;
-        void checkAllLoaded();
+        try {
+          const list = snapshot.docs.map((d) =>
+            mapDocToComplianceCheck(d.data() as Record<string, unknown>)
+          );
+          list.sort((a, b) => String(a.plate ?? '').localeCompare(String(b.plate ?? '')));
+          setComplianceChecks(list);
+        } catch (err) {
+          console.error('Erro ao processar check de conformidade:', err);
+        } finally {
+          complianceReady = true;
+          void checkAllLoaded();
+        }
       },
       (error) => handleListenerError(error, OperationType.LIST, 'complianceChecks')
     );
@@ -412,6 +461,10 @@ export default function App() {
 
     return () => {
       active = false;
+      window.clearTimeout(hardFallbackTimeoutId);
+      if (coreTimeoutId !== null) {
+        window.clearTimeout(coreTimeoutId);
+      }
       unsubVehicles();
       unsubDocs();
       unsubEvs();
@@ -1208,9 +1261,19 @@ export default function App() {
 
         <main className="flex-1 flex flex-col px-4 py-2.5 sm:px-5 sm:py-2.5 w-full">
           {!firestoreLoaded ? (
-            <div className="rounded-xl bg-white border border-slate-200 p-12 text-center">
-              <div className="w-7 h-7 border-2 border-[#0A2E5C] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-              <p className="text-xs font-medium text-slate-600">
+            <div className="flex-1 flex flex-col items-center justify-center rounded-2xl bg-white border border-slate-200/90 p-10 min-h-[360px] text-center shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+              <div className="relative w-24 h-24 flex items-center justify-center mb-4">
+                <div className="absolute inset-0 rounded-full border-[3.5px] border-blue-100" />
+                <div className="absolute inset-0 rounded-full border-[3.5px] border-[#1565D8] border-t-transparent animate-spin" />
+                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#001A6E] via-[#0B3C7D] to-[#1565D8] flex items-center justify-center shadow-[0_6px_18px_rgba(11,60,125,0.28)]">
+                  <PauBrasilTreeMark className="w-9 h-9 drop-shadow-sm" />
+                </div>
+              </div>
+              <div className="text-sm tracking-[0.16em] text-[#001A6E] leading-none">
+                <span className="font-light">PAU</span>
+                <span className="font-extrabold">BRASIL</span>
+              </div>
+              <p className="text-xs font-medium text-slate-500 mt-2">
                 Carregando dados do banco de dados...
               </p>
             </div>
@@ -1498,6 +1561,8 @@ export default function App() {
                   onDeleteRecord={handleDeleteLegalizedDoc}
                 />
               )}
+
+              {activeSection === 'descarte-oleo-pneu' && <WasteOilTireView />}
 
               {activeSection === 'conformidade-documental' && (
                 <DocumentConformityView

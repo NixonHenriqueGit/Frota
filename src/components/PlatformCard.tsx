@@ -36,26 +36,26 @@ export const PlatformCard: React.FC<PlatformCardProps> = ({
 
   const cardClassName = `group relative flex flex-col justify-between ${
     isLarge
-      ? 'min-h-[185px] sm:min-h-[205px] p-5'
-      : 'min-h-[155px] sm:min-h-[168px] p-3.5'
+      ? 'min-h-[205px] sm:min-h-[225px] p-5 sm:p-6'
+      : 'min-h-[166px] sm:min-h-[180px] p-4'
   } rounded-xl border border-[#0B3C7D] bg-gradient-to-br from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-left text-white shadow-[0_6px_14px_rgba(11,60,125,0.2)] hover:brightness-110 hover:-translate-y-0.5 hover:shadow-[0_10px_22px_rgba(11,60,125,0.3)] active:scale-[0.995] transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${
     selected ? 'ring-2 ring-[#38BDF8] brightness-110' : ''
   }`;
 
   const content = (
     <>
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2 pb-1">
         <span
           className={`${
-            isLarge ? 'text-[0.68rem]' : 'text-[0.62rem]'
-          } font-semibold uppercase tracking-wider text-blue-200/90 truncate`}
+            isLarge ? 'text-[0.84rem] sm:text-[0.88rem]' : 'text-[0.74rem]'
+          } font-bold uppercase tracking-wider text-blue-100/95 truncate`}
         >
           {kicker}
         </span>
         <span
           className={`font-mono-tabular ${
-            isLarge ? 'text-[0.78rem]' : 'text-[0.72rem]'
-          } font-bold text-blue-100 whitespace-nowrap shrink-0`}
+            isLarge ? 'text-[0.96rem] sm:text-[1.02rem]' : 'text-[0.84rem]'
+          } font-extrabold text-white whitespace-nowrap shrink-0`}
         >
           {countLabel}
         </span>
@@ -64,14 +64,14 @@ export const PlatformCard: React.FC<PlatformCardProps> = ({
       <div className={isLarge ? 'my-3' : 'my-2.5'}>
         <h3
           className={`font-display ${
-            isLarge ? 'text-[1.02rem]' : 'text-[0.9rem]'
+            isLarge ? 'text-[1.1rem]' : 'text-[0.94rem]'
           } font-bold leading-snug tracking-[0.02em] [word-spacing:0.18em] text-white`}
         >
           {title}
         </h3>
         <p
           className={`${
-            isLarge ? 'text-[0.78rem] mt-2' : 'text-[0.72rem] mt-1.5'
+            isLarge ? 'text-[0.82rem] mt-2' : 'text-[0.75rem] mt-1.5'
           } leading-snug text-blue-100/85 line-clamp-3`}
         >
           {subtitle}
@@ -85,14 +85,14 @@ export const PlatformCard: React.FC<PlatformCardProps> = ({
       >
         <span
           className={`${
-            isLarge ? 'text-[0.72rem]' : 'text-[0.68rem]'
+            isLarge ? 'text-[0.76rem]' : 'text-[0.7rem]'
           } font-medium text-blue-100/80`}
         >
           {statusLabel}
         </span>
         <span
           className={`inline-flex items-center gap-1 ${
-            isLarge ? 'text-[0.78rem]' : 'text-[0.72rem]'
+            isLarge ? 'text-[0.82rem]' : 'text-[0.75rem]'
           } font-bold text-white whitespace-nowrap shrink-0`}
         >
           <span>{actionLabel}</span>

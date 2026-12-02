@@ -30,7 +30,7 @@ interface Bloco1HubViewProps {
 
 interface ModuleCardConfig {
   id: NavSection | 'checklist-digital';
-  group: '1.1' | '1.2' | '1.3' | null;
+  group: '1.1' | '1.2' | '1.3' | '1.4' | null;
   kicker: string;
   title: string;
   subtitle: string;
@@ -64,7 +64,8 @@ const GROUP_1_3_SUBTITLE =
   'Inspeções preventivas, verificação diária e conformidade operacional dos veículos da frota';
 
 const GROUP_1_4_TITLE = '1.4 — DESCARTE DE RESÍDUOS DA MANUTENÇÃO';
-const GROUP_1_4_SUBTITLE = '';
+const GROUP_1_4_SUBTITLE =
+  'Controle de descarte de óleo usado e pneus inservíveis da manutenção da frota';
 
 export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
   onSelectSection,
@@ -261,6 +262,22 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
     ]
   );
 
+  const modules14: ModuleCardConfig[] = useMemo(
+    () => [
+      {
+        id: 'descarte-oleo-pneu',
+        group: '1.4',
+        kicker: '1.4 · ITEM 1',
+        title: 'ÓLEO E PNEU',
+        subtitle:
+          'Aba vazia para controle de descarte de óleo usado e pneus inservíveis da manutenção',
+        countLabel: 'Vazia',
+        statusLabel: 'Em preparação',
+      },
+    ],
+    []
+  );
+
   const module115: ModuleCardConfig = useMemo(
     () => ({
       id: 'conformidade-documental',
@@ -276,8 +293,8 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
   );
 
   const allModules = useMemo(
-    () => [...modules11, ...modules12, ...modules13, module115],
-    [modules11, modules12, modules13, module115]
+    () => [...modules11, ...modules12, ...modules13, ...modules14, module115],
+    [modules11, modules12, modules13, modules14, module115]
   );
 
   const query = search.trim().toLowerCase();
@@ -290,7 +307,7 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
         : activeGroup === '1.3'
           ? modules13
           : activeGroup === '1.4'
-            ? []
+            ? modules14
             : allModules;
 
   const filteredModules = useMemo(() => {
@@ -298,14 +315,14 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
     if (activeGroup === '1.1' && GROUP_1_1_TITLE.toLowerCase().includes(query)) return modules11;
     if (activeGroup === '1.2' && GROUP_1_2_TITLE.toLowerCase().includes(query)) return modules12;
     if (activeGroup === '1.3' && GROUP_1_3_TITLE.toLowerCase().includes(query)) return modules13;
-    if (activeGroup === '1.4' && GROUP_1_4_TITLE.toLowerCase().includes(query)) return [];
+    if (activeGroup === '1.4' && GROUP_1_4_TITLE.toLowerCase().includes(query)) return modules14;
     return currentGroupModules.filter(
       (m) =>
         m.title.toLowerCase().includes(query) ||
         m.kicker.toLowerCase().includes(query) ||
         m.subtitle.toLowerCase().includes(query)
     );
-  }, [currentGroupModules, activeGroup, modules11, modules12, modules13, query]);
+  }, [currentGroupModules, activeGroup, modules11, modules12, modules13, modules14, query]);
 
   const rootGroupCards: Bloco1RootCardConfig[] = useMemo(
     () => [
@@ -342,8 +359,8 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
         kicker: 'BLOCO 1 · PARTE 1.4',
         title: GROUP_1_4_TITLE,
         subtitle: GROUP_1_4_SUBTITLE,
-        countLabel: '00 móds.',
-        statusLabel: 'Em preparação',
+        countLabel: `${String(modules14.length).padStart(2, '0')} mód.`,
+        statusLabel: 'Módulo ativo',
       },
       {
         id: '1.1.5',
@@ -357,7 +374,7 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
         statusLabel: 'Módulo ativo',
       },
     ],
-    [modules11.length, modules12.length, modules13.length, nonConformityPct]
+    [modules11.length, modules12.length, modules13.length, modules14.length, nonConformityPct]
   );
 
   const matchingRootGroups = useMemo(() => {
@@ -393,7 +410,7 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
         : activeGroup === '1.3'
           ? 'Selecione um módulo abaixo para abrir os checklists e inspeções da frota.'
           : activeGroup === '1.4'
-            ? 'Nenhum submódulo adicionado ainda nesta aba.'
+            ? 'Selecione o módulo abaixo para acessar os controles de descarte de resíduos da manutenção.'
             : 'Selecione uma categoria abaixo para abrir os módulos do Bloco 1.';
 
   const heroPlaceholder =

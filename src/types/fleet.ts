@@ -411,7 +411,8 @@ export type NavSection =
   | 'manutencoes-sistema-frota'
   | 'conformidade-documental'
   | 'plano-acao-fora-padrao'
-  | 'checklist-atualizado-ativos';
+  | 'checklist-atualizado-ativos'
+  | 'descarte-oleo-pneu';
 
 export type ManagementToolType =
   | 'PDCA'

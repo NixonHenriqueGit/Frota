@@ -105,6 +105,11 @@ const SECTION_HEADERS: Record<NavSection, { context: string; subtitle: string }>
     subtitle:
       'Bloco 1 · Parte 1.3 · Item 9 — DTO: Diálogo Técnico Operacional (Checklist Frota), realização pela liderança e análises mensais',
   },
+  'descarte-oleo-pneu': {
+    context: 'Frota Pau Brasil – Brejo',
+    subtitle:
+      'Bloco 1 · Parte 1.4 · Item 1 — Descarte de Resíduos da Manutenção: Óleo e Pneu',
+  },
   'visao-geral': {
     context: 'Frota Pau Brasil – Brejo',
     subtitle: 'Bloco 1 · Parte 1.1 · Item 2 — Acompanhe em tempo real o desempenho e a documentação da frota',
@@ -267,7 +272,9 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                                                           ? '1.1.5 — CONFORMIDADE DOCUMENTAL'
                                                           : activeSection === 'plano-acao-fora-padrao'
                                                             ? '1.2 · Item 4 — Plano de Ação — Fora do Padrão'
-                                                            : '1.1 · Item 2 — Controle de Documentos'}
+                                                            : activeSection === 'descarte-oleo-pneu'
+                                                              ? '1.4 · Item 1 — Óleo e Pneu'
+                                                              : '1.1 · Item 2 — Controle de Documentos'}
               </span>
               <span className="mx-2 text-slate-300 font-normal" aria-hidden="true">
                 |
@@ -315,7 +322,8 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
         activeSection !== 'padrao-manutencao-corretiva' &&
         activeSection !== 'manutencoes-sistema-frota' &&
         activeSection !== 'conformidade-documental' &&
-        activeSection !== 'plano-acao-fora-padrao' && (
+        activeSection !== 'plano-acao-fora-padrao' &&
+        activeSection !== 'descarte-oleo-pneu' && (
         <div className="pt-1.5 border-t border-slate-200/70">
           <nav
             aria-label="Subseções de 1.1 · Item 2 — Controle de Documentos"

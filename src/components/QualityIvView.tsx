@@ -3,13 +3,21 @@ import * as XLSX from 'xlsx';
 import {
   AlertTriangle,
   Award,
+  BarChart3,
   CheckCircle2,
   ClipboardCheck,
   Database,
   Download,
   FilterX,
+  Grid,
+  Layers,
   Search,
+  ShieldAlert,
   SlidersHorizontal,
+  Target,
+  TrendingUp,
+  Truck,
+  Users,
   X,
 } from 'lucide-react';
 import {
@@ -45,52 +53,76 @@ interface QualityIvViewProps {
 }
 
 type OperationTypeFilter = 'Entrega' | 'Puxada' | 'Armazém' | 'Frota Geral';
+type AnalysisSubTab = 'overview' | 'pareto' | 'heatmap' | 'crosscheck';
+type MonthlyMetricKey =
+  | 'ivPct'
+  | 'conformityPct'
+  | 'traceabilityPct'
+  | 'rigorPct'
+  | 'nokResolutionPct';
+type RankingTabKey = 'bottom' | 'top' | 'inspectors' | 'drivers';
+
+const MONTHLY_METRICS: { key: MonthlyMetricKey; label: string }[] = [
+  { key: 'ivPct', label: 'IV Geral' },
+  { key: 'conformityPct', label: 'Conformidade' },
+  { key: 'traceabilityPct', label: 'Rastreabilidade' },
+  { key: 'rigorPct', label: 'Rigor' },
+  { key: 'nokResolutionPct', label: 'Tratativa NOK' },
+];
 
 const GRADE_META: Record<
   QualityGrade,
   { color: string; label: string; badgeClass: string }
 > = {
   Excelente: {
-    color: '#10B981',
+    color: '#0B3C7D',
     label: 'Excelente (≥90%)',
-    badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    badgeClass: 'bg-blue-100 text-[#06295A] border-blue-300',
   },
   Adequado: {
-    color: '#2563EB',
+    color: '#1565D8',
     label: 'Adequado (78–89%)',
     badgeClass: 'bg-blue-50 text-[#1565D8] border-blue-200',
   },
   Atenção: {
-    color: '#F59E0B',
+    color: '#3B82F6',
     label: 'Atenção (62–77%)',
-    badgeClass: 'bg-amber-50 text-amber-700 border-amber-200',
+    badgeClass: 'bg-sky-50 text-sky-700 border-sky-200',
   },
   Crítico: {
-    color: '#EF4444',
+    color: '#93C5FD',
     label: 'Crítico (<62%)',
-    badgeClass: 'bg-rose-50 text-rose-700 border-rose-200',
+    badgeClass: 'bg-slate-100 text-[#06295A] border-slate-300',
   },
 };
 
 function barGradient(score: number): string {
-  if (score >= 90) return 'linear-gradient(180deg, #22C55E 0%, #15803D 100%)';
-  if (score >= 78) return 'linear-gradient(180deg, #3B82F6 0%, #1D4ED8 100%)';
-  if (score >= 62) return 'linear-gradient(180deg, #FBBF24 0%, #D97706 100%)';
-  return 'linear-gradient(180deg, #F87171 0%, #DC2626 100%)';
+  if (score >= 90) return 'linear-gradient(180deg, #1565D8 0%, #06295A 100%)';
+  if (score >= 78) return 'linear-gradient(180deg, #3B82F6 0%, #1565D8 100%)';
+  if (score >= 62) return 'linear-gradient(180deg, #60A5FA 0%, #2563EB 100%)';
+  return 'linear-gradient(180deg, #93C5FD 0%, #3B82F6 100%)';
 }
 
 function horizBarColor(score: number): string {
-  if (score >= 90) return '#16A34A';
-  if (score >= 78) return '#2563EB';
-  if (score >= 62) return '#D97706';
-  return '#DC2626';
+  if (score >= 90) return '#0B3C7D';
+  if (score >= 78) return '#1565D8';
+  if (score >= 62) return '#3B82F6';
+  return '#60A5FA';
 }
 
 function scoreTextClass(score: number): string {
-  if (score >= 90) return 'text-emerald-700';
+  if (score >= 90) return 'text-[#06295A]';
   if (score >= 78) return 'text-[#1565D8]';
-  if (score >= 62) return 'text-amber-700';
-  return 'text-rose-700';
+  if (score >= 62) return 'text-blue-600';
+  return 'text-sky-700';
+}
+
+function heatmapCellClass(score: number | null): string {
+  if (score === null) return 'bg-slate-50 text-slate-400 border-slate-200/70';
+  if (score >= 90) return 'bg-[#0B3C7D] text-white border-[#06295A] font-bold';
+  if (score >= 78) return 'bg-blue-100 text-[#06295A] border-blue-300 font-bold';
+  if (score >= 62) return 'bg-sky-50 text-[#1565D8] border-sky-200 font-bold';
+  return 'bg-slate-100 text-slate-700 border-slate-300 font-bold';
 }
 
 export const QualityIvView: React.FC<QualityIvViewProps> = ({
@@ -112,6 +144,8 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
     [estratificacaoDocs]
   );
 
+  const [subTab, setSubTab] = useState<AnalysisSubTab>('overview');
+  const [monthlyMetric, setMonthlyMetric] = useState<MonthlyMetricKey>('ivPct');
   const [selectedMonth, setSelectedMonth] = useState<StratifiedMonthShort | 'ALL'>('ALL');
   const [selectedFamily, setSelectedFamily] = useState<QualityChecklistFamilyId | 'ALL'>('ALL');
   const [selectedOperation, setSelectedOperation] = useState<OperationTypeFilter | 'ALL'>('ALL');
@@ -119,7 +153,8 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
   const [selectedPlate, setSelectedPlate] = useState<string | 'ALL'>('ALL');
 
   const [hoveredGrade, setHoveredGrade] = useState<QualityGrade | null>(null);
-  const [rankingTab, setRankingTab] = useState<'vehicles' | 'inspectors'>('vehicles');
+  const [rankingTab, setRankingTab] = useState<RankingTabKey>('bottom');
+  const [crossCheckFilter, setCrossCheckFilter] = useState<'ALL' | 'DIVERGENT' | 'CONSISTENT'>('ALL');
 
   const [recordsModalOpen, setRecordsModalOpen] = useState(false);
   const [recordsSearch, setRecordsSearch] = useState('');
@@ -194,6 +229,70 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
     );
     return hasLate ? analysis.monthlySeries : analysis.monthlySeries.slice(0, 8);
   }, [analysis.monthlySeries]);
+
+  const pillarList = useMemo(
+    () => [
+      {
+        key: 'coberturaPct',
+        label: 'Cobertura da Frota',
+        pct: analysis.pillars.coberturaPct,
+        detail: `${analysis.totals.coveredAssetsCount}/${analysis.totals.activeFleetCount} ativos`,
+      },
+      {
+        key: 'rastreabilidadePct',
+        label: 'Rastreabilidade',
+        pct: analysis.pillars.rastreabilidadePct,
+        detail: `${analysis.totals.cleanExecutionsPct}% íntegros`,
+      },
+      {
+        key: 'rigorPct',
+        label: 'Rigor de Aplicação',
+        pct: analysis.pillars.rigorPct,
+        detail:
+          analysis.totals.crossCheckCount > 0
+            ? `${analysis.totals.crossCheckConsistentCount}/${analysis.totals.crossCheckCount} cruzados OK`
+            : 'Sem divergências',
+      },
+      {
+        key: 'conformidadePct',
+        label: 'Conformidade Técnica',
+        pct: analysis.pillars.conformidadePct,
+        detail: `${analysis.totals.totalItemsChecked} itens avaliados`,
+      },
+      {
+        key: 'tratativaPct',
+        label: 'Tratativa de NOKs',
+        pct: analysis.pillars.tratativaPct,
+        detail: `${analysis.totals.resolvedNoks}/${analysis.totals.totalNoks} resolvidos (${analysis.totals.resolvedIn1DayPct}% ≤24h)`,
+      },
+    ],
+    [analysis.pillars, analysis.totals]
+  );
+
+
+  const answerPercentages = useMemo(() => {
+    const { okTotal, nokTotal, naTotal, unansweredTotal, totalSlots } =
+      analysis.answerComposition;
+    if (totalSlots === 0) {
+      return { okPct: 0, nokPct: 0, naPct: 0, unansweredPct: 0 };
+    }
+    return {
+      okPct: Math.round((okTotal / totalSlots) * 1000) / 10,
+      nokPct: Math.round((nokTotal / totalSlots) * 1000) / 10,
+      naPct: Math.round((naTotal / totalSlots) * 1000) / 10,
+      unansweredPct: Math.round((unansweredTotal / totalSlots) * 1000) / 10,
+    };
+  }, [analysis.answerComposition]);
+
+  const filteredCrossChecks = useMemo(() => {
+    if (crossCheckFilter === 'DIVERGENT') {
+      return analysis.crossChecks.filter((c) => !c.consistent);
+    }
+    if (crossCheckFilter === 'CONSISTENT') {
+      return analysis.crossChecks.filter((c) => c.consistent);
+    }
+    return analysis.crossChecks;
+  }, [analysis.crossChecks, crossCheckFilter]);
 
   const gradeDonutData = useMemo(() => {
     const size = 166;
@@ -274,28 +373,22 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
           Indicador: 'IV Geral dos Checklists (%)',
           Valor: `${analysis.ivScorePct}%`,
           Meta: `${savedConfig.targetIvPct}%`,
-          Classificacao: analysis.grade,
+          Detalhe: analysis.grade,
         },
-        {
-          Indicador: 'Checklists Realizados',
-          Valor: analysis.totals.totalExecutions,
-          Meta: analysis.totals.activeFleetCount,
-          Classificacao: `${analysis.totals.coveredAssetsCount} veículos`,
-        },
-        {
-          Indicador: 'Itens Conformes',
-          Valor: `${analysis.pillars.conformidadePct}%`,
+        ...pillarList.map((p) => ({
+          Indicador: `Pilar · ${p.label}`,
+          Valor: `${p.pct}%`,
           Meta: `${savedConfig.targetIvPct}%`,
-          Classificacao: `${analysis.totals.totalItemsChecked} itens`,
-        },
+          Detalhe: p.detail,
+        })),
         {
-          Indicador: 'Preenchimento Completo',
-          Valor: `${analysis.pillars.rastreabilidadePct}%`,
-          Meta: `${savedConfig.targetIvPct}%`,
-          Classificacao: `${analysis.totals.cleanExecutionsPct}% íntegros`,
+          Indicador: 'Checklists Íntegros (sem alertas)',
+          Valor: `${analysis.totals.cleanExecutionsPct}%`,
+          Meta: '100%',
+          Detalhe: `${analysis.totals.totalExecutions - analysis.totals.flaggedExecutionsCount}/${analysis.totals.totalExecutions}`,
         },
       ]),
-      'Resumo IV'
+      'Resumo e 5 Pilares'
     );
     XLSX.utils.book_append_sheet(
       wb,
@@ -304,9 +397,13 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
           Checklist: f.label,
           Operacao: f.operation,
           Checklists: f.executionsCount,
+          Ativos_Unicos: f.uniqueAssetsCount,
           IV_Modulo: `${f.ivScorePct}%`,
           Conformidade: `${f.avgConformityPct}%`,
-          Preenchimento: `${f.avgTraceabilityPct}%`,
+          Rastreabilidade: `${f.avgTraceabilityPct}%`,
+          Rigor: `${f.avgRigorPct}%`,
+          NOKs: f.nokTotal,
+          Com_Alertas: f.flaggedCount,
         }))
       ),
       'Por Checklist'
@@ -314,9 +411,41 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
     XLSX.utils.book_append_sheet(
       wb,
       XLSX.utils.json_to_sheet(
+        analysis.flagPareto.length > 0
+          ? analysis.flagPareto.map((f) => ({
+              Alerta: f.flag,
+              Ocorrencias: f.count,
+              Participacao_Pct: `${f.pct}%`,
+            }))
+          : [{ Alerta: 'Nenhum alerta registrado', Ocorrencias: 0, Participacao_Pct: '0%' }]
+      ),
+      'Pareto Alertas'
+    );
+    XLSX.utils.book_append_sheet(
+      wb,
+      XLSX.utils.json_to_sheet(
+        analysis.crossChecks.length > 0
+          ? analysis.crossChecks.map((c) => ({
+              Placa: c.plate,
+              Mes: c.month,
+              Blitz: c.blitzLabel,
+              Blitz_Pct: `${c.blitzPct}%`,
+              Mensal: c.mensalLabel,
+              Mensal_Pct: `${c.mensalPct}%`,
+              Diferenca_PP: c.diffPp,
+              Situacao: c.consistent ? 'Consistente' : 'Divergência (>10 p.p.)',
+            }))
+          : [{ Placa: 'Sem pares comparáveis', Mes: '-' }]
+      ),
+      'Auditoria Cruzada'
+    );
+    XLSX.utils.book_append_sheet(
+      wb,
+      XLSX.utils.json_to_sheet(
         analysis.executions.map((r) => ({
           Checklist: r.familyLabel,
           Operacao: r.operation,
+          Momento: r.moment,
           Mes: r.month,
           Data: r.date,
           Placa: r.plate,
@@ -324,27 +453,31 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
           Motorista: r.driverOrOperator,
           IV: `${r.qualityIvPct}%`,
           Conformidade: `${r.conformityPct}%`,
-          Preenchimento: `${r.traceabilityPct}%`,
+          Rastreabilidade: `${r.traceabilityPct}%`,
+          Rigor: `${r.rigorPct}%`,
+          Alertas: r.flags.join(' | ') || 'Conforme',
         }))
       ),
       'Auditorias'
     );
     XLSX.writeFile(wb, '1.3_Item_7_Qualidade_IV_Checklists.xlsx');
-    setNotice('Planilha exportada com sucesso.');
+    setNotice('Planilha completa exportada com sucesso.');
     setTimeout(() => setNotice(null), 3000);
   };
 
+  const deltaFromTarget = analysis.ivScorePct - savedConfig.targetIvPct;
+
   return (
     <div className="space-y-4">
-      {/* Clean Header Bar */}
-      <section className="bg-white rounded-2xl border border-slate-200/90 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+      {/* Header Bar & Sub-tabs */}
+      <section className="bg-white rounded-2xl border border-slate-200/90 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-3">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div>
             <h2 className="font-display text-lg font-bold text-[#06295A]">
               1.3 · Item 7 — Qualidade dos Checklists (IV)
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Indicador de Valor dos checklists realizados · Meta {savedConfig.targetIvPct}%
+              Auditoria multidimensional do Indicador de Valor (Cobertura, Rastreabilidade, Rigor, Conformidade e Tratativa) · Meta {savedConfig.targetIvPct}%
             </p>
           </div>
 
@@ -384,7 +517,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
               <button
                 type="button"
                 onClick={clearFilters}
-                className="h-9 px-3 rounded-xl border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                className="h-9 px-3 rounded-xl border border-blue-200 bg-blue-50 text-[#0B3C7D] hover:bg-blue-100 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <FilterX className="w-3.5 h-3.5" />
                 Limpar
@@ -420,530 +553,1151 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
           </div>
         </div>
 
-        {(notice || selectedGrade !== 'ALL' || selectedPlate !== 'ALL' || selectedFamily !== 'ALL') && (
-          <div className="mt-2.5 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex flex-wrap items-center gap-3 text-slate-600">
-              {selectedFamily !== 'ALL' && (
+        {/* Sub-tab Switcher */}
+        <div className="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {[
+              { id: 'overview' as const, label: 'Visão Executiva & Pilares', icon: BarChart3 },
+              {
+                id: 'pareto' as const,
+                label: `Pareto, Respostas & Frota (${analysis.flagPareto.length})`,
+                icon: ShieldAlert,
+              },
+              { id: 'heatmap' as const, label: 'Matriz Mensal (Heatmap)', icon: Grid },
+              {
+                id: 'crosscheck' as const,
+                label: `Auditoria Cruzada (${analysis.totals.crossCheckCount})`,
+                icon: Layers,
+              },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const active = subTab === tab.id;
+              return (
                 <button
+                  key={tab.id}
                   type="button"
-                  onClick={() => setSelectedFamily('ALL')}
-                  className="font-semibold text-[#06295A] hover:underline cursor-pointer"
+                  onClick={() => setSubTab(tab.id)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    active
+                      ? 'bg-[#0B3C7D] text-white shadow-[0_2px_6px_rgba(11,60,125,0.28)]'
+                      : 'bg-slate-100/80 text-slate-600 hover:bg-slate-200/70 hover:text-[#06295A]'
+                  }`}
                 >
-                  Checklist filtrado ×
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>{tab.label}</span>
                 </button>
-              )}
-              {selectedGrade !== 'ALL' && (
-                <button
-                  type="button"
-                  onClick={() => setSelectedGrade('ALL')}
-                  className="font-semibold text-[#06295A] hover:underline cursor-pointer"
-                >
-                  Faixa: {selectedGrade} ×
-                </button>
-              )}
-              {selectedPlate !== 'ALL' && (
-                <button
-                  type="button"
-                  onClick={() => setSelectedPlate('ALL')}
-                  className="font-semibold text-[#06295A] hover:underline cursor-pointer"
-                >
-                  Placa: {selectedPlate} ×
-                </button>
-              )}
-            </div>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            {selectedFamily !== 'ALL' && (
+              <button
+                type="button"
+                onClick={() => setSelectedFamily('ALL')}
+                className="px-2 py-0.5 rounded bg-blue-50 border border-blue-200 font-semibold text-[#06295A] hover:bg-blue-100 cursor-pointer"
+              >
+                Checklist filtrado ×
+              </button>
+            )}
+            {selectedGrade !== 'ALL' && (
+              <button
+                type="button"
+                onClick={() => setSelectedGrade('ALL')}
+                className="px-2 py-0.5 rounded bg-blue-50 border border-blue-200 font-semibold text-[#06295A] hover:bg-blue-100 cursor-pointer"
+              >
+                Faixa: {selectedGrade} ×
+              </button>
+            )}
+            {selectedPlate !== 'ALL' && (
+              <button
+                type="button"
+                onClick={() => setSelectedPlate('ALL')}
+                className="px-2 py-0.5 rounded bg-blue-50 border border-blue-200 font-semibold text-[#06295A] hover:bg-blue-100 cursor-pointer"
+              >
+                Placa: {selectedPlate} ×
+              </button>
+            )}
             {notice && (
-              <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[#1565D8]">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 {notice}
               </span>
             )}
           </div>
-        )}
-      </section>
-
-      {/* 4 Simple KPIs */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl border border-slate-200/90 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-          <div
-            className={`font-display text-3xl font-extrabold font-mono-tabular leading-none ${scoreTextClass(
-              analysis.ivScorePct
-            )}`}
-          >
-            {analysis.ivScorePct}%
-          </div>
-          <div className="text-xs font-medium text-slate-600 mt-1.5">
-            IV Geral (Meta {savedConfig.targetIvPct}%)
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-slate-200/90 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-          <div className="font-display text-3xl font-extrabold text-[#06295A] font-mono-tabular leading-none">
-            {analysis.totals.totalExecutions}
-          </div>
-          <div className="text-xs font-medium text-slate-600 mt-1.5">
-            Checklists realizados
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-slate-200/90 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-          <div className="font-display text-3xl font-extrabold text-[#06295A] font-mono-tabular leading-none">
-            {analysis.pillars.conformidadePct}%
-          </div>
-          <div className="text-xs font-medium text-slate-600 mt-1.5">
-            Itens conformes
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-slate-200/90 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-          <div className="font-display text-3xl font-extrabold text-[#06295A] font-mono-tabular leading-none">
-            {analysis.pillars.rastreabilidadePct}%
-          </div>
-          <div className="text-xs font-medium text-slate-600 mt-1.5">
-            Preenchimento completo
-          </div>
         </div>
       </section>
 
-      {/* Row 1: 2 Simple Vertical Bar Charts (Monthly IV + Operation IV) */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        {/* Chart 1: IV por Mês */}
-        <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col justify-between">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="font-display text-sm font-bold text-[#06295A]">
-              IV (%) POR MÊS
-            </h3>
-            <span className="text-xs font-medium text-slate-500">
-              Linha tracejada: Meta {savedConfig.targetIvPct}%
+      {/* 6 Executive KPIs */}
+      <section className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div className="bg-white rounded-2xl border border-slate-200/90 px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <div className="flex items-center justify-between gap-1 text-[11px] font-bold uppercase tracking-wide text-slate-500">
+            <span>IV Geral</span>
+            <Target className="w-3.5 h-3.5 text-[#1565D8]" />
+          </div>
+          <div className="mt-1 flex items-baseline gap-2">
+            <span
+              className={`font-display text-2xl font-extrabold font-mono-tabular leading-none ${scoreTextClass(
+                analysis.ivScorePct
+              )}`}
+            >
+              {analysis.ivScorePct}%
+            </span>
+            <span
+              className={`text-[11px] font-bold font-mono-tabular ${
+                deltaFromTarget >= 0 ? 'text-[#1565D8]' : 'text-sky-700'
+              }`}
+            >
+              {deltaFromTarget >= 0 ? `+${deltaFromTarget}` : deltaFromTarget} p.p.
             </span>
           </div>
+          <div className="text-[11px] font-medium text-slate-500 mt-1">
+            {analysis.grade} · Meta {savedConfig.targetIvPct}%
+          </div>
+        </div>
 
-          <div className="mt-4">
-            <div className="relative h-[190px] pl-9 pr-1 pt-5">
-              {/* Gridlines */}
-              <div className="absolute inset-y-0 left-9 right-1 top-5 bottom-0 flex flex-col justify-between pointer-events-none">
-                {[100, 50, 0].map((tick) => (
-                  <div key={tick} className="relative flex items-center w-full">
-                    <span className="absolute -left-9 w-7 text-right text-[11px] font-mono-tabular text-slate-400 leading-none">
-                      {tick}%
-                    </span>
-                    <div
-                      className={`w-full border-t ${
-                        tick === 0 ? 'border-slate-300' : 'border-slate-100'
+        <div className="bg-white rounded-2xl border border-slate-200/90 px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <div className="flex items-center justify-between gap-1 text-[11px] font-bold uppercase tracking-wide text-slate-500">
+            <span>Cobertura Frota</span>
+            <Truck className="w-3.5 h-3.5 text-[#0B3C7D]" />
+          </div>
+          <div
+            className={`mt-1 font-display text-2xl font-extrabold font-mono-tabular leading-none ${scoreTextClass(
+              analysis.pillars.coberturaPct
+            )}`}
+          >
+            {analysis.pillars.coberturaPct}%
+          </div>
+          <div className="text-[11px] font-medium text-slate-500 mt-1">
+            {analysis.totals.coveredAssetsCount}/{analysis.totals.activeFleetCount} ativos cobertos
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-slate-200/90 px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <div className="flex items-center justify-between gap-1 text-[11px] font-bold uppercase tracking-wide text-slate-500">
+            <span>Conformidade</span>
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#1565D8]" />
+          </div>
+          <div className="mt-1 font-display text-2xl font-extrabold text-[#06295A] font-mono-tabular leading-none">
+            {analysis.pillars.conformidadePct}%
+          </div>
+          <div className="text-[11px] font-medium text-slate-500 mt-1">
+            {analysis.totals.totalItemsChecked} itens checados
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-slate-200/90 px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <div className="flex items-center justify-between gap-1 text-[11px] font-bold uppercase tracking-wide text-slate-500">
+            <span>Rastreabilidade</span>
+            <ClipboardCheck className="w-3.5 h-3.5 text-[#1565D8]" />
+          </div>
+          <div className="mt-1 font-display text-2xl font-extrabold text-[#06295A] font-mono-tabular leading-none">
+            {analysis.pillars.rastreabilidadePct}%
+          </div>
+          <div className="text-[11px] font-medium text-slate-500 mt-1">
+            {analysis.totals.cleanExecutionsPct}% sem alertas ({analysis.totals.totalExecutions})
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-slate-200/90 px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <div className="flex items-center justify-between gap-1 text-[11px] font-bold uppercase tracking-wide text-slate-500">
+            <span>Rigor Aplicação</span>
+            <ShieldAlert className="w-3.5 h-3.5 text-[#0B3C7D]" />
+          </div>
+          <div
+            className={`mt-1 font-display text-2xl font-extrabold font-mono-tabular leading-none ${scoreTextClass(
+              analysis.pillars.rigorPct
+            )}`}
+          >
+            {analysis.pillars.rigorPct}%
+          </div>
+          <div className="text-[11px] font-medium text-slate-500 mt-1">
+            {analysis.totals.flaggedExecutionsCount} checks com alerta
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl border border-slate-200/90 px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <div className="flex items-center justify-between gap-1 text-[11px] font-bold uppercase tracking-wide text-slate-500">
+            <span>Tratativa NOK</span>
+            <TrendingUp className="w-3.5 h-3.5 text-[#1565D8]" />
+          </div>
+          <div
+            className={`mt-1 font-display text-2xl font-extrabold font-mono-tabular leading-none ${scoreTextClass(
+              analysis.pillars.tratativaPct
+            )}`}
+          >
+            {analysis.pillars.tratativaPct}%
+          </div>
+          <div className="text-[11px] font-medium text-slate-500 mt-1">
+            {analysis.totals.resolvedNoks}/{analysis.totals.totalNoks} NOKs · {analysis.totals.resolvedIn1DayPct}% ≤24h
+          </div>
+        </div>
+      </section>
+
+      {/* SUB-TAB 1: OVERVIEW */}
+      {subTab === 'overview' && (
+        <>
+
+          {/* Row 1: Evolução Mensal + IV por Operação */}
+          <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            {/* Chart 1: Série Mensal com Seletor de Métrica */}
+            <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="font-display text-sm font-bold text-[#06295A]">
+                    EVOLUÇÃO MENSAL —{' '}
+                    {MONTHLY_METRICS.find((m) => m.key === monthlyMetric)?.label.toUpperCase()}
+                  </h3>
+                  <span className="text-[11px] font-medium text-slate-500">
+                    Linha tracejada: Meta {savedConfig.targetIvPct}% · Clique na barra para filtrar o mês
+                  </span>
+                </div>
+                <div className="inline-flex flex-wrap rounded-lg bg-slate-100 p-0.5 border border-slate-200/80">
+                  {MONTHLY_METRICS.map((m) => (
+                    <button
+                      key={m.key}
+                      type="button"
+                      onClick={() => setMonthlyMetric(m.key)}
+                      className={`px-2 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${
+                        monthlyMetric === m.key
+                          ? 'bg-white text-[#06295A] shadow-xs'
+                          : 'text-slate-600 hover:text-[#06295A]'
                       }`}
-                    />
-                  </div>
-                ))}
+                    >
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              {/* Meta Dashed Line */}
-              <div
-                className="absolute left-9 right-1 border-t-2 border-dashed border-amber-400 pointer-events-none z-20"
-                style={{
-                  top: `calc(1.25rem + ${(100 - savedConfig.targetIvPct) / 100} * (100% - 1.25rem))`,
-                }}
-              />
+              <div className="mt-4">
+                <div className="relative h-[190px] pl-9 pr-1 pt-5">
+                  <div className="absolute inset-y-0 left-9 right-1 top-5 bottom-0 flex flex-col justify-between pointer-events-none">
+                    {[100, 50, 0].map((tick) => (
+                      <div key={tick} className="relative flex items-center w-full">
+                        <span className="absolute -left-9 w-7 text-right text-[11px] font-mono-tabular text-slate-400 leading-none">
+                          {tick}%
+                        </span>
+                        <div
+                          className={`w-full border-t ${
+                            tick === 0 ? 'border-slate-300' : 'border-slate-100'
+                          }`}
+                        />
+                      </div>
+                    ))}
+                  </div>
 
-              {/* Bars */}
-              <div
-                className="relative z-10 h-full grid gap-2.5 items-end"
-                style={{
-                  gridTemplateColumns: `repeat(${visibleMonthlyPoints.length}, minmax(0, 1fr))`,
-                }}
-              >
-                {visibleMonthlyPoints.map((pt) => {
-                  const val = pt.ivPct ?? 0;
-                  const active = selectedMonth === pt.month;
-                  const dimmed = selectedMonth !== 'ALL' && !active;
-                  return (
+                  <div
+                    className="absolute left-9 right-1 border-t-2 border-dashed border-sky-400 pointer-events-none z-20"
+                    style={{
+                      top: `calc(1.25rem + ${(100 - savedConfig.targetIvPct) / 100} * (100% - 1.25rem))`,
+                    }}
+                  />
+
+                  <div
+                    className="relative z-10 h-full grid gap-2.5 items-end"
+                    style={{
+                      gridTemplateColumns: `repeat(${visibleMonthlyPoints.length}, minmax(0, 1fr))`,
+                    }}
+                  >
+                    {visibleMonthlyPoints.map((pt) => {
+                      const rawVal = pt[monthlyMetric];
+                      const val = rawVal ?? 0;
+                      const active = selectedMonth === pt.month;
+                      const dimmed = selectedMonth !== 'ALL' && !active;
+                      return (
+                        <button
+                          key={pt.month}
+                          type="button"
+                          disabled={rawVal === null}
+                          onClick={() => setSelectedMonth(active ? 'ALL' : pt.month)}
+                          title={`${pt.month}: ${val}% (${pt.executionsCount} checklists)`}
+                          className="group h-full flex flex-col items-center justify-end cursor-pointer focus-visible:outline-none min-w-0"
+                        >
+                          {rawVal !== null && (
+                            <span className="text-xs font-bold font-mono-tabular text-[#06295A] mb-1 leading-none">
+                              {val}%
+                            </span>
+                          )}
+                          <div className="w-full max-w-[42px] flex-1 flex items-end justify-center">
+                            <div
+                              className="w-full rounded-t-lg transition-opacity group-hover:brightness-110"
+                              style={{
+                                height: rawVal !== null ? `${Math.max(val, 6)}%` : '0%',
+                                background: barGradient(val),
+                                opacity: dimmed ? 0.35 : 1,
+                              }}
+                            />
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div
+                  className="pl-9 pr-1 pt-2 grid gap-2.5"
+                  style={{
+                    gridTemplateColumns: `repeat(${visibleMonthlyPoints.length}, minmax(0, 1fr))`,
+                  }}
+                >
+                  {visibleMonthlyPoints.map((pt) => (
                     <button
                       key={pt.month}
                       type="button"
-                      disabled={pt.ivPct === null}
-                      onClick={() => setSelectedMonth(active ? 'ALL' : pt.month)}
-                      title={`${pt.month}: ${val}% (${pt.executionsCount} checklists)`}
-                      className="group h-full flex flex-col items-center justify-end cursor-pointer focus-visible:outline-none min-w-0"
+                      onClick={() =>
+                        setSelectedMonth(selectedMonth === pt.month ? 'ALL' : pt.month)
+                      }
+                      className={`text-center text-xs cursor-pointer ${
+                        selectedMonth === pt.month
+                          ? 'font-bold text-[#06295A]'
+                          : 'font-semibold text-slate-600'
+                      }`}
                     >
-                      {pt.ivPct !== null && (
-                        <span className="text-xs font-bold font-mono-tabular text-[#06295A] mb-1 leading-none">
-                          {val}%
-                        </span>
-                      )}
-                      <div className="w-full max-w-[42px] flex-1 flex items-end justify-center">
-                        <div
-                          className="w-full rounded-t-lg transition-opacity group-hover:brightness-110"
-                          style={{
-                            height: pt.ivPct !== null ? `${Math.max(val, 6)}%` : '0%',
-                            background: barGradient(val),
-                            opacity: dimmed ? 0.35 : 1,
-                          }}
-                        />
+                      <div>{pt.month}</div>
+                      <div className="text-[10px] font-mono-tabular text-slate-400">
+                        {pt.executionsCount}x
                       </div>
                     </button>
-                  );
-                })}
+                  ))}
+                </div>
               </div>
             </div>
 
-            <div
-              className="pl-9 pr-1 pt-2 grid gap-2.5"
-              style={{
-                gridTemplateColumns: `repeat(${visibleMonthlyPoints.length}, minmax(0, 1fr))`,
-              }}
-            >
-              {visibleMonthlyPoints.map((pt) => (
-                <button
-                  key={pt.month}
-                  type="button"
-                  onClick={() =>
-                    setSelectedMonth(selectedMonth === pt.month ? 'ALL' : pt.month)
-                  }
-                  className={`text-center text-xs cursor-pointer ${
-                    selectedMonth === pt.month
-                      ? 'font-bold text-[#06295A]'
-                      : 'font-semibold text-slate-600'
-                  }`}
-                >
-                  {pt.month}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
+            {/* Chart 2: IV por Operação com Detalhamento */}
+            <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col justify-between">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-display text-sm font-bold text-[#06295A]">
+                  IV (%) POR OPERAÇÃO
+                </h3>
+                <span className="text-[11px] text-slate-500">
+                  Clique para filtrar
+                </span>
+              </div>
 
-        {/* Chart 2: IV por Operação */}
-        <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col justify-between">
-          <h3 className="font-display text-sm font-bold text-[#06295A]">
-            IV (%) POR OPERAÇÃO
-          </h3>
-
-          <div className="mt-4">
-            <div className="relative h-[190px] pl-9 pr-1 pt-5">
-              <div className="absolute inset-y-0 left-9 right-1 top-5 bottom-0 flex flex-col justify-between pointer-events-none">
-                {[100, 50, 0].map((tick) => (
-                  <div key={tick} className="relative flex items-center w-full">
-                    <span className="absolute -left-9 w-7 text-right text-[11px] font-mono-tabular text-slate-400 leading-none">
-                      {tick}%
-                    </span>
-                    <div
-                      className={`w-full border-t ${
-                        tick === 0 ? 'border-slate-300' : 'border-slate-100'
-                      }`}
-                    />
+              <div className="mt-4">
+                <div className="relative h-[165px] pl-9 pr-1 pt-5">
+                  <div className="absolute inset-y-0 left-9 right-1 top-5 bottom-0 flex flex-col justify-between pointer-events-none">
+                    {[100, 50, 0].map((tick) => (
+                      <div key={tick} className="relative flex items-center w-full">
+                        <span className="absolute -left-9 w-7 text-right text-[11px] font-mono-tabular text-slate-400 leading-none">
+                          {tick}%
+                        </span>
+                        <div
+                          className={`w-full border-t ${
+                            tick === 0 ? 'border-slate-300' : 'border-slate-100'
+                          }`}
+                        />
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
 
-              <div
-                className="relative z-10 h-full grid gap-4 items-end"
-                style={{
-                  gridTemplateColumns: `repeat(${Math.max(1, analysis.operationBreakdown.length)}, minmax(0, 1fr))`,
-                }}
-              >
-                {analysis.operationBreakdown.map((op) => {
-                  const active = selectedOperation === op.operation;
-                  const dimmed = selectedOperation !== 'ALL' && !active;
-                  return (
+                  <div
+                    className="relative z-10 h-full grid gap-4 items-end"
+                    style={{
+                      gridTemplateColumns: `repeat(${Math.max(1, analysis.operationBreakdown.length)}, minmax(0, 1fr))`,
+                    }}
+                  >
+                    {analysis.operationBreakdown.map((op) => {
+                      const active = selectedOperation === op.operation;
+                      const dimmed = selectedOperation !== 'ALL' && !active;
+                      return (
+                        <button
+                          key={op.operation}
+                          type="button"
+                          onClick={() =>
+                            setSelectedOperation(active ? 'ALL' : op.operation)
+                          }
+                          title={`${op.operation}: IV ${op.ivPct}% | Conf ${op.conformityPct}% | Rastr ${op.traceabilityPct}% | Rigor ${op.rigorPct}%`}
+                          className="group h-full flex flex-col items-center justify-end cursor-pointer focus-visible:outline-none min-w-0"
+                        >
+                          <span className="text-xs font-bold font-mono-tabular text-[#06295A] mb-1 leading-none">
+                            {op.ivPct}%
+                          </span>
+                          <div className="w-full max-w-[52px] flex-1 flex items-end justify-center">
+                            <div
+                              className="w-full rounded-t-lg transition-opacity group-hover:brightness-110"
+                              style={{
+                                height: `${Math.max(op.ivPct, 6)}%`,
+                                background: barGradient(op.ivPct),
+                                opacity: dimmed ? 0.35 : 1,
+                              }}
+                            />
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div
+                  className="pl-9 pr-1 pt-2 grid gap-4"
+                  style={{
+                    gridTemplateColumns: `repeat(${Math.max(1, analysis.operationBreakdown.length)}, minmax(0, 1fr))`,
+                  }}
+                >
+                  {analysis.operationBreakdown.map((op) => (
                     <button
                       key={op.operation}
                       type="button"
                       onClick={() =>
-                        setSelectedOperation(active ? 'ALL' : op.operation)
+                        setSelectedOperation(
+                          selectedOperation === op.operation ? 'ALL' : op.operation
+                        )
                       }
-                      title={`${op.operation}: ${op.ivPct}% (${op.executionsCount} checklists)`}
-                      className="group h-full flex flex-col items-center justify-end cursor-pointer focus-visible:outline-none min-w-0"
+                      className={`text-center text-xs truncate cursor-pointer ${
+                        selectedOperation === op.operation
+                          ? 'font-bold text-[#06295A]'
+                          : 'font-semibold text-slate-600'
+                      }`}
                     >
-                      <span className="text-xs font-bold font-mono-tabular text-[#06295A] mb-1 leading-none">
-                        {op.ivPct}%
+                      <div>{op.operation}</div>
+                      <div className="text-[10px] font-mono-tabular text-slate-400">
+                        {op.executionsCount} chk · {op.flaggedCount} al.
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Row 2: 3 Cards (Donut + Checklists + Rankings) */}
+          <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            {/* Chart 3: Classificação dos Checklists (Donut) */}
+            <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col justify-between">
+              <h3 className="font-display text-sm font-bold text-[#06295A]">
+                CLASSIFICAÇÃO DA QUALIDADE
+              </h3>
+
+              <div className="my-4 flex flex-col items-center gap-4">
+                <div className="relative shrink-0 w-[160px] h-[160px]">
+                  <svg
+                    viewBox={`0 0 ${gradeDonutData.size} ${gradeDonutData.size}`}
+                    className="w-full h-full -rotate-90"
+                  >
+                    <circle
+                      cx={gradeDonutData.size / 2}
+                      cy={gradeDonutData.size / 2}
+                      r={gradeDonutData.radius}
+                      fill="none"
+                      stroke="#E2E8F0"
+                      strokeWidth={gradeDonutData.strokeWidth}
+                    />
+                    {gradeDonutData.total > 0 &&
+                      gradeDonutData.slices
+                        .filter((s) => s.count > 0)
+                        .map((slice) => {
+                          const isSelected =
+                            selectedGrade === 'ALL' || selectedGrade === slice.grade;
+                          const isHovered = hoveredGrade === slice.grade;
+                          return (
+                            <circle
+                              key={slice.grade}
+                              cx={gradeDonutData.size / 2}
+                              cy={gradeDonutData.size / 2}
+                              r={gradeDonutData.radius}
+                              fill="none"
+                              stroke={slice.color}
+                              strokeWidth={
+                                isHovered
+                                  ? gradeDonutData.strokeWidth + 4
+                                  : gradeDonutData.strokeWidth
+                              }
+                              strokeDasharray={`${Math.max(slice.dashLength - 1.2, 0)} ${
+                                slice.gapLength + 1.2
+                              }`}
+                              strokeDashoffset={slice.dashOffset}
+                              opacity={isSelected ? 1 : 0.3}
+                              className="transition-all duration-200 cursor-pointer"
+                              onMouseEnter={() => setHoveredGrade(slice.grade)}
+                              onMouseLeave={() => setHoveredGrade(null)}
+                              onClick={() =>
+                                setSelectedGrade(
+                                  selectedGrade === slice.grade ? 'ALL' : slice.grade
+                                )
+                              }
+                            />
+                          );
+                        })}
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
+                    <span className="font-display text-2xl font-extrabold text-[#06295A] font-mono-tabular leading-none">
+                      {hoveredGrade
+                        ? gradeDonutData.slices.find((s) => s.grade === hoveredGrade)?.count ??
+                          gradeDonutData.total
+                        : gradeDonutData.total}
+                    </span>
+                    <span className="text-xs font-medium text-slate-500 mt-1">
+                      {hoveredGrade ?? 'Checklists'}
+                    </span>
+                  </div>
+                </div>
+
+                <ul className="w-full space-y-1.5">
+                  {gradeDonutData.slices.map((slice) => {
+                    const active = selectedGrade === slice.grade;
+                    return (
+                      <li key={slice.grade}>
+                        <button
+                          type="button"
+                          onMouseEnter={() => setHoveredGrade(slice.grade)}
+                          onMouseLeave={() => setHoveredGrade(null)}
+                          onClick={() => setSelectedGrade(active ? 'ALL' : slice.grade)}
+                          className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-blue-50 font-semibold text-[#06295A]'
+                              : 'text-slate-700 hover:bg-slate-50'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2 min-w-0">
+                            <span
+                              className="w-2.5 h-2.5 rounded-full shrink-0"
+                              style={{ backgroundColor: slice.color }}
+                            />
+                            <span className="truncate">{slice.label}</span>
+                          </span>
+                          <span className="font-mono-tabular shrink-0 font-bold text-[#06295A]">
+                            {slice.count} ({slice.pct}%)
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </div>
+
+            {/* Chart 4: IV por Checklist */}
+            <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col justify-between">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-display text-sm font-bold text-[#06295A]">
+                  IV (%) POR CHECKLIST
+                </h3>
+                <span className="text-[11px] text-slate-500">Qtd · IV</span>
+              </div>
+
+              <div className="mt-4 space-y-2.5 flex-1">
+                {analysis.families.map((fam) => {
+                  const active = selectedFamily === fam.familyId;
+                  const dimmed = selectedFamily !== 'ALL' && !active;
+                  return (
+                    <button
+                      key={fam.familyId}
+                      type="button"
+                      onClick={() => setSelectedFamily(active ? 'ALL' : fam.familyId)}
+                      style={{ opacity: dimmed ? 0.38 : 1 }}
+                      title={`${fam.label}: ${fam.executionsCount} execuções · ${fam.nokTotal} NOKs · ${fam.flaggedCount} alertas`}
+                      className="w-full flex items-center gap-2.5 text-xs group cursor-pointer"
+                    >
+                      <span className="w-32 shrink-0 text-left font-medium text-slate-700 group-hover:text-[#06295A] truncate">
+                        {fam.shortLabel}
                       </span>
-                      <div className="w-full max-w-[52px] flex-1 flex items-end justify-center">
+                      <div className="flex-1 h-3 rounded-full bg-slate-100 overflow-hidden">
                         <div
-                          className="w-full rounded-t-lg transition-opacity group-hover:brightness-110"
+                          className="h-full rounded-full transition-all duration-300"
                           style={{
-                            height: `${Math.max(op.ivPct, 6)}%`,
-                            background: barGradient(op.ivPct),
-                            opacity: dimmed ? 0.35 : 1,
+                            width: `${Math.max(5, fam.ivScorePct)}%`,
+                            backgroundColor: horizBarColor(fam.ivScorePct),
                           }}
                         />
                       </div>
+                      <span className="text-[10.5px] font-mono-tabular text-slate-400 shrink-0 w-7 text-right">
+                        {fam.executionsCount}x
+                      </span>
+                      <span className="w-9 text-right font-bold font-mono-tabular text-[#06295A] shrink-0">
+                        {fam.ivScorePct}%
+                      </span>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            <div
-              className="pl-9 pr-1 pt-2 grid gap-4"
-              style={{
-                gridTemplateColumns: `repeat(${Math.max(1, analysis.operationBreakdown.length)}, minmax(0, 1fr))`,
-              }}
-            >
-              {analysis.operationBreakdown.map((op) => (
+            {/* Chart 5: Rankings (Menor IV, Melhor IV, Inspetores, Motoristas) */}
+            <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col justify-between">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="font-display text-sm font-bold text-[#06295A]">
+                    {rankingTab === 'bottom'
+                      ? 'VEÍCULOS · MENOR IV'
+                      : rankingTab === 'top'
+                        ? 'VEÍCULOS · TOP IV'
+                        : rankingTab === 'inspectors'
+                          ? 'INSPETORES · IV MÉDIO'
+                          : 'MOTORISTAS · IV MÉDIO'}
+                  </h3>
+                  <Users className="w-4 h-4 text-[#1565D8]" />
+                </div>
+
+                <div className="grid grid-cols-4 rounded-lg bg-slate-100 p-0.5 border border-slate-200/80 gap-0.5">
+                  {[
+                    { key: 'bottom' as const, label: 'Críticos' },
+                    { key: 'top' as const, label: 'Melhores' },
+                    { key: 'inspectors' as const, label: 'Inspetores' },
+                    { key: 'drivers' as const, label: 'Condutores' },
+                  ].map((tab) => (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      onClick={() => setRankingTab(tab.key)}
+                      className={`px-1.5 py-1 rounded-md text-[10.5px] font-semibold cursor-pointer truncate ${
+                        rankingTab === tab.key
+                          ? 'bg-white text-[#06295A] shadow-xs'
+                          : 'text-slate-600'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-4 space-y-2.5 flex-1">
+                {rankingTab === 'bottom' || rankingTab === 'top' ? (
+                  (rankingTab === 'bottom'
+                    ? analysis.plateRankingBottom
+                    : analysis.plateRankingTop
+                  ).length === 0 ? (
+                    <div className="py-10 text-center text-xs text-slate-400">
+                      Sem registros para os filtros atuais.
+                    </div>
+                  ) : (
+                    (rankingTab === 'bottom'
+                      ? analysis.plateRankingBottom
+                      : analysis.plateRankingTop
+                    ).map((item) => {
+                      const active = selectedPlate === item.plate;
+                      return (
+                        <button
+                          key={item.plate}
+                          type="button"
+                          onClick={() =>
+                            setSelectedPlate(active ? 'ALL' : item.plate)
+                          }
+                          title={`${item.plate} (${item.operation}): ${item.executionsCount} checks · ${item.nokTotal} NOKs · ${item.flaggedCount} alertas`}
+                          className={`w-full flex items-center gap-2.5 text-xs rounded-md px-1 py-0.5 cursor-pointer ${
+                            active ? 'bg-blue-50' : 'hover:bg-slate-50'
+                          }`}
+                        >
+                          <span className="w-20 shrink-0 text-left font-mono-tabular font-bold text-[#06295A] truncate">
+                            {item.plate}
+                          </span>
+                          <div className="flex-1 h-3 rounded-full bg-slate-100 overflow-hidden">
+                            <div
+                              className="h-full rounded-full"
+                              style={{
+                                width: `${Math.max(5, item.avgIvPct)}%`,
+                                backgroundColor: horizBarColor(item.avgIvPct),
+                              }}
+                            />
+                          </div>
+                          <span className="text-[10.5px] font-mono-tabular text-slate-400 shrink-0 w-6 text-right">
+                            {item.executionsCount}x
+                          </span>
+                          <span className="w-9 text-right font-bold font-mono-tabular text-[#06295A] shrink-0">
+                            {item.avgIvPct}%
+                          </span>
+                        </button>
+                      );
+                    })
+                  )
+                ) : (rankingTab === 'inspectors'
+                    ? analysis.inspectorRanking
+                    : analysis.driverRanking
+                  ).length === 0 ? (
+                  <div className="py-10 text-center text-xs text-slate-400">
+                    Sem nomes nominais para os filtros atuais.
+                  </div>
+                ) : (
+                  (rankingTab === 'inspectors'
+                    ? analysis.inspectorRanking
+                    : analysis.driverRanking
+                  )
+                    .slice(0, 8)
+                    .map((person) => (
+                      <div
+                        key={person.name}
+                        title={`${person.name}: ${person.count} checks · Conf ${person.avgConformityPct}% · Rastr ${person.avgTraceabilityPct}% · ${person.nokTotal} NOKs`}
+                        className="flex items-center gap-2.5 text-xs py-0.5"
+                      >
+                        <span className="w-24 shrink-0 text-left font-medium text-slate-700 truncate">
+                          {person.name}
+                        </span>
+                        <div className="flex-1 h-3 rounded-full bg-slate-100 overflow-hidden">
+                          <div
+                            className="h-full rounded-full"
+                            style={{
+                              width: `${Math.max(5, person.avgIvPct)}%`,
+                              backgroundColor: horizBarColor(person.avgIvPct),
+                            }}
+                          />
+                        </div>
+                        <span className="text-[10.5px] font-mono-tabular text-slate-400 shrink-0 w-6 text-right">
+                          {person.count}x
+                        </span>
+                        <span className="w-9 text-right font-bold font-mono-tabular text-[#06295A] shrink-0">
+                          {person.avgIvPct}%
+                        </span>
+                      </div>
+                    ))
+                )}
+              </div>
+            </div>
+          </section>
+        </>
+      )}
+
+      {/* SUB-TAB 2: PARETO, COMPOSIÇÃO DE RESPOSTAS, MOMENTO & FROTA DESCOBERTA */}
+      {subTab === 'pareto' && (
+        <div className="space-y-4">
+          <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            {/* Pareto de Alertas que Derrubam o IV */}
+            <div className="lg:col-span-6 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h3 className="font-display text-sm font-bold text-[#06295A]">
+                    PARETO DE ALERTAS QUE DERRUBAM O IV
+                  </h3>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    Principais desvios de preenchimento, rastreio ou rigor nos checklists
+                  </p>
+                </div>
+                <span className="px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-[#0B3C7D] text-xs font-bold font-mono-tabular">
+                  {analysis.totals.flaggedExecutionsCount} c/ alertas
+                </span>
+              </div>
+
+              {analysis.flagPareto.length === 0 ? (
+                <div className="mt-6 p-8 rounded-xl border border-dashed border-blue-200 bg-blue-50/40 text-center text-xs font-semibold text-[#0B3C7D]">
+                  Nenhum alerta de qualidade detectado nos checklists filtrados.
+                </div>
+              ) : (
+                <div className="mt-4 space-y-3">
+                  {analysis.flagPareto.map((item, idx) => (
+                    <div key={item.flag} className="space-y-1">
+                      <div className="flex items-center justify-between text-xs gap-2">
+                        <span className="font-semibold text-[#06295A] truncate">
+                          {idx + 1}. {item.flag}
+                        </span>
+                        <span className="font-mono-tabular font-bold text-slate-700 shrink-0">
+                          {item.count} ({item.pct}%)
+                        </span>
+                      </div>
+                      <div className="h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-[#0B3C7D] to-[#3B82F6]"
+                          style={{ width: `${Math.max(6, item.pct)}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Composição das Respostas + Momento */}
+            <div className="lg:col-span-6 space-y-4">
+              <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="font-display text-sm font-bold text-[#06295A]">
+                    COMPOSIÇÃO DAS RESPOSTAS NOS CHECKLISTS DETALHADOS
+                  </h3>
+                  <span className="text-xs font-mono-tabular font-bold text-slate-500">
+                    {analysis.answerComposition.totalSlots.toLocaleString('pt-BR')} posições
+                  </span>
+                </div>
+
+                {/* Stacked Bar */}
+                <div className="mt-3 h-4 rounded-full bg-slate-100 overflow-hidden flex">
+                  {answerPercentages.okPct > 0 && (
+                    <div
+                      className="bg-[#0B3C7D] h-full"
+                      style={{ width: `${answerPercentages.okPct}%` }}
+                      title={`OK: ${answerPercentages.okPct}%`}
+                    />
+                  )}
+                  {answerPercentages.nokPct > 0 && (
+                    <div
+                      className="bg-[#2563EB] h-full"
+                      style={{ width: `${answerPercentages.nokPct}%` }}
+                      title={`NOK: ${answerPercentages.nokPct}%`}
+                    />
+                  )}
+                  {answerPercentages.naPct > 0 && (
+                    <div
+                      className="bg-[#93C5FD] h-full"
+                      style={{ width: `${answerPercentages.naPct}%` }}
+                      title={`N/A: ${answerPercentages.naPct}%`}
+                    />
+                  )}
+                  {answerPercentages.unansweredPct > 0 && (
+                    <div
+                      className="bg-sky-300 h-full"
+                      style={{ width: `${answerPercentages.unansweredPct}%` }}
+                      title={`Sem resposta: ${answerPercentages.unansweredPct}%`}
+                    />
+                  )}
+                </div>
+
+                <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                  {[
+                    {
+                      label: 'OK (Conforme)',
+                      count: analysis.answerComposition.okTotal,
+                      pct: answerPercentages.okPct,
+                      dot: 'bg-[#0B3C7D]',
+                    },
+                    {
+                      label: 'NOK (Desvio)',
+                      count: analysis.answerComposition.nokTotal,
+                      pct: answerPercentages.nokPct,
+                      dot: 'bg-[#2563EB]',
+                    },
+                    {
+                      label: 'N/A',
+                      count: analysis.answerComposition.naTotal,
+                      pct: answerPercentages.naPct,
+                      dot: 'bg-[#93C5FD]',
+                    },
+                    {
+                      label: 'Em aberto',
+                      count: analysis.answerComposition.unansweredTotal,
+                      pct: answerPercentages.unansweredPct,
+                      dot: 'bg-sky-300',
+                    },
+                  ].map((s) => (
+                    <div
+                      key={s.label}
+                      className="rounded-xl bg-slate-50 border border-slate-200/80 p-2.5"
+                    >
+                      <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
+                        <span className={`w-2 h-2 rounded-full ${s.dot}`} />
+                        <span>{s.label}</span>
+                      </div>
+                      <div className="mt-1 font-mono-tabular font-extrabold text-[#06295A]">
+                        {s.count.toLocaleString('pt-BR')}{' '}
+                        <span className="text-[11px] font-semibold text-slate-500">
+                          ({s.pct}%)
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                <h3 className="font-display text-sm font-bold text-[#06295A]">
+                  ANÁLISE POR MOMENTO DA INSPEÇÃO (SAÍDA × RETORNO × MENSAL)
+                </h3>
+                <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  {analysis.momentBreakdown.map((m) => (
+                    <div
+                      key={m.moment}
+                      className="rounded-xl border border-slate-200/90 bg-[#F8FAFD] p-3"
+                    >
+                      <div className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                        {m.moment}
+                      </div>
+                      <div
+                        className={`mt-1 font-display text-xl font-extrabold font-mono-tabular ${scoreTextClass(
+                          m.ivPct
+                        )}`}
+                      >
+                        {m.ivPct}%
+                      </div>
+                      <div className="text-[11px] text-slate-500 font-mono-tabular mt-0.5">
+                        {m.count} checks ({m.pct}%)
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Veículos Ativos Sem Checklist no Período */}
+          <section className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 className="font-display text-sm font-bold text-[#06295A]">
+                  VEÍCULOS ATIVOS SEM COBERTURA NO PERÍODO ({analysis.uncoveredActivePlates.length})
+                </h3>
+                <p className="text-[11px] text-slate-500">
+                  Placas ativas na frota sem registro de checklist nos filtros atuais
+                </p>
+              </div>
+              <span className="text-xs font-mono-tabular font-bold text-[#0B3C7D]">
+                Cobertura atual: {analysis.pillars.coberturaPct}%
+              </span>
+            </div>
+
+            {analysis.uncoveredActivePlates.length === 0 ? (
+              <div className="p-6 rounded-xl border border-dashed border-blue-200 bg-blue-50/40 text-center text-xs font-semibold text-[#0B3C7D]">
+                Todos os veículos ativos da frota possuem checklists registrados no recorte selecionado.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5">
+                {analysis.uncoveredActivePlates.map((u) => (
+                  <div
+                    key={u.plate}
+                    className="rounded-xl border border-blue-200/90 bg-blue-50/40 px-3.5 py-2.5 flex items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-mono-tabular font-extrabold text-xs text-[#06295A]">
+                        {u.plate}
+                      </div>
+                      <div className="text-[11px] text-slate-600 truncate">
+                        {u.model} · {u.sector}
+                      </div>
+                    </div>
+                    <span className="px-2 py-0.5 rounded bg-blue-100 text-[#0B3C7D] text-[10px] font-bold shrink-0">
+                      Pendente
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
+      )}
+
+      {/* SUB-TAB 3: HEATMAP MENSAL */}
+      {subTab === 'heatmap' && (
+        <section className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 className="font-display text-sm font-bold text-[#06295A]">
+                MATRIZ MENSAL (HEATMAP) — IV (%) POR CHECKLIST × MÊS
+              </h3>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                Clique em qualquer célula para aplicar o filtro de checklist + mês e ver os registros
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+              <span className="px-2 py-0.5 rounded bg-[#0B3C7D] text-white border border-[#06295A]">
+                ≥90% Excelente
+              </span>
+              <span className="px-2 py-0.5 rounded bg-blue-100 text-[#06295A] border border-blue-300">
+                78–89% Adequado
+              </span>
+              <span className="px-2 py-0.5 rounded bg-sky-50 text-[#1565D8] border border-sky-200">
+                62–77% Atenção
+              </span>
+              <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-300">
+                &lt;62% Crítico
+              </span>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse min-w-[780px] text-xs">
+              <thead>
+                <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600">
+                  <th className="py-2.5 px-3">Família de Checklist</th>
+                  {analysis.heatmapMonths.map((m) => (
+                    <th key={m} className="py-2.5 px-2 text-center">
+                      {m}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {analysis.heatmapRows.map((row) => (
+                  <tr key={row.familyId} className="hover:bg-slate-50/60">
+                    <td className="py-2.5 px-3 font-bold text-[#06295A] whitespace-nowrap">
+                      {row.shortLabel}
+                    </td>
+                    {row.cells.map((cell) => (
+                      <td key={cell.month} className="p-1.5 text-center">
+                        <button
+                          type="button"
+                          disabled={cell.ivPct === null}
+                          onClick={() => {
+                            setSelectedFamily(row.familyId);
+                            setSelectedMonth(cell.month);
+                            setSubTab('overview');
+                          }}
+                          className={`w-full py-1.5 px-1 rounded-lg border font-mono-tabular transition-transform ${
+                            cell.ivPct !== null
+                              ? 'hover:scale-105 cursor-pointer'
+                              : 'cursor-default'
+                          } ${heatmapCellClass(cell.ivPct)}`}
+                        >
+                          {cell.ivPct !== null ? (
+                            <>
+                              <div>{cell.ivPct}%</div>
+                              <div className="text-[9.5px] opacity-75 font-normal">
+                                {cell.count}x
+                              </div>
+                            </>
+                          ) : (
+                            '—'
+                          )}
+                        </button>
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {/* SUB-TAB 4: AUDITORIA CRUZADA BLITZ × MENSAL */}
+      {subTab === 'crosscheck' && (
+        <section className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="font-display text-sm font-bold text-[#06295A]">
+                AUDITORIA CRUZADA — RIGOR ENTRE BLITZ RÁPIDA × CHECK MENSAL
+              </h3>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                Compara a conformidade da Blitz de Campo com o Check Mensal na mesma placa e mesmo mês (tolerância ≤ 10 p.p.)
+              </p>
+            </div>
+
+            <div className="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
+              {[
+                { key: 'ALL' as const, label: `Todos (${analysis.crossChecks.length})` },
+                {
+                  key: 'DIVERGENT' as const,
+                  label: `Divergentes (${
+                    analysis.crossChecks.filter((c) => !c.consistent).length
+                  })`,
+                },
+                {
+                  key: 'CONSISTENT' as const,
+                  label: `Consistentes (${
+                    analysis.crossChecks.filter((c) => c.consistent).length
+                  })`,
+                },
+              ].map((opt) => (
                 <button
-                  key={op.operation}
+                  key={opt.key}
                   type="button"
-                  onClick={() =>
-                    setSelectedOperation(
-                      selectedOperation === op.operation ? 'ALL' : op.operation
-                    )
-                  }
-                  className={`text-center text-xs truncate cursor-pointer ${
-                    selectedOperation === op.operation
-                      ? 'font-bold text-[#06295A]'
-                      : 'font-semibold text-slate-600'
+                  onClick={() => setCrossCheckFilter(opt.key)}
+                  className={`px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer ${
+                    crossCheckFilter === opt.key
+                      ? 'bg-white text-[#06295A] shadow-xs'
+                      : 'text-slate-600'
                   }`}
                 >
-                  {op.operation}
+                  {opt.label}
                 </button>
               ))}
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* Row 2: 3 Simple Visual Cards (Donut + Checklists + Veículos/Inspetores) */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        {/* Chart 3: Classificação dos Checklists (Donut) */}
-        <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col justify-between">
-          <h3 className="font-display text-sm font-bold text-[#06295A]">
-            CLASSIFICAÇÃO DA QUALIDADE
-          </h3>
-
-          <div className="my-4 flex flex-col items-center gap-4">
-            <div className="relative shrink-0 w-[160px] h-[160px]">
-              <svg
-                viewBox={`0 0 ${gradeDonutData.size} ${gradeDonutData.size}`}
-                className="w-full h-full -rotate-90"
-              >
-                <circle
-                  cx={gradeDonutData.size / 2}
-                  cy={gradeDonutData.size / 2}
-                  r={gradeDonutData.radius}
-                  fill="none"
-                  stroke="#E2E8F0"
-                  strokeWidth={gradeDonutData.strokeWidth}
-                />
-                {gradeDonutData.total > 0 &&
-                  gradeDonutData.slices
-                    .filter((s) => s.count > 0)
-                    .map((slice) => {
-                      const isSelected =
-                        selectedGrade === 'ALL' || selectedGrade === slice.grade;
-                      const isHovered = hoveredGrade === slice.grade;
-                      return (
-                        <circle
-                          key={slice.grade}
-                          cx={gradeDonutData.size / 2}
-                          cy={gradeDonutData.size / 2}
-                          r={gradeDonutData.radius}
-                          fill="none"
-                          stroke={slice.color}
-                          strokeWidth={
-                            isHovered
-                              ? gradeDonutData.strokeWidth + 4
-                              : gradeDonutData.strokeWidth
-                          }
-                          strokeDasharray={`${Math.max(slice.dashLength - 1.2, 0)} ${
-                            slice.gapLength + 1.2
-                          }`}
-                          strokeDashoffset={slice.dashOffset}
-                          opacity={isSelected ? 1 : 0.3}
-                          className="transition-all duration-200 cursor-pointer"
-                          onMouseEnter={() => setHoveredGrade(slice.grade)}
-                          onMouseLeave={() => setHoveredGrade(null)}
-                          onClick={() =>
-                            setSelectedGrade(
-                              selectedGrade === slice.grade ? 'ALL' : slice.grade
-                            )
-                          }
-                        />
-                      );
-                    })}
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
-                <span className="font-display text-2xl font-extrabold text-[#06295A] font-mono-tabular leading-none">
-                  {hoveredGrade
-                    ? gradeDonutData.slices.find((s) => s.grade === hoveredGrade)?.count ??
-                      gradeDonutData.total
-                    : gradeDonutData.total}
-                </span>
-                <span className="text-xs font-medium text-slate-500 mt-1">
-                  {hoveredGrade ?? 'Checklists'}
-                </span>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
+              <div className="text-[11px] font-bold text-slate-500 uppercase">
+                Pares Auditados
+              </div>
+              <div className="mt-1 font-display text-xl font-extrabold text-[#06295A] font-mono-tabular">
+                {analysis.totals.crossCheckCount}
               </div>
             </div>
+            <div className="rounded-xl bg-blue-50/80 border border-blue-200 p-3">
+              <div className="text-[11px] font-bold text-[#0B3C7D] uppercase">
+                Consistentes (≤10 p.p.)
+              </div>
+              <div className="mt-1 font-display text-xl font-extrabold text-[#0B3C7D] font-mono-tabular">
+                {analysis.totals.crossCheckConsistentCount}
+              </div>
+            </div>
+            <div className="rounded-xl bg-sky-50/80 border border-sky-200 p-3">
+              <div className="text-[11px] font-bold text-[#1565D8] uppercase">
+                Divergentes (&gt;10 p.p.)
+              </div>
+              <div className="mt-1 font-display text-xl font-extrabold text-[#1565D8] font-mono-tabular">
+                {analysis.totals.crossCheckCount -
+                  analysis.totals.crossCheckConsistentCount}
+              </div>
+            </div>
+            <div className="rounded-xl bg-blue-100/50 border border-blue-200 p-3">
+              <div className="text-[11px] font-bold text-[#06295A] uppercase">
+                Diferença Média
+              </div>
+              <div className="mt-1 font-display text-xl font-extrabold text-[#06295A] font-mono-tabular">
+                {analysis.totals.crossCheckAvgDiffPp} p.p.
+              </div>
+            </div>
+          </div>
 
-            <ul className="w-full space-y-1.5">
-              {gradeDonutData.slices.map((slice) => {
-                const active = selectedGrade === slice.grade;
-                return (
-                  <li key={slice.grade}>
-                    <button
-                      type="button"
-                      onMouseEnter={() => setHoveredGrade(slice.grade)}
-                      onMouseLeave={() => setHoveredGrade(null)}
-                      onClick={() => setSelectedGrade(active ? 'ALL' : slice.grade)}
-                      className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
-                        active
-                          ? 'bg-blue-50 font-semibold text-[#06295A]'
-                          : 'text-slate-700 hover:bg-slate-50'
-                      }`}
+          {filteredCrossChecks.length === 0 ? (
+            <div className="p-8 rounded-xl border border-dashed border-slate-200 text-center text-xs text-slate-500">
+              Nenhum par comparável entre Blitz e Check Mensal encontrado para os filtros aplicados.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse min-w-[740px] text-xs">
+                <thead>
+                  <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600">
+                    <th className="py-2.5 px-3">Placa</th>
+                    <th className="py-2.5 px-3">Mês</th>
+                    <th className="py-2.5 px-3">Blitz Aplicada</th>
+                    <th className="py-2.5 px-3 text-center">% Blitz</th>
+                    <th className="py-2.5 px-3">Check Mensal</th>
+                    <th className="py-2.5 px-3 text-center">% Mensal</th>
+                    <th className="py-2.5 px-3 text-center">Diferença</th>
+                    <th className="py-2.5 px-3">Status de Rigor</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {filteredCrossChecks.map((c, idx) => (
+                    <tr
+                      key={`${c.plate}-${c.month}-${idx}`}
+                      onClick={() => {
+                        setSelectedPlate(c.plate);
+                        setSelectedMonth(c.month);
+                        setSubTab('overview');
+                      }}
+                      className="hover:bg-blue-50/40 cursor-pointer"
                     >
-                      <span className="flex items-center gap-2 min-w-0">
+                      <td className="py-2.5 px-3 font-mono-tabular font-bold text-[#06295A]">
+                        {c.plate}
+                      </td>
+                      <td className="py-2.5 px-3 font-semibold text-slate-700">
+                        {c.month}
+                      </td>
+                      <td className="py-2.5 px-3 text-slate-600">{c.blitzLabel}</td>
+                      <td className="py-2.5 px-3 text-center font-mono-tabular font-bold text-[#06295A]">
+                        {c.blitzPct}%
+                      </td>
+                      <td className="py-2.5 px-3 text-slate-600">{c.mensalLabel}</td>
+                      <td className="py-2.5 px-3 text-center font-mono-tabular font-bold text-[#06295A]">
+                        {c.mensalPct}%
+                      </td>
+                      <td className="py-2.5 px-3 text-center font-mono-tabular font-extrabold">
                         <span
-                          className="w-2.5 h-2.5 rounded-full shrink-0"
-                          style={{ backgroundColor: slice.color }}
-                        />
-                        <span className="truncate">{slice.label}</span>
-                      </span>
-                      <span className="font-mono-tabular shrink-0 font-bold text-[#06295A]">
-                        {slice.count} ({slice.pct}%)
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </div>
-
-        {/* Chart 4: IV por Checklist */}
-        <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col justify-between">
-          <h3 className="font-display text-sm font-bold text-[#06295A]">
-            IV (%) POR CHECKLIST
-          </h3>
-
-          <div className="mt-4 space-y-2.5 flex-1">
-            {analysis.families.map((fam) => {
-              const active = selectedFamily === fam.familyId;
-              const dimmed = selectedFamily !== 'ALL' && !active;
-              return (
-                <button
-                  key={fam.familyId}
-                  type="button"
-                  onClick={() => setSelectedFamily(active ? 'ALL' : fam.familyId)}
-                  style={{ opacity: dimmed ? 0.38 : 1 }}
-                  className="w-full flex items-center gap-3 text-xs group cursor-pointer"
-                >
-                  <span className="w-32 shrink-0 text-left font-medium text-slate-700 group-hover:text-[#06295A] truncate">
-                    {fam.shortLabel}
-                  </span>
-                  <div className="flex-1 h-3 rounded-full bg-slate-100 overflow-hidden">
-                    <div
-                      className="h-full rounded-full transition-all duration-300"
-                      style={{
-                        width: `${Math.max(5, fam.ivScorePct)}%`,
-                        backgroundColor: horizBarColor(fam.ivScorePct),
-                      }}
-                    />
-                  </div>
-                  <span className="w-10 text-right font-bold font-mono-tabular text-[#06295A] shrink-0">
-                    {fam.ivScorePct}%
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Chart 5: Veículos ou Inspetores (Menor IV) */}
-        <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col justify-between">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="font-display text-sm font-bold text-[#06295A]">
-              {rankingTab === 'vehicles' ? 'VEÍCULOS · MENOR IV' : 'INSPETORES · IV MÉDIO'}
-            </h3>
-            <div className="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200/80">
-              <button
-                type="button"
-                onClick={() => setRankingTab('vehicles')}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${
-                  rankingTab === 'vehicles'
-                    ? 'bg-white text-[#06295A] shadow-xs'
-                    : 'text-slate-600'
-                }`}
-              >
-                Veículos
-              </button>
-              <button
-                type="button"
-                onClick={() => setRankingTab('inspectors')}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${
-                  rankingTab === 'inspectors'
-                    ? 'bg-white text-[#06295A] shadow-xs'
-                    : 'text-slate-600'
-                }`}
-              >
-                Inspetores
-              </button>
+                          className={
+                            c.consistent ? 'text-[#0B3C7D]' : 'text-[#1565D8]'
+                          }
+                        >
+                          {c.diffPp} p.p.
+                        </span>
+                      </td>
+                      <td className="py-2.5 px-3">
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-bold ${
+                            c.consistent
+                              ? 'bg-blue-50 text-[#0B3C7D] border-blue-200'
+                              : 'bg-sky-50 text-[#1565D8] border-sky-200'
+                          }`}
+                        >
+                          {c.consistent ? 'Consistente' : 'Divergência (>10 p.p.)'}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          </div>
-
-          <div className="mt-4 space-y-2.5 flex-1">
-            {rankingTab === 'vehicles' ? (
-              analysis.plateRankingBottom.length === 0 ? (
-                <div className="py-10 text-center text-xs text-slate-400">
-                  Sem registros para os filtros atuais.
-                </div>
-              ) : (
-                analysis.plateRankingBottom.map((item) => {
-                  const active = selectedPlate === item.plate;
-                  return (
-                    <button
-                      key={item.plate}
-                      type="button"
-                      onClick={() =>
-                        setSelectedPlate(active ? 'ALL' : item.plate)
-                      }
-                      className={`w-full flex items-center gap-3 text-xs rounded-md px-1 py-0.5 cursor-pointer ${
-                        active ? 'bg-blue-50' : 'hover:bg-slate-50'
-                      }`}
-                    >
-                      <span className="w-24 shrink-0 text-left font-mono-tabular font-bold text-[#06295A] truncate">
-                        {item.plate}
-                      </span>
-                      <div className="flex-1 h-3 rounded-full bg-slate-100 overflow-hidden">
-                        <div
-                          className="h-full rounded-full"
-                          style={{
-                            width: `${Math.max(5, item.avgIvPct)}%`,
-                            backgroundColor: horizBarColor(item.avgIvPct),
-                          }}
-                        />
-                      </div>
-                      <span className="w-10 text-right font-bold font-mono-tabular text-[#06295A] shrink-0">
-                        {item.avgIvPct}%
-                      </span>
-                    </button>
-                  );
-                })
-              )
-            ) : analysis.inspectorRanking.length === 0 ? (
-              <div className="py-10 text-center text-xs text-slate-400">
-                Sem responsáveis nominais para os filtros atuais.
-              </div>
-            ) : (
-              analysis.inspectorRanking.slice(0, 8).map((person) => (
-                <div key={person.name} className="flex items-center gap-3 text-xs py-0.5">
-                  <span className="w-28 shrink-0 text-left font-medium text-slate-700 truncate">
-                    {person.name}
-                  </span>
-                  <div className="flex-1 h-3 rounded-full bg-slate-100 overflow-hidden">
-                    <div
-                      className="h-full rounded-full"
-                      style={{
-                        width: `${Math.max(5, person.avgIvPct)}%`,
-                        backgroundColor: horizBarColor(person.avgIvPct),
-                      }}
-                    />
-                  </div>
-                  <span className="w-10 text-right font-bold font-mono-tabular text-[#06295A] shrink-0">
-                    {person.avgIvPct}%
-                  </span>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      </section>
+          )}
+        </section>
+      )}
 
       {/* Modal: Ver Lista */}
       {recordsModalOpen && (
@@ -1015,6 +1769,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                     <th className="py-2.5 px-2">Responsável</th>
                     <th className="py-2.5 px-2 text-right">Conf.</th>
                     <th className="py-2.5 px-2 text-right">Preench.</th>
+                    <th className="py-2.5 px-2 text-right">Rigor</th>
                     <th className="py-2.5 px-2 text-right">IV</th>
                     <th className="py-2.5 px-3">Situação</th>
                   </tr>
@@ -1042,6 +1797,9 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                       <td className="py-2 px-2 text-right font-mono-tabular">
                         {row.traceabilityPct}%
                       </td>
+                      <td className="py-2 px-2 text-right font-mono-tabular">
+                        {row.rigorPct}%
+                      </td>
                       <td className="py-2 px-2 text-right">
                         <span
                           className={`px-2 py-0.5 rounded border font-mono-tabular font-bold text-[11px] ${
@@ -1051,9 +1809,9 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                           {row.qualityIvPct}%
                         </span>
                       </td>
-                      <td className="py-2 px-3 text-[11px] text-amber-800">
+                      <td className="py-2 px-3 text-[11px] text-[#0B3C7D]">
                         {row.flags.length === 0 ? (
-                          <span className="text-emerald-700 font-medium">Conforme</span>
+                          <span className="text-[#1565D8] font-medium">Conforme</span>
                         ) : (
                           row.flags.join(' · ')
                         )}
@@ -1083,7 +1841,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                   {selectedExecution.familyLabel} — {selectedExecution.plate}
                 </h4>
                 <p className="text-xs text-slate-500">
-                  {selectedExecution.operation} · {selectedExecution.month}{' '}
+                  {selectedExecution.operation} · {selectedExecution.moment} · {selectedExecution.month}{' '}
                   {selectedExecution.date ? `(${selectedExecution.date})` : ''}
                 </p>
               </div>
@@ -1096,11 +1854,12 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
               </button>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 text-center">
+            <div className="grid grid-cols-4 gap-2 text-center">
               {[
                 { label: 'IV Final', val: `${selectedExecution.qualityIvPct}%` },
                 { label: 'Conformidade', val: `${selectedExecution.conformityPct}%` },
-                { label: 'Preenchimento', val: `${selectedExecution.traceabilityPct}%` },
+                { label: 'Rastreio', val: `${selectedExecution.traceabilityPct}%` },
+                { label: 'Rigor', val: `${selectedExecution.rigorPct}%` },
               ].map((m) => (
                 <div
                   key={m.label}
@@ -1118,7 +1877,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
 
             <div>
               {selectedExecution.flags.length === 0 ? (
-                <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-800 flex items-center gap-2">
+                <div className="rounded-xl bg-blue-50 border border-blue-200 p-3 text-xs text-[#0B3C7D] flex items-center gap-2">
                   <ClipboardCheck className="w-4 h-4 shrink-0" />
                   <span>Checklist 100% conforme.</span>
                 </div>
@@ -1127,9 +1886,9 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                   {selectedExecution.flags.map((flag, i) => (
                     <li
                       key={i}
-                      className="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-900 flex items-center gap-2"
+                      className="rounded-xl bg-sky-50 border border-sky-200 px-3 py-2 text-xs text-[#06295A] flex items-center gap-2"
                     >
-                      <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-amber-600" />
+                      <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-[#1565D8]" />
                       <span>{flag}</span>
                     </li>
                   ))}
