@@ -833,7 +833,7 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                   <UploadCloud className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-[#06295A] truncate">
+                  <p className="text-sm sm:text-[0.95rem] font-bold text-[#06295A] truncate">
                     Arraste e solte arquivos aqui para salvar em{' '}
                     <span className="text-[#1565D8]">
                       {selectedFolder === 'ALL'
@@ -843,12 +843,12 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                           : selectedFolder}
                     </span>
                   </p>
-                  <p className="text-[0.71rem] text-slate-500 truncate">
+                  <p className="text-xs sm:text-[0.82rem] text-slate-500 truncate mt-0.5">
                     Suporta PDF, imagens (JPG/PNG), planilhas e documentos. Placas no nome do arquivo são vinculadas automaticamente.
                   </p>
                 </div>
               </div>
-              <span className="hidden sm:inline-flex px-2.5 py-1 rounded-md bg-white border border-slate-200 text-[0.72rem] font-semibold text-[#06295A] shrink-0">
+              <span className="hidden sm:inline-flex px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs sm:text-[0.82rem] font-semibold text-[#06295A] shrink-0">
                 Selecionar arquivos
               </span>
             </div>
@@ -857,15 +857,15 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
             <div className="flex-1 overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-slate-50 border-y border-slate-200 text-slate-600 font-semibold">
-                    <th className="py-2.5 px-4">Arquivo</th>
-                    <th className="py-2.5 px-3">Pasta</th>
-                    <th className="py-2.5 px-3">Placa / Vínculo</th>
-                    <th className="py-2.5 px-3">Data Ref.</th>
-                    <th className="py-2.5 px-3">Validade</th>
-                    <th className="py-2.5 px-3 whitespace-nowrap">Dias p/ Vencer</th>
-                    <th className="py-2.5 px-3">Observação</th>
-                    <th className="py-2.5 px-4 text-right">Ações</th>
+                  <tr className="bg-slate-50 border-y border-slate-200 text-slate-700 font-bold text-[0.82rem] sm:text-sm">
+                    <th className="py-3 px-4">Arquivo</th>
+                    <th className="py-3 px-3">Pasta</th>
+                    <th className="py-3 px-3">Placa / Vínculo</th>
+                    <th className="py-3 px-3">Data Ref.</th>
+                    <th className="py-3 px-3">Validade</th>
+                    <th className="py-3 px-3 whitespace-nowrap">Dias p/ Vencer</th>
+                    <th className="py-3 px-3">Observação</th>
+                    <th className="py-3 px-4 text-right">Ações</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">

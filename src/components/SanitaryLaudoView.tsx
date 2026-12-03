@@ -606,16 +606,16 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
                   <UploadCloud className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-[#06295A] truncate">
+                  <p className="text-sm sm:text-[0.95rem] font-bold text-[#06295A] truncate">
                     Arraste e solte o arquivo{' '}
                     <span className="text-[#1565D8]">LAUDO DA VIGILÂNCIA.pdf</span> ou outros laudos aqui
                   </p>
-                  <p className="text-[0.71rem] text-slate-500 truncate">
+                  <p className="text-xs sm:text-[0.82rem] text-slate-500 truncate mt-0.5">
                     Suporta PDF e imagens (JPG/PNG). Se o nome coincidir com o registro pré-cadastrado, o arquivo é vinculado automaticamente.
                   </p>
                 </div>
               </div>
-              <span className="hidden sm:inline-flex px-2.5 py-1 rounded-md bg-white border border-slate-200 text-[0.72rem] font-semibold text-[#06295A] shrink-0 whitespace-nowrap">
+              <span className="hidden sm:inline-flex px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs sm:text-[0.82rem] font-semibold text-[#06295A] shrink-0 whitespace-nowrap">
                 Selecionar arquivo
               </span>
             </div>
@@ -624,14 +624,14 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
             <div className="flex-1 overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-slate-50 border-y border-slate-200 text-slate-600 font-semibold">
-                    <th className="py-2.5 px-4">Arquivo</th>
-                    <th className="py-2.5 px-3">Vínculo</th>
-                    <th className="py-2.5 px-3">Data Ref.</th>
-                    <th className="py-2.5 px-3">Validade</th>
-                    <th className="py-2.5 px-3 whitespace-nowrap">Dias p/ Vencer</th>
-                    <th className="py-2.5 px-3">Observação</th>
-                    <th className="py-2.5 px-4 text-right">Ações</th>
+                  <tr className="bg-slate-50 border-y border-slate-200 text-slate-700 font-bold text-[0.82rem] sm:text-sm">
+                    <th className="py-3 px-4">Arquivo</th>
+                    <th className="py-3 px-3">Vínculo</th>
+                    <th className="py-3 px-3">Data Ref.</th>
+                    <th className="py-3 px-3">Validade</th>
+                    <th className="py-3 px-3 whitespace-nowrap">Dias p/ Vencer</th>
+                    <th className="py-3 px-3">Observação</th>
+                    <th className="py-3 px-4 text-right">Ações</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">

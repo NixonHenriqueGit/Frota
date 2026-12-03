@@ -281,7 +281,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
               </span>
               <span>{context}</span>
             </h1>
-            <p className="text-[0.77rem] text-slate-500 mt-0.5 truncate leading-tight">
+            <p className="text-sm sm:text-[0.94rem] font-medium text-black mt-0.5 truncate leading-snug">
               {subtitle}
             </p>
           </div>
@@ -293,7 +293,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
               Modo Visita (Somente Leitura)
             </span>
           )}
-          <span className="text-xs text-slate-500 font-medium hidden sm:inline">
+          <span className="text-sm text-black font-medium hidden sm:inline">
             Atualizado: {lastUpdated}
           </span>
         </div>

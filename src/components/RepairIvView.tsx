@@ -341,7 +341,7 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
             <h2 className="font-display text-lg font-bold text-[#06295A]">
               1.3 · Item 8 — Tempo de Reparo e ANS das Anomalias (IV)
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-black mt-0.5">
               Tempo para correção de itens NOK, resposta a defeitos críticos e aderência ao ANS (últimos 3 meses)
             </p>
           </div>

@@ -2,7 +2,7 @@ import React from 'react';
 import { ChevronRight, ExternalLink } from 'lucide-react';
 
 export const PLATFORM_CARD_GRID_CLASS =
-  'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4';
+  'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4';
 
 export const PLATFORM_MAIN_CARD_GRID_CLASS =
   'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 lg:gap-7';
@@ -37,7 +37,7 @@ export const PlatformCard: React.FC<PlatformCardProps> = ({
   const cardClassName = `group relative flex flex-col justify-between ${
     isLarge
       ? 'min-h-[205px] sm:min-h-[225px] p-5 sm:p-6'
-      : 'min-h-[166px] sm:min-h-[180px] p-4'
+      : 'min-h-[176px] sm:min-h-[192px] p-4 sm:p-[1.125rem]'
   } rounded-xl border border-[#0B3C7D] bg-gradient-to-br from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-left text-white shadow-[0_6px_14px_rgba(11,60,125,0.2)] hover:brightness-110 hover:-translate-y-0.5 hover:shadow-[0_10px_22px_rgba(11,60,125,0.3)] active:scale-[0.995] transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${
     selected ? 'ring-2 ring-[#38BDF8] brightness-110' : ''
   }`;
@@ -47,14 +47,14 @@ export const PlatformCard: React.FC<PlatformCardProps> = ({
       <div className="flex items-center justify-between gap-2 pb-1">
         <span
           className={`${
-            isLarge ? 'text-[0.84rem] sm:text-[0.88rem]' : 'text-[0.74rem]'
-          } font-bold uppercase tracking-wider text-blue-100/95 truncate`}
+            isLarge ? 'text-[0.94rem] sm:text-[1.02rem]' : 'text-[0.92rem] sm:text-[0.98rem]'
+          } font-extrabold uppercase tracking-wide text-blue-100 truncate`}
         >
           {kicker}
         </span>
         <span
           className={`font-mono-tabular ${
-            isLarge ? 'text-[0.96rem] sm:text-[1.02rem]' : 'text-[0.84rem]'
+            isLarge ? 'text-[1rem] sm:text-[1.08rem]' : 'text-[0.92rem] sm:text-[0.96rem]'
           } font-extrabold text-white whitespace-nowrap shrink-0`}
         >
           {countLabel}

@@ -515,15 +515,15 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
                 <UploadCloud className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-bold text-[#06295A] truncate">
+                <p className="text-sm sm:text-[0.95rem] font-bold text-[#06295A] truncate">
                   {dropHeadline}
                 </p>
-                <p className="text-[0.72rem] text-slate-500 truncate">
+                <p className="text-xs sm:text-[0.82rem] text-slate-500 truncate mt-0.5">
                   Suporta Word (.docx/.doc), PDF, Excel e imagens até 15 MB — salvo diretamente no banco de dados.
                 </p>
               </div>
             </div>
-            <span className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-[#06295A] shrink-0 hidden sm:inline-block">
+            <span className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs sm:text-[0.82rem] font-semibold text-[#06295A] shrink-0 hidden sm:inline-block">
               Selecionar arquivo
             </span>
           </div>
@@ -545,14 +545,14 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
             <div className="overflow-x-auto flex-1">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-y border-slate-200/80 bg-slate-50/70 text-[0.68rem] font-bold uppercase tracking-wider text-slate-500">
-                    <th className="py-2.5 pl-4 pr-3">Arquivo</th>
-                    <th className="py-2.5 px-3">Tipo</th>
-                    <th className="py-2.5 px-3">Data Ref.</th>
-                    <th className="py-2.5 px-3">Validade / Revisão</th>
-                    <th className="py-2.5 px-3 whitespace-nowrap">Dias p/ Vencer</th>
-                    <th className="py-2.5 px-3">Observação</th>
-                    <th className="py-2.5 pl-3 pr-4 text-right">Ações</th>
+                  <tr className="border-y border-slate-200/80 bg-slate-50/70 text-[0.78rem] sm:text-[0.84rem] font-bold uppercase tracking-wider text-slate-600">
+                    <th className="py-3 pl-4 pr-3">Arquivo</th>
+                    <th className="py-3 px-3">Tipo</th>
+                    <th className="py-3 px-3">Data Ref.</th>
+                    <th className="py-3 px-3">Validade / Revisão</th>
+                    <th className="py-3 px-3 whitespace-nowrap">Dias p/ Vencer</th>
+                    <th className="py-3 px-3">Observação</th>
+                    <th className="py-3 pl-3 pr-4 text-right">Ações</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-xs">

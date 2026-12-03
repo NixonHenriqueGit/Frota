@@ -655,7 +655,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
             <h2 className="font-display text-lg font-bold text-[#06295A]">
               1.3 · Item 9 — DTO — Checklist Frota & Análises
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-black mt-0.5">
               Fluxo completo do Diálogo Técnico Operacional (Iniciar DTO → Checklist 19 passos → Finalizar e Analisar)
             </p>
           </div>

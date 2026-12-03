@@ -490,7 +490,7 @@ export const PlanoAcaoView: React.FC<PlanoAcaoViewProps> = ({
               <h2 className="font-display text-sm sm:text-base font-bold text-[#06295A]">
                 Planos de Ação Salvos ({filteredPlanos.length} de {planos.length})
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-black">
                 Clique em qualquer linha da tabela para visualizar, editar campos, concluir ações ou imprimir em PDF.
               </p>
             </div>

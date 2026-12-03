@@ -476,7 +476,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
             <h2 className="font-display text-lg font-bold text-[#06295A]">
               1.3 · Item 7 — Qualidade dos Checklists (IV)
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-black mt-0.5">
               Auditoria multidimensional do Indicador de Valor (Cobertura, Rastreabilidade, Rigor, Conformidade e Tratativa) · Meta {savedConfig.targetIvPct}%
             </p>
           </div>

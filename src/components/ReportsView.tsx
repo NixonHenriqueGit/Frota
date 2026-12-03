@@ -98,7 +98,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
           <h2 className="font-display text-sm font-bold text-[#0A2E5C]">
             Relatório Consolidado — Frota Pau Brasil – Brejo
           </h2>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-black">
             Resumo patrimonial, conformidade documental e disponibilidade operacional
           </p>
         </div>
