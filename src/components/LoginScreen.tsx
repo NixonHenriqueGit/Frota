@@ -100,10 +100,10 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ users, onLogin }) => {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="relative pt-1">
+              <div>
                 <label
                   htmlFor="login-matricula"
-                  className="absolute -top-1 left-3 px-1 bg-white text-[11px] font-medium text-slate-500 z-10"
+                  className="block text-xs font-semibold text-slate-700 mb-1.5"
                 >
                   Matrícula*
                 </label>
@@ -118,14 +118,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ users, onLogin }) => {
                     if (notice) setNotice(null);
                   }}
                   placeholder="Digite sua Matrícula"
-                  className="w-full h-11 px-4 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0231cc] focus:ring-2 focus:ring-[#0231cc]/10 focus:outline-none transition-all"
+                  className="w-full h-11 px-4 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0231cc] focus:ring-2 focus:ring-[#0231cc]/15 focus:outline-none transition-all"
                 />
               </div>
 
-              <div className="relative pt-1">
+              <div>
                 <label
                   htmlFor="login-password"
-                  className="absolute -top-1 left-3 px-1 bg-white text-[11px] font-medium text-slate-500 z-10"
+                  className="block text-xs font-semibold text-slate-700 mb-1.5"
                 >
                   Senha*
                 </label>
@@ -141,7 +141,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ users, onLogin }) => {
                       if (notice) setNotice(null);
                     }}
                     placeholder="Digite a sua Senha"
-                    className="w-full h-11 pl-4 pr-11 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0231cc] focus:ring-2 focus:ring-[#0231cc]/10 focus:outline-none transition-all"
+                    className="w-full h-11 pl-4 pr-11 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0231cc] focus:ring-2 focus:ring-[#0231cc]/15 focus:outline-none transition-all"
                   />
                   <button
                     type="button"
@@ -156,7 +156,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ users, onLogin }) => {
 
               <button
                 type="submit"
-                className="w-full h-11 rounded-xl bg-[#0231cc] hover:bg-[#0231cc] text-white text-sm font-semibold shadow-md shadow-[#0231cc]/20 transition-all cursor-pointer"
+                className="w-full h-11 rounded-xl bg-[#0231cc] hover:bg-[#012499] text-white text-sm font-semibold shadow-md shadow-[#0231cc]/20 transition-all cursor-pointer"
               >
                 Acessar Conta
               </button>

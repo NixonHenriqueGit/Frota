@@ -23,7 +23,6 @@ interface Bloco1HubViewProps {
   qualityIvPct: number;
   repairIvPct: number;
   dtoCount: number;
-  nonConformityPct: number;
   activeGroup: '1.1' | '1.2' | '1.3' | '1.4' | null;
   onSelectGroup: (group: '1.1' | '1.2' | '1.3' | '1.4' | null) => void;
 }
@@ -83,7 +82,6 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
   qualityIvPct,
   repairIvPct,
   dtoCount,
-  nonConformityPct,
   activeGroup,
   onSelectGroup,
 }) => {
@@ -278,23 +276,9 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
     []
   );
 
-  const module115: ModuleCardConfig = useMemo(
-    () => ({
-      id: 'conformidade-documental',
-      group: null,
-      kicker: 'BLOCO 1 · 1.1.5',
-      title: '1.1.5 CONFORMIDADE DOCUMENTAL',
-      subtitle:
-        '% de não conformidade rastreado ao longo do tempo e revisado com ferramentas de gestão',
-      countLabel: `${nonConformityPct.toFixed(1).replace('.', ',')}% NC`,
-      statusLabel: 'Módulo ativo',
-    }),
-    [nonConformityPct]
-  );
-
   const allModules = useMemo(
-    () => [...modules11, ...modules12, ...modules13, ...modules14, module115],
-    [modules11, modules12, modules13, modules14, module115]
+    () => [...modules11, ...modules12, ...modules13, ...modules14],
+    [modules11, modules12, modules13, modules14]
   );
 
   const query = search.trim().toLowerCase();
@@ -362,19 +346,8 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
         countLabel: `${String(modules14.length).padStart(2, '0')} mód.`,
         statusLabel: 'Módulo ativo',
       },
-      {
-        id: '1.1.5',
-        group: null,
-        section: 'conformidade-documental',
-        kicker: 'BLOCO 1 · ABA 1.1.5',
-        title: '1.1.5 CONFORMIDADE DOCUMENTAL',
-        subtitle:
-          '% de não conformidade rastreado ao longo do tempo e revisado com ferramentas de gestão',
-        countLabel: `${nonConformityPct.toFixed(1).replace('.', ',')}% NC`,
-        statusLabel: 'Módulo ativo',
-      },
     ],
-    [modules11.length, modules12.length, modules13.length, modules14.length, nonConformityPct]
+    [modules11.length, modules12.length, modules13.length, modules14.length]
   );
 
   const matchingRootGroups = useMemo(() => {
@@ -471,7 +444,7 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
                       ·
                     </span>
                     <span className="font-mono-tabular text-blue-100/90">
-                      05 seções · {allModules.length} módulos
+                      04 seções · {allModules.length} módulos
                     </span>
                   </>
                 )}
@@ -547,7 +520,7 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
                 Nenhum módulo encontrado para &ldquo;{search}&rdquo;.
               </p>
               <p className="text-xs text-slate-500 mt-1">
-                Tente buscar pela parte (1.1, 1.2, 1.3, 1.4, 1.1.5), pelo item (Item 1, Itens 3-4, Item 7) ou pelo nome do módulo.
+                Tente buscar pela parte (1.1, 1.2, 1.3, 1.4), pelo item (Item 1, Itens 3-4, Item 7) ou pelo nome do módulo.
               </p>
               <button
                 type="button"

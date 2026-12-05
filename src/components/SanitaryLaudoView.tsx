@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  CheckCircle2,
   Download,
   Edit3,
   Eye,
@@ -14,7 +13,6 @@ import {
   Save,
   Search,
   Trash2,
-  Truck,
   UploadCloud,
   X,
 } from 'lucide-react';
@@ -71,7 +69,6 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
   onUpdateRecord,
   onDeleteRecord,
 }) => {
-  const [activeTab, setActiveTab] = useState<'files' | 'fleet'>('files');
   const [search, setSearch] = useState('');
   const [plateFilter, setPlateFilter] = useState<string>('Todas');
   const [isDragging, setIsDragging] = useState(false);
@@ -79,9 +76,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
 
   const quickFileInputRef = useRef<HTMLInputElement | null>(null);
   const modalFileInputRef = useRef<HTMLInputElement | null>(null);
-  const vehicleUploadInputRef = useRef<HTMLInputElement | null>(null);
   const rowAttachInputRef = useRef<HTMLInputElement | null>(null);
-  const [vehicleUploadTarget, setVehicleUploadTarget] = useState<Vehicle | null>(null);
   const [rowAttachTarget, setRowAttachTarget] = useState<LegalizedDocumentRecord | null>(null);
 
   // Add modal state
@@ -283,7 +278,6 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
       if (created.length > 0) {
         onAddRecords(created);
       }
-      setActiveTab('files');
       setAddModalOpen(false);
     } finally {
       setIsSubmitting(false);
@@ -327,34 +321,6 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
     }
   };
 
-  const fleetRows = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return sortedVehicles
-      .filter((v) => {
-        if (plateFilter !== 'Todas' && v.plate !== plateFilter) return false;
-        if (q) {
-          return (
-            v.plate.toLowerCase().includes(q) ||
-            v.manufacturerModel.toLowerCase().includes(q) ||
-            v.sector.toLowerCase().includes(q)
-          );
-        }
-        return true;
-      })
-      .map((v) => {
-        const attached = records.filter(
-          (r) =>
-            r.plate.replace(/[^A-Z0-9]/gi, '').toUpperCase() ===
-            v.plate.replace(/[^A-Z0-9]/gi, '').toUpperCase()
-        );
-        return {
-          vehicle: v,
-          alvara: v.expiryDates.alvaraSanitario || 'Não informado',
-          attached,
-        };
-      });
-  }, [sortedVehicles, plateFilter, search, records]);
-
   return (
     <div className="flex-1 flex flex-col gap-3">
       {/* Hidden File Inputs */}
@@ -369,21 +335,6 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
             void handleQuickUploadFiles(e.target.files);
           }
           e.target.value = '';
-        }}
-      />
-
-      <input
-        ref={vehicleUploadInputRef}
-        type="file"
-        multiple
-        accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"
-        className="hidden"
-        onChange={(e) => {
-          if (e.target.files && e.target.files.length > 0 && vehicleUploadTarget) {
-            void handleQuickUploadFiles(e.target.files, vehicleUploadTarget.plate);
-          }
-          e.target.value = '';
-          setVehicleUploadTarget(null);
         }}
       />
 
@@ -487,30 +438,9 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center p-0.5 rounded-lg bg-[#051D43]/70 border border-white/15">
-              <button
-                type="button"
-                onClick={() => setActiveTab('files')}
-                className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                  activeTab === 'files'
-                    ? 'bg-white text-[#012499] shadow-sm'
-                    : 'text-blue-100 hover:text-white'
-                }`}
-              >
-                Arquivos do Laudo ({filteredRecords.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('fleet')}
-                className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                  activeTab === 'fleet'
-                    ? 'bg-white text-[#012499] shadow-sm'
-                    : 'text-blue-100 hover:text-white'
-                }`}
-              >
-                Alvará por Veículo ({vehicles.length})
-              </button>
-            </div>
+            <span className="px-3 py-1.5 rounded-lg bg-white/15 border border-white/20 text-xs font-semibold text-white whitespace-nowrap">
+              Arquivos do Laudo ({filteredRecords.length})
+            </span>
 
             <button
               type="button"
@@ -564,8 +494,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
         </div>
 
         {/* Workspace Content */}
-        {activeTab === 'files' ? (
-          <div className="flex-1 flex flex-col">
+        <div className="flex-1 flex flex-col">
             {uploadNotice && (
               <div className="mx-4 mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs text-amber-800 flex items-center justify-between gap-2">
                 <span>{uploadNotice}</span>
@@ -875,92 +804,6 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
               </table>
             </div>
           </div>
-        ) : (
-          /* Fleet Sanitary License Tab */
-          <div className="flex-1 overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
-                  <th className="py-2.5 px-4">Placa</th>
-                  <th className="py-2.5 px-3">Veículo</th>
-                  <th className="py-2.5 px-3">Setor</th>
-                  <th className="py-2.5 px-3">Alvará Vigilância Sanitária</th>
-                  <th className="py-2.5 px-3">Laudos Anexados</th>
-                  <th className="py-2.5 px-4 text-right">Ação</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {fleetRows.map(({ vehicle: v, alvara, attached }) => (
-                  <tr key={v.id} className="hover:bg-blue-50/35 transition-colors">
-                    <td className="py-2.5 px-4 font-mono-tabular font-bold text-[#012499] whitespace-nowrap">
-                      {v.plate}
-                    </td>
-                    <td className="py-2.5 px-3 text-slate-800 whitespace-nowrap">
-                      <span className="inline-flex items-center gap-1.5">
-                        <Truck className="w-3.5 h-3.5 text-slate-400" />
-                        {v.manufacturerModel}
-                      </span>
-                    </td>
-                    <td className="py-2.5 px-3 text-slate-600 whitespace-nowrap">
-                      {v.sector}
-                    </td>
-                    <td className="py-2.5 px-3 font-mono-tabular text-slate-700 whitespace-nowrap">
-                      <div className="inline-flex items-center gap-2">
-                        <span>{alvara}</span>
-                        {(() => {
-                          const info = getDaysToExpiryInfo(alvara);
-                          if (!info) return null;
-                          return (
-                            <span
-                              className={`inline-flex items-center px-2 py-0.5 rounded-md border text-[10px] font-bold ${info.badgeClass}`}
-                            >
-                              {info.label}
-                            </span>
-                          );
-                        })()}
-                      </div>
-                    </td>
-                    <td className="py-2.5 px-3 whitespace-nowrap">
-                      {attached.length > 0 ? (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setPlateFilter(v.plate);
-                            setActiveTab('files');
-                          }}
-                          className="inline-flex items-center gap-1 text-emerald-700 text-[0.72rem] font-semibold hover:underline cursor-pointer"
-                        >
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          <span>
-                            {attached.length}{' '}
-                            {attached.length === 1 ? 'anexo' : 'anexos'}
-                          </span>
-                        </button>
-                      ) : (
-                        <span className="text-slate-400 text-[0.72rem]">
-                          Laudo geral da unidade
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-2.5 px-4 text-right whitespace-nowrap">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setVehicleUploadTarget(v);
-                          vehicleUploadInputRef.current?.click();
-                        }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 hover:border-[#2455F5] text-xs font-semibold text-[#012499] hover:bg-blue-50/60 cursor-pointer"
-                      >
-                        <UploadCloud className="w-3.5 h-3.5 text-[#2455F5]" />
-                        <span>Anexar</span>
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
       </section>
 
       {/* Add Modal */}

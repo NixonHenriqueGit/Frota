@@ -90,7 +90,6 @@ import { collectStratifiedProblems } from './data/problemStratification';
 import { computeQualityIvAnalysis } from './data/qualityIv';
 import { computeRepairIvAnalysis } from './data/repairIv';
 import { parseDtoRecords } from './data/dtoChecklist';
-import { computeDocumentConformitySummary } from './data/documentConformity';
 import { parseUpdatedAssetCatalog } from './data/updatedAssetChecklist';
 import { VehicleModal } from './components/VehicleModal';
 import { ImportFleetModal } from './components/ImportFleetModal';
@@ -707,18 +706,6 @@ export default function App() {
     ]
   );
 
-  const nonConformityPct = useMemo(
-    () =>
-      computeDocumentConformitySummary({
-        vehicles,
-        documents,
-        complianceChecks,
-        blockRecords: parsedBlockRecords,
-        conformityDocs: conformidadeDocs,
-      }).currentNcPct,
-    [vehicles, documents, complianceChecks, parsedBlockRecords, conformidadeDocs]
-  );
-
   useEffect(() => {
     if (vehicles.length === 0) {
       if (selectedVehicleId !== '') setSelectedVehicleId('');
@@ -1312,7 +1299,6 @@ export default function App() {
                   qualityIvPct={qualityIvPct}
                   repairIvPct={repairIvPct}
                   dtoCount={dtoCount}
-                  nonConformityPct={nonConformityPct}
                   activeGroup={bloco1Group}
                   onSelectGroup={setBloco1Group}
                 />
