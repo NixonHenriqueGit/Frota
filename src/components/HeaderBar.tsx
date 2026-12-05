@@ -153,7 +153,17 @@ const SECTION_HEADERS: Record<NavSection, { context: string; subtitle: string }>
   'padrao-manutencao-corretiva': {
     context: 'Frota Pau Brasil – Brejo',
     subtitle:
-      'Bloco 2 · 1.2.1 — Padrão de Manutenção Corretiva (Entrega e Puxada / Armazém — Word / PDF)',
+      'Bloco 2 · 2.1.1 — Padrões de manutenção corretiva definidos (Entrega e Puxada / Armazém — Word / PDF)',
+  },
+  'padrao-manutencao-preventiva': {
+    context: 'Frota Pau Brasil – Brejo',
+    subtitle:
+      'Bloco 2 · 2.2.1 — Padrões de manutenção preventiva definidos para a frota (Word / PDF)',
+  },
+  'padrao-socorro-rota': {
+    context: 'Frota Pau Brasil – Brejo',
+    subtitle:
+      'Bloco 2 · 2.3.1 — Padrão oficial de socorro em rota e atendimento emergencial da frota (Word / PDF)',
   },
   'manutencoes-sistema-frota': {
     context: 'Frota Pau Brasil – Brejo',
@@ -189,10 +199,12 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
     activeSection === 'politica-inventario' ||
     activeSection === 'ic-iv-pecas' ||
     activeSection === 'padrao-manutencao-corretiva' ||
+    activeSection === 'padrao-manutencao-preventiva' ||
+    activeSection === 'padrao-socorro-rota' ||
     activeSection === 'manutencoes-sistema-frota';
 
   return (
-    <header className="sticky top-0 z-30 bg-gradient-to-b from-white via-white to-[#F7FAFE] border-b border-slate-200/90 shadow-[0_2px_12px_rgba(6,41,90,0.05)] px-4 sm:px-5 pt-2.5 pb-2 no-print">
+    <header className="sticky top-0 z-30 bg-gradient-to-b from-white via-white to-[#F7FAFE] border-b border-slate-200/90 shadow-[0_2px_12px_rgba(2,49,204,0.05)] px-4 sm:px-5 pt-2.5 pb-2 no-print">
       {/* Top Row: Module Title & Primary Action */}
       <div className="flex items-center justify-between gap-4 pb-2">
         <div className="flex items-center gap-3 min-w-0">
@@ -200,7 +212,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
             type="button"
             onClick={onToggleMenu}
             aria-label="Abrir menu lateral"
-            className="md:hidden p-2 -ml-1 rounded-lg text-[#06295A] hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1565D8]/50 transition-colors cursor-pointer shrink-0"
+            className="md:hidden p-2 -ml-1 rounded-lg text-[#012499] hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2455F5]/50 transition-colors cursor-pointer shrink-0"
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -214,7 +226,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                   ? 'Voltar aos módulos do Bloco 2'
                   : 'Voltar aos módulos do Bloco 1'
               }
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[34px] rounded-xl bg-[#EEF4FC] hover:bg-[#DFEBFB] border border-[#CFE0F5] text-[#0B3C7D] text-xs font-bold whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1565D8]/50 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[34px] rounded-xl bg-[#EEF4FC] hover:bg-[#DFEBFB] border border-[#CFE0F5] text-[#0231cc] text-xs font-bold whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2455F5]/50 transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden sm:inline">
@@ -224,8 +236,8 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
           )}
 
           <div className="min-w-0">
-            <h1 className="font-display text-base sm:text-[1.22rem] font-bold text-[#06295A] tracking-[0.01em] [word-spacing:0.1em] leading-tight truncate">
-              <span className="text-[#1256BA]">
+            <h1 className="font-display text-base sm:text-[1.22rem] font-bold text-[#012499] tracking-[0.01em] [word-spacing:0.1em] leading-tight truncate">
+              <span className="text-[#1445EB]">
                 {activeSection === 'bloco-1'
                   ? 'BLOCO 1 · Documentos da Frota'
                   : activeSection === 'bloco-2'
@@ -265,9 +277,13 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                                                   : activeSection === 'ic-iv-pecas'
                                                     ? '2.4 · Item 6 — A Unidade Está Acompanhando o IC (IV)'
                                                     : activeSection === 'padrao-manutencao-corretiva'
-                                                      ? '1.2.1 — Padrão de Manutenção Corretiva'
-                                                      : activeSection === 'manutencoes-sistema-frota'
-                                                        ? '2.1.2.3 — Manutenções no Sistema de Frota'
+                                                      ? '2.1.1 — Padrão de Manutenção Corretiva'
+                                                      : activeSection === 'padrao-manutencao-preventiva'
+                                                        ? '2.2.1 — Padrão de Manutenção Preventiva'
+                                                        : activeSection === 'padrao-socorro-rota'
+                                                          ? '2.3.1 — Padrão Socorro em Rota'
+                                                          : activeSection === 'manutencoes-sistema-frota'
+                                                            ? '2.1.2.3 — Manutenções no Sistema de Frota'
                                                         : activeSection === 'conformidade-documental'
                                                           ? '1.1.5 — CONFORMIDADE DOCUMENTAL'
                                                           : activeSection === 'plano-acao-fora-padrao'
@@ -320,6 +336,8 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
         activeSection !== 'politica-inventario' &&
         activeSection !== 'ic-iv-pecas' &&
         activeSection !== 'padrao-manutencao-corretiva' &&
+        activeSection !== 'padrao-manutencao-preventiva' &&
+        activeSection !== 'padrao-socorro-rota' &&
         activeSection !== 'manutencoes-sistema-frota' &&
         activeSection !== 'conformidade-documental' &&
         activeSection !== 'plano-acao-fora-padrao' &&
@@ -338,17 +356,17 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                   type="button"
                   onClick={() => onSelectSection(tab.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`group inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[34px] rounded-lg text-[0.82rem] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1565D8]/50 transition-all duration-150 cursor-pointer ${
+                  className={`group inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[34px] rounded-lg text-[0.82rem] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2455F5]/50 transition-all duration-150 cursor-pointer ${
                     isActive
-                      ? 'bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-white font-semibold shadow-[0_2px_8px_rgba(11,60,125,0.28)]'
-                      : 'text-slate-600 font-medium hover:text-[#06295A] hover:bg-white/90 hover:shadow-[0_1px_3px_rgba(15,23,42,0.06)]'
+                      ? 'bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#2455F5] text-white font-semibold shadow-[0_2px_8px_rgba(2,49,204,0.28)]'
+                      : 'text-slate-600 font-medium hover:text-[#012499] hover:bg-white/90 hover:shadow-[0_1px_3px_rgba(15,23,42,0.06)]'
                   }`}
                 >
                   <Icon
                     className={`w-3.5 h-3.5 shrink-0 transition-colors duration-150 ${
                       isActive
                         ? 'text-blue-200'
-                        : 'text-slate-400 group-hover:text-[#1565D8]'
+                        : 'text-slate-400 group-hover:text-[#2455F5]'
                     }`}
                   />
                   <span>{tab.label}</span>

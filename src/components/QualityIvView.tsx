@@ -75,14 +75,14 @@ const GRADE_META: Record<
   { color: string; label: string; badgeClass: string }
 > = {
   Excelente: {
-    color: '#0B3C7D',
+    color: '#0231cc',
     label: 'Excelente (≥90%)',
-    badgeClass: 'bg-blue-100 text-[#06295A] border-blue-300',
+    badgeClass: 'bg-blue-100 text-[#012499] border-blue-300',
   },
   Adequado: {
-    color: '#1565D8',
+    color: '#2455F5',
     label: 'Adequado (78–89%)',
-    badgeClass: 'bg-blue-50 text-[#1565D8] border-blue-200',
+    badgeClass: 'bg-blue-50 text-[#2455F5] border-blue-200',
   },
   Atenção: {
     color: '#3B82F6',
@@ -92,36 +92,36 @@ const GRADE_META: Record<
   Crítico: {
     color: '#93C5FD',
     label: 'Crítico (<62%)',
-    badgeClass: 'bg-slate-100 text-[#06295A] border-slate-300',
+    badgeClass: 'bg-slate-100 text-[#012499] border-slate-300',
   },
 };
 
 function barGradient(score: number): string {
-  if (score >= 90) return 'linear-gradient(180deg, #1565D8 0%, #06295A 100%)';
-  if (score >= 78) return 'linear-gradient(180deg, #3B82F6 0%, #1565D8 100%)';
+  if (score >= 90) return 'linear-gradient(180deg, #2455F5 0%, #012499 100%)';
+  if (score >= 78) return 'linear-gradient(180deg, #3B82F6 0%, #2455F5 100%)';
   if (score >= 62) return 'linear-gradient(180deg, #60A5FA 0%, #2563EB 100%)';
   return 'linear-gradient(180deg, #93C5FD 0%, #3B82F6 100%)';
 }
 
 function horizBarColor(score: number): string {
-  if (score >= 90) return '#0B3C7D';
-  if (score >= 78) return '#1565D8';
+  if (score >= 90) return '#0231cc';
+  if (score >= 78) return '#2455F5';
   if (score >= 62) return '#3B82F6';
   return '#60A5FA';
 }
 
 function scoreTextClass(score: number): string {
-  if (score >= 90) return 'text-[#06295A]';
-  if (score >= 78) return 'text-[#1565D8]';
+  if (score >= 90) return 'text-[#012499]';
+  if (score >= 78) return 'text-[#2455F5]';
   if (score >= 62) return 'text-blue-600';
   return 'text-sky-700';
 }
 
 function heatmapCellClass(score: number | null): string {
   if (score === null) return 'bg-slate-50 text-slate-400 border-slate-200/70';
-  if (score >= 90) return 'bg-[#0B3C7D] text-white border-[#06295A] font-bold';
-  if (score >= 78) return 'bg-blue-100 text-[#06295A] border-blue-300 font-bold';
-  if (score >= 62) return 'bg-sky-50 text-[#1565D8] border-sky-200 font-bold';
+  if (score >= 90) return 'bg-[#0231cc] text-white border-[#012499] font-bold';
+  if (score >= 78) return 'bg-blue-100 text-[#012499] border-blue-300 font-bold';
+  if (score >= 62) return 'bg-sky-50 text-[#2455F5] border-sky-200 font-bold';
   return 'bg-slate-100 text-slate-700 border-slate-300 font-bold';
 }
 
@@ -473,7 +473,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
       <section className="bg-white rounded-2xl border border-slate-200/90 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-3">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div>
-            <h2 className="font-display text-lg font-bold text-[#06295A]">
+            <h2 className="font-display text-lg font-bold text-[#012499]">
               1.3 · Item 7 — Qualidade dos Checklists (IV)
             </h2>
             <p className="text-xs text-black mt-0.5">
@@ -517,7 +517,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
               <button
                 type="button"
                 onClick={clearFilters}
-                className="h-9 px-3 rounded-xl border border-blue-200 bg-blue-50 text-[#0B3C7D] hover:bg-blue-100 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                className="h-9 px-3 rounded-xl border border-blue-200 bg-blue-50 text-[#0231cc] hover:bg-blue-100 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <FilterX className="w-3.5 h-3.5" />
                 Limpar
@@ -529,23 +529,23 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
               onClick={openConfigModal}
               className="h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <SlidersHorizontal className="w-3.5 h-3.5 text-[#1565D8]" />
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#2455F5]" />
               Meta
             </button>
 
             <button
               type="button"
               onClick={() => setRecordsModalOpen(true)}
-              className="h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#06295A] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              className="h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#012499] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <Database className="w-3.5 h-3.5 text-[#1565D8]" />
+              <Database className="w-3.5 h-3.5 text-[#2455F5]" />
               Ver lista ({analysis.totals.totalExecutions})
             </button>
 
             <button
               type="button"
               onClick={handleExportExcel}
-              className="h-9 px-4 rounded-xl bg-[#0B3C7D] hover:bg-[#06295A] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="h-9 px-4 rounded-xl bg-[#0231cc] hover:bg-[#012499] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <Download className="w-3.5 h-3.5" />
               Excel
@@ -579,8 +579,8 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                   onClick={() => setSubTab(tab.id)}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     active
-                      ? 'bg-[#0B3C7D] text-white shadow-[0_2px_6px_rgba(11,60,125,0.28)]'
-                      : 'bg-slate-100/80 text-slate-600 hover:bg-slate-200/70 hover:text-[#06295A]'
+                      ? 'bg-[#0231cc] text-white shadow-[0_2px_6px_rgba(2,49,204,0.28)]'
+                      : 'bg-slate-100/80 text-slate-600 hover:bg-slate-200/70 hover:text-[#012499]'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -595,7 +595,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
               <button
                 type="button"
                 onClick={() => setSelectedFamily('ALL')}
-                className="px-2 py-0.5 rounded bg-blue-50 border border-blue-200 font-semibold text-[#06295A] hover:bg-blue-100 cursor-pointer"
+                className="px-2 py-0.5 rounded bg-blue-50 border border-blue-200 font-semibold text-[#012499] hover:bg-blue-100 cursor-pointer"
               >
                 Checklist filtrado ×
               </button>
@@ -604,7 +604,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
               <button
                 type="button"
                 onClick={() => setSelectedGrade('ALL')}
-                className="px-2 py-0.5 rounded bg-blue-50 border border-blue-200 font-semibold text-[#06295A] hover:bg-blue-100 cursor-pointer"
+                className="px-2 py-0.5 rounded bg-blue-50 border border-blue-200 font-semibold text-[#012499] hover:bg-blue-100 cursor-pointer"
               >
                 Faixa: {selectedGrade} ×
               </button>
@@ -613,13 +613,13 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
               <button
                 type="button"
                 onClick={() => setSelectedPlate('ALL')}
-                className="px-2 py-0.5 rounded bg-blue-50 border border-blue-200 font-semibold text-[#06295A] hover:bg-blue-100 cursor-pointer"
+                className="px-2 py-0.5 rounded bg-blue-50 border border-blue-200 font-semibold text-[#012499] hover:bg-blue-100 cursor-pointer"
               >
                 Placa: {selectedPlate} ×
               </button>
             )}
             {notice && (
-              <span className="inline-flex items-center gap-1.5 font-semibold text-[#1565D8]">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[#2455F5]">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 {notice}
               </span>
@@ -633,7 +633,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
         <div className="bg-white rounded-2xl border border-slate-200/90 px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
           <div className="flex items-center justify-between gap-1 text-[11px] font-bold uppercase tracking-wide text-slate-500">
             <span>IV Geral</span>
-            <Target className="w-3.5 h-3.5 text-[#1565D8]" />
+            <Target className="w-3.5 h-3.5 text-[#2455F5]" />
           </div>
           <div className="mt-1 flex items-baseline gap-2">
             <span
@@ -645,7 +645,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
             </span>
             <span
               className={`text-[11px] font-bold font-mono-tabular ${
-                deltaFromTarget >= 0 ? 'text-[#1565D8]' : 'text-sky-700'
+                deltaFromTarget >= 0 ? 'text-[#2455F5]' : 'text-sky-700'
               }`}
             >
               {deltaFromTarget >= 0 ? `+${deltaFromTarget}` : deltaFromTarget} p.p.
@@ -659,7 +659,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
         <div className="bg-white rounded-2xl border border-slate-200/90 px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
           <div className="flex items-center justify-between gap-1 text-[11px] font-bold uppercase tracking-wide text-slate-500">
             <span>Cobertura Frota</span>
-            <Truck className="w-3.5 h-3.5 text-[#0B3C7D]" />
+            <Truck className="w-3.5 h-3.5 text-[#0231cc]" />
           </div>
           <div
             className={`mt-1 font-display text-2xl font-extrabold font-mono-tabular leading-none ${scoreTextClass(
@@ -676,9 +676,9 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
         <div className="bg-white rounded-2xl border border-slate-200/90 px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
           <div className="flex items-center justify-between gap-1 text-[11px] font-bold uppercase tracking-wide text-slate-500">
             <span>Conformidade</span>
-            <CheckCircle2 className="w-3.5 h-3.5 text-[#1565D8]" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#2455F5]" />
           </div>
-          <div className="mt-1 font-display text-2xl font-extrabold text-[#06295A] font-mono-tabular leading-none">
+          <div className="mt-1 font-display text-2xl font-extrabold text-[#012499] font-mono-tabular leading-none">
             {analysis.pillars.conformidadePct}%
           </div>
           <div className="text-[11px] font-medium text-slate-500 mt-1">
@@ -689,9 +689,9 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
         <div className="bg-white rounded-2xl border border-slate-200/90 px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
           <div className="flex items-center justify-between gap-1 text-[11px] font-bold uppercase tracking-wide text-slate-500">
             <span>Rastreabilidade</span>
-            <ClipboardCheck className="w-3.5 h-3.5 text-[#1565D8]" />
+            <ClipboardCheck className="w-3.5 h-3.5 text-[#2455F5]" />
           </div>
-          <div className="mt-1 font-display text-2xl font-extrabold text-[#06295A] font-mono-tabular leading-none">
+          <div className="mt-1 font-display text-2xl font-extrabold text-[#012499] font-mono-tabular leading-none">
             {analysis.pillars.rastreabilidadePct}%
           </div>
           <div className="text-[11px] font-medium text-slate-500 mt-1">
@@ -702,7 +702,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
         <div className="bg-white rounded-2xl border border-slate-200/90 px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
           <div className="flex items-center justify-between gap-1 text-[11px] font-bold uppercase tracking-wide text-slate-500">
             <span>Rigor Aplicação</span>
-            <ShieldAlert className="w-3.5 h-3.5 text-[#0B3C7D]" />
+            <ShieldAlert className="w-3.5 h-3.5 text-[#0231cc]" />
           </div>
           <div
             className={`mt-1 font-display text-2xl font-extrabold font-mono-tabular leading-none ${scoreTextClass(
@@ -719,7 +719,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
         <div className="bg-white rounded-2xl border border-slate-200/90 px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
           <div className="flex items-center justify-between gap-1 text-[11px] font-bold uppercase tracking-wide text-slate-500">
             <span>Tratativa NOK</span>
-            <TrendingUp className="w-3.5 h-3.5 text-[#1565D8]" />
+            <TrendingUp className="w-3.5 h-3.5 text-[#2455F5]" />
           </div>
           <div
             className={`mt-1 font-display text-2xl font-extrabold font-mono-tabular leading-none ${scoreTextClass(
@@ -744,7 +744,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
             <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col justify-between">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 className="font-display text-sm font-bold text-[#06295A]">
+                  <h3 className="font-display text-sm font-bold text-[#012499]">
                     EVOLUÇÃO MENSAL —{' '}
                     {MONTHLY_METRICS.find((m) => m.key === monthlyMetric)?.label.toUpperCase()}
                   </h3>
@@ -760,8 +760,8 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                       onClick={() => setMonthlyMetric(m.key)}
                       className={`px-2 py-1 rounded-md text-[11px] font-semibold cursor-pointer ${
                         monthlyMetric === m.key
-                          ? 'bg-white text-[#06295A] shadow-xs'
-                          : 'text-slate-600 hover:text-[#06295A]'
+                          ? 'bg-white text-[#012499] shadow-xs'
+                          : 'text-slate-600 hover:text-[#012499]'
                       }`}
                     >
                       {m.label}
@@ -815,7 +815,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                           className="group h-full flex flex-col items-center justify-end cursor-pointer focus-visible:outline-none min-w-0"
                         >
                           {rawVal !== null && (
-                            <span className="text-xs font-bold font-mono-tabular text-[#06295A] mb-1 leading-none">
+                            <span className="text-xs font-bold font-mono-tabular text-[#012499] mb-1 leading-none">
                               {val}%
                             </span>
                           )}
@@ -850,7 +850,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                       }
                       className={`text-center text-xs cursor-pointer ${
                         selectedMonth === pt.month
-                          ? 'font-bold text-[#06295A]'
+                          ? 'font-bold text-[#012499]'
                           : 'font-semibold text-slate-600'
                       }`}
                     >
@@ -867,7 +867,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
             {/* Chart 2: IV por Operação com Detalhamento */}
             <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col justify-between">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="font-display text-sm font-bold text-[#06295A]">
+                <h3 className="font-display text-sm font-bold text-[#012499]">
                   IV (%) POR OPERAÇÃO
                 </h3>
                 <span className="text-[11px] text-slate-500">
@@ -911,7 +911,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                           title={`${op.operation}: IV ${op.ivPct}% | Conf ${op.conformityPct}% | Rastr ${op.traceabilityPct}% | Rigor ${op.rigorPct}%`}
                           className="group h-full flex flex-col items-center justify-end cursor-pointer focus-visible:outline-none min-w-0"
                         >
-                          <span className="text-xs font-bold font-mono-tabular text-[#06295A] mb-1 leading-none">
+                          <span className="text-xs font-bold font-mono-tabular text-[#012499] mb-1 leading-none">
                             {op.ivPct}%
                           </span>
                           <div className="w-full max-w-[52px] flex-1 flex items-end justify-center">
@@ -947,7 +947,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                       }
                       className={`text-center text-xs truncate cursor-pointer ${
                         selectedOperation === op.operation
-                          ? 'font-bold text-[#06295A]'
+                          ? 'font-bold text-[#012499]'
                           : 'font-semibold text-slate-600'
                       }`}
                     >
@@ -966,7 +966,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
             {/* Chart 3: Classificação dos Checklists (Donut) */}
             <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col justify-between">
-              <h3 className="font-display text-sm font-bold text-[#06295A]">
+              <h3 className="font-display text-sm font-bold text-[#012499]">
                 CLASSIFICAÇÃO DA QUALIDADE
               </h3>
 
@@ -1022,7 +1022,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                         })}
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
-                    <span className="font-display text-2xl font-extrabold text-[#06295A] font-mono-tabular leading-none">
+                    <span className="font-display text-2xl font-extrabold text-[#012499] font-mono-tabular leading-none">
                       {hoveredGrade
                         ? gradeDonutData.slices.find((s) => s.grade === hoveredGrade)?.count ??
                           gradeDonutData.total
@@ -1046,7 +1046,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                           onClick={() => setSelectedGrade(active ? 'ALL' : slice.grade)}
                           className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
                             active
-                              ? 'bg-blue-50 font-semibold text-[#06295A]'
+                              ? 'bg-blue-50 font-semibold text-[#012499]'
                               : 'text-slate-700 hover:bg-slate-50'
                           }`}
                         >
@@ -1057,7 +1057,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                             />
                             <span className="truncate">{slice.label}</span>
                           </span>
-                          <span className="font-mono-tabular shrink-0 font-bold text-[#06295A]">
+                          <span className="font-mono-tabular shrink-0 font-bold text-[#012499]">
                             {slice.count} ({slice.pct}%)
                           </span>
                         </button>
@@ -1071,7 +1071,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
             {/* Chart 4: IV por Checklist */}
             <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col justify-between">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="font-display text-sm font-bold text-[#06295A]">
+                <h3 className="font-display text-sm font-bold text-[#012499]">
                   IV (%) POR CHECKLIST
                 </h3>
                 <span className="text-[11px] text-slate-500">Qtd · IV</span>
@@ -1090,7 +1090,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                       title={`${fam.label}: ${fam.executionsCount} execuções · ${fam.nokTotal} NOKs · ${fam.flaggedCount} alertas`}
                       className="w-full flex items-center gap-2.5 text-xs group cursor-pointer"
                     >
-                      <span className="w-32 shrink-0 text-left font-medium text-slate-700 group-hover:text-[#06295A] truncate">
+                      <span className="w-32 shrink-0 text-left font-medium text-slate-700 group-hover:text-[#012499] truncate">
                         {fam.shortLabel}
                       </span>
                       <div className="flex-1 h-3 rounded-full bg-slate-100 overflow-hidden">
@@ -1105,7 +1105,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                       <span className="text-[10.5px] font-mono-tabular text-slate-400 shrink-0 w-7 text-right">
                         {fam.executionsCount}x
                       </span>
-                      <span className="w-9 text-right font-bold font-mono-tabular text-[#06295A] shrink-0">
+                      <span className="w-9 text-right font-bold font-mono-tabular text-[#012499] shrink-0">
                         {fam.ivScorePct}%
                       </span>
                     </button>
@@ -1118,7 +1118,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
             <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col justify-between">
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-display text-sm font-bold text-[#06295A]">
+                  <h3 className="font-display text-sm font-bold text-[#012499]">
                     {rankingTab === 'bottom'
                       ? 'VEÍCULOS · MENOR IV'
                       : rankingTab === 'top'
@@ -1127,7 +1127,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                           ? 'INSPETORES · IV MÉDIO'
                           : 'MOTORISTAS · IV MÉDIO'}
                   </h3>
-                  <Users className="w-4 h-4 text-[#1565D8]" />
+                  <Users className="w-4 h-4 text-[#2455F5]" />
                 </div>
 
                 <div className="grid grid-cols-4 rounded-lg bg-slate-100 p-0.5 border border-slate-200/80 gap-0.5">
@@ -1143,7 +1143,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                       onClick={() => setRankingTab(tab.key)}
                       className={`px-1.5 py-1 rounded-md text-[10.5px] font-semibold cursor-pointer truncate ${
                         rankingTab === tab.key
-                          ? 'bg-white text-[#06295A] shadow-xs'
+                          ? 'bg-white text-[#012499] shadow-xs'
                           : 'text-slate-600'
                       }`}
                     >
@@ -1180,7 +1180,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                             active ? 'bg-blue-50' : 'hover:bg-slate-50'
                           }`}
                         >
-                          <span className="w-20 shrink-0 text-left font-mono-tabular font-bold text-[#06295A] truncate">
+                          <span className="w-20 shrink-0 text-left font-mono-tabular font-bold text-[#012499] truncate">
                             {item.plate}
                           </span>
                           <div className="flex-1 h-3 rounded-full bg-slate-100 overflow-hidden">
@@ -1195,7 +1195,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                           <span className="text-[10.5px] font-mono-tabular text-slate-400 shrink-0 w-6 text-right">
                             {item.executionsCount}x
                           </span>
-                          <span className="w-9 text-right font-bold font-mono-tabular text-[#06295A] shrink-0">
+                          <span className="w-9 text-right font-bold font-mono-tabular text-[#012499] shrink-0">
                             {item.avgIvPct}%
                           </span>
                         </button>
@@ -1236,7 +1236,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                         <span className="text-[10.5px] font-mono-tabular text-slate-400 shrink-0 w-6 text-right">
                           {person.count}x
                         </span>
-                        <span className="w-9 text-right font-bold font-mono-tabular text-[#06295A] shrink-0">
+                        <span className="w-9 text-right font-bold font-mono-tabular text-[#012499] shrink-0">
                           {person.avgIvPct}%
                         </span>
                       </div>
@@ -1256,20 +1256,20 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
             <div className="lg:col-span-6 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h3 className="font-display text-sm font-bold text-[#06295A]">
+                  <h3 className="font-display text-sm font-bold text-[#012499]">
                     PARETO DE ALERTAS QUE DERRUBAM O IV
                   </h3>
                   <p className="text-[11px] text-slate-500 mt-0.5">
                     Principais desvios de preenchimento, rastreio ou rigor nos checklists
                   </p>
                 </div>
-                <span className="px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-[#0B3C7D] text-xs font-bold font-mono-tabular">
+                <span className="px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-[#0231cc] text-xs font-bold font-mono-tabular">
                   {analysis.totals.flaggedExecutionsCount} c/ alertas
                 </span>
               </div>
 
               {analysis.flagPareto.length === 0 ? (
-                <div className="mt-6 p-8 rounded-xl border border-dashed border-blue-200 bg-blue-50/40 text-center text-xs font-semibold text-[#0B3C7D]">
+                <div className="mt-6 p-8 rounded-xl border border-dashed border-blue-200 bg-blue-50/40 text-center text-xs font-semibold text-[#0231cc]">
                   Nenhum alerta de qualidade detectado nos checklists filtrados.
                 </div>
               ) : (
@@ -1277,7 +1277,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                   {analysis.flagPareto.map((item, idx) => (
                     <div key={item.flag} className="space-y-1">
                       <div className="flex items-center justify-between text-xs gap-2">
-                        <span className="font-semibold text-[#06295A] truncate">
+                        <span className="font-semibold text-[#012499] truncate">
                           {idx + 1}. {item.flag}
                         </span>
                         <span className="font-mono-tabular font-bold text-slate-700 shrink-0">
@@ -1286,7 +1286,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                       </div>
                       <div className="h-2.5 rounded-full bg-slate-100 overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-[#0B3C7D] to-[#3B82F6]"
+                          className="h-full rounded-full bg-gradient-to-r from-[#0231cc] to-[#3B82F6]"
                           style={{ width: `${Math.max(6, item.pct)}%` }}
                         />
                       </div>
@@ -1300,7 +1300,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
             <div className="lg:col-span-6 space-y-4">
               <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-display text-sm font-bold text-[#06295A]">
+                  <h3 className="font-display text-sm font-bold text-[#012499]">
                     COMPOSIÇÃO DAS RESPOSTAS NOS CHECKLISTS DETALHADOS
                   </h3>
                   <span className="text-xs font-mono-tabular font-bold text-slate-500">
@@ -1312,7 +1312,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                 <div className="mt-3 h-4 rounded-full bg-slate-100 overflow-hidden flex">
                   {answerPercentages.okPct > 0 && (
                     <div
-                      className="bg-[#0B3C7D] h-full"
+                      className="bg-[#0231cc] h-full"
                       style={{ width: `${answerPercentages.okPct}%` }}
                       title={`OK: ${answerPercentages.okPct}%`}
                     />
@@ -1346,7 +1346,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                       label: 'OK (Conforme)',
                       count: analysis.answerComposition.okTotal,
                       pct: answerPercentages.okPct,
-                      dot: 'bg-[#0B3C7D]',
+                      dot: 'bg-[#0231cc]',
                     },
                     {
                       label: 'NOK (Desvio)',
@@ -1375,7 +1375,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                         <span className={`w-2 h-2 rounded-full ${s.dot}`} />
                         <span>{s.label}</span>
                       </div>
-                      <div className="mt-1 font-mono-tabular font-extrabold text-[#06295A]">
+                      <div className="mt-1 font-mono-tabular font-extrabold text-[#012499]">
                         {s.count.toLocaleString('pt-BR')}{' '}
                         <span className="text-[11px] font-semibold text-slate-500">
                           ({s.pct}%)
@@ -1387,7 +1387,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
               </div>
 
               <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-                <h3 className="font-display text-sm font-bold text-[#06295A]">
+                <h3 className="font-display text-sm font-bold text-[#012499]">
                   ANÁLISE POR MOMENTO DA INSPEÇÃO (SAÍDA × RETORNO × MENSAL)
                 </h3>
                 <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -1420,20 +1420,20 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
           <section className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div>
-                <h3 className="font-display text-sm font-bold text-[#06295A]">
+                <h3 className="font-display text-sm font-bold text-[#012499]">
                   VEÍCULOS ATIVOS SEM COBERTURA NO PERÍODO ({analysis.uncoveredActivePlates.length})
                 </h3>
                 <p className="text-[11px] text-slate-500">
                   Placas ativas na frota sem registro de checklist nos filtros atuais
                 </p>
               </div>
-              <span className="text-xs font-mono-tabular font-bold text-[#0B3C7D]">
+              <span className="text-xs font-mono-tabular font-bold text-[#0231cc]">
                 Cobertura atual: {analysis.pillars.coberturaPct}%
               </span>
             </div>
 
             {analysis.uncoveredActivePlates.length === 0 ? (
-              <div className="p-6 rounded-xl border border-dashed border-blue-200 bg-blue-50/40 text-center text-xs font-semibold text-[#0B3C7D]">
+              <div className="p-6 rounded-xl border border-dashed border-blue-200 bg-blue-50/40 text-center text-xs font-semibold text-[#0231cc]">
                 Todos os veículos ativos da frota possuem checklists registrados no recorte selecionado.
               </div>
             ) : (
@@ -1444,14 +1444,14 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                     className="rounded-xl border border-blue-200/90 bg-blue-50/40 px-3.5 py-2.5 flex items-center justify-between gap-2"
                   >
                     <div className="min-w-0">
-                      <div className="font-mono-tabular font-extrabold text-xs text-[#06295A]">
+                      <div className="font-mono-tabular font-extrabold text-xs text-[#012499]">
                         {u.plate}
                       </div>
                       <div className="text-[11px] text-slate-600 truncate">
                         {u.model} · {u.sector}
                       </div>
                     </div>
-                    <span className="px-2 py-0.5 rounded bg-blue-100 text-[#0B3C7D] text-[10px] font-bold shrink-0">
+                    <span className="px-2 py-0.5 rounded bg-blue-100 text-[#0231cc] text-[10px] font-bold shrink-0">
                       Pendente
                     </span>
                   </div>
@@ -1467,7 +1467,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
         <section className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
-              <h3 className="font-display text-sm font-bold text-[#06295A]">
+              <h3 className="font-display text-sm font-bold text-[#012499]">
                 MATRIZ MENSAL (HEATMAP) — IV (%) POR CHECKLIST × MÊS
               </h3>
               <p className="text-[11px] text-slate-500 mt-0.5">
@@ -1475,13 +1475,13 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-              <span className="px-2 py-0.5 rounded bg-[#0B3C7D] text-white border border-[#06295A]">
+              <span className="px-2 py-0.5 rounded bg-[#0231cc] text-white border border-[#012499]">
                 ≥90% Excelente
               </span>
-              <span className="px-2 py-0.5 rounded bg-blue-100 text-[#06295A] border border-blue-300">
+              <span className="px-2 py-0.5 rounded bg-blue-100 text-[#012499] border border-blue-300">
                 78–89% Adequado
               </span>
-              <span className="px-2 py-0.5 rounded bg-sky-50 text-[#1565D8] border border-sky-200">
+              <span className="px-2 py-0.5 rounded bg-sky-50 text-[#2455F5] border border-sky-200">
                 62–77% Atenção
               </span>
               <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-300">
@@ -1505,7 +1505,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
               <tbody className="divide-y divide-slate-100">
                 {analysis.heatmapRows.map((row) => (
                   <tr key={row.familyId} className="hover:bg-slate-50/60">
-                    <td className="py-2.5 px-3 font-bold text-[#06295A] whitespace-nowrap">
+                    <td className="py-2.5 px-3 font-bold text-[#012499] whitespace-nowrap">
                       {row.shortLabel}
                     </td>
                     {row.cells.map((cell) => (
@@ -1550,7 +1550,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
         <section className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="font-display text-sm font-bold text-[#06295A]">
+              <h3 className="font-display text-sm font-bold text-[#012499]">
                 AUDITORIA CRUZADA — RIGOR ENTRE BLITZ RÁPIDA × CHECK MENSAL
               </h3>
               <p className="text-[11px] text-slate-500 mt-0.5">
@@ -1580,7 +1580,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                   onClick={() => setCrossCheckFilter(opt.key)}
                   className={`px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer ${
                     crossCheckFilter === opt.key
-                      ? 'bg-white text-[#06295A] shadow-xs'
+                      ? 'bg-white text-[#012499] shadow-xs'
                       : 'text-slate-600'
                   }`}
                 >
@@ -1595,32 +1595,32 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
               <div className="text-[11px] font-bold text-slate-500 uppercase">
                 Pares Auditados
               </div>
-              <div className="mt-1 font-display text-xl font-extrabold text-[#06295A] font-mono-tabular">
+              <div className="mt-1 font-display text-xl font-extrabold text-[#012499] font-mono-tabular">
                 {analysis.totals.crossCheckCount}
               </div>
             </div>
             <div className="rounded-xl bg-blue-50/80 border border-blue-200 p-3">
-              <div className="text-[11px] font-bold text-[#0B3C7D] uppercase">
+              <div className="text-[11px] font-bold text-[#0231cc] uppercase">
                 Consistentes (≤10 p.p.)
               </div>
-              <div className="mt-1 font-display text-xl font-extrabold text-[#0B3C7D] font-mono-tabular">
+              <div className="mt-1 font-display text-xl font-extrabold text-[#0231cc] font-mono-tabular">
                 {analysis.totals.crossCheckConsistentCount}
               </div>
             </div>
             <div className="rounded-xl bg-sky-50/80 border border-sky-200 p-3">
-              <div className="text-[11px] font-bold text-[#1565D8] uppercase">
+              <div className="text-[11px] font-bold text-[#2455F5] uppercase">
                 Divergentes (&gt;10 p.p.)
               </div>
-              <div className="mt-1 font-display text-xl font-extrabold text-[#1565D8] font-mono-tabular">
+              <div className="mt-1 font-display text-xl font-extrabold text-[#2455F5] font-mono-tabular">
                 {analysis.totals.crossCheckCount -
                   analysis.totals.crossCheckConsistentCount}
               </div>
             </div>
             <div className="rounded-xl bg-blue-100/50 border border-blue-200 p-3">
-              <div className="text-[11px] font-bold text-[#06295A] uppercase">
+              <div className="text-[11px] font-bold text-[#012499] uppercase">
                 Diferença Média
               </div>
-              <div className="mt-1 font-display text-xl font-extrabold text-[#06295A] font-mono-tabular">
+              <div className="mt-1 font-display text-xl font-extrabold text-[#012499] font-mono-tabular">
                 {analysis.totals.crossCheckAvgDiffPp} p.p.
               </div>
             </div>
@@ -1656,24 +1656,24 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                       }}
                       className="hover:bg-blue-50/40 cursor-pointer"
                     >
-                      <td className="py-2.5 px-3 font-mono-tabular font-bold text-[#06295A]">
+                      <td className="py-2.5 px-3 font-mono-tabular font-bold text-[#012499]">
                         {c.plate}
                       </td>
                       <td className="py-2.5 px-3 font-semibold text-slate-700">
                         {c.month}
                       </td>
                       <td className="py-2.5 px-3 text-slate-600">{c.blitzLabel}</td>
-                      <td className="py-2.5 px-3 text-center font-mono-tabular font-bold text-[#06295A]">
+                      <td className="py-2.5 px-3 text-center font-mono-tabular font-bold text-[#012499]">
                         {c.blitzPct}%
                       </td>
                       <td className="py-2.5 px-3 text-slate-600">{c.mensalLabel}</td>
-                      <td className="py-2.5 px-3 text-center font-mono-tabular font-bold text-[#06295A]">
+                      <td className="py-2.5 px-3 text-center font-mono-tabular font-bold text-[#012499]">
                         {c.mensalPct}%
                       </td>
                       <td className="py-2.5 px-3 text-center font-mono-tabular font-extrabold">
                         <span
                           className={
-                            c.consistent ? 'text-[#0B3C7D]' : 'text-[#1565D8]'
+                            c.consistent ? 'text-[#0231cc]' : 'text-[#2455F5]'
                           }
                         >
                           {c.diffPp} p.p.
@@ -1683,8 +1683,8 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                         <span
                           className={`inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-bold ${
                             c.consistent
-                              ? 'bg-blue-50 text-[#0B3C7D] border-blue-200'
-                              : 'bg-sky-50 text-[#1565D8] border-sky-200'
+                              ? 'bg-blue-50 text-[#0231cc] border-blue-200'
+                              : 'bg-sky-50 text-[#2455F5] border-sky-200'
                           }`}
                         >
                           {c.consistent ? 'Consistente' : 'Divergência (>10 p.p.)'}
@@ -1711,7 +1711,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
           >
             <div className="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-[#F7FAFE]">
               <div>
-                <h4 className="font-display text-sm font-bold text-[#06295A]">
+                <h4 className="font-display text-sm font-bold text-[#012499]">
                   Lista de Checklists Auditados ({modalFilteredExecutions.length})
                 </h4>
                 <p className="text-xs text-slate-500">
@@ -1731,7 +1731,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                       onClick={() => setRecordsFlagFilter(opt.key)}
                       className={`px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer ${
                         recordsFlagFilter === opt.key
-                          ? 'bg-white text-[#06295A] shadow-xs'
+                          ? 'bg-white text-[#012499] shadow-xs'
                           : 'text-slate-600'
                       }`}
                     >
@@ -1781,7 +1781,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                       onClick={() => setSelectedExecution(row)}
                       className="hover:bg-[#F7FAFF] cursor-pointer"
                     >
-                      <td className="py-2 px-3 font-semibold text-[#06295A]">
+                      <td className="py-2 px-3 font-semibold text-[#012499]">
                         {row.familyLabel}
                       </td>
                       <td className="py-2 px-2 font-mono-tabular font-bold">{row.plate}</td>
@@ -1809,9 +1809,9 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                           {row.qualityIvPct}%
                         </span>
                       </td>
-                      <td className="py-2 px-3 text-[11px] text-[#0B3C7D]">
+                      <td className="py-2 px-3 text-[11px] text-[#0231cc]">
                         {row.flags.length === 0 ? (
-                          <span className="text-[#1565D8] font-medium">Conforme</span>
+                          <span className="text-[#2455F5] font-medium">Conforme</span>
                         ) : (
                           row.flags.join(' · ')
                         )}
@@ -1837,7 +1837,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
           >
             <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
               <div>
-                <h4 className="font-display text-base font-bold text-[#06295A]">
+                <h4 className="font-display text-base font-bold text-[#012499]">
                   {selectedExecution.familyLabel} — {selectedExecution.plate}
                 </h4>
                 <p className="text-xs text-slate-500">
@@ -1865,7 +1865,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                   key={m.label}
                   className="rounded-xl bg-slate-50 border border-slate-200/80 py-2.5 px-2"
                 >
-                  <div className="font-mono-tabular text-base font-extrabold text-[#06295A]">
+                  <div className="font-mono-tabular text-base font-extrabold text-[#012499]">
                     {m.val}
                   </div>
                   <div className="text-[11px] font-semibold text-slate-500">
@@ -1877,7 +1877,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
 
             <div>
               {selectedExecution.flags.length === 0 ? (
-                <div className="rounded-xl bg-blue-50 border border-blue-200 p-3 text-xs text-[#0B3C7D] flex items-center gap-2">
+                <div className="rounded-xl bg-blue-50 border border-blue-200 p-3 text-xs text-[#0231cc] flex items-center gap-2">
                   <ClipboardCheck className="w-4 h-4 shrink-0" />
                   <span>Checklist 100% conforme.</span>
                 </div>
@@ -1886,9 +1886,9 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                   {selectedExecution.flags.map((flag, i) => (
                     <li
                       key={i}
-                      className="rounded-xl bg-sky-50 border border-sky-200 px-3 py-2 text-xs text-[#06295A] flex items-center gap-2"
+                      className="rounded-xl bg-sky-50 border border-sky-200 px-3 py-2 text-xs text-[#012499] flex items-center gap-2"
                     >
-                      <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-[#1565D8]" />
+                      <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-[#2455F5]" />
                       <span>{flag}</span>
                     </li>
                   ))}
@@ -1912,8 +1912,8 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <Award className="w-4 h-4 text-[#1565D8]" />
-                <h4 className="font-display text-base font-bold text-[#06295A]">
+                <Award className="w-4 h-4 text-[#2455F5]" />
+                <h4 className="font-display text-base font-bold text-[#012499]">
                   Parâmetros da Meta IV (%)
                 </h4>
               </div>
@@ -1937,7 +1937,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                   max={100}
                   value={draftTarget}
                   onChange={(e) => setDraftTarget(Number(e.target.value) || 90)}
-                  className="w-full h-9 px-3 rounded-lg border border-slate-300 text-sm font-mono-tabular font-bold text-[#06295A]"
+                  className="w-full h-9 px-3 rounded-lg border border-slate-300 text-sm font-mono-tabular font-bold text-[#012499]"
                 />
               </div>
               <div>
@@ -1974,7 +1974,7 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
               </button>
               <button
                 type="submit"
-                className="h-9 px-4 rounded-lg bg-[#0B3C7D] hover:bg-[#06295A] text-white text-xs font-bold cursor-pointer"
+                className="h-9 px-4 rounded-lg bg-[#0231cc] hover:bg-[#012499] text-white text-xs font-bold cursor-pointer"
               >
                 Salvar Meta
               </button>

@@ -31,16 +31,16 @@ export const Indicadores: React.FC<IndicadoresProps> = ({
       label: 'Total de Planos',
       value: total,
       caption: 'Evidências registradas',
-      valueClass: 'text-[#06295A]',
-      ringClass: 'border-[#1565D8] bg-[#F4F8FE]',
+      valueClass: 'text-[#012499]',
+      ringClass: 'border-[#2455F5] bg-[#F4F8FE]',
     },
     {
       key: 'Em andamento',
       label: 'Em Andamento',
       value: emAndamento,
       caption: 'Execução ou acompanhamento',
-      valueClass: 'text-[#1256BA]',
-      ringClass: 'border-[#1565D8] bg-[#F4F8FE]',
+      valueClass: 'text-[#1445EB]',
+      ringClass: 'border-[#2455F5] bg-[#F4F8FE]',
     },
     {
       key: 'Concluído',
@@ -73,7 +73,7 @@ export const Indicadores: React.FC<IndicadoresProps> = ({
                 isActive && item.key !== 'Todos' ? 'Todos' : item.key
               )
             }
-            className={`text-left rounded-xl border px-4 py-3.5 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1565D8]/50 ${
+            className={`text-left rounded-xl border px-4 py-3.5 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2455F5]/50 ${
               isActive
                 ? `${item.ringClass} shadow-sm`
                 : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/70'

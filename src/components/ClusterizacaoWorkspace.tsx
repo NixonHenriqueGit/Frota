@@ -209,7 +209,7 @@ export const ClusterizacaoWorkspace: React.FC<ClusterizacaoWorkspaceProps> = ({
   return (
     <section className="flex-1 flex flex-col rounded-xl bg-white border border-slate-200/90 shadow-[0_3px_14px_rgba(15,23,42,0.05)] overflow-hidden">
       {/* Top Navy Header */}
-      <div className="px-4 py-3 bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-white flex flex-wrap items-center justify-between gap-3">
+      <div className="px-4 py-3 bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#2455F5] text-white flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
@@ -238,7 +238,7 @@ export const ClusterizacaoWorkspace: React.FC<ClusterizacaoWorkspaceProps> = ({
         <button
           type="button"
           onClick={handleExportExcel}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-blue-50 text-[#06295A] text-xs font-bold shadow-sm transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-blue-50 text-[#012499] text-xs font-bold shadow-sm transition-colors cursor-pointer whitespace-nowrap shrink-0"
         >
           <Download className="w-3.5 h-3.5" />
           <span>Exportar Excel</span>
@@ -264,8 +264,8 @@ export const ClusterizacaoWorkspace: React.FC<ClusterizacaoWorkspaceProps> = ({
                 onClick={() => handleSelectModal(meta.key)}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                   active
-                    ? 'bg-[#0B3C7D] text-white shadow-[0_2px_6px_rgba(11,60,125,0.28)]'
-                    : 'bg-white border border-slate-200/90 text-slate-600 hover:text-[#06295A] hover:border-[#1565D8]/40'
+                    ? 'bg-[#0231cc] text-white shadow-[0_2px_6px_rgba(2,49,204,0.28)]'
+                    : 'bg-white border border-slate-200/90 text-slate-600 hover:text-[#012499] hover:border-[#2455F5]/40'
                 }`}
               >
                 {meta.label} ({ruleCount})
@@ -349,7 +349,7 @@ export const ClusterizacaoWorkspace: React.FC<ClusterizacaoWorkspaceProps> = ({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar item micro, macro ou explicação..."
-            className="w-full h-8 pl-8 pr-7 rounded-lg bg-slate-50/70 border border-slate-200 text-xs font-medium text-[#06295A] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1565D8]/40"
+            className="w-full h-8 pl-8 pr-7 rounded-lg bg-slate-50/70 border border-slate-200 text-xs font-medium text-[#012499] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2455F5]/40"
           />
           {search && (
             <button
@@ -367,7 +367,7 @@ export const ClusterizacaoWorkspace: React.FC<ClusterizacaoWorkspaceProps> = ({
           value={macroFilter}
           onChange={(e) => setMacroFilter(e.target.value)}
           aria-label="Filtrar por grupo macro"
-          className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-[#06295A] focus:outline-none focus:ring-2 focus:ring-[#1565D8]/40 cursor-pointer"
+          className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-[#012499] focus:outline-none focus:ring-2 focus:ring-[#2455F5]/40 cursor-pointer"
         >
           <option value="ALL">
             {modalMeta.showMacroColumn ? 'Todos os Macros' : 'Todos os Grupos'}
@@ -387,7 +387,7 @@ export const ClusterizacaoWorkspace: React.FC<ClusterizacaoWorkspaceProps> = ({
             )
           }
           aria-label="Filtrar por classificação"
-          className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-[#06295A] focus:outline-none focus:ring-2 focus:ring-[#1565D8]/40 cursor-pointer"
+          className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-[#012499] focus:outline-none focus:ring-2 focus:ring-[#2455F5]/40 cursor-pointer"
         >
           <option value="ALL">Classificação: Todas</option>
           <option value="SEGURANÇA">SEGURANÇA</option>
@@ -400,7 +400,7 @@ export const ClusterizacaoWorkspace: React.FC<ClusterizacaoWorkspaceProps> = ({
             setLevelFilter(e.target.value as 'ALL' | ClusterizacaoLevel)
           }
           aria-label="Filtrar por nível de clusterização"
-          className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-[#06295A] focus:outline-none focus:ring-2 focus:ring-[#1565D8]/40 cursor-pointer"
+          className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-[#012499] focus:outline-none focus:ring-2 focus:ring-[#2455F5]/40 cursor-pointer"
         >
           <option value="ALL">Clusterização: Todas</option>
           <option value="BLOQUEIO IMEDIATO">BLOQUEIO IMEDIATO</option>
@@ -433,7 +433,7 @@ export const ClusterizacaoWorkspace: React.FC<ClusterizacaoWorkspaceProps> = ({
       <div className="flex-1 overflow-auto p-3.5 bg-[#F4F7FB]">
         {tableRows.length === 0 ? (
           <div className="rounded-xl bg-white border border-slate-200 p-10 text-center">
-            <p className="text-sm font-bold text-[#06295A]">
+            <p className="text-sm font-bold text-[#012499]">
               Nenhum critério encontrado para os filtros aplicados.
             </p>
             <p className="text-xs text-slate-500 mt-1">
@@ -441,10 +441,10 @@ export const ClusterizacaoWorkspace: React.FC<ClusterizacaoWorkspaceProps> = ({
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-slate-300 bg-white shadow-[0_1px_5px_rgba(6,41,90,0.06)]">
+          <div className="overflow-x-auto rounded-xl border border-slate-300 bg-white shadow-[0_1px_5px_rgba(2,49,204,0.06)]">
             <table className="w-full border-collapse text-[12px]">
               <thead>
-                <tr className="bg-[#DCE8F8] text-[#06295A] font-extrabold text-[11.5px] border-b-2 border-slate-400">
+                <tr className="bg-[#DCE8F8] text-[#012499] font-extrabold text-[11.5px] border-b-2 border-slate-400">
                   {modalMeta.showMacroColumn && (
                     <th className="py-2.5 px-3 text-center border-r border-slate-300 whitespace-nowrap w-[150px]">
                       Item de Verificação - Macro
@@ -489,7 +489,7 @@ export const ClusterizacaoWorkspace: React.FC<ClusterizacaoWorkspaceProps> = ({
                         {modalMeta.showMacroColumn && macroRowSpan > 0 && (
                           <td
                             rowSpan={macroRowSpan}
-                            className="py-3 px-3 text-center align-middle bg-[#E9F0FA] font-display text-base font-extrabold italic text-[#06295A] border-r-2 border-slate-400"
+                            className="py-3 px-3 text-center align-middle bg-[#E9F0FA] font-display text-base font-extrabold italic text-[#012499] border-r-2 border-slate-400"
                           >
                             {rule.macro}
                           </td>
@@ -498,7 +498,7 @@ export const ClusterizacaoWorkspace: React.FC<ClusterizacaoWorkspaceProps> = ({
                         {microRowSpan > 0 && (
                           <td
                             rowSpan={microRowSpan}
-                            className="py-2 px-3 text-center align-middle font-bold text-[#06295A] bg-slate-50/60 border-r border-slate-300"
+                            className="py-2 px-3 text-center align-middle font-bold text-[#012499] bg-slate-50/60 border-r border-slate-300"
                           >
                             {rule.micro}
                           </td>
@@ -508,7 +508,7 @@ export const ClusterizacaoWorkspace: React.FC<ClusterizacaoWorkspaceProps> = ({
                           <span
                             className={`inline-flex items-center justify-center px-2 py-0.5 rounded text-[10.5px] font-bold tracking-wide ${
                               rule.classification === 'SEGURANÇA'
-                                ? 'bg-[#EEF4FC] text-[#0B3C7D]'
+                                ? 'bg-[#EEF4FC] text-[#0231cc]'
                                 : 'bg-slate-100 text-slate-700'
                             }`}
                           >

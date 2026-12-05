@@ -39,11 +39,11 @@ export const PoliticaInventarioView: React.FC = () => {
             <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Unidade Operacional
             </div>
-            <div className="text-base sm:text-lg font-bold text-[#06295A] mt-0.5 truncate">
+            <div className="text-base sm:text-lg font-bold text-[#012499] mt-0.5 truncate">
               Revenda Pau Brasil Guarabira
             </div>
           </div>
-          <div className="w-10 h-10 rounded-lg bg-[#E6F0FD] text-[#1565D8] flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-lg bg-[#E6F0FD] text-[#2455F5] flex items-center justify-center shrink-0">
             <Building2 className="w-5 h-5" />
           </div>
         </div>
@@ -53,7 +53,7 @@ export const PoliticaInventarioView: React.FC = () => {
             <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Situação do Estoque
             </div>
-            <div className="text-base sm:text-lg font-bold text-[#06295A] mt-0.5 truncate">
+            <div className="text-base sm:text-lg font-bold text-[#012499] mt-0.5 truncate">
               Não possui estoque local
             </div>
           </div>
@@ -67,7 +67,7 @@ export const PoliticaInventarioView: React.FC = () => {
             <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
               Modelo de Reposição
             </div>
-            <div className="text-base sm:text-lg font-bold text-[#06295A] mt-0.5 truncate">
+            <div className="text-base sm:text-lg font-bold text-[#012499] mt-0.5 truncate">
               Aquisição sob demanda
             </div>
           </div>
@@ -80,7 +80,7 @@ export const PoliticaInventarioView: React.FC = () => {
       {/* Main Declaration Card */}
       <section className="flex-1 flex flex-col rounded-xl bg-white border border-slate-200/90 shadow-[0_1px_4px_rgba(15,23,42,0.04)] overflow-hidden">
         {/* Header Bar */}
-        <div className="px-5 py-3.5 bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1256BA] text-white flex flex-wrap items-center justify-between gap-3">
+        <div className="px-5 py-3.5 bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#1445EB] text-white flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <h2 className="font-display text-base sm:text-lg font-bold tracking-[0.015em] [word-spacing:0.12em] truncate">
               2.4 · Item 2 — POLÍTICA DE INVENTÁRIO DEFINIDA
@@ -112,7 +112,7 @@ export const PoliticaInventarioView: React.FC = () => {
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white text-[#06295A] hover:bg-blue-50 text-xs sm:text-sm font-bold shadow-sm transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white text-[#012499] hover:bg-blue-50 text-xs sm:text-sm font-bold shadow-sm transition-colors cursor-pointer whitespace-nowrap"
             >
               <Printer className="w-4 h-4" />
               <span>Imprimir / PDF</span>
@@ -124,14 +124,14 @@ export const PoliticaInventarioView: React.FC = () => {
         <div className="p-5 sm:p-7 flex flex-col gap-5">
           {/* Primary Notice Banner */}
           <div className="rounded-xl border border-[#CFE0F5] bg-[#F4F8FE] p-5 sm:p-6 flex items-start gap-4">
-            <div className="w-11 h-11 rounded-xl bg-[#0B3C7D] text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+            <div className="w-11 h-11 rounded-xl bg-[#0231cc] text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
               <Info className="w-6 h-6" />
             </div>
             <div className="min-w-0">
-              <div className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#1565D8]">
+              <div className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#2455F5]">
                 Posição Oficial da Unidade · DPO 2.4.2
               </div>
-              <h3 className="font-display text-xl sm:text-2xl font-bold text-[#06295A] mt-1 leading-snug">
+              <h3 className="font-display text-xl sm:text-2xl font-bold text-[#012499] mt-1 leading-snug">
                 Não temos estoque na Revenda Pau Brasil Guarabira
               </h3>
               <p className="text-sm sm:text-base text-slate-700 mt-2.5 leading-relaxed">
@@ -143,8 +143,8 @@ export const PoliticaInventarioView: React.FC = () => {
           {/* Structured Operational Clarifications */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
             <div className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-4 sm:p-5">
-              <div className="flex items-center gap-2 text-[#06295A] font-bold text-sm sm:text-base mb-2">
-                <PackageX className="w-4 h-4 sm:w-5 sm:h-5 text-[#1565D8] shrink-0" />
+              <div className="flex items-center gap-2 text-[#012499] font-bold text-sm sm:text-base mb-2">
+                <PackageX className="w-4 h-4 sm:w-5 sm:h-5 text-[#2455F5] shrink-0" />
                 <span>Sem Almoxarifado Próprio</span>
               </div>
               <p className="text-sm text-slate-600 leading-relaxed">
@@ -153,8 +153,8 @@ export const PoliticaInventarioView: React.FC = () => {
             </div>
 
             <div className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-4 sm:p-5">
-              <div className="flex items-center gap-2 text-[#06295A] font-bold text-sm sm:text-base mb-2">
-                <Wrench className="w-4 h-4 sm:w-5 sm:h-5 text-[#1565D8] shrink-0" />
+              <div className="flex items-center gap-2 text-[#012499] font-bold text-sm sm:text-base mb-2">
+                <Wrench className="w-4 h-4 sm:w-5 sm:h-5 text-[#2455F5] shrink-0" />
                 <span>Fornecimento Direto</span>
               </div>
               <p className="text-sm text-slate-600 leading-relaxed">
@@ -163,8 +163,8 @@ export const PoliticaInventarioView: React.FC = () => {
             </div>
 
             <div className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-4 sm:p-5">
-              <div className="flex items-center gap-2 text-[#06295A] font-bold text-sm sm:text-base mb-2">
-                <FileCheck2 className="w-4 h-4 sm:w-5 sm:h-5 text-[#1565D8] shrink-0" />
+              <div className="flex items-center gap-2 text-[#012499] font-bold text-sm sm:text-base mb-2">
+                <FileCheck2 className="w-4 h-4 sm:w-5 sm:h-5 text-[#2455F5] shrink-0" />
                 <span>Conformidade de Auditoria</span>
               </div>
               <p className="text-sm text-slate-600 leading-relaxed">

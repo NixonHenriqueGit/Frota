@@ -564,7 +564,7 @@ export const ComplianceCheckView: React.FC<ComplianceCheckViewProps> = ({
         type="button"
         onClick={() => onUpdateRecord(rec.id, { [field]: nextDocStatus(val) })}
         title={`Clique para alternar status (Atual: ${val} → Próximo: ${nextDocStatus(val)})`}
-        className={`w-full min-w-[68px] py-1.5 px-2.5 rounded-lg border text-xs font-extrabold tracking-wide transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1565D8] ${styles}`}
+        className={`w-full min-w-[68px] py-1.5 px-2.5 rounded-lg border text-xs font-extrabold tracking-wide transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2455F5] ${styles}`}
       >
         {val}
       </button>
@@ -575,26 +575,26 @@ export const ComplianceCheckView: React.FC<ComplianceCheckViewProps> = ({
     <div className="flex-1 flex flex-col gap-3.5 py-0.5">
       {/* KPI Summary Strip */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Resumo do Check de Conformidade">
-        <div className="rounded-xl bg-white border border-slate-200/90 px-4 py-3 shadow-[0_2px_10px_rgba(6,41,90,0.04)]">
+        <div className="rounded-xl bg-white border border-slate-200/90 px-4 py-3 shadow-[0_2px_10px_rgba(2,49,204,0.04)]">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11.5px] font-semibold text-slate-500">
               Veículos Checados ({selectedMonth})
             </span>
-            <ClipboardCheck className="w-4 h-4 text-[#1256BA] shrink-0" />
+            <ClipboardCheck className="w-4 h-4 text-[#1445EB] shrink-0" />
           </div>
-          <div className="font-mono-tabular text-2xl font-extrabold text-[#06295A] mt-1">
+          <div className="font-mono-tabular text-2xl font-extrabold text-[#012499] mt-1">
             {String(monthMetrics.total).padStart(2, '0')}
           </div>
         </div>
 
-        <div className="rounded-xl bg-white border border-slate-200/90 px-4 py-3 shadow-[0_2px_10px_rgba(6,41,90,0.04)]">
+        <div className="rounded-xl bg-white border border-slate-200/90 px-4 py-3 shadow-[0_2px_10px_rgba(2,49,204,0.04)]">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11.5px] font-semibold text-slate-500">
               Documentos Obrigatórios
             </span>
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
           </div>
-          <div className="font-mono-tabular text-2xl font-extrabold text-[#06295A] mt-1">
+          <div className="font-mono-tabular text-2xl font-extrabold text-[#012499] mt-1">
             {formatPct(monthMetrics.avgPct)}
           </div>
         </div>
@@ -604,7 +604,7 @@ export const ComplianceCheckView: React.FC<ComplianceCheckViewProps> = ({
           onClick={() =>
             setStatusFilter((prev) => (prev === 'CONFORMES' ? 'TODOS' : 'CONFORMES'))
           }
-          className={`text-left rounded-xl border px-4 py-3 shadow-[0_2px_10px_rgba(6,41,90,0.04)] transition-all cursor-pointer ${
+          className={`text-left rounded-xl border px-4 py-3 shadow-[0_2px_10px_rgba(2,49,204,0.04)] transition-all cursor-pointer ${
             statusFilter === 'CONFORMES'
               ? 'bg-emerald-50 border-emerald-400 ring-1 ring-emerald-400/50'
               : 'bg-white border-slate-200/90 hover:border-emerald-300'
@@ -628,7 +628,7 @@ export const ComplianceCheckView: React.FC<ComplianceCheckViewProps> = ({
               prev === 'NAO_CONFORMES' ? 'TODOS' : 'NAO_CONFORMES'
             )
           }
-          className={`text-left rounded-xl border px-4 py-3 shadow-[0_2px_10px_rgba(6,41,90,0.04)] transition-all cursor-pointer ${
+          className={`text-left rounded-xl border px-4 py-3 shadow-[0_2px_10px_rgba(2,49,204,0.04)] transition-all cursor-pointer ${
             statusFilter === 'NAO_CONFORMES'
               ? 'bg-red-50 border-red-400 ring-1 ring-red-400/50'
               : 'bg-white border-slate-200/90 hover:border-red-300'
@@ -649,7 +649,7 @@ export const ComplianceCheckView: React.FC<ComplianceCheckViewProps> = ({
       {/* Main Matrix Workspace Card */}
       <section className="flex-1 flex flex-col rounded-xl bg-white border border-slate-200/90 shadow-[0_3px_14px_rgba(15,23,42,0.05)] overflow-hidden">
         {/* Navy Header Bar */}
-        <div className="px-4 py-3 bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-white flex flex-wrap items-center justify-between gap-3">
+        <div className="px-4 py-3 bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#2455F5] text-white flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <h2 className="font-display text-[0.98rem] font-bold tracking-[0.015em] [word-spacing:0.12em] text-white">
               1.1 · Item 5 — CHECK DOCUMENTAÇÃO FORA DE CONFORMIDADE — {selectedMonth}
@@ -692,7 +692,7 @@ export const ComplianceCheckView: React.FC<ComplianceCheckViewProps> = ({
             <button
               type="button"
               onClick={openCreateModal}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white hover:bg-blue-50 text-[#06295A] text-xs font-bold shadow-sm transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white hover:bg-blue-50 text-[#012499] text-xs font-bold shadow-sm transition-colors cursor-pointer whitespace-nowrap"
             >
               <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>Novo Check</span>
@@ -715,8 +715,8 @@ export const ComplianceCheckView: React.FC<ComplianceCheckViewProps> = ({
                   onClick={() => setSelectedMonth(month)}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11.5px] font-bold tracking-wide transition-all cursor-pointer whitespace-nowrap ${
                     active
-                      ? 'bg-[#0B3C7D] text-white shadow-[0_2px_6px_rgba(11,60,125,0.28)]'
-                      : 'text-slate-600 hover:bg-white hover:text-[#06295A]'
+                      ? 'bg-[#0231cc] text-white shadow-[0_2px_6px_rgba(2,49,204,0.28)]'
+                      : 'text-slate-600 hover:bg-white hover:text-[#012499]'
                   }`}
                 >
                   <span>{month}</span>
@@ -749,7 +749,7 @@ export const ComplianceCheckView: React.FC<ComplianceCheckViewProps> = ({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Buscar placa, base ou observação..."
-                className="w-full h-9 pl-8 pr-8 rounded-lg border border-slate-200 text-xs font-medium text-[#06295A] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1565D8]/40"
+                className="w-full h-9 pl-8 pr-8 rounded-lg border border-slate-200 text-xs font-medium text-[#012499] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/40"
               />
               {search && (
                 <button
@@ -771,8 +771,8 @@ export const ComplianceCheckView: React.FC<ComplianceCheckViewProps> = ({
                   onClick={() => setOperationFilter(op)}
                   className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
                     operationFilter === op
-                      ? 'bg-white text-[#06295A] shadow-xs'
-                      : 'text-slate-600 hover:text-[#06295A]'
+                      ? 'bg-white text-[#012499] shadow-xs'
+                      : 'text-slate-600 hover:text-[#012499]'
                   }`}
                 >
                   {op === 'TODAS' ? 'Todas Operações' : op}
@@ -784,7 +784,7 @@ export const ComplianceCheckView: React.FC<ComplianceCheckViewProps> = ({
               <button
                 type="button"
                 onClick={() => setStatusFilter('TODOS')}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-[#0B3C7D] text-[11px] font-bold hover:bg-blue-100 cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-[#0231cc] text-[11px] font-bold hover:bg-blue-100 cursor-pointer"
               >
                 <span>
                   Filtro: {statusFilter === 'CONFORMES' ? '100% Conformes' : 'Fora de Conformidade'}
@@ -824,7 +824,7 @@ export const ComplianceCheckView: React.FC<ComplianceCheckViewProps> = ({
         <div className="flex-1 overflow-x-auto">
           {filteredRows.length === 0 ? (
             <div className="p-10 text-center">
-              <p className="text-sm font-bold text-[#06295A]">
+              <p className="text-sm font-bold text-[#012499]">
                 Nenhum check registrado para {selectedMonth}
                 {search || operationFilter !== 'TODAS' || statusFilter !== 'TODOS'
                   ? ' com os filtros atuais'
@@ -837,7 +837,7 @@ export const ComplianceCheckView: React.FC<ComplianceCheckViewProps> = ({
                 <button
                   type="button"
                   onClick={openCreateModal}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0B3C7D] text-white text-xs font-bold hover:bg-[#1256BA] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0231cc] text-white text-xs font-bold hover:bg-[#1445EB] transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Novo Check</span>
@@ -861,7 +861,7 @@ export const ComplianceCheckView: React.FC<ComplianceCheckViewProps> = ({
                   <button
                     type="button"
                     onClick={handleCopyPreviousMonth}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 text-[#06295A] text-xs font-bold hover:bg-slate-200 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 text-[#012499] text-xs font-bold hover:bg-slate-200 transition-colors cursor-pointer"
                   >
                     <Copy className="w-3.5 h-3.5" />
                     <span>Copiar mês anterior</span>
@@ -872,7 +872,7 @@ export const ComplianceCheckView: React.FC<ComplianceCheckViewProps> = ({
           ) : (
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="bg-[#EEF4FC] border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wide text-[#06295A]">
+                <tr className="bg-[#EEF4FC] border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wide text-[#012499]">
                   <th className="py-2.5 px-3.5 whitespace-nowrap">Operação</th>
                   <th className="py-2.5 px-3 whitespace-nowrap">Data</th>
                   <th className="py-2.5 px-3 whitespace-nowrap">Unidade</th>
@@ -906,7 +906,7 @@ export const ComplianceCheckView: React.FC<ComplianceCheckViewProps> = ({
                           : 'bg-red-50/40 hover:bg-red-50/80'
                       }`}
                     >
-                      <td className="py-2 px-3.5 font-bold text-[#06295A] whitespace-nowrap">
+                      <td className="py-2 px-3.5 font-bold text-[#012499] whitespace-nowrap">
                         {rec.operation}
                       </td>
                       <td className="py-2 px-3 font-mono-tabular font-semibold text-slate-700 whitespace-nowrap">
@@ -915,13 +915,13 @@ export const ComplianceCheckView: React.FC<ComplianceCheckViewProps> = ({
                       <td className="py-2 px-3 font-medium text-slate-700 whitespace-nowrap">
                         {rec.unit}
                       </td>
-                      <td className="py-2 px-3 font-mono-tabular font-extrabold text-[#06295A] whitespace-nowrap">
+                      <td className="py-2 px-3 font-mono-tabular font-extrabold text-[#012499] whitespace-nowrap">
                         {rec.plate}
                       </td>
                       <td
                         className={`py-2 px-3 text-center font-mono-tabular font-extrabold whitespace-nowrap ${
                           isCompliant
-                            ? 'bg-slate-100/80 text-[#06295A]'
+                            ? 'bg-slate-100/80 text-[#012499]'
                             : 'bg-red-100/80 text-red-700'
                         }`}
                       >
@@ -942,7 +942,7 @@ export const ComplianceCheckView: React.FC<ComplianceCheckViewProps> = ({
                             onClick={() => openEditModal(rec)}
                             title="Editar check"
                             aria-label={`Editar check da placa ${rec.plate}`}
-                            className="p-1.5 rounded-lg text-slate-500 hover:text-[#1256BA] hover:bg-blue-50 transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-[#1445EB] hover:bg-blue-50 transition-colors cursor-pointer"
                           >
                             <Pencil className="w-3.5 h-3.5" />
                           </button>
@@ -976,7 +976,7 @@ export const ComplianceCheckView: React.FC<ComplianceCheckViewProps> = ({
             className="w-full max-w-lg rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-5 py-3.5 bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-white flex items-center justify-between gap-3">
+            <div className="px-5 py-3.5 bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#2455F5] text-white flex items-center justify-between gap-3">
               <div>
                 <h3 className="font-display text-base font-extrabold text-white">
                   {editingRecord ? 'Editar Check Documental' : 'Novo Check Documental'}
@@ -998,7 +998,7 @@ export const ComplianceCheckView: React.FC<ComplianceCheckViewProps> = ({
             <form onSubmit={handleSaveModal} className="p-5 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-xs font-bold text-[#06295A] mb-1">
+                  <label className="block text-xs font-bold text-[#012499] mb-1">
                     Placa do Veículo *
                   </label>
                   <input
@@ -1018,7 +1018,7 @@ export const ComplianceCheckView: React.FC<ComplianceCheckViewProps> = ({
                       }));
                     }}
                     placeholder="Ex: SLB4A26"
-                    className="w-full h-9 px-3 rounded-lg border border-slate-300 font-mono-tabular text-xs font-bold text-[#06295A] focus:outline-none focus:ring-2 focus:ring-[#1565D8]"
+                    className="w-full h-9 px-3 rounded-lg border border-slate-300 font-mono-tabular text-xs font-bold text-[#012499] focus:outline-none focus:ring-2 focus:ring-[#2455F5]"
                   />
                   <datalist id="compliance-fleet-plates">
                     {vehicles.map((v) => (
@@ -1030,7 +1030,7 @@ export const ComplianceCheckView: React.FC<ComplianceCheckViewProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#06295A] mb-1">
+                  <label className="block text-xs font-bold text-[#012499] mb-1">
                     Operação
                   </label>
                   <select
@@ -1041,7 +1041,7 @@ export const ComplianceCheckView: React.FC<ComplianceCheckViewProps> = ({
                         operation: e.target.value as ComplianceOperation,
                       }))
                     }
-                    className="w-full h-9 px-3 rounded-lg border border-slate-300 text-xs font-semibold text-[#06295A] bg-white focus:outline-none focus:ring-2 focus:ring-[#1565D8]"
+                    className="w-full h-9 px-3 rounded-lg border border-slate-300 text-xs font-semibold text-[#012499] bg-white focus:outline-none focus:ring-2 focus:ring-[#2455F5]"
                   >
                     <option value="ENTREGA">ENTREGA</option>
                     <option value="PUXADA">PUXADA</option>
@@ -1050,7 +1050,7 @@ export const ComplianceCheckView: React.FC<ComplianceCheckViewProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#06295A] mb-1">
+                  <label className="block text-xs font-bold text-[#012499] mb-1">
                     Data do Check
                   </label>
                   <input
@@ -1060,12 +1060,12 @@ export const ComplianceCheckView: React.FC<ComplianceCheckViewProps> = ({
                       setForm((prev) => ({ ...prev, checkDate: e.target.value }))
                     }
                     placeholder="DD/MM/AAAA"
-                    className="w-full h-9 px-3 rounded-lg border border-slate-300 font-mono-tabular text-xs font-semibold text-[#06295A] focus:outline-none focus:ring-2 focus:ring-[#1565D8]"
+                    className="w-full h-9 px-3 rounded-lg border border-slate-300 font-mono-tabular text-xs font-semibold text-[#012499] focus:outline-none focus:ring-2 focus:ring-[#2455F5]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#06295A] mb-1">
+                  <label className="block text-xs font-bold text-[#012499] mb-1">
                     Unidade / Base
                   </label>
                   <input
@@ -1075,13 +1075,13 @@ export const ComplianceCheckView: React.FC<ComplianceCheckViewProps> = ({
                       setForm((prev) => ({ ...prev, unit: e.target.value }))
                     }
                     placeholder="Guarabira"
-                    className="w-full h-9 px-3 rounded-lg border border-slate-300 text-xs font-semibold text-[#06295A] focus:outline-none focus:ring-2 focus:ring-[#1565D8]"
+                    className="w-full h-9 px-3 rounded-lg border border-slate-300 text-xs font-semibold text-[#012499] focus:outline-none focus:ring-2 focus:ring-[#2455F5]"
                   />
                 </div>
               </div>
 
               <div>
-                <span className="block text-xs font-bold text-[#06295A] mb-2">
+                <span className="block text-xs font-bold text-[#012499] mb-2">
                   Documentos Obrigatórios
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1090,7 +1090,7 @@ export const ComplianceCheckView: React.FC<ComplianceCheckViewProps> = ({
                       key={col.key}
                       className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2 bg-slate-50/70"
                     >
-                      <span className="text-[11px] font-bold text-[#06295A] truncate">
+                      <span className="text-[11px] font-bold text-[#012499] truncate">
                         {col.shortLabel}
                       </span>
                       <select
@@ -1101,7 +1101,7 @@ export const ComplianceCheckView: React.FC<ComplianceCheckViewProps> = ({
                             [col.key]: e.target.value as ComplianceDocStatus,
                           }))
                         }
-                        className="h-7 px-2 rounded-md border border-slate-300 bg-white text-xs font-bold text-[#06295A] focus:outline-none focus:ring-2 focus:ring-[#1565D8]"
+                        className="h-7 px-2 rounded-md border border-slate-300 bg-white text-xs font-bold text-[#012499] focus:outline-none focus:ring-2 focus:ring-[#2455F5]"
                       >
                         <option value="OK">OK</option>
                         <option value="NOK">NOK</option>
@@ -1113,7 +1113,7 @@ export const ComplianceCheckView: React.FC<ComplianceCheckViewProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#06295A] mb-1">
+                <label className="block text-xs font-bold text-[#012499] mb-1">
                   Observação (opcional)
                 </label>
                 <input
@@ -1123,7 +1123,7 @@ export const ComplianceCheckView: React.FC<ComplianceCheckViewProps> = ({
                     setForm((prev) => ({ ...prev, notes: e.target.value }))
                   }
                   placeholder="Ex: Aguardando renovação do cronotacógrafo..."
-                  className="w-full h-9 px-3 rounded-lg border border-slate-300 text-xs text-[#06295A] focus:outline-none focus:ring-2 focus:ring-[#1565D8]"
+                  className="w-full h-9 px-3 rounded-lg border border-slate-300 text-xs text-[#012499] focus:outline-none focus:ring-2 focus:ring-[#2455F5]"
                 />
               </div>
 
@@ -1137,7 +1137,7 @@ export const ComplianceCheckView: React.FC<ComplianceCheckViewProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-white text-xs font-bold hover:brightness-110 cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#2455F5] text-white text-xs font-bold hover:brightness-110 cursor-pointer"
                 >
                   {editingRecord ? 'Salvar Alterações' : 'Registrar Check'}
                 </button>

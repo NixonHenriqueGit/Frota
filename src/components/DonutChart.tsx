@@ -83,7 +83,7 @@ export const DonutChart: React.FC<DonutChartProps> = ({
 
         {/* Center Label */}
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-          <span className="font-display text-2xl font-extrabold text-[#06295A] tabular-nums leading-none">
+          <span className="font-display text-2xl font-extrabold text-[#012499] tabular-nums leading-none">
             {hovered
               ? data.find((d) => d.category === hovered)?.count ?? total
               : total}
@@ -112,7 +112,7 @@ export const DonutChart: React.FC<DonutChartProps> = ({
                 onMouseLeave={() => setHovered(null)}
                 className={`w-full flex items-center justify-between gap-2 px-2 py-[3px] rounded-md transition-colors cursor-pointer ${
                   isActive
-                    ? 'bg-blue-50 font-semibold text-[#06295A]'
+                    ? 'bg-blue-50 font-semibold text-[#012499]'
                     : 'text-slate-700 hover:bg-slate-50'
                 }`}
               >

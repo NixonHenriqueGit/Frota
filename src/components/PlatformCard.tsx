@@ -38,7 +38,7 @@ export const PlatformCard: React.FC<PlatformCardProps> = ({
     isLarge
       ? 'min-h-[205px] sm:min-h-[225px] p-5 sm:p-6'
       : 'min-h-[176px] sm:min-h-[192px] p-4 sm:p-[1.125rem]'
-  } rounded-xl border border-[#0B3C7D] bg-gradient-to-br from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-left text-white shadow-[0_6px_14px_rgba(11,60,125,0.2)] hover:brightness-110 hover:-translate-y-0.5 hover:shadow-[0_10px_22px_rgba(11,60,125,0.3)] active:scale-[0.995] transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${
+  } rounded-xl border border-[#0231cc] bg-gradient-to-br from-[#022BB0] via-[#0231cc] to-[#2455F5] text-left text-white shadow-[0_6px_14px_rgba(2,49,204,0.2)] hover:brightness-110 hover:-translate-y-0.5 hover:shadow-[0_10px_22px_rgba(2,49,204,0.3)] active:scale-[0.995] transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${
     selected ? 'ring-2 ring-[#38BDF8] brightness-110' : ''
   }`;
 

@@ -91,7 +91,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       return (
         <div className="min-h-screen flex items-center justify-center bg-[#F4F7FA] p-4">
           <div className="max-w-lg w-full rounded-xl bg-white border border-slate-200 shadow-lg overflow-hidden">
-            <div className="px-5 py-4 bg-[#0A2E5C] text-white flex items-center gap-2.5">
+            <div className="px-5 py-4 bg-[#0231cc] text-white flex items-center gap-2.5">
               <AlertTriangle className="w-5 h-5 text-amber-300 shrink-0" />
               <h1 className="font-display text-base font-bold">
                 Falha de Conexão ou Permissão com o Banco de Dados
@@ -111,7 +111,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                         href={upgradeUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="underline font-semibold text-[#0A2E5C]"
+                        className="underline font-semibold text-[#0231cc]"
                       >
                         Abrir Console do Firestore
                       </a>
@@ -125,7 +125,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                   </p>
                   {this.state.isPermissionError && (
                     <div className="space-y-2.5 rounded-lg border border-blue-200 bg-blue-50/80 p-3.5 text-slate-700">
-                      <p className="font-semibold text-[#0A2E5C]">
+                      <p className="font-semibold text-[#0231cc]">
                         As regras do Firestore precisam ser publicadas no projeto{' '}
                         <span className="font-mono">{FIREBASE_PROJECT_ID}</span>:
                       </p>
@@ -138,7 +138,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                         <button
                           type="button"
                           onClick={this.handleCopyRules}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0A2E5C] hover:bg-[#0D3C78] text-white text-xs font-semibold cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0231cc] hover:bg-[#0D3C78] text-white text-xs font-semibold cursor-pointer"
                         >
                           {this.state.copiedRules ? (
                             <>
@@ -156,7 +156,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                           href={rulesUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-[#0A2E5C] text-xs font-semibold"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-[#0231cc] text-xs font-semibold"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
                           <span>Abrir Regras no Firebase</span>
@@ -171,7 +171,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                 <button
                   type="button"
                   onClick={() => window.location.reload()}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0A2E5C] hover:bg-[#0D3C78] text-white text-xs font-semibold cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0231cc] hover:bg-[#0D3C78] text-white text-xs font-semibold cursor-pointer"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   <span>Recarregar Plataforma</span>

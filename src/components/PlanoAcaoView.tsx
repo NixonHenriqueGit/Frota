@@ -487,7 +487,7 @@ export const PlanoAcaoView: React.FC<PlanoAcaoViewProps> = ({
         <div className="rounded-xl bg-white border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-              <h2 className="font-display text-sm sm:text-base font-bold text-[#06295A]">
+              <h2 className="font-display text-sm sm:text-base font-bold text-[#012499]">
                 Planos de Ação Salvos ({filteredPlanos.length} de {planos.length})
               </h2>
               <p className="text-xs text-black">
@@ -501,7 +501,7 @@ export const PlanoAcaoView: React.FC<PlanoAcaoViewProps> = ({
                 onClick={() => setViewMode('planilha')}
                 className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                   viewMode === 'planilha'
-                    ? 'bg-white text-[#0B3C7D] shadow-xs'
+                    ? 'bg-white text-[#0231cc] shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -512,7 +512,7 @@ export const PlanoAcaoView: React.FC<PlanoAcaoViewProps> = ({
                 onClick={() => setViewMode('planos')}
                 className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                   viewMode === 'planos'
-                    ? 'bg-white text-[#0B3C7D] shadow-xs'
+                    ? 'bg-white text-[#0231cc] shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -622,12 +622,12 @@ export const PlanoAcaoView: React.FC<PlanoAcaoViewProps> = ({
       {/* Área dedicada para Impressão / PDF do plano individual */}
       {printingPlan && (
         <div className="hidden print:block p-6 bg-white text-slate-900">
-          <div className="border-b-2 border-[#06295A] pb-3 mb-4 flex items-start justify-between gap-4">
+          <div className="border-b-2 border-[#012499] pb-3 mb-4 flex items-start justify-between gap-4">
             <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-[#0B3C7D]">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#0231cc]">
                 Pau Brasil Distribuidora Ambev · DPO Pilar Frota
               </div>
-              <h1 className="text-xl font-bold text-[#06295A] mt-1">
+              <h1 className="text-xl font-bold text-[#012499] mt-1">
                 {printingPlan.titulo}
               </h1>
             </div>
@@ -664,17 +664,17 @@ export const PlanoAcaoView: React.FC<PlanoAcaoViewProps> = ({
 
           <div className="grid grid-cols-2 gap-3 mb-4 text-xs">
             <div className="border border-slate-300 rounded-lg p-3">
-              <div className="font-bold text-[#06295A] mb-1">Problema</div>
+              <div className="font-bold text-[#012499] mb-1">Problema</div>
               <p className="text-slate-800 whitespace-pre-wrap">{printingPlan.problema}</p>
             </div>
             <div className="border border-slate-300 rounded-lg p-3">
-              <div className="font-bold text-[#06295A] mb-1">Causa Raiz</div>
+              <div className="font-bold text-[#012499] mb-1">Causa Raiz</div>
               <p className="text-slate-800 whitespace-pre-wrap">{printingPlan.causa_raiz}</p>
             </div>
           </div>
 
           <div className="mb-4">
-            <div className="text-xs font-bold text-[#06295A] mb-1.5 uppercase tracking-wider">
+            <div className="text-xs font-bold text-[#012499] mb-1.5 uppercase tracking-wider">
               Plano de Ação · Padrão RPS Frota
             </div>
             <table className="w-full border-collapse border border-slate-400 text-[9px]">
@@ -742,17 +742,17 @@ export const PlanoAcaoView: React.FC<PlanoAcaoViewProps> = ({
 
           <div className="grid grid-cols-3 gap-3 text-xs">
             <div className="border border-slate-300 rounded-lg p-3">
-              <div className="font-bold text-[#06295A] mb-1">Ação Preventiva</div>
+              <div className="font-bold text-[#012499] mb-1">Ação Preventiva</div>
               <p className="text-slate-800 whitespace-pre-wrap">{printingPlan.acao_preventiva}</p>
             </div>
             <div className="border border-slate-300 rounded-lg p-3">
-              <div className="font-bold text-[#06295A] mb-1">Indicador</div>
+              <div className="font-bold text-[#012499] mb-1">Indicador</div>
               <p className="text-slate-800 whitespace-pre-wrap">
                 {printingPlan.indicador_acompanhamento}
               </p>
             </div>
             <div className="border border-slate-300 rounded-lg p-3">
-              <div className="font-bold text-[#06295A] mb-1">Resultado Esperado</div>
+              <div className="font-bold text-[#012499] mb-1">Resultado Esperado</div>
               <p className="text-slate-800 whitespace-pre-wrap">
                 {printingPlan.resultado_esperado}
               </p>
@@ -761,7 +761,7 @@ export const PlanoAcaoView: React.FC<PlanoAcaoViewProps> = ({
 
           {printingPlan.fotoEvidencia && (
             <div className="mt-4 border border-slate-300 rounded-lg p-3 break-inside-avoid">
-              <div className="text-xs font-bold text-[#06295A] mb-2 uppercase tracking-wider">
+              <div className="text-xs font-bold text-[#012499] mb-2 uppercase tracking-wider">
                 Evidência Fotográfica {printingPlan.fotoNome ? `· ${printingPlan.fotoNome}` : ''}
               </div>
               <img

@@ -212,7 +212,7 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 mb-1.5">
-              <span className="font-semibold text-[#0B3C7D]">
+              <span className="font-semibold text-[#0231cc]">
                 {mode === 'draft' ? 'Prévia Editável · RPS Frota' : 'Detalhes do Plano de Ação'}
               </span>
               <span aria-hidden="true">·</span>
@@ -231,7 +231,7 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
                     ? 'text-rose-600'
                     : statusGeral === 'Concluído'
                       ? 'text-emerald-700'
-                      : 'text-[#1256BA]'
+                      : 'text-[#1445EB]'
                 }`}
               >
                 {statusGeral}
@@ -244,7 +244,7 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
               onChange={(e) => updateField('titulo', e.target.value)}
               aria-label="Título do plano de ação"
               placeholder="Título do plano de ação"
-              className="w-full font-display text-base sm:text-lg font-bold text-[#06295A] bg-white border border-slate-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#1565D8]/30 focus:border-[#1565D8]"
+              className="w-full font-display text-base sm:text-lg font-bold text-[#012499] bg-white border border-slate-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30 focus:border-[#2455F5]"
             />
           </div>
 
@@ -265,7 +265,7 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
                 type="button"
                 onClick={onSave}
                 disabled={saving || deleting || photoLoading}
-                className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[38px] rounded-lg bg-[#0B3C7D] hover:bg-[#072B5E] text-white text-xs font-semibold shadow-xs disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[38px] rounded-lg bg-[#0231cc] hover:bg-[#022BB0] text-white text-xs font-semibold shadow-xs disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
               >
                 {saving ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
@@ -350,7 +350,7 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
                 type="text"
                 value={plano.veiculo}
                 onChange={(e) => updateField('veiculo', e.target.value)}
-                className="w-full h-9 px-2.5 rounded-lg border border-slate-200 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1565D8]/30 focus:border-[#1565D8]"
+                className="w-full h-9 px-2.5 rounded-lg border border-slate-200 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30 focus:border-[#2455F5]"
               />
             </div>
 
@@ -363,7 +363,7 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
                 onChange={(e) =>
                   updateField('tipoManutencao', e.target.value as TipoManutencaoPlano)
                 }
-                className="w-full h-9 px-2.5 rounded-lg border border-slate-200 text-xs sm:text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#1565D8]/30 focus:border-[#1565D8]"
+                className="w-full h-9 px-2.5 rounded-lg border border-slate-200 text-xs sm:text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30 focus:border-[#2455F5]"
               >
                 {TIPOS_MANUTENCAO_PLANO.map((tipo) => (
                   <option key={tipo} value={tipo}>
@@ -381,7 +381,7 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
                 type="date"
                 value={plano.dataInicio}
                 onChange={(e) => updateField('dataInicio', e.target.value)}
-                className="w-full h-9 px-2.5 rounded-lg border border-slate-200 text-xs sm:text-sm font-mono-tabular text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1565D8]/30 focus:border-[#1565D8]"
+                className="w-full h-9 px-2.5 rounded-lg border border-slate-200 text-xs sm:text-sm font-mono-tabular text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30 focus:border-[#2455F5]"
               />
             </div>
 
@@ -394,7 +394,7 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
                 value={plano.dataTermino}
                 min={plano.dataInicio || undefined}
                 onChange={(e) => updateField('dataTermino', e.target.value)}
-                className="w-full h-9 px-2.5 rounded-lg border border-slate-200 text-xs sm:text-sm font-mono-tabular text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1565D8]/30 focus:border-[#1565D8]"
+                className="w-full h-9 px-2.5 rounded-lg border border-slate-200 text-xs sm:text-sm font-mono-tabular text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30 focus:border-[#2455F5]"
               />
             </div>
           </div>
@@ -418,26 +418,26 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
         {/* Cards Problema & Causa Raiz */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5">
-            <label className="block text-xs font-bold text-[#06295A] mb-1.5">
+            <label className="block text-xs font-bold text-[#012499] mb-1.5">
               Problema Identificado
             </label>
             <textarea
               rows={3}
               value={plano.problema}
               onChange={(e) => updateField('problema', e.target.value)}
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1565D8]/30 focus:border-[#1565D8] resize-y"
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30 focus:border-[#2455F5] resize-y"
             />
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5">
-            <label className="block text-xs font-bold text-[#06295A] mb-1.5">
+            <label className="block text-xs font-bold text-[#012499] mb-1.5">
               Causa Raiz
             </label>
             <textarea
               rows={3}
               value={plano.causa_raiz}
               onChange={(e) => updateField('causa_raiz', e.target.value)}
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1565D8]/30 focus:border-[#1565D8] resize-y"
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30 focus:border-[#2455F5] resize-y"
             />
           </div>
         </div>
@@ -510,7 +510,7 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
 
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
             <div>
-              <h3 className="font-display text-sm font-bold text-[#06295A]">
+              <h3 className="font-display text-sm font-bold text-[#012499]">
                 Ações Geradas · Planilha RPS Frota (1 ação por vez, listada uma abaixo da outra)
               </h3>
               <p className="text-[11px] text-slate-500">
@@ -549,7 +549,7 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
                   type="button"
                   onClick={addActionRow}
                   disabled={plano.acoes.length >= 25}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#CFE0F5] bg-[#EEF4FC] hover:bg-[#DFEBFB] text-xs font-semibold text-[#0B3C7D] transition-colors cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#CFE0F5] bg-[#EEF4FC] hover:bg-[#DFEBFB] text-xs font-semibold text-[#0231cc] transition-colors cursor-pointer disabled:opacity-50"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Adicionar ação</span>
@@ -601,14 +601,14 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
                     >
                       {/* 1. Área (FIXO) */}
                       <td className="p-1.5 border-r border-slate-300 align-middle text-center whitespace-nowrap bg-slate-50/70">
-                        <span className="text-xs font-bold text-[#06295A]">
+                        <span className="text-xs font-bold text-[#012499]">
                           {PLANO_AREA_FIXA}
                         </span>
                       </td>
 
                       {/* 2. Reunião (FIXO) */}
                       <td className="p-1.5 border-r border-slate-300 align-middle text-center whitespace-nowrap bg-slate-50/70">
-                        <span className="text-xs font-bold text-[#06295A]">
+                        <span className="text-xs font-bold text-[#012499]">
                           {PLANO_REUNIAO_FIXA}
                         </span>
                       </td>
@@ -621,7 +621,7 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
                           onChange={(e) =>
                             updateAction(idx, { responsavel: e.target.value })
                           }
-                          className="w-full rounded border border-slate-200 bg-white px-2 py-1.5 text-xs text-center text-slate-900 focus:outline-none focus:ring-1 focus:ring-[#1565D8]"
+                          className="w-full rounded border border-slate-200 bg-white px-2 py-1.5 text-xs text-center text-slate-900 focus:outline-none focus:ring-1 focus:ring-[#2455F5]"
                         />
                       </td>
 
@@ -631,7 +631,7 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
                           rows={2}
                           value={acao.por_que}
                           onChange={(e) => updateAction(idx, { por_que: e.target.value })}
-                          className="w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-[#1565D8]"
+                          className="w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-[#2455F5]"
                         />
                       </td>
 
@@ -641,13 +641,13 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
                           rows={2}
                           value={acao.o_que}
                           onChange={(e) => updateAction(idx, { o_que: e.target.value })}
-                          className="w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-[#1565D8]"
+                          className="w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-[#2455F5]"
                         />
                       </td>
 
                       {/* 6. Onde (FIXO) */}
                       <td className="p-1.5 border-r border-slate-300 align-middle text-center whitespace-nowrap bg-slate-50/70">
-                        <span className="text-xs font-bold text-[#06295A]">
+                        <span className="text-xs font-bold text-[#012499]">
                           {PLANO_ONDE_FIXO}
                         </span>
                       </td>
@@ -658,7 +658,7 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
                           type="date"
                           value={acao.inicio}
                           onChange={(e) => updateAction(idx, { inicio: e.target.value })}
-                          className="w-full rounded border border-slate-200 bg-white px-1 py-1 text-[11px] font-mono-tabular text-slate-900 focus:outline-none focus:ring-1 focus:ring-[#1565D8]"
+                          className="w-full rounded border border-slate-200 bg-white px-1 py-1 text-[11px] font-mono-tabular text-slate-900 focus:outline-none focus:ring-1 focus:ring-[#2455F5]"
                         />
                         {acao.inicio && (
                           <div className="mt-0.5 text-[10px] font-mono-tabular text-slate-600">
@@ -673,7 +673,7 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
                           type="date"
                           value={acao.termino}
                           onChange={(e) => updateAction(idx, { termino: e.target.value })}
-                          className={`w-full rounded border px-1 py-1 text-[11px] font-mono-tabular focus:outline-none focus:ring-1 focus:ring-[#1565D8] ${
+                          className={`w-full rounded border px-1 py-1 text-[11px] font-mono-tabular focus:outline-none focus:ring-1 focus:ring-[#2455F5] ${
                             overdue
                               ? 'border-rose-300 bg-white text-rose-800 font-semibold'
                               : 'border-slate-200 bg-white text-slate-900'
@@ -711,12 +711,12 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
                               status: e.target.value as StatusAcao5W2H,
                             })
                           }
-                          className={`w-full rounded border px-1.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-[#1565D8] ${
+                          className={`w-full rounded border px-1.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-[#2455F5] ${
                             overdue
                               ? 'border-rose-300 bg-white text-rose-700'
                               : acao.status === 'Concluída'
                                 ? 'border-emerald-300 bg-white text-emerald-700'
-                                : 'border-slate-200 bg-white text-[#0B3C7D]'
+                                : 'border-slate-200 bg-white text-[#0231cc]'
                           }`}
                         >
                           {ACTION_STATUS_OPTIONS.map((st) => (
@@ -753,7 +753,7 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
                           rows={2}
                           value={acao.como}
                           onChange={(e) => updateAction(idx, { como: e.target.value })}
-                          className="w-full rounded border border-amber-200/80 bg-[#FEFCE8] px-2 py-1 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-[#1565D8]"
+                          className="w-full rounded border border-amber-200/80 bg-[#FEFCE8] px-2 py-1 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-[#2455F5]"
                         />
                       </td>
 
@@ -815,7 +815,7 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
                                   ? `Visualizar evidência: ${evName}`
                                   : 'Visualizar foto de evidência'
                               }
-                              className="inline-flex items-center gap-1 px-2 py-1 rounded border border-[#CFE0F5] bg-[#EEF4FC] hover:bg-[#DFEBFB] text-[11px] font-semibold text-[#0B3C7D] transition-colors cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded border border-[#CFE0F5] bg-[#EEF4FC] hover:bg-[#DFEBFB] text-[11px] font-semibold text-[#0231cc] transition-colors cursor-pointer"
                             >
                               <Eye className="w-3.5 h-3.5 shrink-0" />
                               <span>Ver foto</span>
@@ -827,7 +827,7 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
                                 disabled={photoLoading || saving}
                                 title="Trocar foto de evidência"
                                 aria-label={`Trocar foto da ação ${idx + 1}`}
-                                className="p-1 rounded border border-slate-200 bg-white hover:bg-slate-50 text-slate-500 hover:text-[#0B3C7D] transition-colors cursor-pointer disabled:opacity-50"
+                                className="p-1 rounded border border-slate-200 bg-white hover:bg-slate-50 text-slate-500 hover:text-[#0231cc] transition-colors cursor-pointer disabled:opacity-50"
                               >
                                 <Camera className="w-3.5 h-3.5" />
                               </button>
@@ -859,38 +859,38 @@ export const CardPlano: React.FC<CardPlanoProps> = ({
         {/* Cards Ação Preventiva, Indicador e Resultado Esperado */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5">
-            <label className="block text-xs font-bold text-[#06295A] mb-1.5">
+            <label className="block text-xs font-bold text-[#012499] mb-1.5">
               Ação Preventiva (Não Reincidência)
             </label>
             <textarea
               rows={3}
               value={plano.acao_preventiva}
               onChange={(e) => updateField('acao_preventiva', e.target.value)}
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1565D8]/30 focus:border-[#1565D8] resize-y"
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30 focus:border-[#2455F5] resize-y"
             />
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5">
-            <label className="block text-xs font-bold text-[#06295A] mb-1.5">
+            <label className="block text-xs font-bold text-[#012499] mb-1.5">
               Indicador de Acompanhamento
             </label>
             <textarea
               rows={3}
               value={plano.indicador_acompanhamento}
               onChange={(e) => updateField('indicador_acompanhamento', e.target.value)}
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1565D8]/30 focus:border-[#1565D8] resize-y"
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30 focus:border-[#2455F5] resize-y"
             />
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5">
-            <label className="block text-xs font-bold text-[#06295A] mb-1.5">
+            <label className="block text-xs font-bold text-[#012499] mb-1.5">
               Resultado Esperado
             </label>
             <textarea
               rows={3}
               value={plano.resultado_esperado}
               onChange={(e) => updateField('resultado_esperado', e.target.value)}
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1565D8]/30 focus:border-[#1565D8] resize-y"
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30 focus:border-[#2455F5] resize-y"
             />
           </div>
         </div>

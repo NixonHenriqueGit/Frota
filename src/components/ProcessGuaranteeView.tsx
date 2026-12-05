@@ -75,7 +75,7 @@ export const ProcessGuaranteeView: React.FC = () => {
   return (
     <div className="flex-1 flex flex-col gap-4">
       {/* Header Banner */}
-      <div className="rounded-xl bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-white p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+      <div className="rounded-xl bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#2455F5] text-white p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-blue-200 text-xs font-bold uppercase tracking-wider mb-1">
             <ShieldCheck className="w-4 h-4 text-[#38BDF8]" />

@@ -109,13 +109,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
     activeSection === 'politica-inventario' ||
     activeSection === 'ic-iv-pecas' ||
     activeSection === 'padrao-manutencao-corretiva' ||
+    activeSection === 'padrao-manutencao-preventiva' ||
+    activeSection === 'padrao-socorro-rota' ||
     activeSection === 'manutencoes-sistema-frota';
 
   const sidebarContent = (
     <aside
       className={`relative flex h-full transition-all duration-200 ${
         collapsed ? 'w-20' : 'w-[14.5rem]'
-      } flex-col justify-between overflow-hidden bg-gradient-to-b from-[#001A6F] via-[#001A6E] to-[#00175E] text-white select-none`}
+      } flex-col justify-between overflow-hidden bg-gradient-to-b from-[#0231cc] via-[#0231cc] to-[#0126A8] text-white select-none`}
     >
       <div
         aria-hidden="true"
@@ -296,7 +298,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       <div className="relative z-20">
         {settingsOpen && onLogout && (
-          <div className="mx-3 mb-2 rounded-xl bg-[#072656] border border-white/15 p-2 shadow-xl text-xs">
+          <div className="mx-3 mb-2 rounded-xl bg-[#012499] border border-white/15 p-2 shadow-xl text-xs">
             <button
               type="button"
               onClick={() => {
@@ -311,7 +313,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
         )}
 
-        <div className={`${collapsed ? 'mx-2' : 'mx-5'} border-t border-[#1B3FA8]`} />
+        <div className={`${collapsed ? 'mx-2' : 'mx-5'} border-t border-[#2956E0]`} />
         <div
           className={`${
             collapsed ? 'px-2 py-3 justify-center' : 'px-5 py-4 justify-between'

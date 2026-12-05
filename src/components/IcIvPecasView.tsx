@@ -472,7 +472,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
     <div className="flex-1 flex flex-col gap-3">
       {/* Module Header Banner & Tab Rail */}
       <section className="rounded-xl bg-white border border-slate-200/90 shadow-[0_1px_4px_rgba(15,23,42,0.04)] overflow-hidden">
-        <div className="px-4 py-3 bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1256BA] text-white flex flex-wrap items-center justify-between gap-3">
+        <div className="px-4 py-3 bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#1445EB] text-white flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <h2 className="font-display text-sm sm:text-base font-bold tracking-[0.015em] [word-spacing:0.12em] truncate">
               2.4 · Item 6 — A UNIDADE ESTÁ ACOMPANHANDO O IC (IV)
@@ -502,8 +502,8 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                   aria-current={isActive ? 'page' : undefined}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                     isActive
-                      ? 'bg-[#0B3C7D] text-white font-semibold shadow-sm'
-                      : 'text-slate-700 font-medium hover:text-[#06295A] hover:bg-white'
+                      ? 'bg-[#0231cc] text-white font-semibold shadow-sm'
+                      : 'text-slate-700 font-medium hover:text-[#012499] hover:bg-white'
                   }`}
                 >
                   <span>{tab.label}</span>
@@ -556,11 +556,11 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                 <div className="text-[0.68rem] font-bold uppercase tracking-wider text-slate-400">
                   Peças catalogadas
                 </div>
-                <div className="font-mono-tabular text-xl font-bold text-[#06295A] mt-0.5">
+                <div className="font-mono-tabular text-xl font-bold text-[#012499] mt-0.5">
                   {kpis.totalProdutos}
                 </div>
               </div>
-              <div className="w-9 h-9 rounded-lg bg-[#E6F0FD] text-[#1565D8] flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-lg bg-[#E6F0FD] text-[#2455F5] flex items-center justify-center shrink-0">
                 <Package className="w-4 h-4" />
               </div>
             </div>
@@ -570,11 +570,11 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                 <div className="text-[0.68rem] font-bold uppercase tracking-wider text-slate-400">
                   Gasto histórico em peças
                 </div>
-                <div className="font-mono-tabular text-lg font-bold text-[#06295A] mt-0.5 truncate">
+                <div className="font-mono-tabular text-lg font-bold text-[#012499] mt-0.5 truncate">
                   {fmtMoney(kpis.totalGasto)}
                 </div>
               </div>
-              <div className="w-9 h-9 rounded-lg bg-[#E6F0FD] text-[#1565D8] flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-lg bg-[#E6F0FD] text-[#2455F5] flex items-center justify-center shrink-0">
                 <CircleDollarSign className="w-4 h-4" />
               </div>
             </div>
@@ -614,7 +614,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
           <section className="rounded-xl bg-white border border-slate-200/90 shadow-[0_1px_4px_rgba(15,23,42,0.04)] overflow-hidden">
             <div className="px-4 py-3 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="font-display text-sm font-bold text-[#06295A]">
+                <h3 className="font-display text-sm font-bold text-[#012499]">
                   Prioridade de negociação
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -624,7 +624,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveTab('catalogo')}
-                className="px-3 py-1.5 rounded-lg bg-[#EEF4FC] hover:bg-[#DFEBFB] text-[#0B3C7D] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                className="px-3 py-1.5 rounded-lg bg-[#EEF4FC] hover:bg-[#DFEBFB] text-[#0231cc] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
               >
                 Ver catálogo completo
               </button>
@@ -653,7 +653,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                         key={p.descricao_norm}
                         className="hover:bg-amber-50/40 transition-colors"
                       >
-                        <td className="py-2.5 px-4 font-semibold text-[#06295A]">
+                        <td className="py-2.5 px-4 font-semibold text-[#012499]">
                           {p.descricao}
                         </td>
                         <td className="py-2.5 px-4 text-slate-600">
@@ -666,7 +666,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                           <button
                             type="button"
                             onClick={() => startQuoteForProduct(p.descricao)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0B3C7D] hover:bg-[#1565D8] text-white text-[0.72rem] font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0231cc] hover:bg-[#2455F5] text-white text-[0.72rem] font-semibold transition-colors cursor-pointer whitespace-nowrap"
                           >
                             Cotar peça
                           </button>
@@ -687,7 +687,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
           <div className="p-4 border-b border-slate-200/80 flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="font-display text-sm font-bold text-[#06295A]">
+                <h3 className="font-display text-sm font-bold text-[#012499]">
                   Catálogo de Peças
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -710,7 +710,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                   value={catalogSearch}
                   onChange={(e) => setCatalogSearch(e.target.value)}
                   placeholder="Buscar peça (ex: filtro de ar, bateria, pneu...)"
-                  className="w-full h-9 pl-9 pr-8 rounded-lg border border-slate-300 bg-white text-xs text-[#06295A] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1565D8]/30 focus:border-[#1565D8]"
+                  className="w-full h-9 pl-9 pr-8 rounded-lg border border-slate-300 bg-white text-xs text-[#012499] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30 focus:border-[#2455F5]"
                 />
                 {catalogSearch && (
                   <button
@@ -738,8 +738,8 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                     onClick={() => setCatalogFilter(flt.id)}
                     className={`px-2.5 py-1 rounded-md text-xs whitespace-nowrap transition-colors cursor-pointer ${
                       catalogFilter === flt.id
-                        ? 'bg-white text-[#06295A] font-semibold shadow-xs'
-                        : 'text-slate-600 hover:text-[#06295A]'
+                        ? 'bg-white text-[#012499] font-semibold shadow-xs'
+                        : 'text-slate-600 hover:text-[#012499]'
                     }`}
                   >
                     {flt.label}
@@ -757,7 +757,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                     <button
                       type="button"
                       onClick={() => handleSort('descricao')}
-                      className="inline-flex items-center gap-1 hover:text-[#06295A] cursor-pointer"
+                      className="inline-flex items-center gap-1 hover:text-[#012499] cursor-pointer"
                     >
                       <span>Peça</span>
                       <ArrowDownUp className="w-3 h-3" />
@@ -767,7 +767,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                     <button
                       type="button"
                       onClick={() => handleSort('qtd_fornecedores_historico')}
-                      className="inline-flex items-center gap-1 hover:text-[#06295A] cursor-pointer"
+                      className="inline-flex items-center gap-1 hover:text-[#012499] cursor-pointer"
                     >
                       <span>Fornecedores</span>
                       <ArrowDownUp className="w-3 h-3" />
@@ -777,7 +777,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                     <button
                       type="button"
                       onClick={() => handleSort('melhor_fornecedor_historico')}
-                      className="inline-flex items-center gap-1 hover:text-[#06295A] cursor-pointer"
+                      className="inline-flex items-center gap-1 hover:text-[#012499] cursor-pointer"
                     >
                       <span>Melhor fornecedor histórico</span>
                       <ArrowDownUp className="w-3 h-3" />
@@ -787,7 +787,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                     <button
                       type="button"
                       onClick={() => handleSort('melhor_preco_mediano')}
-                      className="inline-flex items-center gap-1 hover:text-[#06295A] cursor-pointer ml-auto"
+                      className="inline-flex items-center gap-1 hover:text-[#012499] cursor-pointer ml-auto"
                     >
                       <span>Preço mediano</span>
                       <ArrowDownUp className="w-3 h-3" />
@@ -797,7 +797,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                     <button
                       type="button"
                       onClick={() => handleSort('valor_total_gasto_historico')}
-                      className="inline-flex items-center gap-1 hover:text-[#06295A] cursor-pointer ml-auto"
+                      className="inline-flex items-center gap-1 hover:text-[#012499] cursor-pointer ml-auto"
                     >
                       <span>Gasto histórico</span>
                       <ArrowDownUp className="w-3 h-3" />
@@ -836,10 +836,10 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                                 : 'hover:bg-slate-50'
                           }`}
                         >
-                          <td className="py-2.5 px-4 font-semibold text-[#06295A]">
+                          <td className="py-2.5 px-4 font-semibold text-[#012499]">
                             <span className="inline-flex items-center gap-1.5">
                               {isOpen ? (
-                                <ChevronUp className="w-3.5 h-3.5 text-[#1565D8] shrink-0" />
+                                <ChevronUp className="w-3.5 h-3.5 text-[#2455F5] shrink-0" />
                               ) : (
                                 <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                               )}
@@ -862,7 +862,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                           <td className="py-2.5 px-3 text-right font-mono-tabular text-slate-700">
                             {fmtMoney(p.melhor_preco_mediano)}
                           </td>
-                          <td className="py-2.5 px-4 text-right font-mono-tabular font-semibold text-[#06295A]">
+                          <td className="py-2.5 px-4 text-right font-mono-tabular font-semibold text-[#012499]">
                             {fmtMoney(p.valor_total_gasto_historico)}
                           </td>
                         </tr>
@@ -872,13 +872,13 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                             <td colSpan={5} className="p-4 border-b border-slate-200">
                               <div className="flex flex-col gap-4">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <h4 className="font-display text-xs font-bold uppercase tracking-wider text-[#06295A]">
+                                  <h4 className="font-display text-xs font-bold uppercase tracking-wider text-[#012499]">
                                     Comparativo por fornecedor
                                   </h4>
                                   <button
                                     type="button"
                                     onClick={() => startQuoteForProduct(p.descricao)}
-                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B3C7D] hover:bg-[#1565D8] text-white text-xs font-semibold transition-colors cursor-pointer"
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0231cc] hover:bg-[#2455F5] text-white text-xs font-semibold transition-colors cursor-pointer"
                                   >
                                     <Plus className="w-3.5 h-3.5" />
                                     <span>Nova cotação para esta peça</span>
@@ -905,7 +905,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                                         .sort((a, b) => a.preco_mediana - b.preco_mediana)
                                         .map((f) => (
                                           <tr key={f.fornecedor}>
-                                            <td className="py-2 px-3 font-medium text-[#06295A]">
+                                            <td className="py-2 px-3 font-medium text-[#012499]">
                                               {f.fornecedor}
                                             </td>
                                             <td className="py-2 px-2 font-mono-tabular">
@@ -946,7 +946,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                                 </div>
 
                                 <div>
-                                  <h4 className="font-display text-xs font-bold uppercase tracking-wider text-[#06295A] mb-2">
+                                  <h4 className="font-display text-xs font-bold uppercase tracking-wider text-[#012499] mb-2">
                                     Últimos lançamentos ({recentRows.length})
                                   </h4>
                                   <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
@@ -967,7 +967,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                                             <td className="py-1.5 px-3 font-mono-tabular">
                                               {fmtDate(r.data)}
                                             </td>
-                                            <td className="py-1.5 px-2 font-mono-tabular font-semibold text-[#06295A]">
+                                            <td className="py-1.5 px-2 font-mono-tabular font-semibold text-[#012499]">
                                               {r.placa || '—'}
                                             </td>
                                             <td className="py-1.5 px-2 text-slate-700">
@@ -1006,7 +1006,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
       {activeTab === 'cotacao' && (
         <div className="flex flex-col gap-3">
           <section className="rounded-xl bg-white border border-slate-200/90 shadow-[0_1px_4px_rgba(15,23,42,0.04)] p-4 sm:p-5">
-            <h3 className="font-display text-sm font-bold text-[#06295A]">
+            <h3 className="font-display text-sm font-bold text-[#012499]">
               Nova Cotação
             </h3>
             <p className="text-xs text-slate-500 mt-0.5 mb-4">
@@ -1027,7 +1027,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                     setCotProduto(e.target.value);
                   }}
                   placeholder="Digite ou selecione uma peça do catálogo..."
-                  className="w-full h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs text-[#06295A] focus:outline-none focus:ring-2 focus:ring-[#1565D8]/30 focus:border-[#1565D8]"
+                  className="w-full h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs text-[#012499] focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30 focus:border-[#2455F5]"
                 />
                 <datalist id="ic4-produto-list">
                   {produtos.map((p) => (
@@ -1046,7 +1046,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                   value={cotPlaca}
                   onChange={(e) => setCotPlaca(e.target.value.toUpperCase())}
                   placeholder="Ex: RLU6A86"
-                  className="w-full h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs font-mono-tabular uppercase text-[#06295A] focus:outline-none focus:ring-2 focus:ring-[#1565D8]/30 focus:border-[#1565D8]"
+                  className="w-full h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs font-mono-tabular uppercase text-[#012499] focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30 focus:border-[#2455F5]"
                 />
                 <datalist id="ic4-placa-list">
                   {vehicles.map((v) => (
@@ -1059,8 +1059,8 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
             </div>
 
             {matchedQuoteProduct && (
-              <div className="mb-3 rounded-lg border border-[#CFE0F5] bg-[#F4F8FE] px-3.5 py-2.5 text-xs text-[#06295A] flex items-start gap-2.5">
-                <Info className="w-4 h-4 text-[#1565D8] shrink-0 mt-0.5" />
+              <div className="mb-3 rounded-lg border border-[#CFE0F5] bg-[#F4F8FE] px-3.5 py-2.5 text-xs text-[#012499] flex items-start gap-2.5">
+                <Info className="w-4 h-4 text-[#2455F5] shrink-0 mt-0.5" />
                 <div>
                   <span className="font-bold">Histórico:</span> melhor preço mediano já pago foi{' '}
                   <span className="font-mono-tabular font-bold">
@@ -1099,7 +1099,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                           handleUpdateDraftRow(row.uid, 'fornecedor', e.target.value)
                         }
                         placeholder="Nome do fornecedor"
-                        className="w-full h-8 px-2.5 rounded-lg border border-slate-300 bg-white text-xs text-[#06295A] focus:outline-none focus:border-[#1565D8]"
+                        className="w-full h-8 px-2.5 rounded-lg border border-slate-300 bg-white text-xs text-[#012499] focus:outline-none focus:border-[#2455F5]"
                       />
                     </div>
 
@@ -1114,7 +1114,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                         value={row.preco}
                         onChange={(e) => handleUpdateDraftRow(row.uid, 'preco', e.target.value)}
                         placeholder="0,00"
-                        className="w-full h-8 px-2.5 rounded-lg border border-slate-300 bg-white text-xs font-mono-tabular text-[#06295A] focus:outline-none focus:border-[#1565D8]"
+                        className="w-full h-8 px-2.5 rounded-lg border border-slate-300 bg-white text-xs font-mono-tabular text-[#012499] focus:outline-none focus:border-[#2455F5]"
                       />
                     </div>
 
@@ -1128,7 +1128,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                         min="1"
                         value={row.qtd}
                         onChange={(e) => handleUpdateDraftRow(row.uid, 'qtd', e.target.value)}
-                        className="w-full h-8 px-2 rounded-lg border border-slate-300 bg-white text-xs font-mono-tabular text-[#06295A] focus:outline-none focus:border-[#1565D8]"
+                        className="w-full h-8 px-2 rounded-lg border border-slate-300 bg-white text-xs font-mono-tabular text-[#012499] focus:outline-none focus:border-[#2455F5]"
                       />
                     </div>
 
@@ -1142,7 +1142,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                         min="0"
                         value={row.frete}
                         onChange={(e) => handleUpdateDraftRow(row.uid, 'frete', e.target.value)}
-                        className="w-full h-8 px-2 rounded-lg border border-slate-300 bg-white text-xs font-mono-tabular text-[#06295A] focus:outline-none focus:border-[#1565D8]"
+                        className="w-full h-8 px-2 rounded-lg border border-slate-300 bg-white text-xs font-mono-tabular text-[#012499] focus:outline-none focus:border-[#2455F5]"
                       />
                     </div>
 
@@ -1155,7 +1155,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                         value={row.prazo}
                         onChange={(e) => handleUpdateDraftRow(row.uid, 'prazo', e.target.value)}
                         placeholder="Ex: 2 dias"
-                        className="w-full h-8 px-2.5 rounded-lg border border-slate-300 bg-white text-xs text-[#06295A] focus:outline-none focus:border-[#1565D8]"
+                        className="w-full h-8 px-2.5 rounded-lg border border-slate-300 bg-white text-xs text-[#012499] focus:outline-none focus:border-[#2455F5]"
                       />
                     </div>
 
@@ -1170,7 +1170,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                           handleUpdateDraftRow(row.uid, 'pagamento', e.target.value)
                         }
                         placeholder="30d"
-                        className="w-full h-8 px-2 rounded-lg border border-slate-300 bg-white text-xs text-[#06295A] focus:outline-none focus:border-[#1565D8]"
+                        className="w-full h-8 px-2 rounded-lg border border-slate-300 bg-white text-xs text-[#012499] focus:outline-none focus:border-[#2455F5]"
                       />
                     </div>
 
@@ -1179,7 +1179,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                         <div className="text-[0.66rem] font-bold uppercase tracking-wider text-slate-500">
                           Total
                         </div>
-                        <div className="font-mono-tabular text-sm font-bold text-[#06295A]">
+                        <div className="font-mono-tabular text-sm font-bold text-[#012499]">
                           {fmtMoney(total)}
                         </div>
                         {isBest && (
@@ -1211,7 +1211,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
               <button
                 type="button"
                 onClick={handleAddDraftRow}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-[#06295A] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-[#012499] transition-colors cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Adicionar fornecedor</span>
@@ -1238,7 +1238,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                   setCotJustificativa(e.target.value);
                 }}
                 placeholder="Ex: menor preço, mas prazo de entrega inviável — optamos pelo 2º colocado por disponibilidade imediata."
-                className="w-full p-2.5 rounded-lg border border-slate-300 bg-white text-xs text-[#06295A] focus:outline-none focus:ring-2 focus:ring-[#1565D8]/30 focus:border-[#1565D8]"
+                className="w-full p-2.5 rounded-lg border border-slate-300 bg-white text-xs text-[#012499] focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30 focus:border-[#2455F5]"
               />
             </div>
 
@@ -1252,7 +1252,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
             <button
               type="button"
               onClick={handleSaveQuote}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1565D8] hover:brightness-110 text-white text-xs font-bold shadow-sm transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#2455F5] hover:brightness-110 text-white text-xs font-bold shadow-sm transition-all cursor-pointer"
             >
               <Check className="w-4 h-4" />
               <span>Salvar cotação e registrar compra</span>
@@ -1261,7 +1261,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
 
           <section className="rounded-xl bg-white border border-slate-200/90 shadow-[0_1px_4px_rgba(15,23,42,0.04)] overflow-hidden">
             <div className="px-4 py-3 border-b border-slate-200/80 flex items-center justify-between gap-2">
-              <h3 className="font-display text-sm font-bold text-[#06295A]">
+              <h3 className="font-display text-sm font-bold text-[#012499]">
                 Histórico de cotações registradas ({state.cotacoes.length})
               </h3>
             </div>
@@ -1294,7 +1294,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                           <td className="py-2.5 px-4 font-mono-tabular whitespace-nowrap">
                             {fmtDate(c.data)}
                           </td>
-                          <td className="py-2.5 px-3 font-semibold text-[#06295A]">
+                          <td className="py-2.5 px-3 font-semibold text-[#012499]">
                             {c.descricao}
                           </td>
                           <td className="py-2.5 px-3 font-mono-tabular text-slate-600">
@@ -1308,7 +1308,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                           <td className="py-2.5 px-3 font-semibold text-emerald-700">
                             {c.vencedor}
                           </td>
-                          <td className="py-2.5 px-3 text-right font-mono-tabular font-semibold text-[#06295A] whitespace-nowrap">
+                          <td className="py-2.5 px-3 text-right font-mono-tabular font-semibold text-[#012499] whitespace-nowrap">
                             {fmtMoney(c.total_vencedor)}
                           </td>
                           <td className="py-2.5 px-4 text-slate-500">
@@ -1328,7 +1328,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
       {activeTab === 'importar' && (
         <section className="rounded-xl bg-white border border-slate-200/90 shadow-[0_1px_4px_rgba(15,23,42,0.04)] p-4 sm:p-5 flex flex-col gap-4">
           <div>
-            <h3 className="font-display text-sm font-bold text-[#06295A]">
+            <h3 className="font-display text-sm font-bold text-[#012499]">
               Importar Planilha GESTRAN
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -1336,8 +1336,8 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#CFE0F5] bg-[#F4F8FE] px-4 py-3 text-xs text-[#06295A] flex items-start gap-2.5">
-            <Info className="w-4 h-4 text-[#1565D8] shrink-0 mt-0.5" />
+          <div className="rounded-xl border border-[#CFE0F5] bg-[#F4F8FE] px-4 py-3 text-xs text-[#012499] flex items-start gap-2.5">
+            <Info className="w-4 h-4 text-[#2455F5] shrink-0 mt-0.5" />
             <div>
               A leitura da planilha <span className="font-semibold">.xlsx / .xls / .xlsm</span> é feita diretamente no seu navegador no mesmo layout padrão de{' '}
               <span className="font-mono-tabular font-semibold">ordens-de-servico-ordens.xlsx</span>, validando todas as 11 colunas obrigatórias antes de atualizar a base.
@@ -1367,14 +1367,14 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
             }}
             className={`rounded-xl border-2 border-dashed p-8 text-center transition-colors cursor-pointer ${
               isDraggingXlsx
-                ? 'border-[#1565D8] bg-[#EEF4FC]'
-                : 'border-slate-300 bg-slate-50/70 hover:border-[#1565D8] hover:bg-[#F4F8FE]'
+                ? 'border-[#2455F5] bg-[#EEF4FC]'
+                : 'border-slate-300 bg-slate-50/70 hover:border-[#2455F5] hover:bg-[#F4F8FE]'
             }`}
           >
-            <div className="w-11 h-11 rounded-xl bg-[#E6F0FD] text-[#1565D8] flex items-center justify-center mx-auto mb-2.5">
+            <div className="w-11 h-11 rounded-xl bg-[#E6F0FD] text-[#2455F5] flex items-center justify-center mx-auto mb-2.5">
               <FileSpreadsheet className="w-5 h-5" />
             </div>
-            <div className="font-display text-sm font-bold text-[#06295A]">
+            <div className="font-display text-sm font-bold text-[#012499]">
               Arraste o arquivo .xlsx aqui ou clique para selecionar
             </div>
             <div className="text-xs text-slate-500 mt-1">
@@ -1429,7 +1429,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveTab('revisao')}
-                  className="px-3 py-1.5 rounded-lg bg-[#0B3C7D] text-white font-semibold whitespace-nowrap cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-[#0231cc] text-white font-semibold whitespace-nowrap cursor-pointer"
                 >
                   Ir para Revisão
                 </button>
@@ -1443,7 +1443,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
       {activeTab === 'revisao' && (
         <section className="rounded-xl bg-white border border-slate-200/90 shadow-[0_1px_4px_rgba(15,23,42,0.04)] p-4 sm:p-5 flex flex-col gap-3">
           <div>
-            <h3 className="font-display text-sm font-bold text-[#06295A]">
+            <h3 className="font-display text-sm font-bold text-[#012499]">
               Itens para Revisão Manual
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -1466,7 +1466,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                   className="px-4 py-3 bg-white flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50/70"
                 >
                   <div className="min-w-0">
-                    <div className="text-xs font-semibold text-[#06295A]">{desc}</div>
+                    <div className="text-xs font-semibold text-[#012499]">{desc}</div>
                     <div className="text-[0.68rem] font-mono-tabular text-slate-400">{dn}</div>
                   </div>
 
@@ -1474,7 +1474,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                     <button
                       type="button"
                       onClick={() => handleClassifyIndefinido(dn, 'PRODUTO')}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#EEF4FC] hover:bg-[#0B3C7D] text-[#0B3C7D] hover:text-white border border-[#CFE0F5] text-xs font-semibold transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#EEF4FC] hover:bg-[#0231cc] text-[#0231cc] hover:text-white border border-[#CFE0F5] text-xs font-semibold transition-colors cursor-pointer"
                     >
                       <Package className="w-3.5 h-3.5" />
                       <span>Produto</span>
@@ -1498,8 +1498,8 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
       {/* ================= TAB 06: PREÇO DE MERCADO (PNEUS) ================= */}
       {activeTab === 'mercado' && (
         <div className="flex flex-col gap-3">
-          <div className="rounded-xl border border-[#CFE0F5] bg-[#F4F8FE] px-4 py-3 text-xs text-[#06295A] flex items-start gap-2.5">
-            <Info className="w-4 h-4 text-[#1565D8] shrink-0 mt-0.5" />
+          <div className="rounded-xl border border-[#CFE0F5] bg-[#F4F8FE] px-4 py-3 text-xs text-[#012499] flex items-start gap-2.5">
+            <Info className="w-4 h-4 text-[#2455F5] shrink-0 mt-0.5" />
             <div>
               <p className="leading-relaxed">{IC_IV_MARKET_DATA.aviso}</p>
               <p className="text-slate-500 mt-1 font-mono-tabular">
@@ -1516,16 +1516,16 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
               <div className="px-4 py-3 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-display text-sm font-bold text-[#06295A]">
+                    <h3 className="font-display text-sm font-bold text-[#012499]">
                       {item.medida}
                     </h3>
-                    <span className="text-xs font-semibold text-[#1565D8]">
+                    <span className="text-xs font-semibold text-[#2455F5]">
                       · {item.posicao}
                     </span>
                   </div>
                   <p className="text-xs text-slate-500 mt-0.5">
                     Peça atual: {item.peca_atual} — pago hoje:{' '}
-                    <span className="font-mono-tabular font-bold text-[#06295A]">
+                    <span className="font-mono-tabular font-bold text-[#012499]">
                       {fmtMoney(item.preco_atual_mediano)}
                     </span>{' '}
                     (mediana) na <span className="font-semibold">{item.fornecedor_atual}</span> · gasto histórico:{' '}
@@ -1561,9 +1561,9 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                           key={m.marca}
                           className={abaixo ? 'bg-emerald-50/45' : 'hover:bg-slate-50'}
                         >
-                          <td className="py-2.5 px-4 font-bold text-[#06295A]">{m.marca}</td>
+                          <td className="py-2.5 px-4 font-bold text-[#012499]">{m.marca}</td>
                           <td className="py-2.5 px-3 text-slate-600">{m.modelos}</td>
-                          <td className="py-2.5 px-3 text-right font-mono-tabular text-[#06295A]">
+                          <td className="py-2.5 px-3 text-right font-mono-tabular text-[#012499]">
                             {faixa ?? (
                               <span className="text-slate-400">dado insuficiente</span>
                             )}
@@ -1588,7 +1588,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
           ))}
 
           <section className="rounded-xl bg-white border border-slate-200/90 shadow-[0_1px_4px_rgba(15,23,42,0.04)] p-4">
-            <h3 className="font-display text-sm font-bold text-[#06295A] mb-2">
+            <h3 className="font-display text-sm font-bold text-[#012499] mb-2">
               Ainda não pesquisado
             </h3>
             <ul className="list-disc pl-5 space-y-1 text-xs text-slate-600 leading-relaxed">
@@ -1606,7 +1606,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <section className="rounded-xl bg-white border border-slate-200/90 shadow-[0_1px_4px_rgba(15,23,42,0.04)] p-4 flex flex-col justify-between gap-3">
               <div>
-                <h3 className="font-display text-sm font-bold text-[#06295A]">
+                <h3 className="font-display text-sm font-bold text-[#012499]">
                   Exportar Backup
                 </h3>
                 <p className="text-xs text-slate-500 mt-1 leading-relaxed">
@@ -1616,7 +1616,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
               <button
                 type="button"
                 onClick={handleExportBackup}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#0B3C7D] hover:bg-[#1565D8] text-white text-xs font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#0231cc] hover:bg-[#2455F5] text-white text-xs font-semibold transition-colors cursor-pointer"
               >
                 <Download className="w-4 h-4" />
                 <span>Baixar backup (.json)</span>
@@ -1625,7 +1625,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
 
             <section className="rounded-xl bg-white border border-slate-200/90 shadow-[0_1px_4px_rgba(15,23,42,0.04)] p-4 flex flex-col justify-between gap-3">
               <div>
-                <h3 className="font-display text-sm font-bold text-[#06295A]">
+                <h3 className="font-display text-sm font-bold text-[#012499]">
                   Restaurar Backup
                 </h3>
                 <p className="text-xs text-slate-500 mt-1 leading-relaxed">
@@ -1636,7 +1636,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                 <button
                   type="button"
                   onClick={() => restoreInputRef.current?.click()}
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-[#06295A] text-xs font-semibold transition-colors cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-[#012499] text-xs font-semibold transition-colors cursor-pointer"
                 >
                   <Upload className="w-4 h-4" />
                   <span>Selecionar arquivo .json</span>
@@ -1701,7 +1701,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                 <button
                   type="button"
                   onClick={confirmRestoreBackup}
-                  className="px-3 py-1.5 rounded-lg bg-[#0B3C7D] text-white font-semibold cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-[#0231cc] text-white font-semibold cursor-pointer"
                 >
                   Confirmar restauração
                 </button>
@@ -1735,8 +1735,8 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
 
           <section className="rounded-xl bg-white border border-slate-200/90 shadow-[0_1px_4px_rgba(15,23,42,0.04)] overflow-hidden">
             <div className="px-4 py-3 border-b border-slate-200/80 flex items-center gap-2">
-              <History className="w-4 h-4 text-[#1565D8]" />
-              <h3 className="font-display text-sm font-bold text-[#06295A]">
+              <History className="w-4 h-4 text-[#2455F5]" />
+              <h3 className="font-display text-sm font-bold text-[#012499]">
                 Histórico de movimentações recentes ({state.logs.length})
               </h3>
             </div>
@@ -1749,7 +1749,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                     key={`${entry.ts}-${idx}`}
                     className="px-4 py-2.5 text-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1"
                   >
-                    <span className="text-[#06295A]">{entry.msg}</span>
+                    <span className="text-[#012499]">{entry.msg}</span>
                     <span className="font-mono-tabular text-[0.7rem] text-slate-400 shrink-0">
                       {new Date(entry.ts).toLocaleString('pt-BR')}
                     </span>

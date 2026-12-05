@@ -313,7 +313,7 @@ export const VehicleModal: React.FC<VehicleModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 overflow-y-auto">
       <div className="w-full max-w-4xl rounded-xl bg-white border border-slate-200 shadow-xl overflow-hidden my-6">
-        <div className="flex items-center justify-between px-6 py-4 bg-[#0A2E5C] text-white">
+        <div className="flex items-center justify-between px-6 py-4 bg-[#0231cc] text-white">
           <h2 className="font-display text-lg font-bold">
             {editingVehicle ? `Editar Veículo — ${editingVehicle.plate}` : 'Cadastrar Novo Veículo'}
           </h2>
@@ -336,7 +336,7 @@ export const VehicleModal: React.FC<VehicleModalProps> = ({
               onClick={() => setActiveTab(t.id)}
               className={`px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                 activeTab === t.id
-                  ? 'bg-[#0A2E5C] text-white'
+                  ? 'bg-[#0231cc] text-white'
                   : 'text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'
               }`}
             >
@@ -364,7 +364,7 @@ export const VehicleModal: React.FC<VehicleModalProps> = ({
                   onChange={(e) => setPlate(e.target.value)}
                   placeholder="QXW-1234"
                   maxLength={8}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono uppercase focus:border-[#0A2E5C] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono uppercase focus:border-[#0231cc] focus:outline-none"
                 />
               </div>
 
@@ -375,7 +375,7 @@ export const VehicleModal: React.FC<VehicleModalProps> = ({
                 <select
                   value={company}
                   onChange={(e) => setCompany(e.target.value as Company)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-[#0A2E5C] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-[#0231cc] focus:outline-none"
                 >
                   {COMPANIES.map((c) => (
                     <option key={c} value={c}>
@@ -394,7 +394,7 @@ export const VehicleModal: React.FC<VehicleModalProps> = ({
                   value={fleetNumber}
                   onChange={(e) => setFleetNumber(e.target.value)}
                   placeholder="Ex: FR-001"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#0A2E5C] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#0231cc] focus:outline-none"
                 />
               </div>
 
@@ -407,7 +407,7 @@ export const VehicleModal: React.FC<VehicleModalProps> = ({
                   value={typeCode}
                   onChange={(e) => setTypeCode(e.target.value)}
                   placeholder="Ex: CAM"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase focus:border-[#0A2E5C] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase focus:border-[#0231cc] focus:outline-none"
                 />
               </div>
 
@@ -418,7 +418,7 @@ export const VehicleModal: React.FC<VehicleModalProps> = ({
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value as VehicleCategory)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-[#0A2E5C] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-[#0231cc] focus:outline-none"
                 >
                   {CATEGORIES.map((c) => (
                     <option key={c} value={c}>
@@ -435,7 +435,7 @@ export const VehicleModal: React.FC<VehicleModalProps> = ({
                 <select
                   value={sector}
                   onChange={(e) => setSector(e.target.value as Sector)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-[#0A2E5C] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-[#0231cc] focus:outline-none"
                 >
                   {SECTORS.map((s) => (
                     <option key={s} value={s}>
@@ -454,7 +454,7 @@ export const VehicleModal: React.FC<VehicleModalProps> = ({
                   value={manufacturer}
                   onChange={(e) => setManufacturer(e.target.value)}
                   placeholder="Ex: Volvo"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#0A2E5C] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#0231cc] focus:outline-none"
                 />
               </div>
 
@@ -467,7 +467,7 @@ export const VehicleModal: React.FC<VehicleModalProps> = ({
                   value={model}
                   onChange={(e) => setModel(e.target.value)}
                   placeholder="Ex: FH 540"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#0A2E5C] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#0231cc] focus:outline-none"
                 />
               </div>
 
@@ -478,7 +478,7 @@ export const VehicleModal: React.FC<VehicleModalProps> = ({
                 <select
                   value={ownership}
                   onChange={(e) => setOwnership(e.target.value as OwnershipType)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-[#0A2E5C] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-[#0231cc] focus:outline-none"
                 >
                   <option value="Próprio">Próprio</option>
                   <option value="Terceiro">Terceiro</option>
@@ -492,7 +492,7 @@ export const VehicleModal: React.FC<VehicleModalProps> = ({
                 <select
                   value={status}
                   onChange={(e) => setStatus(e.target.value as VehicleStatus)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-[#0A2E5C] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-[#0231cc] focus:outline-none"
                 >
                   <option value="Ativo">Ativo</option>
                   <option value="Parado">Parado</option>
@@ -508,7 +508,7 @@ export const VehicleModal: React.FC<VehicleModalProps> = ({
                   value={status2}
                   onChange={(e) => setStatus2(e.target.value)}
                   placeholder="Ex: Operacional"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#0A2E5C] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#0231cc] focus:outline-none"
                 />
               </div>
 
@@ -518,7 +518,7 @@ export const VehicleModal: React.FC<VehicleModalProps> = ({
                     type="checkbox"
                     checked={hbFrota}
                     onChange={(e) => setHbFrota(e.target.checked)}
-                    className="rounded border-slate-300 text-[#0A2E5C]"
+                    className="rounded border-slate-300 text-[#0231cc]"
                   />
                   Integrado ao HBFrota
                 </label>
@@ -940,7 +940,7 @@ export const VehicleModal: React.FC<VehicleModalProps> = ({
                   <span>
                     Checklist específico para <strong className="text-slate-900">{category}</strong>
                   </span>
-                  <span className="font-mono-tabular font-semibold text-[#0A2E5C]">
+                  <span className="font-mono-tabular font-semibold text-[#0231cc]">
                     {categoryItems.filter((item) => checklist[item.key]).length} / {categoryItems.length} itens
                   </span>
                 </div>
@@ -963,7 +963,7 @@ export const VehicleModal: React.FC<VehicleModalProps> = ({
                             [item.key]: !prev[item.key],
                           }))
                         }
-                        className="rounded border-slate-300 text-[#0A2E5C]"
+                        className="rounded border-slate-300 text-[#0231cc]"
                       />
                       <span>{item.label}</span>
                     </label>
@@ -988,7 +988,7 @@ export const VehicleModal: React.FC<VehicleModalProps> = ({
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-lg bg-[#0A2E5C] hover:bg-[#0D3C78] text-white text-xs sm:text-sm font-semibold cursor-pointer"
+                className="px-5 py-2 rounded-lg bg-[#0231cc] hover:bg-[#0D3C78] text-white text-xs sm:text-sm font-semibold cursor-pointer"
               >
                 {editingVehicle ? 'Salvar Alterações' : 'Cadastrar Veículo'}
               </button>

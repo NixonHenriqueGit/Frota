@@ -239,14 +239,14 @@ export const FleetRegistryView: React.FC<FleetRegistryViewProps> = ({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar placa, nº frota, modelo ou Renavam..."
-              className="w-full rounded-lg border border-slate-200 pl-9 pr-3 py-2 text-xs text-slate-900 focus:border-[#0A2E5C] focus:outline-none"
+              className="w-full rounded-lg border border-slate-200 pl-9 pr-3 py-2 text-xs text-slate-900 focus:border-[#0231cc] focus:outline-none"
             />
           </div>
 
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value as 'Todos' | VehicleCategory)}
-            className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 bg-white focus:border-[#0A2E5C] focus:outline-none"
+            className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 bg-white focus:border-[#0231cc] focus:outline-none"
           >
             <option value="Todos">Todas Categorias</option>
             <option value="Caminhão">Caminhão</option>
@@ -259,7 +259,7 @@ export const FleetRegistryView: React.FC<FleetRegistryViewProps> = ({
           <select
             value={sectorFilter}
             onChange={(e) => setSectorFilter(e.target.value as 'Todos' | Sector)}
-            className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 bg-white focus:border-[#0A2E5C] focus:outline-none"
+            className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 bg-white focus:border-[#0231cc] focus:outline-none"
           >
             <option value="Todos">Todos Setores</option>
             <option value="Distribuição">Distribuição</option>
@@ -271,7 +271,7 @@ export const FleetRegistryView: React.FC<FleetRegistryViewProps> = ({
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as 'Todos' | VehicleStatus)}
-            className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 bg-white focus:border-[#0A2E5C] focus:outline-none"
+            className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 bg-white focus:border-[#0231cc] focus:outline-none"
           >
             <option value="Todos">Todos Status</option>
             <option value="Ativo">Ativo</option>
@@ -292,7 +292,7 @@ export const FleetRegistryView: React.FC<FleetRegistryViewProps> = ({
           <button
             type="button"
             onClick={onImportPlanilha}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#0A2E5C]/30 bg-blue-50/70 hover:bg-blue-100/70 text-xs font-semibold text-[#0A2E5C] cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#0231cc]/30 bg-blue-50/70 hover:bg-blue-100/70 text-xs font-semibold text-[#0231cc] cursor-pointer whitespace-nowrap"
           >
             <Upload className="w-4 h-4" />
             <span>Importar Planilha</span>
@@ -308,7 +308,7 @@ export const FleetRegistryView: React.FC<FleetRegistryViewProps> = ({
           <button
             type="button"
             onClick={onAddVehicle}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0A2E5C] hover:bg-[#0D3C78] text-white text-xs font-semibold cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0231cc] hover:bg-[#0D3C78] text-white text-xs font-semibold cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             <span>Cadastrar Veículo</span>
@@ -318,7 +318,7 @@ export const FleetRegistryView: React.FC<FleetRegistryViewProps> = ({
 
       {/* Full Spreadsheet Table */}
       <div className="rounded-xl bg-white border border-slate-200 overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-3 bg-[#0A2E5C] text-white flex-wrap gap-2">
+        <div className="flex items-center justify-between px-4 py-3 bg-[#0231cc] text-white flex-wrap gap-2">
           <h2 className="font-display text-sm font-bold">
             Cadastro da Frota ({filtered.length} veículos)
           </h2>
@@ -366,7 +366,7 @@ export const FleetRegistryView: React.FC<FleetRegistryViewProps> = ({
                       <button
                         type="button"
                         onClick={onAddVehicle}
-                        className="text-[#0A2E5C] font-semibold underline cursor-pointer"
+                        className="text-[#0231cc] font-semibold underline cursor-pointer"
                       >
                         Cadastrar Veículo
                       </button>
@@ -445,7 +445,7 @@ export const FleetRegistryView: React.FC<FleetRegistryViewProps> = ({
                             title={
                               v.status === 'Ativo' ? 'Marcar como Parado' : 'Ativar veículo'
                             }
-                            className="p-1.5 rounded text-slate-500 hover:text-[#0A2E5C] hover:bg-slate-100 cursor-pointer"
+                            className="p-1.5 rounded text-slate-500 hover:text-[#0231cc] hover:bg-slate-100 cursor-pointer"
                           >
                             {v.status === 'Ativo' ? (
                               <ToggleRight className="w-4 h-4 text-emerald-600" />
@@ -457,7 +457,7 @@ export const FleetRegistryView: React.FC<FleetRegistryViewProps> = ({
                             type="button"
                             onClick={() => onEditVehicle(v)}
                             title="Editar veículo"
-                            className="p-1.5 rounded text-slate-500 hover:text-[#0A2E5C] hover:bg-slate-100 cursor-pointer"
+                            className="p-1.5 rounded text-slate-500 hover:text-[#0231cc] hover:bg-slate-100 cursor-pointer"
                           >
                             <Edit3 className="w-4 h-4" />
                           </button>
@@ -592,7 +592,7 @@ export const FleetRegistryView: React.FC<FleetRegistryViewProps> = ({
                     <button
                       type="button"
                       onClick={onAddVehicle}
-                      className="text-[#0A2E5C] font-semibold underline cursor-pointer"
+                      className="text-[#0231cc] font-semibold underline cursor-pointer"
                     >
                       Cadastrar Veículo
                     </button>{' '}
@@ -814,7 +814,7 @@ export const FleetRegistryView: React.FC<FleetRegistryViewProps> = ({
                           title={
                             v.status === 'Ativo' ? 'Marcar como Parado' : 'Ativar veículo'
                           }
-                          className="p-1.5 rounded text-slate-500 hover:text-[#0A2E5C] hover:bg-slate-100 cursor-pointer"
+                          className="p-1.5 rounded text-slate-500 hover:text-[#0231cc] hover:bg-slate-100 cursor-pointer"
                         >
                           {v.status === 'Ativo' ? (
                             <ToggleRight className="w-4 h-4 text-emerald-600" />
@@ -826,7 +826,7 @@ export const FleetRegistryView: React.FC<FleetRegistryViewProps> = ({
                           type="button"
                           onClick={() => onEditVehicle(v)}
                           title="Editar veículo"
-                          className="p-1.5 rounded text-slate-500 hover:text-[#0A2E5C] hover:bg-slate-100 cursor-pointer"
+                          className="p-1.5 rounded text-slate-500 hover:text-[#0231cc] hover:bg-slate-100 cursor-pointer"
                         >
                           <Edit3 className="w-4 h-4" />
                         </button>

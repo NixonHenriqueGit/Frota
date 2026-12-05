@@ -585,7 +585,7 @@ export const QualitySafetyRequirementsView: React.FC<
     <div className="flex-1 flex flex-col gap-3.5 py-0.5">
       {openedSection === null ? (
         <>
-          <section className="rounded-xl bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1256BA] text-white px-5 py-4 shadow-[0_6px_18px_rgba(11,60,125,0.18)] flex flex-wrap items-center justify-between gap-3">
+          <section className="rounded-xl bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#1445EB] text-white px-5 py-4 shadow-[0_6px_18px_rgba(2,49,204,0.18)] flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <div className="text-[0.68rem] font-bold uppercase tracking-wider text-blue-200/90">
                 BLOCO 1 · PARTE 1.2 · ITEM 3 — QUALIDADE E SEGURANÇA
@@ -731,7 +731,7 @@ export const QualitySafetyRequirementsView: React.FC<
       ) : (
         <section className="flex-1 flex flex-col rounded-xl bg-white border border-slate-200/90 shadow-[0_3px_14px_rgba(15,23,42,0.05)] overflow-hidden">
           {/* Navy Header Bar matching screenshot */}
-          <div className="px-4 py-3 bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-white flex flex-wrap items-center justify-between gap-3">
+          <div className="px-4 py-3 bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#2455F5] text-white flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
@@ -786,7 +786,7 @@ export const QualitySafetyRequirementsView: React.FC<
                   setNewPlate('');
                   setAddModalOpen(true);
                 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white hover:bg-blue-50 text-[#06295A] text-xs font-bold shadow-sm transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white hover:bg-blue-50 text-[#012499] text-xs font-bold shadow-sm transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                 <span>Adicionar Placa</span>
@@ -818,8 +818,8 @@ export const QualitySafetyRequirementsView: React.FC<
                     onClick={() => setActiveTab(op.key)}
                     className={`px-3 py-1.5 rounded-lg text-[11.5px] font-bold tracking-wide transition-all cursor-pointer whitespace-nowrap ${
                       active
-                        ? 'bg-[#0B3C7D] text-white shadow-[0_2px_6px_rgba(11,60,125,0.28)]'
-                        : 'text-slate-600 hover:bg-white hover:text-[#06295A]'
+                        ? 'bg-[#0231cc] text-white shadow-[0_2px_6px_rgba(2,49,204,0.28)]'
+                        : 'text-slate-600 hover:bg-white hover:text-[#012499]'
                     }`}
                   >
                     {op.label} ({count})
@@ -836,7 +836,7 @@ export const QualitySafetyRequirementsView: React.FC<
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Buscar placa ou operação..."
-                className="w-full h-8 pl-8 pr-7 rounded-lg bg-white border border-slate-200 text-xs font-medium text-[#06295A] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1565D8]/40"
+                className="w-full h-8 pl-8 pr-7 rounded-lg bg-white border border-slate-200 text-xs font-medium text-[#012499] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/40"
               />
               {search && (
                 <button
@@ -880,7 +880,7 @@ export const QualitySafetyRequirementsView: React.FC<
         <div className="flex-1 p-4 space-y-6 bg-white">
           {resolvedRows.length === 0 ? (
             <div className="p-10 text-center border border-dashed border-slate-200 rounded-xl">
-              <p className="text-sm font-bold text-[#06295A]">
+              <p className="text-sm font-bold text-[#012499]">
                 Nenhum registro no Check de Segurança.
               </p>
               <p className="text-xs text-slate-500 mt-1">
@@ -890,7 +890,7 @@ export const QualitySafetyRequirementsView: React.FC<
                 <button
                   type="button"
                   onClick={handleRestoreBase}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0B3C7D] text-white text-xs font-bold hover:bg-[#1256BA] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0231cc] text-white text-xs font-bold hover:bg-[#1445EB] transition-colors cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Restaurar Base Padrão (21 placas)</span>
@@ -913,7 +913,7 @@ export const QualitySafetyRequirementsView: React.FC<
                 <div key={opMeta.key} className="space-y-1.5">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
-                      <h3 className="font-display text-xs font-extrabold uppercase tracking-wider text-[#06295A]">
+                      <h3 className="font-display text-xs font-extrabold uppercase tracking-wider text-[#012499]">
                         {opMeta.label}
                       </h3>
                       <span className="font-mono-tabular text-[11px] font-semibold text-slate-500">
@@ -923,16 +923,16 @@ export const QualitySafetyRequirementsView: React.FC<
                     </div>
 
                     {sectionYtdAvg !== null && (
-                      <span className="font-mono-tabular text-[11px] font-bold text-[#0B3C7D]">
+                      <span className="font-mono-tabular text-[11px] font-bold text-[#0231cc]">
                         Média {opMeta.label}: {formatPctIntOrDecimal(sectionYtdAvg)}
                       </span>
                     )}
                   </div>
 
-                  <div className="overflow-x-auto rounded-lg border border-slate-300/90 shadow-[0_1px_4px_rgba(6,41,90,0.04)]">
+                  <div className="overflow-x-auto rounded-lg border border-slate-300/90 shadow-[0_1px_4px_rgba(2,49,204,0.04)]">
                     <table className="w-full border-collapse text-center text-[11.5px]">
                       <thead>
-                        <tr className="bg-[#06295A] text-white font-extrabold tracking-wide">
+                        <tr className="bg-[#012499] text-white font-extrabold tracking-wide">
                           <th className="py-1.5 px-2.5 text-left border-r border-[#16427C] whitespace-nowrap">
                             OPERAÇÃO
                           </th>
@@ -973,10 +973,10 @@ export const QualitySafetyRequirementsView: React.FC<
                                 key={row.id}
                                 className="hover:bg-[#F5F9FF] transition-colors"
                               >
-                                <td className="py-1 px-2.5 text-left font-bold text-[#06295A] border-r border-slate-200 whitespace-nowrap">
+                                <td className="py-1 px-2.5 text-left font-bold text-[#012499] border-r border-slate-200 whitespace-nowrap">
                                   {row.unit}
                                 </td>
-                                <td className="py-1 px-2.5 font-mono-tabular font-extrabold text-[#06295A] bg-slate-50/70 border-r border-slate-200 whitespace-nowrap">
+                                <td className="py-1 px-2.5 font-mono-tabular font-extrabold text-[#012499] bg-slate-50/70 border-r border-slate-200 whitespace-nowrap">
                                   {row.plate}
                                 </td>
 
@@ -990,7 +990,7 @@ export const QualitySafetyRequirementsView: React.FC<
                                     val === undefined || val === null
                                       ? 'text-slate-300 hover:bg-blue-50/60'
                                       : val >= 100
-                                        ? 'text-[#06295A] font-bold hover:bg-blue-50/70'
+                                        ? 'text-[#012499] font-bold hover:bg-blue-50/70'
                                         : val >= 98
                                           ? 'bg-amber-50 text-amber-800 font-extrabold hover:bg-amber-100/80'
                                           : 'bg-red-50 text-red-700 font-extrabold hover:bg-red-100/80';
@@ -1018,7 +1018,7 @@ export const QualitySafetyRequirementsView: React.FC<
                                             }
                                           }}
                                           aria-label={`${row.plate} ${col.label}`}
-                                          className="w-full h-7 px-1 text-center text-[11.5px] font-mono-tabular font-bold text-[#06295A] bg-blue-50 outline-none ring-2 ring-inset ring-[#1565D8]"
+                                          className="w-full h-7 px-1 text-center text-[11.5px] font-mono-tabular font-bold text-[#012499] bg-blue-50 outline-none ring-2 ring-inset ring-[#2455F5]"
                                         />
                                       ) : (
                                         <button
@@ -1027,7 +1027,7 @@ export const QualitySafetyRequirementsView: React.FC<
                                             handleStartCellEdit(row.id, col.key, val)
                                           }
                                           title={`Editar ${row.plate} (${col.label})`}
-                                          className="w-full h-7 px-1.5 flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1565D8]"
+                                          className="w-full h-7 px-1.5 flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2455F5]"
                                         >
                                           {val !== undefined && val !== null
                                             ? `${val}%`
@@ -1038,7 +1038,7 @@ export const QualitySafetyRequirementsView: React.FC<
                                   );
                                 })}
 
-                                <td className="py-1 px-2 font-mono-tabular font-extrabold text-[#06295A] bg-[#EEF4FC] border-r border-slate-200 whitespace-nowrap">
+                                <td className="py-1 px-2 font-mono-tabular font-extrabold text-[#012499] bg-[#EEF4FC] border-r border-slate-200 whitespace-nowrap">
                                   {rowYtd !== null ? formatPctIntOrDecimal(rowYtd) : '—'}
                                 </td>
 
@@ -1061,7 +1061,7 @@ export const QualitySafetyRequirementsView: React.FC<
 
                       {sectionRows.length > 0 && (
                         <tfoot>
-                          <tr className="bg-[#F4F8FD] border-t border-slate-300 font-extrabold text-[#06295A]">
+                          <tr className="bg-[#F4F8FD] border-t border-slate-300 font-extrabold text-[#012499]">
                             <td
                               colSpan={2}
                               className="py-1.5 px-2.5 text-left text-[11px] uppercase tracking-wide border-r border-slate-200 whitespace-nowrap"
@@ -1108,7 +1108,7 @@ export const QualitySafetyRequirementsView: React.FC<
             className="w-full max-w-md rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-5 py-3.5 bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-white flex items-center justify-between gap-3">
+            <div className="px-5 py-3.5 bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#2455F5] text-white flex items-center justify-between gap-3">
               <div>
                 <h3 className="font-display text-base font-extrabold text-white">
                   Adicionar Placa — Check de Segurança
@@ -1129,7 +1129,7 @@ export const QualitySafetyRequirementsView: React.FC<
 
             <form onSubmit={handleAddNewPlate} className="p-5 space-y-4">
               <div>
-                <label className="block text-xs font-bold text-[#06295A] mb-1">
+                <label className="block text-xs font-bold text-[#012499] mb-1">
                   Categoria / Tabela *
                 </label>
                 <select
@@ -1137,7 +1137,7 @@ export const QualitySafetyRequirementsView: React.FC<
                   onChange={(e) =>
                     setNewOperation(e.target.value as SafetyCheckOperation)
                   }
-                  className="w-full h-9 px-3 rounded-lg border border-slate-300 text-xs font-bold text-[#06295A] bg-white focus:outline-none focus:ring-2 focus:ring-[#1565D8]"
+                  className="w-full h-9 px-3 rounded-lg border border-slate-300 text-xs font-bold text-[#012499] bg-white focus:outline-none focus:ring-2 focus:ring-[#2455F5]"
                 >
                   <option value="ENTREGA">ENTREGA</option>
                   <option value="PUXADA">PUXADA</option>
@@ -1147,7 +1147,7 @@ export const QualitySafetyRequirementsView: React.FC<
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-[#06295A] mb-1">
+                  <label className="block text-xs font-bold text-[#012499] mb-1">
                     Operação / Base *
                   </label>
                   <input
@@ -1156,12 +1156,12 @@ export const QualitySafetyRequirementsView: React.FC<
                     value={newUnit}
                     onChange={(e) => setNewUnit(e.target.value.toUpperCase())}
                     placeholder="GUARABIRA"
-                    className="w-full h-9 px-3 rounded-lg border border-slate-300 text-xs font-bold text-[#06295A] focus:outline-none focus:ring-2 focus:ring-[#1565D8]"
+                    className="w-full h-9 px-3 rounded-lg border border-slate-300 text-xs font-bold text-[#012499] focus:outline-none focus:ring-2 focus:ring-[#2455F5]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#06295A] mb-1">
+                  <label className="block text-xs font-bold text-[#012499] mb-1">
                     Placa / Código *
                   </label>
                   <input
@@ -1171,7 +1171,7 @@ export const QualitySafetyRequirementsView: React.FC<
                     value={newPlate}
                     onChange={(e) => setNewPlate(e.target.value.toUpperCase())}
                     placeholder="Ex: NPR2601"
-                    className="w-full h-9 px-3 rounded-lg border border-slate-300 font-mono-tabular text-xs font-bold text-[#06295A] focus:outline-none focus:ring-2 focus:ring-[#1565D8]"
+                    className="w-full h-9 px-3 rounded-lg border border-slate-300 font-mono-tabular text-xs font-bold text-[#012499] focus:outline-none focus:ring-2 focus:ring-[#2455F5]"
                   />
                   <datalist id="safety-fleet-plates">
                     {vehicles.map((v) => (
@@ -1193,7 +1193,7 @@ export const QualitySafetyRequirementsView: React.FC<
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#0B3C7D] text-white text-xs font-bold hover:bg-[#1256BA] transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-[#0231cc] text-white text-xs font-bold hover:bg-[#1445EB] transition-colors cursor-pointer"
                 >
                   Adicionar na Tabela
                 </button>

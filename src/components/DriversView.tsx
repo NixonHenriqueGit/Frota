@@ -84,14 +84,14 @@ export const DriversView: React.FC<DriversViewProps> = ({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar condutor, CNH ou placa..."
-              className="w-full rounded-lg border border-slate-200 pl-9 pr-3 py-2 text-xs text-slate-900 focus:border-[#0A2E5C] focus:outline-none"
+              className="w-full rounded-lg border border-slate-200 pl-9 pr-3 py-2 text-xs text-slate-900 focus:border-[#0231cc] focus:outline-none"
             />
           </div>
 
           <select
             value={sectorFilter}
             onChange={(e) => setSectorFilter(e.target.value as 'Todos' | Sector)}
-            className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 bg-white focus:border-[#0A2E5C] focus:outline-none"
+            className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 bg-white focus:border-[#0231cc] focus:outline-none"
           >
             <option value="Todos">Todos Setores</option>
             {SECTORS.map((s) => (
@@ -105,7 +105,7 @@ export const DriversView: React.FC<DriversViewProps> = ({
         <button
           type="button"
           onClick={() => setShowModal(true)}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0A2E5C] hover:bg-[#0D3C78] text-white text-xs font-semibold cursor-pointer whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0231cc] hover:bg-[#0D3C78] text-white text-xs font-semibold cursor-pointer whitespace-nowrap"
         >
           <Plus className="w-4 h-4" />
           <span>Novo Condutor</span>
@@ -113,7 +113,7 @@ export const DriversView: React.FC<DriversViewProps> = ({
       </div>
 
       <div className="rounded-xl bg-white border border-slate-200 overflow-hidden">
-        <div className="px-4 py-3 bg-[#0A2E5C] text-white flex items-center justify-between">
+        <div className="px-4 py-3 bg-[#0231cc] text-white flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Users className="w-4 h-4 text-blue-200" />
             <h2 className="font-display text-sm font-bold">
@@ -154,7 +154,7 @@ export const DriversView: React.FC<DriversViewProps> = ({
                     <td className="py-2.5 px-3 font-mono-tabular text-slate-600 whitespace-nowrap">
                       {drv.cnh}
                     </td>
-                    <td className="py-2.5 px-3 text-center font-mono-tabular font-bold text-[#0A2E5C]">
+                    <td className="py-2.5 px-3 text-center font-mono-tabular font-bold text-[#0231cc]">
                       {drv.cnhCategory}
                     </td>
                     <td className="py-2.5 px-3 font-mono-tabular text-slate-700 whitespace-nowrap">
@@ -217,7 +217,7 @@ export const DriversView: React.FC<DriversViewProps> = ({
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
           <div className="w-full max-w-md rounded-xl bg-white border border-slate-200 shadow-xl overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-3.5 bg-[#0A2E5C] text-white">
+            <div className="flex items-center justify-between px-5 py-3.5 bg-[#0231cc] text-white">
               <h3 className="font-display text-sm font-bold">Cadastrar Condutor</h3>
               <button
                 type="button"
@@ -338,7 +338,7 @@ export const DriversView: React.FC<DriversViewProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-[#0A2E5C] text-white text-xs font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-[#0231cc] text-white text-xs font-semibold cursor-pointer"
                 >
                   Salvar Condutor
                 </button>

@@ -268,6 +268,8 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
       'POLÍTICA DE PEÇAS E REPOSIÇÕES': 0,
       'IC IV PEÇAS': 0,
       'PADRÃO MANUTENÇÃO CORRETIVA': 0,
+      'PADRÃO MANUTENÇÃO PREVENTIVA': 0,
+      'PADRÃO SOCORRO EM ROTA': 0,
       'BLOQUEIO DOCUMENTAL': 0,
       'CONFORMIDADE DOCUMENTAL': 0,
       'PLANO FORA DO PADRÃO': 0,
@@ -659,7 +661,7 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
       {/* Active Folder Workspace Card */}
       <section className="flex-1 flex flex-col rounded-xl bg-white border border-slate-200/90 shadow-[0_3px_14px_rgba(15,23,42,0.05)] overflow-hidden">
         {/* Card Header */}
-        <div className="px-4 py-2.5 bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-white flex flex-wrap items-center justify-between gap-3">
+        <div className="px-4 py-2.5 bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#2455F5] text-white flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <h3 className="font-display text-[0.9rem] font-bold tracking-[0.015em] [word-spacing:0.12em] truncate">
               {activeFolderMeta.title}
@@ -677,7 +679,7 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                 onClick={() => setActiveTab('files')}
                 className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                   activeTab === 'files'
-                    ? 'bg-white text-[#06295A] shadow-sm'
+                    ? 'bg-white text-[#012499] shadow-sm'
                     : 'text-blue-100 hover:text-white'
                 }`}
               >
@@ -688,7 +690,7 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                 onClick={() => setActiveTab('fleet')}
                 className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                   activeTab === 'fleet'
-                    ? 'bg-white text-[#06295A] shadow-sm'
+                    ? 'bg-white text-[#012499] shadow-sm'
                     : 'text-blue-100 hover:text-white'
                 }`}
               >
@@ -708,7 +710,7 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
             <button
               type="button"
               onClick={handleOpenAddModal}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-[#06295A] hover:bg-blue-50 text-xs font-bold shadow-sm transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-[#012499] hover:bg-blue-50 text-xs font-bold shadow-sm transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>Anexar Documento</span>
@@ -720,15 +722,15 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
         {selectedFolder === 'CRLV' && (
           <div className="px-4 py-3 bg-[#EEF4FF] border-b-2 border-blue-200/90 shadow-inner">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-              <span className="text-[0.72rem] font-bold uppercase tracking-wider text-[#0B3C7D] flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#1565D8] animate-pulse"></span>
+              <span className="text-[0.72rem] font-bold uppercase tracking-wider text-[#0231cc] flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-[#2455F5] animate-pulse"></span>
                 Subdivisões de CRLV (Clique para filtrar)
               </span>
               {selectedCrlvSubfolder !== 'ALL' && (
                 <button
                   type="button"
                   onClick={() => setSelectedCrlvSubfolder('ALL')}
-                  className="text-xs font-bold text-[#1565D8] hover:underline cursor-pointer bg-white px-2.5 py-1 rounded-md border border-blue-200 shadow-xs transition-all"
+                  className="text-xs font-bold text-[#2455F5] hover:underline cursor-pointer bg-white px-2.5 py-1 rounded-md border border-blue-200 shadow-xs transition-all"
                 >
                   Mostrar todas ({folderCounts.CRLV})
                 </button>
@@ -749,12 +751,12 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                     }
                     className={`flex items-center justify-between gap-3 rounded-xl border-2 px-3.5 py-3 text-left transition-all duration-200 cursor-pointer ${
                       isSubActive
-                        ? 'bg-[#0B3C7D] border-[#0B3C7D] text-white shadow-md ring-2 ring-[#0B3C7D]/30 scale-[1.01]'
-                        : 'bg-white border-blue-200 text-[#06295A] hover:border-[#1565D8] hover:bg-blue-50/70 shadow-sm hover:shadow'
+                        ? 'bg-[#0231cc] border-[#0231cc] text-white shadow-md ring-2 ring-[#0231cc]/30 scale-[1.01]'
+                        : 'bg-white border-blue-200 text-[#012499] hover:border-[#2455F5] hover:bg-blue-50/70 shadow-sm hover:shadow'
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className={`p-2 rounded-lg shrink-0 ${isSubActive ? 'bg-white/20 text-white' : 'bg-blue-50 text-[#1565D8] border border-blue-100'}`}>
+                      <div className={`p-2 rounded-lg shrink-0 ${isSubActive ? 'bg-white/20 text-white' : 'bg-blue-50 text-[#2455F5] border border-blue-100'}`}>
                         {sub.id === 'ENTREGA' && <Truck className="w-5 h-5" />}
                         {sub.id === 'FROTA LEVE' && <Car className="w-5 h-5" />}
                         {sub.id === 'PUXADA' && <Boxes className="w-5 h-5" />}
@@ -762,7 +764,7 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                       <div className="min-w-0">
                         <div
                           className={`font-display text-xs font-extrabold tracking-[0.02em] [word-spacing:0.12em] truncate ${
-                            isSubActive ? 'text-white' : 'text-[#06295A]'
+                            isSubActive ? 'text-white' : 'text-[#012499]'
                           }`}
                         >
                           {sub.title}
@@ -778,7 +780,7 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                     </div>
                     <span
                       className={`font-mono-tabular text-sm font-black px-2.5 py-1 rounded-lg shrink-0 ${
-                        isSubActive ? 'bg-white text-[#0B3C7D]' : 'bg-blue-50 text-[#1565D8] border border-blue-200/80 shadow-2xs'
+                        isSubActive ? 'bg-white text-[#0231cc]' : 'bg-blue-50 text-[#2455F5] border border-blue-200/80 shadow-2xs'
                       }`}
                     >
                       {String(subCount).padStart(2, '0')}
@@ -824,18 +826,18 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
               onClick={() => quickFileInputRef.current?.click()}
               className={`mx-4 mt-3 mb-2 rounded-xl border-2 border-dashed px-4 py-3 flex items-center justify-between gap-3 transition-colors cursor-pointer ${
                 isDragging
-                  ? 'border-[#1565D8] bg-blue-50'
+                  ? 'border-[#2455F5] bg-blue-50'
                   : 'border-slate-200 bg-slate-50/60 hover:border-[#60A5FA] hover:bg-blue-50/30'
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-lg bg-[#E6F0FD] text-[#1565D8] flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-lg bg-[#E6F0FD] text-[#2455F5] flex items-center justify-center shrink-0">
                   <UploadCloud className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm sm:text-[0.95rem] font-bold text-[#06295A] truncate">
+                  <p className="text-sm sm:text-[0.95rem] font-bold text-[#012499] truncate">
                     Arraste e solte arquivos aqui para salvar em{' '}
-                    <span className="text-[#1565D8]">
+                    <span className="text-[#2455F5]">
                       {selectedFolder === 'ALL'
                         ? 'ANTT'
                         : selectedFolder === 'CRLV' && selectedCrlvSubfolder !== 'ALL'
@@ -848,7 +850,7 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                   </p>
                 </div>
               </div>
-              <span className="hidden sm:inline-flex px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs sm:text-[0.82rem] font-semibold text-[#06295A] shrink-0">
+              <span className="hidden sm:inline-flex px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs sm:text-[0.82rem] font-semibold text-[#012499] shrink-0">
                 Selecionar arquivos
               </span>
             </div>
@@ -874,7 +876,7 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                       <td colSpan={8} className="py-12 px-4 text-center">
                         <div className="max-w-sm mx-auto space-y-2">
                           <FileText className="w-9 h-9 text-slate-300 mx-auto" />
-                          <p className="text-sm font-bold text-[#06295A]">
+                          <p className="text-sm font-bold text-[#012499]">
                             Nenhum arquivo nesta categoria ainda
                           </p>
                           <p className="text-xs text-slate-500">
@@ -896,13 +898,13 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => openDocumentPreview(rec, true)}
-                                    className="font-semibold text-[#06295A] hover:text-[#1565D8] hover:underline truncate max-w-[230px] text-left cursor-pointer"
+                                    className="font-semibold text-[#012499] hover:text-[#2455F5] hover:underline truncate max-w-[230px] text-left cursor-pointer"
                                     title={`${rec.fileName} — Clique para abrir por inteiro`}
                                   >
                                     {rec.fileName}
                                   </button>
                                 ) : (
-                                  <span className="font-semibold text-[#06295A] truncate max-w-[230px]">
+                                  <span className="font-semibold text-[#012499] truncate max-w-[230px]">
                                     {rec.fileName}
                                   </span>
                                 )}
@@ -918,13 +920,13 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                             </div>
                           </div>
                         </td>
-                        <td className="py-2.5 px-3 whitespace-nowrap text-[0.73rem] font-semibold text-[#06295A]">
+                        <td className="py-2.5 px-3 whitespace-nowrap text-[0.73rem] font-semibold text-[#012499]">
                           {rec.folder === 'CRLV' && rec.subfolder
                             ? `CRLV / ${rec.subfolder}`
                             : rec.folder}
                         </td>
                         <td className="py-2.5 px-3 whitespace-nowrap">
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-[#06295A] font-mono-tabular font-bold text-[0.72rem]">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-[#012499] font-mono-tabular font-bold text-[0.72rem]">
                             {rec.plate || 'GERAL'}
                           </span>
                         </td>
@@ -943,14 +945,14 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                               }}
                               placeholder="DD/MM/AAAA"
                               aria-label="Editar validade"
-                              className="w-28 h-7 px-2 rounded border border-[#1565D8] bg-white text-xs font-mono text-[#06295A] focus:outline-none focus:ring-2 focus:ring-[#1565D8]/25"
+                              className="w-28 h-7 px-2 rounded border border-[#2455F5] bg-white text-xs font-mono text-[#012499] focus:outline-none focus:ring-2 focus:ring-[#2455F5]/25"
                             />
                           ) : (
                             <button
                               type="button"
                               onClick={() => startInlineEdit(rec)}
                               title="Clique para editar validade"
-                              className="text-left hover:text-[#1565D8] hover:underline cursor-pointer"
+                              className="text-left hover:text-[#2455F5] hover:underline cursor-pointer"
                             >
                               {rec.expiryDate || '—'}
                             </button>
@@ -983,14 +985,14 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                               }}
                               placeholder="Adicionar observação..."
                               aria-label="Editar observação"
-                              className="w-full min-w-[160px] h-7 px-2 rounded border border-[#1565D8] bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1565D8]/25"
+                              className="w-full min-w-[160px] h-7 px-2 rounded border border-[#2455F5] bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/25"
                             />
                           ) : (
                             <button
                               type="button"
                               onClick={() => startInlineEdit(rec)}
                               title={rec.notes ? `${rec.notes} (clique para editar)` : 'Clique para adicionar observação'}
-                              className="text-left truncate block w-full hover:text-[#1565D8] hover:underline cursor-pointer"
+                              className="text-left truncate block w-full hover:text-[#2455F5] hover:underline cursor-pointer"
                             >
                               {rec.notes || '—'}
                             </button>
@@ -1023,7 +1025,7 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                                   type="button"
                                   onClick={() => startInlineEdit(rec)}
                                   title="Editar validade e observação"
-                                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-200 bg-white hover:bg-[#EAF2FD] hover:border-[#1565D8]/40 text-[#06295A] text-[0.71rem] font-semibold cursor-pointer mr-1"
+                                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-200 bg-white hover:bg-[#EAF2FD] hover:border-[#2455F5]/40 text-[#012499] text-[0.71rem] font-semibold cursor-pointer mr-1"
                                 >
                                   <Edit3 className="w-3 h-3" />
                                   <span>Editar</span>
@@ -1034,7 +1036,7 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                                       type="button"
                                       onClick={() => openDocumentPreview(rec, true)}
                                       title="Abrir documento por inteiro em tela cheia"
-                                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0B3C7D] hover:bg-[#1256BA] text-white text-[0.72rem] font-semibold shadow-xs transition-colors cursor-pointer mr-1 whitespace-nowrap"
+                                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0231cc] hover:bg-[#1445EB] text-white text-[0.72rem] font-semibold shadow-xs transition-colors cursor-pointer mr-1 whitespace-nowrap"
                                     >
                                       <Maximize2 className="w-3 h-3" />
                                       <span>Abrir por inteiro</span>
@@ -1043,7 +1045,7 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                                       type="button"
                                       onClick={() => openDocumentPreview(rec, false)}
                                       title="Visualizar prévia em janela"
-                                      className="p-1.5 rounded-md text-[#1565D8] hover:bg-blue-50 cursor-pointer"
+                                      className="p-1.5 rounded-md text-[#2455F5] hover:bg-blue-50 cursor-pointer"
                                     >
                                       <Eye className="w-3.5 h-3.5" />
                                     </button>
@@ -1051,7 +1053,7 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                                       type="button"
                                       onClick={() => handleDownload(rec)}
                                       title="Baixar arquivo"
-                                      className="p-1.5 rounded-md text-slate-600 hover:text-[#06295A] hover:bg-slate-100 cursor-pointer"
+                                      className="p-1.5 rounded-md text-slate-600 hover:text-[#012499] hover:bg-slate-100 cursor-pointer"
                                     >
                                       <Download className="w-3.5 h-3.5" />
                                     </button>
@@ -1062,7 +1064,7 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                                         rowAttachInputRef.current?.click();
                                       }}
                                       title="Substituir arquivo"
-                                      className="p-1.5 rounded-md text-slate-600 hover:text-[#06295A] hover:bg-slate-100 cursor-pointer"
+                                      className="p-1.5 rounded-md text-slate-600 hover:text-[#012499] hover:bg-slate-100 cursor-pointer"
                                     >
                                       <UploadCloud className="w-3.5 h-3.5" />
                                     </button>
@@ -1074,7 +1076,7 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                                       setRowAttachTarget(rec);
                                       rowAttachInputRef.current?.click();
                                     }}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#0B3C7D] hover:bg-[#1565D8] text-white text-[0.71rem] font-semibold cursor-pointer mr-1"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#0231cc] hover:bg-[#2455F5] text-white text-[0.71rem] font-semibold cursor-pointer mr-1"
                                   >
                                     <UploadCloud className="w-3.5 h-3.5" />
                                     <span>Anexar</span>
@@ -1094,7 +1096,7 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                                     setEditNotes(rec.notes);
                                   }}
                                   title="Editar todos os detalhes"
-                                  className="p-1.5 rounded-md text-slate-600 hover:text-[#06295A] hover:bg-slate-100 cursor-pointer"
+                                  className="p-1.5 rounded-md text-slate-600 hover:text-[#012499] hover:bg-slate-100 cursor-pointer"
                                 >
                                   <Edit3 className="w-3.5 h-3.5" />
                                 </button>
@@ -1138,7 +1140,7 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
               <tbody className="divide-y divide-slate-100">
                 {fleetMatrixRows.map(({ vehicle: v, docValue, attached }) => (
                   <tr key={v.id} className="hover:bg-blue-50/35 transition-colors">
-                    <td className="py-2.5 px-4 font-mono-tabular font-bold text-[#06295A] whitespace-nowrap">
+                    <td className="py-2.5 px-4 font-mono-tabular font-bold text-[#012499] whitespace-nowrap">
                       {v.plate}
                     </td>
                     <td className="py-2.5 px-3 text-slate-800 whitespace-nowrap">
@@ -1194,9 +1196,9 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                           setVehicleUploadTarget(v);
                           vehicleUploadInputRef.current?.click();
                         }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 hover:border-[#1565D8] text-xs font-semibold text-[#06295A] hover:bg-blue-50/60 cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 hover:border-[#2455F5] text-xs font-semibold text-[#012499] hover:bg-blue-50/60 cursor-pointer"
                       >
-                        <UploadCloud className="w-3.5 h-3.5 text-[#1565D8]" />
+                        <UploadCloud className="w-3.5 h-3.5 text-[#2455F5]" />
                         <span>Anexar</span>
                       </button>
                     </td>
@@ -1212,7 +1214,7 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
       {addModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
           <div className="w-full max-w-lg rounded-xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-3.5 bg-[#06295A] text-white">
+            <div className="flex items-center justify-between px-5 py-3.5 bg-[#012499] text-white">
               <h3 className="font-display text-sm font-bold">
                 Anexar em 1.1 · Item 1 — Documentos Legalizados
               </h3>
@@ -1234,7 +1236,7 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                   <select
                     value={draftFolder}
                     onChange={(e) => setDraftFolder(e.target.value as LegalizedFolderName)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium bg-white focus:border-[#1565D8] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium bg-white focus:border-[#2455F5] focus:outline-none"
                   >
                     {LEGALIZED_FOLDERS.map((f) => (
                       <option key={f.id} value={f.id}>
@@ -1258,7 +1260,7 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                         if (veh) setDraftSubfolder(inferCrlvSubfolderForVehicle(veh));
                       }
                     }}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium bg-white focus:border-[#1565D8] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium bg-white focus:border-[#2455F5] focus:outline-none"
                   >
                     <option value="GERAL">GERAL (Documento da Frota/Empresa)</option>
                     {sortedVehicles.map((v) => (
@@ -1278,7 +1280,7 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                   <select
                     value={draftSubfolder}
                     onChange={(e) => setDraftSubfolder(e.target.value as CrlvSubfolderName)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium bg-white focus:border-[#1565D8] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium bg-white focus:border-[#2455F5] focus:outline-none"
                   >
                     {CRLV_SUBFOLDERS.map((sub) => (
                       <option key={sub.id} value={sub.id}>
@@ -1299,7 +1301,7 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                     value={draftRefDate}
                     onChange={(e) => setDraftRefDate(e.target.value)}
                     placeholder="DD/MM/AAAA"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono-tabular focus:border-[#1565D8] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono-tabular focus:border-[#2455F5] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -1311,7 +1313,7 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                     value={draftExpiry}
                     onChange={(e) => setDraftExpiry(e.target.value)}
                     placeholder="DD/MM/AAAA"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono-tabular focus:border-[#1565D8] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono-tabular focus:border-[#2455F5] focus:outline-none"
                   />
                 </div>
               </div>
@@ -1325,7 +1327,7 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                   value={draftNotes}
                   onChange={(e) => setDraftNotes(e.target.value)}
                   placeholder="Ex.: Contrato renovado, certificado INMETRO, etc."
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-[#1565D8] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-[#2455F5] focus:outline-none"
                 />
               </div>
 
@@ -1348,15 +1350,15 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => modalFileInputRef.current?.click()}
-                  className="w-full rounded-xl border-2 border-dashed border-slate-300 hover:border-[#1565D8] bg-slate-50 hover:bg-blue-50/40 p-4 text-center transition-colors cursor-pointer"
+                  className="w-full rounded-xl border-2 border-dashed border-slate-300 hover:border-[#2455F5] bg-slate-50 hover:bg-blue-50/40 p-4 text-center transition-colors cursor-pointer"
                 >
-                  <UploadCloud className="w-6 h-6 text-[#1565D8] mx-auto mb-1" />
+                  <UploadCloud className="w-6 h-6 text-[#2455F5] mx-auto mb-1" />
                   {draftFiles.length === 0 ? (
                     <span className="block text-xs font-semibold text-slate-700">
                       Clique para selecionar PDF, imagem ou documento
                     </span>
                   ) : (
-                    <span className="block text-xs font-bold text-[#06295A]">
+                    <span className="block text-xs font-bold text-[#012499]">
                       {draftFiles.length}{' '}
                       {draftFiles.length === 1
                         ? `arquivo selecionado: ${draftFiles[0].name}`
@@ -1377,7 +1379,7 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                 <button
                   type="submit"
                   disabled={draftFiles.length === 0 || isSubmitting}
-                  className="px-4 py-2 rounded-lg bg-[#06295A] hover:bg-[#0B3C7D] disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-[#012499] hover:bg-[#0231cc] disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
                 >
                   {isSubmitting ? 'Salvando...' : 'Salvar na Pasta'}
                 </button>
@@ -1391,7 +1393,7 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
       {editingRecord && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
           <div className="w-full max-w-md rounded-xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-3.5 bg-[#06295A] text-white">
+            <div className="flex items-center justify-between px-5 py-3.5 bg-[#012499] text-white">
               <h3 className="font-display text-sm font-bold truncate">
                 Editar Registro — {editingRecord.fileName}
               </h3>
@@ -1539,7 +1541,7 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-[#06295A] text-white text-xs font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-[#012499] text-white text-xs font-semibold cursor-pointer"
                 >
                   Salvar Alterações
                 </button>
@@ -1563,7 +1565,7 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                 : 'max-w-5xl h-[88vh] rounded-2xl border border-slate-200'
             }`}
           >
-            <div className="flex items-center justify-between gap-3 px-5 py-3 bg-gradient-to-r from-[#072B5E] to-[#1256BA] text-white shrink-0">
+            <div className="flex items-center justify-between gap-3 px-5 py-3 bg-gradient-to-r from-[#022BB0] to-[#1445EB] text-white shrink-0">
               <div className="min-w-0">
                 <h3 className="font-display text-sm font-bold truncate">
                   {previewRecord.fileName}
@@ -1594,7 +1596,7 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => handleDownload(previewRecord)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-[#06295A] hover:bg-blue-50 text-xs font-bold cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-[#012499] hover:bg-blue-50 text-xs font-bold cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Baixar</span>

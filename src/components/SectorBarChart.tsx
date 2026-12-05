@@ -70,7 +70,7 @@ export const SectorBarChart: React.FC<SectorBarChartProps> = ({
                 title={`${item.sector}: ${item.count} veículos`}
                 className="group flex flex-col items-center justify-end h-full cursor-pointer focus-visible:outline-none min-w-0"
               >
-                <span className="text-[0.88rem] font-extrabold font-mono-tabular text-[#06295A] mb-1 transition-transform group-hover:-translate-y-0.5 leading-none">
+                <span className="text-[0.88rem] font-extrabold font-mono-tabular text-[#012499] mb-1 transition-transform group-hover:-translate-y-0.5 leading-none">
                   {item.count}
                 </span>
                 <div className="w-full max-w-[2.85rem] flex-1 flex items-end justify-center">
@@ -100,8 +100,8 @@ export const SectorBarChart: React.FC<SectorBarChartProps> = ({
             }
             className={`text-[0.8rem] leading-tight text-center whitespace-nowrap cursor-pointer transition-colors ${
               selectedSector === item.sector
-                ? 'font-bold text-[#06295A]'
-                : 'font-semibold text-slate-700 hover:text-[#06295A]'
+                ? 'font-bold text-[#012499]'
+                : 'font-semibold text-slate-700 hover:text-[#012499]'
             }`}
           >
             {item.sector}

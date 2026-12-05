@@ -71,26 +71,10 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ users, onLogin }) => {
 
   return (
     <div className="min-h-[100dvh] w-full bg-gradient-to-br from-[#D9E3F0] via-[#CEDAE9] to-[#C2D1E5] flex items-center justify-center p-4 sm:p-8">
-      <div className="mx-auto my-auto w-full max-w-[1080px] rounded-3xl bg-white border-2 border-[#B6C6DC] shadow-[0_26px_68px_rgba(6,41,90,0.22),0_6px_18px_rgba(15,23,42,0.09)] p-5 sm:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+      <div className="mx-auto my-auto w-full max-w-[1080px] rounded-3xl bg-white border-2 border-[#B6C6DC] shadow-[0_26px_68px_rgba(2,49,204,0.22),0_6px_18px_rgba(15,23,42,0.09)] p-5 sm:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
         {/* Left Form Section */}
         <div className="lg:col-span-5 px-2 sm:px-4 py-3 sm:py-4 flex flex-col items-center justify-center">
-          <div className="w-full max-w-[360px] mx-auto">
-            {/* Platform Brand Header */}
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-11 h-11 rounded-xl bg-[#001A6E] flex items-center justify-center shadow-sm shrink-0">
-                <PauBrasilTreeMark className="w-6 h-6" />
-              </div>
-              <div className="leading-tight">
-                <div className="text-base tracking-[0.14em] text-[#001A6E]">
-                  <span className="font-light">PAU</span>
-                  <span className="font-extrabold">BRASIL</span>
-                </div>
-                <p className="text-[11px] font-semibold text-slate-500 tracking-wide">
-                  distribuidora ambev
-                </p>
-              </div>
-            </div>
-
+          <div className="w-full max-w-[380px] mx-auto">
             <div className="space-y-1 mb-6">
               <h1 className="font-display text-2xl sm:text-[1.65rem] font-bold text-slate-900 tracking-tight">
                 Entrar
@@ -110,7 +94,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ users, onLogin }) => {
             )}
 
             {notice && (
-              <div className="mb-4 px-3.5 py-2.5 rounded-lg bg-blue-50 border border-blue-200 text-xs font-medium text-[#001A6E]">
+              <div className="mb-4 px-3.5 py-2.5 rounded-lg bg-blue-50 border border-blue-200 text-xs font-medium text-[#0231cc]">
                 {notice}
               </div>
             )}
@@ -134,7 +118,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ users, onLogin }) => {
                     if (notice) setNotice(null);
                   }}
                   placeholder="Digite sua Matrícula"
-                  className="w-full h-11 px-4 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#001A6E] focus:ring-2 focus:ring-[#001A6E]/10 focus:outline-none transition-all"
+                  className="w-full h-11 px-4 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0231cc] focus:ring-2 focus:ring-[#0231cc]/10 focus:outline-none transition-all"
                 />
               </div>
 
@@ -157,13 +141,13 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ users, onLogin }) => {
                       if (notice) setNotice(null);
                     }}
                     placeholder="Digite a sua Senha"
-                    className="w-full h-11 pl-4 pr-11 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#001A6E] focus:ring-2 focus:ring-[#001A6E]/10 focus:outline-none transition-all"
+                    className="w-full h-11 pl-4 pr-11 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0231cc] focus:ring-2 focus:ring-[#0231cc]/10 focus:outline-none transition-all"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-700 hover:text-[#001A6E] cursor-pointer"
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-700 hover:text-[#0231cc] cursor-pointer"
                   >
                     {showPassword ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                   </button>
@@ -172,7 +156,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ users, onLogin }) => {
 
               <button
                 type="submit"
-                className="w-full h-11 rounded-xl bg-[#001A6E] hover:bg-[#0B3C7D] text-white text-sm font-semibold shadow-md shadow-[#001A6E]/20 transition-all cursor-pointer"
+                className="w-full h-11 rounded-xl bg-[#0231cc] hover:bg-[#0231cc] text-white text-sm font-semibold shadow-md shadow-[#0231cc]/20 transition-all cursor-pointer"
               >
                 Acessar Conta
               </button>
@@ -192,7 +176,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ users, onLogin }) => {
                 <button
                   type="button"
                   onClick={handleSupport}
-                  className="text-xs sm:text-sm font-semibold text-slate-800 hover:text-[#001A6E] hover:underline cursor-pointer"
+                  className="text-xs sm:text-sm font-semibold text-slate-800 hover:text-[#0231cc] hover:underline cursor-pointer"
                 >
                   Conversar com o Suporte
                 </button>
@@ -202,7 +186,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ users, onLogin }) => {
         </div>
 
         {/* Right Visual Brand Panel with Fleet Truck Photo */}
-        <div className="lg:col-span-7 relative min-h-[340px] sm:min-h-[440px] lg:min-h-[500px] rounded-2xl overflow-hidden bg-[#001A6E] p-6 sm:p-8 flex flex-col justify-between text-white">
+        <div className="lg:col-span-7 relative min-h-[340px] sm:min-h-[440px] lg:min-h-[500px] rounded-2xl overflow-hidden bg-[#0231cc] p-6 sm:p-8 flex flex-col justify-between text-white">
           {!bgImgError && (
             <img
               src={fleetTruckImg}
@@ -216,11 +200,11 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ users, onLogin }) => {
           {/* Measured directional contrast scrims keeping truck sharp on the right and text crisp on the left */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-[#001A6E]/92 via-[#001A6E]/68 to-[#001A6E]/20 pointer-events-none"
+            className="absolute inset-0 bg-gradient-to-r from-[#0231cc]/92 via-[#0231cc]/68 to-[#0231cc]/20 pointer-events-none"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-[#00124D]/85 via-transparent to-[#001A6E]/55 pointer-events-none"
+            className="absolute inset-0 bg-gradient-to-t from-[#01208A]/85 via-transparent to-[#0231cc]/55 pointer-events-none"
           />
 
           {/* Top header bar */}

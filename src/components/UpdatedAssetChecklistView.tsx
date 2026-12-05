@@ -58,7 +58,7 @@ type SubTab = 'process' | 'inspections' | 'catalog' | 'fleet';
 
 const CATEGORY_COLORS: Record<AssetChecklistCategory, string> = {
   'Lasers & Luzes de Segregação': 'bg-rose-50 text-rose-800 border-rose-200',
-  'Câmeras, Sensores & Telemetria': 'bg-blue-50 text-[#0B3C7D] border-blue-200',
+  'Câmeras, Sensores & Telemetria': 'bg-blue-50 text-[#0231cc] border-blue-200',
   'Segurança Ativa & Bloqueios': 'bg-amber-50 text-amber-900 border-amber-200',
   'Iluminação LED & Energia': 'bg-emerald-50 text-emerald-800 border-emerald-200',
 };
@@ -731,10 +731,10 @@ export const UpdatedAssetChecklistView: React.FC<
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-mono-tabular font-bold text-[#0B3C7D]">
+              <span className="font-mono-tabular font-bold text-[#0231cc]">
                 {item.code}
               </span>
-              <span className="font-bold text-[#06295A]">{item.name}</span>
+              <span className="font-bold text-[#012499]">{item.name}</span>
               <span
                 className={`px-1.5 py-0.5 rounded border text-[10px] font-bold ${SEVERITY_BADGES[item.severity]}`}
               >
@@ -808,7 +808,7 @@ export const UpdatedAssetChecklistView: React.FC<
       {notice && (
         <div
           role="status"
-          className="fixed bottom-4 right-4 z-[70] flex items-center gap-2 rounded-xl bg-[#072B5E] text-white px-4 py-2.5 text-xs font-semibold shadow-xl border border-blue-400/30"
+          className="fixed bottom-4 right-4 z-[70] flex items-center gap-2 rounded-xl bg-[#022BB0] text-white px-4 py-2.5 text-xs font-semibold shadow-xl border border-blue-400/30"
         >
           <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
           <span>{notice}</span>
@@ -816,7 +816,7 @@ export const UpdatedAssetChecklistView: React.FC<
       )}
 
       {/* Hero Header */}
-      <section className="rounded-xl bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1256BA] text-white px-5 py-4 shadow-[0_6px_18px_rgba(11,60,125,0.18)] flex flex-wrap items-center justify-between gap-3">
+      <section className="rounded-xl bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#1445EB] text-white px-5 py-4 shadow-[0_6px_18px_rgba(2,49,204,0.18)] flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="text-[0.68rem] font-bold uppercase tracking-wider text-blue-200/90">
             BLOCO 1 · PARTE 1.3 · ITEM 5 — CHECK LIST DA FROTA
@@ -851,7 +851,7 @@ export const UpdatedAssetChecklistView: React.FC<
           <button
             type="button"
             onClick={() => openStartProcess()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white hover:bg-blue-50 text-[#06295A] text-xs font-bold shadow-sm transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white hover:bg-blue-50 text-[#012499] text-xs font-bold shadow-sm transition-colors cursor-pointer"
           >
             <Play className="w-3.5 h-3.5 fill-current" />
             <span>
@@ -866,10 +866,10 @@ export const UpdatedAssetChecklistView: React.FC<
         <div className="rounded-xl bg-white border border-slate-200/90 p-3.5 shadow-[0_2px_8px_rgba(15,23,42,0.04)]">
           <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wide text-slate-500">
             <span>Itens no Checklist</span>
-            <Lightbulb className="w-4 h-4 text-[#1256BA]" />
+            <Lightbulb className="w-4 h-4 text-[#1445EB]" />
           </div>
           <div className="mt-1.5 flex items-baseline gap-2">
-            <span className="font-display text-2xl font-extrabold text-[#06295A] font-mono-tabular">
+            <span className="font-display text-2xl font-extrabold text-[#012499] font-mono-tabular">
               {kpis.activeCount}
             </span>
             <span className="text-xs font-semibold text-slate-500">
@@ -881,10 +881,10 @@ export const UpdatedAssetChecklistView: React.FC<
         <div className="rounded-xl bg-white border border-slate-200/90 p-3.5 shadow-[0_2px_8px_rgba(15,23,42,0.04)]">
           <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wide text-slate-500">
             <span>Inspeções Realizadas</span>
-            <ClipboardCheck className="w-4 h-4 text-[#1565D8]" />
+            <ClipboardCheck className="w-4 h-4 text-[#2455F5]" />
           </div>
           <div className="mt-1.5 flex items-baseline gap-2">
-            <span className="font-display text-2xl font-extrabold text-[#06295A] font-mono-tabular">
+            <span className="font-display text-2xl font-extrabold text-[#012499] font-mono-tabular">
               {kpis.totalInsp}
             </span>
             <span className="text-xs font-semibold text-slate-500">
@@ -916,7 +916,7 @@ export const UpdatedAssetChecklistView: React.FC<
           <div className="mt-1.5 flex items-baseline gap-2">
             <span
               className={`font-display text-2xl font-extrabold font-mono-tabular ${
-                kpis.totalNoks > 0 ? 'text-rose-600' : 'text-[#06295A]'
+                kpis.totalNoks > 0 ? 'text-rose-600' : 'text-[#012499]'
               }`}
             >
               {kpis.totalNoks}
@@ -938,8 +938,8 @@ export const UpdatedAssetChecklistView: React.FC<
               onClick={() => setActiveTab('inspections')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'inspections'
-                  ? 'bg-[#0B3C7D] text-white shadow-[0_2px_6px_rgba(11,60,125,0.28)]'
-                  : 'text-slate-600 hover:bg-white hover:text-[#06295A]'
+                  ? 'bg-[#0231cc] text-white shadow-[0_2px_6px_rgba(2,49,204,0.28)]'
+                  : 'text-slate-600 hover:bg-white hover:text-[#012499]'
               }`}
             >
               <ClipboardCheck className="w-3.5 h-3.5" />
@@ -951,8 +951,8 @@ export const UpdatedAssetChecklistView: React.FC<
               onClick={() => setActiveTab('process')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'process'
-                  ? 'bg-[#0B3C7D] text-white shadow-[0_2px_6px_rgba(11,60,125,0.28)]'
-                  : 'text-slate-600 hover:bg-white hover:text-[#06295A]'
+                  ? 'bg-[#0231cc] text-white shadow-[0_2px_6px_rgba(2,49,204,0.28)]'
+                  : 'text-slate-600 hover:bg-white hover:text-[#012499]'
               }`}
             >
               <Play className="w-3.5 h-3.5" />
@@ -968,8 +968,8 @@ export const UpdatedAssetChecklistView: React.FC<
               onClick={() => setActiveTab('catalog')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'catalog'
-                  ? 'bg-[#0B3C7D] text-white shadow-[0_2px_6px_rgba(11,60,125,0.28)]'
-                  : 'text-slate-600 hover:bg-white hover:text-[#06295A]'
+                  ? 'bg-[#0231cc] text-white shadow-[0_2px_6px_rgba(2,49,204,0.28)]'
+                  : 'text-slate-600 hover:bg-white hover:text-[#012499]'
               }`}
             >
               <Camera className="w-3.5 h-3.5" />
@@ -981,8 +981,8 @@ export const UpdatedAssetChecklistView: React.FC<
               onClick={() => setActiveTab('fleet')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'fleet'
-                  ? 'bg-[#0B3C7D] text-white shadow-[0_2px_6px_rgba(11,60,125,0.28)]'
-                  : 'text-slate-600 hover:bg-white hover:text-[#06295A]'
+                  ? 'bg-[#0231cc] text-white shadow-[0_2px_6px_rgba(2,49,204,0.28)]'
+                  : 'text-slate-600 hover:bg-white hover:text-[#012499]'
               }`}
             >
               <Truck className="w-3.5 h-3.5" />
@@ -1000,7 +1000,7 @@ export const UpdatedAssetChecklistView: React.FC<
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Buscar placa, item ou modal..."
-                    className="w-full h-8 pl-8 pr-7 rounded-lg bg-white border border-slate-200 text-xs font-medium text-[#06295A] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1565D8]/40"
+                    className="w-full h-8 pl-8 pr-7 rounded-lg bg-white border border-slate-200 text-xs font-medium text-[#012499] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/40"
                   />
                   {search && (
                     <button
@@ -1019,7 +1019,7 @@ export const UpdatedAssetChecklistView: React.FC<
                     setModalFilter(e.target.value as AssetChecklistModalType | 'ALL')
                   }
                   aria-label="Filtrar por modal"
-                  className="h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-[#06295A] focus:outline-none focus:ring-2 focus:ring-[#1565D8]/40"
+                  className="h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-[#012499] focus:outline-none focus:ring-2 focus:ring-[#2455F5]/40"
                 >
                   <option value="ALL">Todos Modais</option>
                   {ASSET_CHECKLIST_MODALS.map((m) => (
@@ -1038,7 +1038,7 @@ export const UpdatedAssetChecklistView: React.FC<
                       )
                     }
                     aria-label="Filtrar por tecnologia"
-                    className="h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-[#06295A] focus:outline-none focus:ring-2 focus:ring-[#1565D8]/40"
+                    className="h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-[#012499] focus:outline-none focus:ring-2 focus:ring-[#2455F5]/40"
                   >
                     <option value="ALL">Todas Categorias</option>
                     {ASSET_CHECKLIST_CATEGORIES.map((c) => (
@@ -1054,7 +1054,7 @@ export const UpdatedAssetChecklistView: React.FC<
             <button
               type="button"
               onClick={() => openStartProcess()}
-              className="h-8 px-3.5 rounded-lg bg-[#0B3C7D] hover:bg-[#1256BA] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer whitespace-nowrap"
+              className="h-8 px-3.5 rounded-lg bg-[#0231cc] hover:bg-[#1445EB] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer whitespace-nowrap"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
               <span>
@@ -1072,14 +1072,14 @@ export const UpdatedAssetChecklistView: React.FC<
               <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-xs">
                 <div
                   className={`inline-flex items-center gap-2 font-bold ${
-                    processStage === 'idle' ? 'text-[#1565D8]' : 'text-[#06295A]'
+                    processStage === 'idle' ? 'text-[#2455F5]' : 'text-[#012499]'
                   }`}
                 >
                   <span
                     className={`w-6 h-6 rounded-full inline-flex items-center justify-center text-[11px] font-mono-tabular ${
                       processStage === 'idle'
-                        ? 'bg-[#1565D8] text-white'
-                        : 'bg-blue-100 text-[#1565D8]'
+                        ? 'bg-[#2455F5] text-white'
+                        : 'bg-blue-100 text-[#2455F5]'
                     }`}
                   >
                     {processStage === 'running' ? '✓' : '1'}
@@ -1091,13 +1091,13 @@ export const UpdatedAssetChecklistView: React.FC<
 
                 <div
                   className={`inline-flex items-center gap-2 font-bold ${
-                    processStage === 'running' ? 'text-[#1565D8]' : 'text-slate-400'
+                    processStage === 'running' ? 'text-[#2455F5]' : 'text-slate-400'
                   }`}
                 >
                   <span
                     className={`w-6 h-6 rounded-full inline-flex items-center justify-center text-[11px] font-mono-tabular ${
                       processStage === 'running'
-                        ? 'bg-[#1565D8] text-white'
+                        ? 'bg-[#2455F5] text-white'
                         : 'bg-slate-100 text-slate-400'
                     }`}
                   >
@@ -1124,7 +1124,7 @@ export const UpdatedAssetChecklistView: React.FC<
                   <span className="text-rose-600 font-bold">
                     {modalLiveStats.nokCount} NOK
                   </span>
-                  <span className="px-2.5 py-1 rounded-lg bg-[#0B3C7D] text-white font-extrabold">
+                  <span className="px-2.5 py-1 rounded-lg bg-[#0231cc] text-white font-extrabold">
                     {modalLiveStats.percentual}%
                   </span>
                 </div>
@@ -1139,14 +1139,14 @@ export const UpdatedAssetChecklistView: React.FC<
                 <div className="rounded-2xl bg-white border border-slate-200/90 shadow-sm overflow-hidden">
                   <div className="px-6 py-4 border-b border-slate-200 bg-[#F8FAFD] flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <h3 className="font-display text-base font-extrabold text-[#06295A]">
+                      <h3 className="font-display text-base font-extrabold text-[#012499]">
                         1.3 · ITEM 5 · Abertura do Processo de Inspeção
                       </h3>
                       <p className="text-xs text-slate-500 mt-0.5">
                         Selecione a placa/ativo, confirme o modal e clique em &ldquo;Iniciar Processo&rdquo; para abrir o checklist por etapas.
                       </p>
                     </div>
-                    <span className="text-[11px] font-bold tracking-wider uppercase text-[#1565D8]">
+                    <span className="text-[11px] font-bold tracking-wider uppercase text-[#2455F5]">
                       DPO · Ativos Atualizados
                     </span>
                   </div>
@@ -1155,14 +1155,14 @@ export const UpdatedAssetChecklistView: React.FC<
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
                       <div className="md:col-span-5">
                         <div className="flex items-center justify-between mb-1">
-                          <label className="font-bold uppercase tracking-wide text-[#06295A] text-[11px]">
+                          <label className="font-bold uppercase tracking-wide text-[#012499] text-[11px]">
                             Placa / Código do Ativo *
                           </label>
                           {allFleetPlates.length > 0 && (
                             <button
                               type="button"
                               onClick={() => setManualPlateMode((prev) => !prev)}
-                              className="text-[11px] font-bold text-[#1256BA] hover:underline cursor-pointer"
+                              className="text-[11px] font-bold text-[#1445EB] hover:underline cursor-pointer"
                             >
                               {manualPlateMode
                                 ? 'Selecionar da Frota'
@@ -1177,14 +1177,14 @@ export const UpdatedAssetChecklistView: React.FC<
                             value={draftPlate}
                             onChange={(e) => handlePlateChange(e.target.value)}
                             placeholder="Ex.: QFO0083 / EMP-01"
-                            className="w-full h-10 px-3 rounded-xl bg-white border border-slate-300 font-mono-tabular font-bold uppercase text-[#06295A]"
+                            className="w-full h-10 px-3 rounded-xl bg-white border border-slate-300 font-mono-tabular font-bold uppercase text-[#012499]"
                           />
                         ) : (
                           <select
                             required
                             value={draftPlate}
                             onChange={(e) => handlePlateChange(e.target.value)}
-                            className="w-full h-10 px-3 rounded-xl bg-white border border-slate-300 font-mono-tabular font-bold text-[#06295A] cursor-pointer"
+                            className="w-full h-10 px-3 rounded-xl bg-white border border-slate-300 font-mono-tabular font-bold text-[#012499] cursor-pointer"
                           >
                             <option value="">
                               Selecione um ativo ({pendingPlates.length} pendentes)...
@@ -1221,7 +1221,7 @@ export const UpdatedAssetChecklistView: React.FC<
                       </div>
 
                       <div className="md:col-span-4">
-                        <label className="block font-bold uppercase tracking-wide text-[#06295A] text-[11px] mb-1">
+                        <label className="block font-bold uppercase tracking-wide text-[#012499] text-[11px] mb-1">
                           Modal do Ativo
                         </label>
                         <select
@@ -1231,7 +1231,7 @@ export const UpdatedAssetChecklistView: React.FC<
                               e.target.value as AssetChecklistModalType
                             )
                           }
-                          className="w-full h-10 px-3 rounded-xl bg-white border border-slate-300 font-semibold text-[#06295A]"
+                          className="w-full h-10 px-3 rounded-xl bg-white border border-slate-300 font-semibold text-[#012499]"
                         >
                           {ASSET_CHECKLIST_MODALS.map((m) => (
                             <option key={m} value={m}>
@@ -1245,7 +1245,7 @@ export const UpdatedAssetChecklistView: React.FC<
                         <button
                           type="button"
                           onClick={handleSelectNextPending}
-                          className="w-full h-10 inline-flex items-center justify-center gap-1.5 px-3 rounded-xl bg-[#EEF4FC] hover:bg-[#DFEBFB] border border-[#CFE0F5] text-[#0B3C7D] font-bold transition-colors cursor-pointer"
+                          className="w-full h-10 inline-flex items-center justify-center gap-1.5 px-3 rounded-xl bg-[#EEF4FC] hover:bg-[#DFEBFB] border border-[#CFE0F5] text-[#0231cc] font-bold transition-colors cursor-pointer"
                         >
                           <span>Próximo Pendente</span>
                           <ArrowRight className="w-3.5 h-3.5" />
@@ -1255,7 +1255,7 @@ export const UpdatedAssetChecklistView: React.FC<
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div>
-                        <label className="block font-bold text-[#06295A] mb-1">
+                        <label className="block font-bold text-[#012499] mb-1">
                           Mês de Referência
                         </label>
                         <select
@@ -1263,7 +1263,7 @@ export const UpdatedAssetChecklistView: React.FC<
                           onChange={(e) =>
                             setDraftMonth(e.target.value as ComplianceMonth)
                           }
-                          className="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-semibold text-[#06295A]"
+                          className="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-semibold text-[#012499]"
                         >
                           {BLITZ_MONTHS.map((m) => (
                             <option key={m.month} value={m.month}>
@@ -1274,43 +1274,43 @@ export const UpdatedAssetChecklistView: React.FC<
                       </div>
 
                       <div>
-                        <label className="block font-bold text-[#06295A] mb-1">
+                        <label className="block font-bold text-[#012499] mb-1">
                           Data da Inspeção
                         </label>
                         <input
                           type="text"
                           value={draftDate}
                           onChange={(e) => setDraftDate(e.target.value)}
-                          className="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono-tabular text-[#06295A]"
+                          className="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono-tabular text-[#012499]"
                         />
                       </div>
 
                       <div>
-                        <label className="block font-bold text-[#06295A] mb-1">
+                        <label className="block font-bold text-[#012499] mb-1">
                           Inspetor / Responsável
                         </label>
                         <input
                           type="text"
                           value={draftInspector}
                           onChange={(e) => setDraftInspector(e.target.value)}
-                          className="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-[#06295A]"
+                          className="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-[#012499]"
                         />
                       </div>
                     </div>
 
                     <div className="rounded-xl bg-[#F4F8FD] border border-blue-100 p-3.5 flex flex-wrap items-center justify-between gap-3">
                       <div className="text-slate-600">
-                        <span className="font-bold text-[#06295A]">
+                        <span className="font-bold text-[#012499]">
                           {applicableItemsForDraftModal.length} itens aplicáveis
                         </span>{' '}
                         em {stageCategories.length} etapas para{' '}
-                        <span className="font-bold text-[#0B3C7D]">{draftModal}</span>
+                        <span className="font-bold text-[#0231cc]">{draftModal}</span>
                         .
                       </div>
 
                       <button
                         type="submit"
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B3C7D] hover:bg-[#1256BA] text-white text-xs font-bold shadow-sm transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0231cc] hover:bg-[#1445EB] text-white text-xs font-bold shadow-sm transition-colors cursor-pointer"
                       >
                         <Play className="w-3.5 h-3.5 fill-current" />
                         <span>Iniciar Processo</span>
@@ -1325,7 +1325,7 @@ export const UpdatedAssetChecklistView: React.FC<
                 <div className="px-4 py-3 bg-[#F8FAFD] border-b border-slate-200 space-y-2.5 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="px-2.5 py-1 rounded-lg bg-[#0B3C7D] text-white font-mono-tabular font-extrabold">
+                      <span className="px-2.5 py-1 rounded-lg bg-[#0231cc] text-white font-mono-tabular font-extrabold">
                         {draftPlate || 'ATIVO'}
                       </span>
                       <select
@@ -1335,7 +1335,7 @@ export const UpdatedAssetChecklistView: React.FC<
                             e.target.value as AssetChecklistModalType
                           )
                         }
-                        className="h-8 px-2.5 rounded-lg bg-white border border-slate-300 font-semibold text-[#06295A]"
+                        className="h-8 px-2.5 rounded-lg bg-white border border-slate-300 font-semibold text-[#012499]"
                       >
                         {ASSET_CHECKLIST_MODALS.map((m) => (
                           <option key={m} value={m}>
@@ -1391,8 +1391,8 @@ export const UpdatedAssetChecklistView: React.FC<
 
                 {/* Stage-by-Stage Guided Inspection (Left Stage Buttons + Right Active Items) */}
                 <div className="flex-1 p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-                  <aside className="lg:col-span-4 rounded-xl bg-white border border-slate-200/90 shadow-[0_2px_8px_rgba(6,41,90,0.04)] overflow-hidden">
-                    <div className="px-3.5 py-2.5 bg-[#06295A] text-white flex items-center justify-between gap-2">
+                  <aside className="lg:col-span-4 rounded-xl bg-white border border-slate-200/90 shadow-[0_2px_8px_rgba(2,49,204,0.04)] overflow-hidden">
+                    <div className="px-3.5 py-2.5 bg-[#012499] text-white flex items-center justify-between gap-2">
                       <span className="font-display text-xs font-bold uppercase tracking-wide">
                         Etapas do Checklist
                       </span>
@@ -1423,14 +1423,14 @@ export const UpdatedAssetChecklistView: React.FC<
                             key={cat}
                             className={`px-3.5 py-2.5 flex items-center justify-between gap-2.5 transition-colors ${
                               isActive
-                                ? 'bg-[#EEF4FC] ring-1 ring-inset ring-[#1565D8]/40'
+                                ? 'bg-[#EEF4FC] ring-1 ring-inset ring-[#2455F5]/40'
                                 : isDone
                                   ? 'bg-emerald-50/40'
                                   : 'bg-white hover:bg-slate-50'
                             }`}
                           >
                             <div className="min-w-0 flex-1">
-                              <div className="text-xs font-extrabold text-[#06295A] truncate">
+                              <div className="text-xs font-extrabold text-[#012499] truncate">
                                 {idx + 1}. {cat}
                               </div>
                               <div className="flex items-center gap-2 mt-0.5 text-[11px]">
@@ -1456,12 +1456,12 @@ export const UpdatedAssetChecklistView: React.FC<
                               onClick={() => handleStartStage(cat)}
                               className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer shrink-0 ${
                                 isActive
-                                  ? 'bg-[#0B3C7D] text-white shadow-xs'
+                                  ? 'bg-[#0231cc] text-white shadow-xs'
                                   : isDone
                                     ? 'bg-white border border-emerald-300 text-emerald-700 hover:bg-emerald-50'
                                     : isFirstSuggested
-                                      ? 'bg-[#1256BA] hover:bg-[#0B3C7D] text-white shadow-xs'
-                                      : 'bg-white border border-[#1256BA]/40 text-[#0B3C7D] hover:bg-blue-50'
+                                      ? 'bg-[#1445EB] hover:bg-[#0231cc] text-white shadow-xs'
+                                      : 'bg-white border border-[#1445EB]/40 text-[#0231cc] hover:bg-blue-50'
                               }`}
                             >
                               <Play className="w-3 h-3 fill-current" />
@@ -1479,7 +1479,7 @@ export const UpdatedAssetChecklistView: React.FC<
                     </div>
                   </aside>
 
-                  <div className="lg:col-span-8 rounded-xl bg-white border border-slate-200/90 shadow-[0_2px_8px_rgba(6,41,90,0.04)] overflow-hidden">
+                  <div className="lg:col-span-8 rounded-xl bg-white border border-slate-200/90 shadow-[0_2px_8px_rgba(2,49,204,0.04)] overflow-hidden">
                     {showNokOnly ? (
                       <div className="p-4 space-y-3">
                         <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200">
@@ -1494,7 +1494,7 @@ export const UpdatedAssetChecklistView: React.FC<
                                 setActiveStageCategory(stageCategories[0]);
                               }
                             }}
-                            className="text-xs font-bold text-[#1256BA] hover:underline cursor-pointer"
+                            className="text-xs font-bold text-[#1445EB] hover:underline cursor-pointer"
                           >
                             Voltar para etapas
                           </button>
@@ -1503,7 +1503,7 @@ export const UpdatedAssetChecklistView: React.FC<
                         {modalLiveStats.nokCount === 0 ? (
                           <div className="p-8 text-center border border-dashed border-emerald-200 rounded-xl bg-emerald-50/40">
                             <CheckCircle2 className="w-6 h-6 text-emerald-600 mx-auto mb-1.5" />
-                            <p className="text-xs font-bold text-[#06295A]">
+                            <p className="text-xs font-bold text-[#012499]">
                               Nenhum item com NOK neste checklist ({modalLiveStats.percentual}% OK).
                             </p>
                           </div>
@@ -1518,16 +1518,16 @@ export const UpdatedAssetChecklistView: React.FC<
                     ) : !activeStageCategory ? (
                       <div className="p-8 sm:p-10 text-center space-y-3">
                         <div className="w-12 h-12 rounded-2xl bg-[#EEF4FC] border border-[#CFE0F5] flex items-center justify-center mx-auto">
-                          <Play className="w-5 h-5 text-[#1256BA] fill-current" />
+                          <Play className="w-5 h-5 text-[#1445EB] fill-current" />
                         </div>
-                        <h3 className="font-display text-sm font-extrabold text-[#06295A]">
+                        <h3 className="font-display text-sm font-extrabold text-[#012499]">
                           {stageCategories[0]
                             ? `Primeiro passo: ${stageCategories[0]}`
                             : 'Iniciar Checklist Atualizado'}
                         </h3>
                         <p className="text-xs text-slate-500 max-w-md mx-auto">
                           Clique em &ldquo;Iniciar&rdquo; ao lado de cada etapa à esquerda para conferir lasers, luzes de segregação, câmera de ré, telemetria e bloqueios do ativo{' '}
-                          <span className="font-mono-tabular font-bold text-[#06295A]">
+                          <span className="font-mono-tabular font-bold text-[#012499]">
                             {draftPlate}
                           </span>
                           .
@@ -1536,7 +1536,7 @@ export const UpdatedAssetChecklistView: React.FC<
                           <button
                             type="button"
                             onClick={() => handleStartStage(stageCategories[0])}
-                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B3C7D] hover:bg-[#1256BA] text-white text-xs font-bold shadow-sm transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0231cc] hover:bg-[#1445EB] text-white text-xs font-bold shadow-sm transition-colors cursor-pointer"
                           >
                             <Play className="w-3.5 h-3.5 fill-current" />
                             <span>Iniciar {stageCategories[0]}</span>
@@ -1550,7 +1550,7 @@ export const UpdatedAssetChecklistView: React.FC<
                             <div className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
                               Etapa em execução
                             </div>
-                            <h3 className="font-display text-sm font-extrabold text-[#06295A]">
+                            <h3 className="font-display text-sm font-extrabold text-[#012499]">
                               {activeStageCategory}
                             </h3>
                           </div>
@@ -1577,7 +1577,7 @@ export const UpdatedAssetChecklistView: React.FC<
                               onClick={() =>
                                 handleCompleteStageAndAdvance(activeStageCategory)
                               }
-                              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B3C7D] hover:bg-[#1256BA] text-white text-xs font-bold transition-colors cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0231cc] hover:bg-[#1445EB] text-white text-xs font-bold transition-colors cursor-pointer"
                             >
                               <span>
                                 Concluir e Iniciar {nextCategoryInFlow}
@@ -1604,7 +1604,7 @@ export const UpdatedAssetChecklistView: React.FC<
                 <div className="px-4 pb-4">
                   <div className="rounded-xl bg-white border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                     <div className="flex-1">
-                      <label className="block text-xs font-bold text-[#06295A] mb-1">
+                      <label className="block text-xs font-bold text-[#012499] mb-1">
                         Observações Gerais da Inspeção
                       </label>
                       <input
@@ -1631,7 +1631,7 @@ export const UpdatedAssetChecklistView: React.FC<
                       <button
                         type="button"
                         onClick={() => handleSaveInspection()}
-                        className="h-9 px-5 rounded-xl bg-[#0B3C7D] hover:bg-[#1256BA] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+                        className="h-9 px-5 rounded-xl bg-[#0231cc] hover:bg-[#1445EB] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
                       >
                         <Save className="w-3.5 h-3.5" />
                         <span>Finalizar e Salvar Checklist</span>
@@ -1649,9 +1649,9 @@ export const UpdatedAssetChecklistView: React.FC<
           (filteredInspections.length === 0 ? (
             <div className="p-10 text-center">
               <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center mx-auto mb-3">
-                <ClipboardCheck className="w-6 h-6 text-[#1256BA]" />
+                <ClipboardCheck className="w-6 h-6 text-[#1445EB]" />
               </div>
-              <p className="text-sm font-bold text-[#06295A]">
+              <p className="text-sm font-bold text-[#012499]">
                 {inspections.length === 0
                   ? 'Nenhuma inspeção do Checklist Atualizado aplicada ainda.'
                   : 'Nenhuma inspeção encontrada para os filtros aplicados.'}
@@ -1663,7 +1663,7 @@ export const UpdatedAssetChecklistView: React.FC<
                 <button
                   type="button"
                   onClick={() => openStartProcess()}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B3C7D] text-white text-xs font-bold hover:bg-[#1256BA] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0231cc] text-white text-xs font-bold hover:bg-[#1445EB] transition-colors cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5 fill-current" />
                   <span>Iniciar Processo</span>
@@ -1671,7 +1671,7 @@ export const UpdatedAssetChecklistView: React.FC<
                 <button
                   type="button"
                   onClick={() => setActiveTab('catalog')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-50 border border-blue-200 text-[#0B3C7D] text-xs font-bold hover:bg-blue-100 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-50 border border-blue-200 text-[#0231cc] text-xs font-bold hover:bg-blue-100 transition-colors cursor-pointer"
                 >
                   <Camera className="w-3.5 h-3.5" />
                   <span>Ver {activeCatalogItems.length} Itens Atualizados</span>
@@ -1706,14 +1706,14 @@ export const UpdatedAssetChecklistView: React.FC<
                         key={ins.id}
                         className="hover:bg-blue-50/35 transition-colors"
                       >
-                        <td className="py-2.5 px-3 font-mono-tabular font-bold text-[#06295A] whitespace-nowrap">
+                        <td className="py-2.5 px-3 font-mono-tabular font-bold text-[#012499] whitespace-nowrap">
                           {ins.plate}
                         </td>
                         <td className="py-2.5 px-3 text-slate-700 whitespace-nowrap">
                           {ins.modal}
                         </td>
                         <td className="py-2.5 px-3 whitespace-nowrap">
-                          <div className="font-semibold text-[#06295A]">
+                          <div className="font-semibold text-[#012499]">
                             {ins.month}
                           </div>
                           <div className="text-[11px] font-mono-tabular text-slate-500">
@@ -1775,7 +1775,7 @@ export const UpdatedAssetChecklistView: React.FC<
                               type="button"
                               onClick={() => setDetailInspection(ins)}
                               title="Visualizar itens inspecionados"
-                              className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-[#0B3C7D] hover:border-blue-300 cursor-pointer"
+                              className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-[#0231cc] hover:border-blue-300 cursor-pointer"
                             >
                               <Eye className="w-3.5 h-3.5" />
                             </button>
@@ -1783,7 +1783,7 @@ export const UpdatedAssetChecklistView: React.FC<
                               type="button"
                               onClick={() => openEditInspection(ins)}
                               title="Editar inspeção"
-                              className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-[#0B3C7D] hover:border-blue-300 cursor-pointer"
+                              className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-[#0231cc] hover:border-blue-300 cursor-pointer"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
                             </button>
@@ -1830,7 +1830,7 @@ export const UpdatedAssetChecklistView: React.FC<
                       item.active === false ? 'opacity-55 bg-slate-50/60' : ''
                     }`}
                   >
-                    <td className="py-2.5 px-3 font-mono-tabular font-bold text-[#0B3C7D] whitespace-nowrap">
+                    <td className="py-2.5 px-3 font-mono-tabular font-bold text-[#0231cc] whitespace-nowrap">
                       {item.code}
                     </td>
                     <td className="py-2.5 px-3 whitespace-nowrap">
@@ -1841,10 +1841,10 @@ export const UpdatedAssetChecklistView: React.FC<
                       </span>
                     </td>
                     <td className="py-2.5 px-3 max-w-[330px]">
-                      <div className="font-bold text-[#06295A] flex items-center gap-1.5">
+                      <div className="font-bold text-[#012499] flex items-center gap-1.5">
                         <span>{item.name}</span>
                         {item.isCustom && (
-                          <span className="px-1.5 py-0.5 rounded bg-blue-100 text-[#0B3C7D] text-[10px] font-bold">
+                          <span className="px-1.5 py-0.5 rounded bg-blue-100 text-[#0231cc] text-[10px] font-bold">
                             NOVO
                           </span>
                         )}
@@ -1894,7 +1894,7 @@ export const UpdatedAssetChecklistView: React.FC<
                             type="button"
                             onClick={() => openNewCustomItemModal(item)}
                             title="Editar item"
-                            className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-[#0B3C7D] cursor-pointer"
+                            className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-[#0231cc] cursor-pointer"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
                           </button>
@@ -1954,7 +1954,7 @@ export const UpdatedAssetChecklistView: React.FC<
                       key={v.id}
                       className="hover:bg-blue-50/35 transition-colors"
                     >
-                      <td className="py-2.5 px-3 font-mono-tabular font-bold text-[#06295A] whitespace-nowrap">
+                      <td className="py-2.5 px-3 font-mono-tabular font-bold text-[#012499] whitespace-nowrap">
                         {v.plate}
                       </td>
                       <td className="py-2.5 px-3">
@@ -2016,7 +2016,7 @@ export const UpdatedAssetChecklistView: React.FC<
                         <button
                           type="button"
                           onClick={() => openStartProcess(v.plate)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0B3C7D] text-white text-xs font-bold hover:bg-[#1256BA] transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0231cc] text-white text-xs font-bold hover:bg-[#1445EB] transition-colors cursor-pointer"
                         >
                           <Play className="w-3 h-3 fill-current" />
                           <span>Iniciar</span>
@@ -2035,7 +2035,7 @@ export const UpdatedAssetChecklistView: React.FC<
       {detailInspection && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4">
           <div className="w-full max-w-3xl rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
-            <div className="px-5 py-3.5 bg-[#072B5E] text-white flex items-center justify-between">
+            <div className="px-5 py-3.5 bg-[#022BB0] text-white flex items-center justify-between">
               <div>
                 <div className="text-[11px] font-bold uppercase tracking-wider text-blue-200">
                   {detailInspection.modal} · {detailInspection.inspectionDate}
@@ -2069,7 +2069,7 @@ export const UpdatedAssetChecklistView: React.FC<
                       }`}
                     >
                       <div>
-                        <div className="font-bold text-[#06295A]">
+                        <div className="font-bold text-[#012499]">
                           {c.code} · {c.name}
                         </div>
                         {note && (
@@ -2101,7 +2101,7 @@ export const UpdatedAssetChecklistView: React.FC<
       {itemModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4">
           <div className="w-full max-w-lg rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
-            <div className="px-5 py-3.5 bg-gradient-to-r from-[#072B5E] to-[#1256BA] text-white flex items-center justify-between">
+            <div className="px-5 py-3.5 bg-gradient-to-r from-[#022BB0] to-[#1445EB] text-white flex items-center justify-between">
               <div>
                 <div className="text-[11px] font-bold uppercase tracking-wider text-blue-200">
                   1.3 · Item 5 — Catálogo Atualizado
@@ -2123,7 +2123,7 @@ export const UpdatedAssetChecklistView: React.FC<
 
             <form onSubmit={handleSaveCustomItem} className="p-5 space-y-3 text-xs">
               <div>
-                <label className="block font-bold text-[#06295A] mb-1">
+                <label className="block font-bold text-[#012499] mb-1">
                   Nome do Novo Item *
                 </label>
                 <input
@@ -2138,7 +2138,7 @@ export const UpdatedAssetChecklistView: React.FC<
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-[#06295A] mb-1">
+                  <label className="block font-bold text-[#012499] mb-1">
                     Categoria
                   </label>
                   <select
@@ -2146,7 +2146,7 @@ export const UpdatedAssetChecklistView: React.FC<
                     onChange={(e) =>
                       setNewItemCat(e.target.value as AssetChecklistCategory)
                     }
-                    className="w-full h-9 px-2.5 rounded-lg border border-slate-300 font-semibold text-[#06295A]"
+                    className="w-full h-9 px-2.5 rounded-lg border border-slate-300 font-semibold text-[#012499]"
                   >
                     {ASSET_CHECKLIST_CATEGORIES.map((c) => (
                       <option key={c} value={c}>
@@ -2157,7 +2157,7 @@ export const UpdatedAssetChecklistView: React.FC<
                 </div>
 
                 <div>
-                  <label className="block font-bold text-[#06295A] mb-1">
+                  <label className="block font-bold text-[#012499] mb-1">
                     Criticidade
                   </label>
                   <select
@@ -2167,7 +2167,7 @@ export const UpdatedAssetChecklistView: React.FC<
                         e.target.value as UpdatedAssetChecklistItemDef['severity']
                       )
                     }
-                    className="w-full h-9 px-2.5 rounded-lg border border-slate-300 font-semibold text-[#06295A]"
+                    className="w-full h-9 px-2.5 rounded-lg border border-slate-300 font-semibold text-[#012499]"
                   >
                     <option value="Bloqueio Imediato">Bloqueio Imediato</option>
                     <option value="Grave">Grave</option>
@@ -2177,7 +2177,7 @@ export const UpdatedAssetChecklistView: React.FC<
               </div>
 
               <div>
-                <label className="block font-bold text-[#06295A] mb-1">
+                <label className="block font-bold text-[#012499] mb-1">
                   Modais Aplicáveis *
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -2207,7 +2207,7 @@ export const UpdatedAssetChecklistView: React.FC<
               </div>
 
               <div>
-                <label className="block font-bold text-[#06295A] mb-1">
+                <label className="block font-bold text-[#012499] mb-1">
                   Critério de Inspeção
                 </label>
                 <textarea
@@ -2229,7 +2229,7 @@ export const UpdatedAssetChecklistView: React.FC<
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#0B3C7D] text-white font-bold hover:bg-[#1256BA] cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-[#0231cc] text-white font-bold hover:bg-[#1445EB] cursor-pointer"
                 >
                   Salvar Item
                 </button>

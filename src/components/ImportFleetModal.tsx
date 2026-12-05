@@ -134,7 +134,7 @@ export const ImportFleetModal: React.FC<ImportFleetModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-[1px]">
       <div className="w-full max-w-5xl max-h-[92vh] rounded-xl bg-white shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3.5 bg-[#0A2E5C] text-white shrink-0">
+        <div className="flex items-center justify-between px-5 py-3.5 bg-[#0231cc] text-white shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <FileSpreadsheet className="w-5 h-5 shrink-0" />
             <div className="min-w-0">
@@ -179,7 +179,7 @@ export const ImportFleetModal: React.FC<ImportFleetModalProps> = ({
                 }}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
                   inputTab === 'file'
-                    ? 'bg-white text-[#0A2E5C] shadow-sm'
+                    ? 'bg-white text-[#0231cc] shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -194,7 +194,7 @@ export const ImportFleetModal: React.FC<ImportFleetModalProps> = ({
                 }}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-colors ${
                   inputTab === 'paste'
-                    ? 'bg-white text-[#0A2E5C] shadow-sm'
+                    ? 'bg-white text-[#0231cc] shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -254,11 +254,11 @@ export const ImportFleetModal: React.FC<ImportFleetModalProps> = ({
                 }}
                 className={`rounded-xl border-2 border-dashed p-6 text-center transition-colors cursor-pointer ${
                   dragActive
-                    ? 'border-[#0A2E5C] bg-blue-50/70'
-                    : 'border-slate-300 bg-slate-50/60 hover:border-[#0A2E5C]/60 hover:bg-slate-50'
+                    ? 'border-[#0231cc] bg-blue-50/70'
+                    : 'border-slate-300 bg-slate-50/60 hover:border-[#0231cc]/60 hover:bg-slate-50'
                 }`}
               >
-                <div className="mx-auto mb-2.5 flex h-11 w-11 items-center justify-center rounded-xl bg-[#0A2E5C]/10 text-[#0A2E5C]">
+                <div className="mx-auto mb-2.5 flex h-11 w-11 items-center justify-center rounded-xl bg-[#0231cc]/10 text-[#0231cc]">
                   <Upload className="w-5 h-5" />
                 </div>
                 <p className="text-sm font-semibold text-slate-800">
@@ -285,13 +285,13 @@ export const ImportFleetModal: React.FC<ImportFleetModalProps> = ({
                 value={pasteText}
                 onChange={(e) => setPasteText(e.target.value)}
                 placeholder="Cole aqui as células copiadas diretamente do Excel (Ctrl+C / Ctrl+V)..."
-                className="w-full rounded-lg border border-slate-300 p-3 text-xs font-mono-tabular text-slate-800 focus:border-[#0A2E5C] focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 p-3 text-xs font-mono-tabular text-slate-800 focus:border-[#0231cc] focus:outline-none"
               />
               <div className="flex justify-end">
                 <button
                   type="button"
                   onClick={handlePasteAnalyze}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0A2E5C] hover:bg-[#0D3C78] text-white text-xs font-semibold cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0231cc] hover:bg-[#0D3C78] text-white text-xs font-semibold cursor-pointer"
                 >
                   <FileSpreadsheet className="w-4 h-4" />
                   <span>Processar Dados Colados</span>
@@ -310,7 +310,7 @@ export const ImportFleetModal: React.FC<ImportFleetModalProps> = ({
                 value={parsed.sheetName}
                 onChange={(e) => handleSheetChange(e.target.value)}
                 aria-label="Selecionar aba da planilha"
-                className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-[#0A2E5C] focus:border-[#0A2E5C] focus:outline-none cursor-pointer"
+                className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-[#0231cc] focus:border-[#0231cc] focus:outline-none cursor-pointer"
               >
                 {parsed.availableSheets.map((name) => (
                   <option key={name} value={name}>
@@ -389,7 +389,7 @@ export const ImportFleetModal: React.FC<ImportFleetModalProps> = ({
                   <label
                     className={`flex items-start gap-2.5 rounded-lg border p-3 text-xs cursor-pointer transition-colors ${
                       importMode === 'merge'
-                        ? 'border-[#0A2E5C] bg-blue-50/50'
+                        ? 'border-[#0231cc] bg-blue-50/50'
                         : 'border-slate-200 hover:bg-slate-50'
                     }`}
                   >
@@ -398,7 +398,7 @@ export const ImportFleetModal: React.FC<ImportFleetModalProps> = ({
                       name="importMode"
                       checked={importMode === 'merge'}
                       onChange={() => setImportMode('merge')}
-                      className="mt-0.5 accent-[#0A2E5C]"
+                      className="mt-0.5 accent-[#0231cc]"
                     />
                     <div>
                       <span className="font-semibold text-slate-900 block">
@@ -414,7 +414,7 @@ export const ImportFleetModal: React.FC<ImportFleetModalProps> = ({
                   <label
                     className={`flex items-start gap-2.5 rounded-lg border p-3 text-xs cursor-pointer transition-colors ${
                       importMode === 'replace'
-                        ? 'border-[#0A2E5C] bg-blue-50/50'
+                        ? 'border-[#0231cc] bg-blue-50/50'
                         : 'border-slate-200 hover:bg-slate-50'
                     }`}
                   >
@@ -423,7 +423,7 @@ export const ImportFleetModal: React.FC<ImportFleetModalProps> = ({
                       name="importMode"
                       checked={importMode === 'replace'}
                       onChange={() => setImportMode('replace')}
-                      className="mt-0.5 accent-[#0A2E5C]"
+                      className="mt-0.5 accent-[#0231cc]"
                     />
                     <div>
                       <span className="font-semibold text-slate-900 block">
@@ -468,7 +468,7 @@ export const ImportFleetModal: React.FC<ImportFleetModalProps> = ({
                     <tbody className="divide-y divide-slate-100">
                       {parsed.vehicles.slice(0, 8).map((v) => (
                         <tr key={v.id} className="hover:bg-slate-50">
-                          <td className="py-2 px-2.5 font-mono-tabular font-bold text-[#0A2E5C] whitespace-nowrap">
+                          <td className="py-2 px-2.5 font-mono-tabular font-bold text-[#0231cc] whitespace-nowrap">
                             {v.plate}
                           </td>
                           <td className="py-2 px-2.5 text-slate-700 whitespace-nowrap">
@@ -527,7 +527,7 @@ export const ImportFleetModal: React.FC<ImportFleetModalProps> = ({
             type="button"
             disabled={!parsed || parsed.vehicles.length === 0}
             onClick={handleConfirm}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0A2E5C] hover:bg-[#0D3C78] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0231cc] hover:bg-[#0D3C78] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold cursor-pointer"
           >
             <Upload className="w-3.5 h-3.5" />
             <span>

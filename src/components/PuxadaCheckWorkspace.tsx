@@ -567,7 +567,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
   return (
     <section className="flex-1 flex flex-col rounded-xl bg-white border border-slate-200/90 shadow-[0_3px_14px_rgba(15,23,42,0.05)] overflow-hidden">
       {/* Navy Top Header */}
-      <div className="px-4 py-3 bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-white flex flex-wrap items-center justify-between gap-3">
+      <div className="px-4 py-3 bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#2455F5] text-white flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
@@ -616,7 +616,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
               onClick={() => setViewMode('form')}
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                 viewMode === 'form'
-                  ? 'bg-white text-[#06295A] shadow-sm'
+                  ? 'bg-white text-[#012499] shadow-sm'
                   : 'text-blue-100 hover:text-white'
               }`}
             >
@@ -628,7 +628,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
               onClick={() => setViewMode('table')}
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                 viewMode === 'table'
-                  ? 'bg-white text-[#06295A] shadow-sm'
+                  ? 'bg-white text-[#012499] shadow-sm'
                   : 'text-blue-100 hover:text-white'
               }`}
             >
@@ -677,14 +677,14 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
               <div className="md:col-span-6">
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <label className="text-[11px] font-extrabold uppercase tracking-wide text-[#06295A]">
+                  <label className="text-[11px] font-extrabold uppercase tracking-wide text-[#012499]">
                     1. Puxada / Placa ({monthAbbr}) *
                   </label>
                   <div className="flex items-center gap-3">
                     <button
                       type="button"
                       onClick={() => setManualPlateMode((prev) => !prev)}
-                      className="text-[10.5px] font-bold text-[#1256BA] hover:underline cursor-pointer"
+                      className="text-[10.5px] font-bold text-[#1445EB] hover:underline cursor-pointer"
                     >
                       {manualPlateMode ? 'Escolher da lista' : 'Digitar outra placa'}
                     </button>
@@ -692,7 +692,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                       <button
                         type="button"
                         onClick={() => resetFormForPlate('')}
-                        className="text-[10.5px] font-bold text-[#1565D8] hover:underline cursor-pointer"
+                        className="text-[10.5px] font-bold text-[#2455F5] hover:underline cursor-pointer"
                       >
                         + Nova Placa
                       </button>
@@ -706,7 +706,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                     value={placa}
                     onChange={(e) => setPlaca(e.target.value.toUpperCase())}
                     placeholder="Ex: RLT5J44"
-                    className="w-full h-9 px-3 rounded-lg border border-slate-300 font-mono-tabular text-xs font-extrabold uppercase text-[#06295A] bg-white focus:outline-none focus:ring-2 focus:ring-[#1565D8]"
+                    className="w-full h-9 px-3 rounded-lg border border-slate-300 font-mono-tabular text-xs font-extrabold uppercase text-[#012499] bg-white focus:outline-none focus:ring-2 focus:ring-[#2455F5]"
                   />
                 ) : (
                   <select
@@ -718,7 +718,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                         resetFormForPlate('');
                       }
                     }}
-                    className="w-full h-9 px-3 rounded-lg border border-slate-300 font-mono-tabular text-xs font-bold text-[#06295A] bg-white focus:outline-none focus:ring-2 focus:ring-[#1565D8] cursor-pointer"
+                    className="w-full h-9 px-3 rounded-lg border border-slate-300 font-mono-tabular text-xs font-bold text-[#012499] bg-white focus:outline-none focus:ring-2 focus:ring-[#2455F5] cursor-pointer"
                   >
                     <option value="">
                       Selecione uma placa ({pendingPuxadaPlates.length} pendentes)...
@@ -753,7 +753,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                 <button
                   type="button"
                   onClick={handleSelectNextPending}
-                  className="w-full h-9 inline-flex items-center justify-center gap-1.5 px-3 rounded-lg bg-[#0B3C7D] hover:bg-[#1256BA] text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
+                  className="w-full h-9 inline-flex items-center justify-center gap-1.5 px-3 rounded-lg bg-[#0231cc] hover:bg-[#1445EB] text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <span>Próximo Pendente</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -764,7 +764,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
             {/* Date, Responsible, Moment & Live % Card */}
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end pt-1">
               <div>
-                <label className="block text-[11px] font-bold text-[#06295A] mb-1">
+                <label className="block text-[11px] font-bold text-[#012499] mb-1">
                   Data
                 </label>
                 <input
@@ -772,12 +772,12 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                   value={dataStr}
                   onChange={(e) => setDataStr(e.target.value)}
                   placeholder="DD/MM/AAAA"
-                  className="w-full h-9 px-2.5 rounded-lg border border-slate-300 font-mono-tabular text-xs font-semibold text-[#06295A] bg-white focus:outline-none focus:ring-2 focus:ring-[#1565D8]"
+                  className="w-full h-9 px-2.5 rounded-lg border border-slate-300 font-mono-tabular text-xs font-semibold text-[#012499] bg-white focus:outline-none focus:ring-2 focus:ring-[#2455F5]"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#06295A] mb-1">
+                <label className="block text-[11px] font-bold text-[#012499] mb-1">
                   Responsável / Inspetor
                 </label>
                 <input
@@ -785,12 +785,12 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                   value={responsavel}
                   onChange={(e) => setResponsavel(e.target.value)}
                   placeholder="Nome do responsável"
-                  className="w-full h-9 px-2.5 rounded-lg border border-slate-300 text-xs font-semibold text-[#06295A] bg-white focus:outline-none focus:ring-2 focus:ring-[#1565D8]"
+                  className="w-full h-9 px-2.5 rounded-lg border border-slate-300 text-xs font-semibold text-[#012499] bg-white focus:outline-none focus:ring-2 focus:ring-[#2455F5]"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#06295A] mb-1">
+                <label className="block text-[11px] font-bold text-[#012499] mb-1">
                   Momento
                 </label>
                 <div className="grid grid-cols-2 h-9 p-0.5 rounded-lg bg-slate-200/80 border border-slate-300">
@@ -802,9 +802,9 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                       className={`rounded-md text-xs font-bold transition-all cursor-pointer ${
                         momento === opt
                           ? opt === 'Saída'
-                            ? 'bg-[#0B3C7D] text-white shadow-xs'
+                            ? 'bg-[#0231cc] text-white shadow-xs'
                             : 'bg-emerald-600 text-white shadow-xs'
-                          : 'text-slate-600 hover:text-[#06295A]'
+                          : 'text-slate-600 hover:text-[#012499]'
                       }`}
                     >
                       {opt}
@@ -837,7 +837,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
             {/* Stage Summary, Search & Quick Save Actions */}
             <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-100">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-extrabold text-[#06295A]">
+                <span className="text-xs font-extrabold text-[#012499]">
                   Etapas do Check ({completedStagesCount}/{PUXADA_ZONES.length} concluídas)
                 </span>
                 <button
@@ -865,7 +865,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                     value={itemSearch}
                     onChange={(e) => setItemSearch(e.target.value)}
                     placeholder="Filtrar item..."
-                    className="w-full h-8 pl-8 pr-6 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-[#06295A] focus:outline-none focus:ring-2 focus:ring-[#1565D8]/40"
+                    className="w-full h-8 pl-8 pr-6 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-[#012499] focus:outline-none focus:ring-2 focus:ring-[#2455F5]/40"
                   />
                   {itemSearch && (
                     <button
@@ -890,7 +890,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                 <button
                   type="button"
                   onClick={() => handleSaveInspection(false)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-[#0B3C7D] bg-white hover:bg-blue-50 text-[#0B3C7D] text-xs font-bold cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-[#0231cc] bg-white hover:bg-blue-50 text-[#0231cc] text-xs font-bold cursor-pointer"
                 >
                   <Save className="w-3.5 h-3.5" />
                   <span>Salvar</span>
@@ -899,7 +899,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                 <button
                   type="button"
                   onClick={() => handleSaveInspection(true)}
-                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#0B3C7D] hover:bg-[#1256BA] text-white text-xs font-bold shadow-sm cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#0231cc] hover:bg-[#1445EB] text-white text-xs font-bold shadow-sm cursor-pointer"
                 >
                   <span>Salvar & Próximo</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -910,8 +910,8 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
 
           {/* Stage-by-Stage Guided Inspection */}
           <div className="flex-1 p-4 bg-[#F6F9FE] grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            <aside className="lg:col-span-4 rounded-xl bg-white border border-slate-200/90 shadow-[0_2px_8px_rgba(6,41,90,0.04)] overflow-hidden">
-              <div className="px-3.5 py-2.5 bg-[#06295A] text-white flex items-center justify-between gap-2">
+            <aside className="lg:col-span-4 rounded-xl bg-white border border-slate-200/90 shadow-[0_2px_8px_rgba(2,49,204,0.04)] overflow-hidden">
+              <div className="px-3.5 py-2.5 bg-[#012499] text-white flex items-center justify-between gap-2">
                 <span className="font-display text-xs font-bold uppercase tracking-wide">
                   Etapas da Inspeção
                 </span>
@@ -935,14 +935,14 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                       key={zone.key}
                       className={`px-3.5 py-2.5 flex items-center justify-between gap-2.5 transition-colors ${
                         isActive
-                          ? 'bg-[#EEF4FC] ring-1 ring-inset ring-[#1565D8]/40'
+                          ? 'bg-[#EEF4FC] ring-1 ring-inset ring-[#2455F5]/40'
                           : isDone
                             ? 'bg-emerald-50/40'
                             : 'bg-white hover:bg-slate-50'
                       }`}
                     >
                       <div className="min-w-0 flex-1">
-                        <div className="text-xs font-extrabold text-[#06295A] truncate">
+                        <div className="text-xs font-extrabold text-[#012499] truncate">
                           {zone.label}
                         </div>
                         <div className="flex items-center gap-2 mt-0.5 text-[11px]">
@@ -968,12 +968,12 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                         onClick={() => handleStartStage(zone.key)}
                         className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer shrink-0 ${
                           isActive
-                            ? 'bg-[#0B3C7D] text-white shadow-xs'
+                            ? 'bg-[#0231cc] text-white shadow-xs'
                             : isDone
                               ? 'bg-white border border-emerald-300 text-emerald-700 hover:bg-emerald-50'
                               : isFirstSuggested
-                                ? 'bg-[#1256BA] hover:bg-[#0B3C7D] text-white shadow-xs'
-                                : 'bg-white border border-[#1256BA]/40 text-[#0B3C7D] hover:bg-blue-50'
+                                ? 'bg-[#1445EB] hover:bg-[#0231cc] text-white shadow-xs'
+                                : 'bg-white border border-[#1445EB]/40 text-[#0231cc] hover:bg-blue-50'
                         }`}
                       >
                         <Play className="w-3 h-3 fill-current" />
@@ -987,17 +987,17 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
               </div>
             </aside>
 
-            <div className="lg:col-span-8 rounded-xl bg-white border border-slate-200/90 shadow-[0_2px_8px_rgba(6,41,90,0.04)] overflow-hidden">
+            <div className="lg:col-span-8 rounded-xl bg-white border border-slate-200/90 shadow-[0_2px_8px_rgba(2,49,204,0.04)] overflow-hidden">
               {itemSearch.trim() ? (
                 <div className="p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200">
-                    <h3 className="font-display text-xs font-extrabold uppercase tracking-wider text-[#06295A]">
+                    <h3 className="font-display text-xs font-extrabold uppercase tracking-wider text-[#012499]">
                       Resultados para "{itemSearch.trim()}" ({searchMatchingCols.length})
                     </h3>
                     <button
                       type="button"
                       onClick={() => setItemSearch('')}
-                      className="text-xs font-bold text-[#1256BA] hover:underline cursor-pointer"
+                      className="text-xs font-bold text-[#1445EB] hover:underline cursor-pointer"
                     >
                       Limpar busca
                     </button>
@@ -1022,7 +1022,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                             }`}
                           >
                             <div className="min-w-0 flex-1">
-                              <div className="text-[11.5px] font-bold text-[#06295A] leading-snug">
+                              <div className="text-[11.5px] font-bold text-[#012499] leading-snug">
                                 {col.item}
                               </div>
                               <div className="flex flex-wrap items-center gap-1 mt-1">
@@ -1055,7 +1055,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                                           : st === 'NOK'
                                             ? 'bg-red-600 border-red-600 text-white'
                                             : 'bg-slate-600 border-slate-600 text-white'
-                                        : 'bg-white border-slate-200 text-slate-500 hover:text-[#06295A]'
+                                        : 'bg-white border-slate-200 text-slate-500 hover:text-[#012499]'
                                     }`}
                                   >
                                     {st}
@@ -1083,7 +1083,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                           setActiveStageKey(PUXADA_ZONES[0].key);
                         }
                       }}
-                      className="text-xs font-bold text-[#1256BA] hover:underline cursor-pointer"
+                      className="text-xs font-bold text-[#1445EB] hover:underline cursor-pointer"
                     >
                       Voltar para etapas
                     </button>
@@ -1091,7 +1091,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                   {liveStats.nokCount === 0 ? (
                     <div className="p-8 text-center border border-dashed border-emerald-200 rounded-xl bg-emerald-50/40">
                       <CheckCircle2 className="w-6 h-6 text-emerald-600 mx-auto mb-1.5" />
-                      <p className="text-xs font-bold text-[#06295A]">
+                      <p className="text-xs font-bold text-[#012499]">
                         Nenhum item com NOK neste veículo ({liveStats.percent}% de conformidade).
                       </p>
                     </div>
@@ -1136,7 +1136,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                                         : st === 'NOK'
                                           ? 'bg-red-600 border-red-600 text-white'
                                           : 'bg-slate-600 border-slate-600 text-white'
-                                      : 'bg-white border-slate-200 text-slate-500 hover:text-[#06295A]'
+                                      : 'bg-white border-slate-200 text-slate-500 hover:text-[#012499]'
                                   }`}
                                 >
                                   {st}
@@ -1162,7 +1162,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                     <div className="flex flex-col">
                       <div className="px-4 py-3 bg-[#F4F8FD] border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <div className="text-[10.5px] font-bold uppercase tracking-wider text-[#1256BA]">
+                          <div className="text-[10.5px] font-bold uppercase tracking-wider text-[#1445EB]">
                             Etapa {activeStageIndex + 1} de {PUXADA_ZONES.length}
                           </div>
                           <div className="flex items-center gap-2 mt-0.5">
@@ -1171,7 +1171,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                             >
                               {zone.shortLabel}
                             </span>
-                            <h3 className="font-display text-sm font-extrabold uppercase text-[#06295A]">
+                            <h3 className="font-display text-sm font-extrabold uppercase text-[#012499]">
                               {zone.label}{' '}
                               <span className="font-mono-tabular text-xs font-semibold text-slate-500">
                                 ({cols.length} itens{zoneNoks > 0 ? ` · ${zoneNoks} NOK` : ''})
@@ -1211,7 +1211,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                               }`}
                             >
                               <div className="min-w-0 flex-1">
-                                <div className="text-[11.5px] font-bold text-[#06295A] leading-snug">
+                                <div className="text-[11.5px] font-bold text-[#012499] leading-snug">
                                   {col.item}
                                 </div>
                                 <div className="flex flex-wrap items-center gap-1 mt-1">
@@ -1248,7 +1248,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                                             : st === 'NOK'
                                               ? 'bg-red-600 border-red-600 text-white'
                                               : 'bg-slate-600 border-slate-600 text-white'
-                                          : 'bg-white border-slate-200 text-slate-500 hover:text-[#06295A]'
+                                          : 'bg-white border-slate-200 text-slate-500 hover:text-[#012499]'
                                       }`}
                                     >
                                       {st}
@@ -1267,7 +1267,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                             <button
                               type="button"
                               onClick={() => setActiveStageKey(prevZone.key)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-[#06295A] cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-[#012499] cursor-pointer"
                             >
                               <ArrowLeft className="w-3.5 h-3.5" />
                               <span>Etapa Anterior</span>
@@ -1278,7 +1278,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                         <button
                           type="button"
                           onClick={handleCompleteStageAndAdvance}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B3C7D] hover:bg-[#1256BA] text-white text-xs font-bold shadow-xs cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0231cc] hover:bg-[#1445EB] text-white text-xs font-bold shadow-xs cursor-pointer"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           <span>
@@ -1294,12 +1294,12 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                 })()
               ) : (
                 <div className="p-8 text-center space-y-3">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#1256BA]">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#1445EB]">
                     {completedStagesCount === PUXADA_ZONES.length
                       ? 'Todas as etapas finalizadas'
                       : 'Check Guiado por Etapa'}
                   </div>
-                  <h3 className="font-display text-base font-extrabold text-[#06295A]">
+                  <h3 className="font-display text-base font-extrabold text-[#012499]">
                     {completedStagesCount === PUXADA_ZONES.length
                       ? `Checklist completo (${liveStats.percent}% de conformidade)`
                       : `Primeiro passo: ${PUXADA_ZONES[0]?.label ?? 'Iniciar Check'}`}
@@ -1313,7 +1313,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                     <button
                       type="button"
                       onClick={() => handleStartStage(PUXADA_ZONES[0].key)}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B3C7D] hover:bg-[#1256BA] text-white text-xs font-bold shadow-sm cursor-pointer"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0231cc] hover:bg-[#1445EB] text-white text-xs font-bold shadow-sm cursor-pointer"
                     >
                       <Play className="w-3.5 h-3.5 fill-current" />
                       <span>Iniciar {PUXADA_ZONES[0].label}</span>
@@ -1335,7 +1335,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                 value={tableSearch}
                 onChange={(e) => setTableSearch(e.target.value)}
                 placeholder="Buscar placa..."
-                className="w-full h-8 pl-8 pr-7 rounded-lg bg-white border border-slate-200 text-xs font-medium text-[#06295A] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1565D8]/40"
+                className="w-full h-8 pl-8 pr-7 rounded-lg bg-white border border-slate-200 text-xs font-medium text-[#012499] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/40"
               />
               {tableSearch && (
                 <button
@@ -1356,7 +1356,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                   resetFormForPlate('');
                   setViewMode('form');
                 }}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0B3C7D] text-white text-xs font-bold hover:bg-[#1256BA] cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0231cc] text-white text-xs font-bold hover:bg-[#1445EB] cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Nova Placa</span>
@@ -1366,7 +1366,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
 
           {filteredTableEntries.length === 0 ? (
             <div className="p-10 text-center space-y-3">
-              <p className="text-sm font-bold text-[#06295A]">
+              <p className="text-sm font-bold text-[#012499]">
                 Nenhum check registrado para {selectedMes}.
               </p>
               <p className="text-xs text-slate-500">
@@ -1376,7 +1376,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                 <button
                   type="button"
                   onClick={handleInitializeMonth}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B3C7D] text-white text-xs font-bold hover:bg-[#1256BA] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0231cc] text-white text-xs font-bold hover:bg-[#1445EB] cursor-pointer"
                 >
                   <Truck className="w-3.5 h-3.5" />
                   <span>Gerar Frota de {monthAbbr} ({puxadaPlates.length} placas)</span>
@@ -1387,7 +1387,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                     resetFormForPlate('');
                     setViewMode('form');
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 bg-white text-[#06295A] text-xs font-bold hover:bg-slate-50 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 bg-white text-[#012499] text-xs font-bold hover:bg-slate-50 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Lançar Manualmente</span>
@@ -1413,7 +1413,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                       return (
                         <th
                           key={`${col.id}-tipo`}
-                          className={`${zMeta?.headerBg ?? 'bg-[#0B3C7D] text-white'} font-bold px-2 py-1 border border-slate-900/25 whitespace-nowrap`}
+                          className={`${zMeta?.headerBg ?? 'bg-[#0231cc] text-white'} font-bold px-2 py-1 border border-slate-900/25 whitespace-nowrap`}
                         >
                           {col.tipo}
                         </th>
@@ -1427,7 +1427,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                     </th>
                     <th
                       rowSpan={4}
-                      className="bg-[#06295A] text-white font-bold px-2 py-1 border border-slate-700/40 w-10"
+                      className="bg-[#012499] text-white font-bold px-2 py-1 border border-slate-700/40 w-10"
                       aria-label="Remover"
                     />
                   </tr>
@@ -1441,7 +1441,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                       return (
                         <th
                           key={`${col.id}-item`}
-                          className={`${zMeta?.headerBg ?? 'bg-[#0B3C7D] text-white'} font-extrabold px-2 py-1 border border-slate-900/25 whitespace-nowrap`}
+                          className={`${zMeta?.headerBg ?? 'bg-[#0231cc] text-white'} font-extrabold px-2 py-1 border border-slate-900/25 whitespace-nowrap`}
                         >
                           {col.item}
                         </th>
@@ -1458,7 +1458,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                       return (
                         <th
                           key={`${col.id}-class`}
-                          className={`${zMeta?.headerBg ?? 'bg-[#0B3C7D] text-white'} font-semibold px-2 py-1 border border-slate-900/25 whitespace-nowrap`}
+                          className={`${zMeta?.headerBg ?? 'bg-[#0231cc] text-white'} font-semibold px-2 py-1 border border-slate-900/25 whitespace-nowrap`}
                         >
                           {col.classificacao}
                         </th>
@@ -1475,7 +1475,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                       return (
                         <th
                           key={`${col.id}-grav`}
-                          className={`${zMeta?.headerBg ?? 'bg-[#0B3C7D] text-white'} font-bold px-2 py-1 border border-slate-900/25 whitespace-nowrap`}
+                          className={`${zMeta?.headerBg ?? 'bg-[#0231cc] text-white'} font-bold px-2 py-1 border border-slate-900/25 whitespace-nowrap`}
                         >
                           {col.gravidade}
                         </th>
@@ -1492,12 +1492,12 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
 
                     return (
                       <tr key={payload.id} className={zebra}>
-                        <td className="sticky left-0 z-10 bg-inherit font-mono-tabular font-extrabold text-[#06295A] px-2.5 py-1 border border-slate-300 whitespace-nowrap">
+                        <td className="sticky left-0 z-10 bg-inherit font-mono-tabular font-extrabold text-[#012499] px-2.5 py-1 border border-slate-300 whitespace-nowrap">
                           <button
                             type="button"
                             onClick={() => loadEntryIntoForm(entry)}
                             title={`Abrir ${payload.placa} no Check Rápido`}
-                            className="hover:text-[#1565D8] hover:underline cursor-pointer"
+                            className="hover:text-[#2455F5] hover:underline cursor-pointer"
                           >
                             {payload.placa}
                           </button>
@@ -1534,7 +1534,7 @@ export const PuxadaCheckWorkspace: React.FC<PuxadaCheckWorkspaceProps> = ({
                         <td
                           className={`sticky right-0 z-10 px-2.5 py-1 border border-slate-300 font-mono-tabular font-extrabold whitespace-nowrap ${
                             is100
-                              ? 'bg-[#63BE7B] text-[#06295A]'
+                              ? 'bg-[#63BE7B] text-[#012499]'
                               : 'bg-[#F8696B] text-slate-950'
                           }`}
                         >

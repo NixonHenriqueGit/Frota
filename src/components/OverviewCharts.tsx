@@ -33,8 +33,8 @@ const CATEGORY_STYLE: Record<
   'Caminhão': {
     label: 'Caminhão',
     shortLabel: 'Caminhão',
-    color: '#1565D8',
-    bgTint: 'bg-blue-50 text-[#0B3C7D]',
+    color: '#2455F5',
+    bgTint: 'bg-blue-50 text-[#0231cc]',
   },
   'Carga Semi-Reboque': {
     label: 'Carreta / Semi-Reboque',
@@ -63,7 +63,7 @@ const CATEGORY_STYLE: Record<
 };
 
 const SECTOR_COLORS: Record<string, string> = {
-  'Distribuição': '#1565D8',
+  'Distribuição': '#2455F5',
   'Puxada': '#0EA5E9',
   'Armazém': '#10B981',
   'Vendas': '#8B5CF6',
@@ -168,7 +168,7 @@ const InteractiveDonutChart: React.FC<{
             >
               {focusedSlice.pct}%
             </span>
-            <span className="text-[11px] font-extrabold text-[#06295A] mt-1 leading-tight truncate max-w-[92px]">
+            <span className="text-[11px] font-extrabold text-[#012499] mt-1 leading-tight truncate max-w-[92px]">
               {focusedSlice.shortLabel}
             </span>
             <span className="text-[10px] font-mono-tabular font-semibold text-slate-500 mt-0.5">
@@ -177,7 +177,7 @@ const InteractiveDonutChart: React.FC<{
           </>
         ) : (
           <>
-            <span className="font-display text-2xl font-black text-[#06295A] tabular-nums leading-none">
+            <span className="font-display text-2xl font-black text-[#012499] tabular-nums leading-none">
               {defaultCenterValue}
             </span>
             <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mt-1 leading-tight">
@@ -308,7 +308,7 @@ export const OverviewCharts: React.FC<OverviewChartsProps> = ({
       <div className="rounded-2xl bg-white border border-slate-200/90 p-5 shadow-[0_4px_20px_rgba(15,23,42,0.04)] flex flex-col justify-between gap-4">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h3 className="font-display text-xs font-extrabold text-[#06295A] uppercase tracking-wider">
+            <h3 className="font-display text-xs font-extrabold text-[#012499] uppercase tracking-wider">
               Por Tipo de Equipamento
             </h3>
             <p className="text-[11px] text-slate-500 mt-0.5">
@@ -319,7 +319,7 @@ export const OverviewCharts: React.FC<OverviewChartsProps> = ({
             <button
               type="button"
               onClick={() => onSelectTypeFilter('Todos')}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#1565D8] text-[11px] font-bold cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#2455F5] text-[11px] font-bold cursor-pointer transition-colors"
             >
               <RotateCcw className="w-3 h-3" />
               <span>Mostrar todos</span>
@@ -372,14 +372,14 @@ export const OverviewCharts: React.FC<OverviewChartsProps> = ({
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 text-xs mb-1.5">
-                      <span className="inline-flex items-center gap-2 font-bold text-[#06295A] min-w-0">
+                      <span className="inline-flex items-center gap-2 font-bold text-[#012499] min-w-0">
                         <span
                           className="w-2.5 h-2.5 rounded-full shrink-0"
                           style={{ backgroundColor: item.color }}
                         />
                         <span className="truncate">{item.label}</span>
                       </span>
-                      <span className="font-mono-tabular font-extrabold text-[#06295A] shrink-0">
+                      <span className="font-mono-tabular font-extrabold text-[#012499] shrink-0">
                         {item.count}{' '}
                         <span className="text-slate-500 font-semibold">
                           ({item.pct}%)
@@ -407,7 +407,7 @@ export const OverviewCharts: React.FC<OverviewChartsProps> = ({
       <div className="rounded-2xl bg-white border border-slate-200/90 p-5 shadow-[0_4px_20px_rgba(15,23,42,0.04)] flex flex-col justify-between gap-4">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h3 className="font-display text-xs font-extrabold text-[#06295A] uppercase tracking-wider">
+            <h3 className="font-display text-xs font-extrabold text-[#012499] uppercase tracking-wider">
               Status Operacional &amp; Setores
             </h3>
             <p className="text-[11px] text-slate-500 mt-0.5">
@@ -418,7 +418,7 @@ export const OverviewCharts: React.FC<OverviewChartsProps> = ({
             <button
               type="button"
               onClick={() => onSelectStatusFilter('Todos')}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#1565D8] text-[11px] font-bold cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#2455F5] text-[11px] font-bold cursor-pointer transition-colors"
             >
               <RotateCcw className="w-3 h-3" />
               <span>Limpar filtro</span>
@@ -506,7 +506,7 @@ export const OverviewCharts: React.FC<OverviewChartsProps> = ({
               {/* Sector stacked bar */}
               <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-3 space-y-2">
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-bold text-[#06295A] uppercase tracking-wider">
+                  <span className="font-bold text-[#012499] uppercase tracking-wider">
                     Distribuição por Setor
                   </span>
                   <span className="font-mono-tabular font-semibold text-slate-500">
@@ -541,7 +541,7 @@ export const OverviewCharts: React.FC<OverviewChartsProps> = ({
                         style={{ backgroundColor: sec.color }}
                       />
                       <span>{sec.sector}:</span>
-                      <span className="font-mono-tabular font-bold text-[#06295A]">
+                      <span className="font-mono-tabular font-bold text-[#012499]">
                         {sec.count} ({sec.pct}%)
                       </span>
                     </span>

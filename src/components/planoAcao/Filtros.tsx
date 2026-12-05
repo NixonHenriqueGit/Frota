@@ -42,7 +42,7 @@ export const Filtros: React.FC<FiltrosProps> = ({
             onChange={(e) => onChangeVeiculoSearch(e.target.value)}
             placeholder="Filtrar por veículo..."
             aria-label="Filtrar por veículo"
-            className="w-full h-9 pl-9 pr-3 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1565D8]/30 focus:border-[#1565D8]"
+            className="w-full h-9 pl-9 pr-3 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30 focus:border-[#2455F5]"
           />
         </div>
 
@@ -50,7 +50,7 @@ export const Filtros: React.FC<FiltrosProps> = ({
           value={tipoFilter}
           onChange={(e) => onChangeTipoFilter(e.target.value as 'Todos' | TipoManutencaoPlano)}
           aria-label="Filtrar por tipo de manutenção"
-          className="w-full h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1565D8]/30 focus:border-[#1565D8]"
+          className="w-full h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30 focus:border-[#2455F5]"
         >
           <option value="Todos">Todos os tipos</option>
           {TIPOS_MANUTENCAO_PLANO.map((tipo) => (
@@ -64,7 +64,7 @@ export const Filtros: React.FC<FiltrosProps> = ({
           value={statusFilter}
           onChange={(e) => onChangeStatusFilter(e.target.value as 'Todos' | StatusPlanoGeral)}
           aria-label="Filtrar por status do plano"
-          className="w-full h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1565D8]/30 focus:border-[#1565D8]"
+          className="w-full h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30 focus:border-[#2455F5]"
         >
           <option value="Todos">Todos os status</option>
           <option value="Em andamento">Em andamento</option>

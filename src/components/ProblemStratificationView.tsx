@@ -554,7 +554,7 @@ export const ProblemStratificationView: React.FC<
   return (
     <div className="flex-1 flex flex-col gap-3.5 py-0.5">
       {/* Compact Corporate Navy Header */}
-      <section className="rounded-xl bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-white px-5 py-3.5 shadow-[0_6px_18px_rgba(11,60,125,0.18)] flex flex-wrap items-center justify-between gap-3">
+      <section className="rounded-xl bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#2455F5] text-white px-5 py-3.5 shadow-[0_6px_18px_rgba(2,49,204,0.18)] flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="text-[0.66rem] font-bold uppercase tracking-wider text-blue-200/90">
             BLOCO 1 · PARTE 1.3 — CHECK LIST DA FROTA · ITENS DE VERIFICAÇÃO 3-4
@@ -576,7 +576,7 @@ export const ProblemStratificationView: React.FC<
               onClick={() => setDataScope('all')}
               className={`px-2.5 py-1.5 rounded-md text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                 dataScope === 'all'
-                  ? 'bg-white text-[#06295A] shadow-xs'
+                  ? 'bg-white text-[#012499] shadow-xs'
                   : 'text-blue-100 hover:text-white'
               }`}
             >
@@ -587,7 +587,7 @@ export const ProblemStratificationView: React.FC<
               onClick={() => setDataScope('checks')}
               className={`px-2.5 py-1.5 rounded-md text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                 dataScope === 'checks'
-                  ? 'bg-white text-[#06295A] shadow-xs'
+                  ? 'bg-white text-[#012499] shadow-xs'
                   : 'text-blue-100 hover:text-white'
               }`}
             >
@@ -624,7 +624,7 @@ export const ProblemStratificationView: React.FC<
           <button
             type="button"
             onClick={handleOpenAddModal}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white hover:bg-blue-50 text-[#06295A] text-xs font-bold shadow-sm transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white hover:bg-blue-50 text-[#012499] text-xs font-bold shadow-sm transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Nova Ocorrência</span>
@@ -665,7 +665,7 @@ export const ProblemStratificationView: React.FC<
                   [tag.key]: null,
                 }))
               }
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#EAF2FD] border border-[#0B3C7D]/30 text-[#06295A] text-xs font-bold hover:bg-[#DCE9FC] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#EAF2FD] border border-[#0231cc]/30 text-[#012499] text-xs font-bold hover:bg-[#DCE9FC] cursor-pointer"
             >
               <span>{tag.label}</span>
               <X className="w-3 h-3" />
@@ -682,9 +682,9 @@ export const ProblemStratificationView: React.FC<
         <button
           type="button"
           onClick={() => setFilters(EMPTY_FILTERS)}
-          className="text-left rounded-xl bg-white border border-slate-200/90 hover:border-[#1565D8]/50 px-4 py-3.5 shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition-all cursor-pointer"
+          className="text-left rounded-xl bg-white border border-slate-200/90 hover:border-[#2455F5]/50 px-4 py-3.5 shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition-all cursor-pointer"
         >
-          <div className="font-mono tabular-nums text-[26px] leading-tight font-extrabold text-[#06295A]">
+          <div className="font-mono tabular-nums text-[26px] leading-tight font-extrabold text-[#012499]">
             {kpis.total}
           </div>
           <div className="mt-1 text-xs font-medium text-slate-500">
@@ -697,11 +697,11 @@ export const ProblemStratificationView: React.FC<
           onClick={() => toggleFilter('category', 'Segurança')}
           className={`text-left rounded-xl border px-4 py-3.5 shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition-all cursor-pointer ${
             filters.category === 'Segurança'
-              ? 'bg-[#EAF2FD] border-[#0B3C7D] ring-1 ring-[#0B3C7D]/30'
-              : 'bg-white border-slate-200/90 hover:border-[#1565D8]/50'
+              ? 'bg-[#EAF2FD] border-[#0231cc] ring-1 ring-[#0231cc]/30'
+              : 'bg-white border-slate-200/90 hover:border-[#2455F5]/50'
           }`}
         >
-          <div className="font-mono tabular-nums text-[26px] leading-tight font-extrabold text-[#06295A]">
+          <div className="font-mono tabular-nums text-[26px] leading-tight font-extrabold text-[#012499]">
             {kpis.safetyPct}%
           </div>
           <div className="mt-1 text-xs font-medium text-slate-500">
@@ -715,10 +715,10 @@ export const ProblemStratificationView: React.FC<
           className={`text-left rounded-xl border px-4 py-3.5 shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition-all cursor-pointer ${
             filters.criticality === 'IMEDIATA'
               ? 'bg-red-50 border-red-400 ring-1 ring-red-200'
-              : 'bg-white border-slate-200/90 hover:border-[#1565D8]/50'
+              : 'bg-white border-slate-200/90 hover:border-[#2455F5]/50'
           }`}
         >
-          <div className="font-mono tabular-nums text-[26px] leading-tight font-extrabold text-[#06295A]">
+          <div className="font-mono tabular-nums text-[26px] leading-tight font-extrabold text-[#012499]">
             {kpis.immediatePct}%
           </div>
           <div className="mt-1 text-xs font-medium text-slate-500">
@@ -727,7 +727,7 @@ export const ProblemStratificationView: React.FC<
         </button>
 
         <div className="rounded-xl bg-white border border-slate-200/90 px-4 py-3.5 shadow-[0_2px_8px_rgba(15,23,42,0.04)]">
-          <div className="font-mono tabular-nums text-[26px] leading-tight font-extrabold text-[#06295A]">
+          <div className="font-mono tabular-nums text-[26px] leading-tight font-extrabold text-[#012499]">
             {kpis.avgDays.toFixed(1)} d
           </div>
           <div className="mt-1 text-xs font-medium text-slate-500">
@@ -736,7 +736,7 @@ export const ProblemStratificationView: React.FC<
         </div>
 
         <div className="rounded-xl bg-white border border-slate-200/90 px-4 py-3.5 shadow-[0_2px_8px_rgba(15,23,42,0.04)]">
-          <div className="font-mono tabular-nums text-[26px] leading-tight font-extrabold text-[#06295A]">
+          <div className="font-mono tabular-nums text-[26px] leading-tight font-extrabold text-[#012499]">
             {kpis.withinOneDayPct}%
           </div>
           <div className="mt-1 text-xs font-medium text-slate-500">
@@ -749,11 +749,11 @@ export const ProblemStratificationView: React.FC<
           onClick={() => toggleFilter('moment', 'Saída')}
           className={`text-left rounded-xl border px-4 py-3.5 shadow-[0_2px_8px_rgba(15,23,42,0.04)] transition-all cursor-pointer ${
             filters.moment === 'Saída'
-              ? 'bg-[#EAF2FD] border-[#0B3C7D] ring-1 ring-[#0B3C7D]/30'
-              : 'bg-white border-slate-200/90 hover:border-[#1565D8]/50'
+              ? 'bg-[#EAF2FD] border-[#0231cc] ring-1 ring-[#0231cc]/30'
+              : 'bg-white border-slate-200/90 hover:border-[#2455F5]/50'
           }`}
         >
-          <div className="font-mono tabular-nums text-[26px] leading-tight font-extrabold text-[#06295A]">
+          <div className="font-mono tabular-nums text-[26px] leading-tight font-extrabold text-[#012499]">
             {kpis.detectedOnExit}
           </div>
           <div className="mt-1 text-xs font-medium text-slate-500">
@@ -789,7 +789,7 @@ export const ProblemStratificationView: React.FC<
                 >
                   <span
                     className={`text-[11px] font-mono tabular-nums font-bold transition-opacity ${
-                      isDimmed ? 'text-slate-400' : 'text-[#06295A]'
+                      isDimmed ? 'text-slate-400' : 'text-[#012499]'
                     }`}
                   >
                     {m.count}
@@ -798,7 +798,7 @@ export const ProblemStratificationView: React.FC<
                     <div
                       className={`w-full max-w-[34px] rounded-t-md transition-all ${
                         isSelected
-                          ? 'bg-[#06295A] ring-2 ring-[#1565D8]/40'
+                          ? 'bg-[#012499] ring-2 ring-[#2455F5]/40'
                           : isDimmed
                           ? 'bg-blue-200 group-hover:bg-[#3B82F6]'
                           : 'bg-[#2563EB] group-hover:bg-[#1D4ED8]'
@@ -808,7 +808,7 @@ export const ProblemStratificationView: React.FC<
                   </div>
                   <span
                     className={`text-[10px] font-bold tracking-wide mt-0.5 ${
-                      isSelected ? 'text-[#06295A]' : 'text-slate-500'
+                      isSelected ? 'text-[#012499]' : 'text-slate-500'
                     }`}
                   >
                     {m.month}
@@ -949,8 +949,8 @@ export const ProblemStratificationView: React.FC<
                     <span
                       className={`w-32 shrink-0 text-xs truncate ${
                         isSelected
-                          ? 'font-extrabold text-[#06295A]'
-                          : 'font-medium text-slate-600 group-hover:text-[#06295A]'
+                          ? 'font-extrabold text-[#012499]'
+                          : 'font-medium text-slate-600 group-hover:text-[#012499]'
                       }`}
                     >
                       {row.key}
@@ -960,7 +960,7 @@ export const ProblemStratificationView: React.FC<
                         <div
                           className={`h-full rounded-[4px] transition-all ${
                             isSelected
-                              ? 'bg-[#06295A]'
+                              ? 'bg-[#012499]'
                               : isDimmed
                               ? 'bg-blue-200 group-hover:bg-[#3B82F6]'
                               : 'bg-[#2563EB] group-hover:bg-[#1D4ED8]'
@@ -969,7 +969,7 @@ export const ProblemStratificationView: React.FC<
                         />
                       )}
                     </div>
-                    <span className="w-7 text-right font-mono tabular-nums text-xs font-extrabold text-[#06295A] shrink-0">
+                    <span className="w-7 text-right font-mono tabular-nums text-xs font-extrabold text-[#012499] shrink-0">
                       {row.count}
                     </span>
                   </button>
@@ -1001,8 +1001,8 @@ export const ProblemStratificationView: React.FC<
                     <span
                       className={`w-32 shrink-0 text-xs truncate ${
                         isSelected
-                          ? 'font-extrabold text-[#06295A]'
-                          : 'font-medium text-slate-600 group-hover:text-[#06295A]'
+                          ? 'font-extrabold text-[#012499]'
+                          : 'font-medium text-slate-600 group-hover:text-[#012499]'
                       }`}
                     >
                       {row.key}
@@ -1012,7 +1012,7 @@ export const ProblemStratificationView: React.FC<
                         <div
                           className={`h-full rounded-[4px] transition-all ${
                             isSelected
-                              ? 'bg-[#06295A]'
+                              ? 'bg-[#012499]'
                               : isDimmed
                               ? 'bg-blue-200 group-hover:bg-[#3B82F6]'
                               : 'bg-[#2563EB] group-hover:bg-[#1D4ED8]'
@@ -1021,7 +1021,7 @@ export const ProblemStratificationView: React.FC<
                         />
                       )}
                     </div>
-                    <span className="w-7 text-right font-mono tabular-nums text-xs font-extrabold text-[#06295A] shrink-0">
+                    <span className="w-7 text-right font-mono tabular-nums text-xs font-extrabold text-[#012499] shrink-0">
                       {row.count}
                     </span>
                   </button>
@@ -1062,8 +1062,8 @@ export const ProblemStratificationView: React.FC<
                     <span
                       className={`w-28 shrink-0 text-xs truncate ${
                         isSelected
-                          ? 'font-extrabold text-[#06295A]'
-                          : 'font-medium text-slate-600 group-hover:text-[#06295A]'
+                          ? 'font-extrabold text-[#012499]'
+                          : 'font-medium text-slate-600 group-hover:text-[#012499]'
                       }`}
                     >
                       {row.key}
@@ -1072,7 +1072,7 @@ export const ProblemStratificationView: React.FC<
                       <div
                         className={`h-full rounded-[4px] transition-all ${
                           isSelected
-                            ? 'bg-[#06295A]'
+                            ? 'bg-[#012499]'
                             : isDimmed
                             ? 'bg-blue-200 group-hover:bg-[#3B82F6]'
                             : 'bg-[#2563EB] group-hover:bg-[#1D4ED8]'
@@ -1080,7 +1080,7 @@ export const ProblemStratificationView: React.FC<
                         style={{ width: `${widthPct}%` }}
                       />
                     </div>
-                    <span className="w-7 text-right font-mono tabular-nums text-xs font-extrabold text-[#06295A] shrink-0">
+                    <span className="w-7 text-right font-mono tabular-nums text-xs font-extrabold text-[#012499] shrink-0">
                       {row.count}
                     </span>
                   </button>
@@ -1118,8 +1118,8 @@ export const ProblemStratificationView: React.FC<
                     <span
                       className={`w-24 shrink-0 text-xs font-mono tabular-nums truncate ${
                         isSelected
-                          ? 'font-extrabold text-[#06295A]'
-                          : 'font-semibold text-slate-700 group-hover:text-[#06295A]'
+                          ? 'font-extrabold text-[#012499]'
+                          : 'font-semibold text-slate-700 group-hover:text-[#012499]'
                       }`}
                     >
                       {row.key}
@@ -1128,7 +1128,7 @@ export const ProblemStratificationView: React.FC<
                       <div
                         className={`h-full rounded-[4px] transition-all ${
                           isSelected
-                            ? 'bg-[#06295A]'
+                            ? 'bg-[#012499]'
                             : isDimmed
                             ? 'bg-blue-200 group-hover:bg-[#3B82F6]'
                             : 'bg-[#2563EB] group-hover:bg-[#1D4ED8]'
@@ -1136,7 +1136,7 @@ export const ProblemStratificationView: React.FC<
                         style={{ width: `${widthPct}%` }}
                       />
                     </div>
-                    <span className="w-7 text-right font-mono tabular-nums text-xs font-extrabold text-[#06295A] shrink-0">
+                    <span className="w-7 text-right font-mono tabular-nums text-xs font-extrabold text-[#012499] shrink-0">
                       {row.count}
                     </span>
                   </button>
@@ -1174,8 +1174,8 @@ export const ProblemStratificationView: React.FC<
                     <span
                       className={`w-32 shrink-0 text-xs truncate ${
                         isSelected
-                          ? 'font-extrabold text-[#06295A]'
-                          : 'font-medium text-slate-600 group-hover:text-[#06295A]'
+                          ? 'font-extrabold text-[#012499]'
+                          : 'font-medium text-slate-600 group-hover:text-[#012499]'
                       }`}
                     >
                       {row.key}
@@ -1184,7 +1184,7 @@ export const ProblemStratificationView: React.FC<
                       <div
                         className={`h-full rounded-[4px] transition-all ${
                           isSelected
-                            ? 'bg-[#06295A]'
+                            ? 'bg-[#012499]'
                             : isDimmed
                             ? 'bg-blue-200 group-hover:bg-[#3B82F6]'
                             : 'bg-[#2563EB] group-hover:bg-[#1D4ED8]'
@@ -1192,7 +1192,7 @@ export const ProblemStratificationView: React.FC<
                         style={{ width: `${widthPct}%` }}
                       />
                     </div>
-                    <span className="w-7 text-right font-mono tabular-nums text-xs font-extrabold text-[#06295A] shrink-0">
+                    <span className="w-7 text-right font-mono tabular-nums text-xs font-extrabold text-[#012499] shrink-0">
                       {row.count}
                     </span>
                   </button>
@@ -1212,7 +1212,7 @@ export const ProblemStratificationView: React.FC<
           aria-labelledby="records-base-modal-title"
         >
           <div className="w-full max-w-6xl rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
-            <div className="px-5 py-3.5 bg-gradient-to-r from-[#072B5E] to-[#1565D8] text-white flex items-center justify-between gap-3">
+            <div className="px-5 py-3.5 bg-gradient-to-r from-[#022BB0] to-[#2455F5] text-white flex items-center justify-between gap-3">
               <div>
                 <h3
                   id="records-base-modal-title"
@@ -1242,7 +1242,7 @@ export const ProblemStratificationView: React.FC<
                   value={recordsSearch}
                   onChange={(e) => setRecordsSearch(e.target.value)}
                   placeholder="Buscar placa, origem, item, motorista..."
-                  className="w-full h-9 pl-8 pr-8 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-[#0B3C7D]"
+                  className="w-full h-9 pl-8 pr-8 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-[#0231cc]"
                 />
                 {recordsSearch && (
                   <button
@@ -1262,7 +1262,7 @@ export const ProblemStratificationView: React.FC<
                   setRecordsModalOpen(false);
                   handleOpenAddModal();
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#0B3C7D] hover:bg-[#1256BA] text-white text-xs font-bold cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#0231cc] hover:bg-[#1445EB] text-white text-xs font-bold cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Nova Ocorrência</span>
@@ -1292,14 +1292,14 @@ export const ProblemStratificationView: React.FC<
                     return (
                       <tr key={r.id} className="hover:bg-slate-50">
                         <td className="py-2 px-3 whitespace-nowrap">
-                          <div className="font-semibold text-[#06295A]">
+                          <div className="font-semibold text-[#012499]">
                             {r.sourceLabel}
                           </div>
                           <div className="text-[11px] font-mono tabular-nums text-slate-500">
                             {r.month} · {r.date}
                           </div>
                         </td>
-                        <td className="py-2 px-3 whitespace-nowrap font-mono tabular-nums font-extrabold text-[#06295A]">
+                        <td className="py-2 px-3 whitespace-nowrap font-mono tabular-nums font-extrabold text-[#012499]">
                           {r.plate}
                         </td>
                         <td className="py-2 px-3 whitespace-nowrap text-slate-700">
@@ -1438,7 +1438,7 @@ export const ProblemStratificationView: React.FC<
           aria-labelledby="add-strat-problem-title"
         >
           <div className="w-full max-w-2xl rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
-            <div className="px-5 py-3.5 bg-gradient-to-r from-[#072B5E] to-[#1565D8] text-white flex items-center justify-between gap-3">
+            <div className="px-5 py-3.5 bg-gradient-to-r from-[#022BB0] to-[#2455F5] text-white flex items-center justify-between gap-3">
               <div>
                 <h3
                   id="add-strat-problem-title"
@@ -1478,7 +1478,7 @@ export const ProblemStratificationView: React.FC<
                       setFormCostCenter(EQUIPMENT_TO_COST_CENTER[eq]);
                     }}
                     placeholder="Ex.: RLT5J44"
-                    className="w-full h-9 px-3 rounded-lg border border-slate-200 text-xs font-mono font-bold text-[#06295A] focus:outline-none focus:border-[#0B3C7D]"
+                    className="w-full h-9 px-3 rounded-lg border border-slate-200 text-xs font-mono font-bold text-[#012499] focus:outline-none focus:border-[#0231cc]"
                     required
                   />
                   <datalist id="strat-plate-suggestions">
@@ -1499,7 +1499,7 @@ export const ProblemStratificationView: React.FC<
                       setFormEquipment(eq);
                       setFormCostCenter(EQUIPMENT_TO_COST_CENTER[eq]);
                     }}
-                    className="w-full h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-[#0B3C7D]"
+                    className="w-full h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-[#0231cc]"
                   >
                     {EQUIPMENT_ORDER.map((eq) => (
                       <option key={eq} value={eq}>
@@ -1518,7 +1518,7 @@ export const ProblemStratificationView: React.FC<
                     onChange={(e) =>
                       setFormCostCenter(e.target.value as StratifiedProblemCostCenter)
                     }
-                    className="w-full h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-[#0B3C7D]"
+                    className="w-full h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-[#0231cc]"
                   >
                     {COST_CENTER_ORDER.map((cc) => (
                       <option key={cc} value={cc}>
@@ -1539,7 +1539,7 @@ export const ProblemStratificationView: React.FC<
                     value={formDriver}
                     onChange={(e) => setFormDriver(e.target.value)}
                     placeholder="Ex.: Jefferson Jones"
-                    className="w-full h-9 px-3 rounded-lg border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#0B3C7D]"
+                    className="w-full h-9 px-3 rounded-lg border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#0231cc]"
                   />
                 </div>
 
@@ -1550,7 +1550,7 @@ export const ProblemStratificationView: React.FC<
                   <select
                     value={formOccurrenceType}
                     onChange={(e) => setFormOccurrenceType(e.target.value)}
-                    className="w-full h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-[#0B3C7D]"
+                    className="w-full h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-[#0231cc]"
                   >
                     {OCCURRENCE_TYPE_OPTIONS.map((opt) => (
                       <option key={opt} value={opt}>
@@ -1571,7 +1571,7 @@ export const ProblemStratificationView: React.FC<
                         e.target.value as StratifiedProblemCriticality
                       )
                     }
-                    className="w-full h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:border-[#0B3C7D]"
+                    className="w-full h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:border-[#0231cc]"
                   >
                     <option value="IMEDIATA">IMEDIATA</option>
                     <option value="ALTA">ALTA</option>
@@ -1590,7 +1590,7 @@ export const ProblemStratificationView: React.FC<
                     onChange={(e) =>
                       setFormMonth(e.target.value as StratifiedMonthShort)
                     }
-                    className="w-full h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-[#0B3C7D]"
+                    className="w-full h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-[#0231cc]"
                   >
                     {STRATIFIED_MONTHS.map((m) => (
                       <option key={m} value={m}>
@@ -1609,7 +1609,7 @@ export const ProblemStratificationView: React.FC<
                     value={formDate}
                     onChange={(e) => setFormDate(e.target.value)}
                     placeholder="DD/MM/AAAA"
-                    className="w-full h-9 px-2.5 rounded-lg border border-slate-200 text-xs font-mono text-slate-800 focus:outline-none focus:border-[#0B3C7D]"
+                    className="w-full h-9 px-2.5 rounded-lg border border-slate-200 text-xs font-mono text-slate-800 focus:outline-none focus:border-[#0231cc]"
                   />
                 </div>
 
@@ -1622,7 +1622,7 @@ export const ProblemStratificationView: React.FC<
                     onChange={(e) =>
                       setFormMoment(e.target.value as StratifiedProblemMoment)
                     }
-                    className="w-full h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-[#0B3C7D]"
+                    className="w-full h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-[#0231cc]"
                   >
                     <option value="Saída">Saída</option>
                     <option value="Retorno">Retorno</option>
@@ -1638,7 +1638,7 @@ export const ProblemStratificationView: React.FC<
                     onChange={(e) =>
                       setFormCategory(e.target.value as StratifiedProblemCategory)
                     }
-                    className="w-full h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-[#0B3C7D]"
+                    className="w-full h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-[#0231cc]"
                   >
                     <option value="Segurança">Segurança</option>
                     <option value="Qualidade">Qualidade</option>
@@ -1655,7 +1655,7 @@ export const ProblemStratificationView: React.FC<
                     step="0.5"
                     value={formResolutionDays}
                     onChange={(e) => setFormResolutionDays(e.target.value)}
-                    className="w-full h-9 px-2.5 rounded-lg border border-slate-200 text-xs font-mono text-slate-800 focus:outline-none focus:border-[#0B3C7D]"
+                    className="w-full h-9 px-2.5 rounded-lg border border-slate-200 text-xs font-mono text-slate-800 focus:outline-none focus:border-[#0231cc]"
                   />
                 </div>
               </div>
@@ -1669,14 +1669,14 @@ export const ProblemStratificationView: React.FC<
                   value={formItemName}
                   onChange={(e) => setFormItemName(e.target.value)}
                   placeholder="Ex.: Farol esquerdo queimado / Baia cortina rasgada"
-                  className="w-full h-9 px-3 rounded-lg border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#0B3C7D] mb-2"
+                  className="w-full h-9 px-3 rounded-lg border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#0231cc] mb-2"
                 />
                 <textarea
                   rows={2}
                   value={formDetails}
                   onChange={(e) => setFormDetails(e.target.value)}
                   placeholder="Detalhes do desvio identificado na saída ou retorno..."
-                  className="w-full p-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#0B3C7D]"
+                  className="w-full p-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#0231cc]"
                 />
               </div>
 
@@ -1690,7 +1690,7 @@ export const ProblemStratificationView: React.FC<
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-[#0B3C7D] hover:bg-[#1256BA] text-white text-xs font-bold shadow-sm cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-[#0231cc] hover:bg-[#1445EB] text-white text-xs font-bold shadow-sm cursor-pointer"
                 >
                   Salvar Ocorrência
                 </button>

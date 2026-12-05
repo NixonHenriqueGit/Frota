@@ -95,7 +95,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
       {/* Action Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white border border-slate-200 p-4 no-print">
         <div>
-          <h2 className="font-display text-sm font-bold text-[#0A2E5C]">
+          <h2 className="font-display text-sm font-bold text-[#0231cc]">
             Relatório Consolidado — Frota Pau Brasil – Brejo
           </h2>
           <p className="text-xs text-black">
@@ -123,7 +123,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
           <button
             type="button"
             onClick={exportFullReport}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0A2E5C] hover:bg-[#0D3C78] text-white text-xs font-semibold cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0231cc] hover:bg-[#0D3C78] text-white text-xs font-semibold cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Exportar CSV</span>
@@ -135,7 +135,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-xl bg-white border border-slate-200 p-4">
           <div className="text-xs font-semibold text-slate-500">Patrimônio FIPE</div>
-          <div className="font-display text-xl font-extrabold text-[#0A2E5C] font-mono-tabular mt-1">
+          <div className="font-display text-xl font-extrabold text-[#0231cc] font-mono-tabular mt-1">
             {formatCurrencyBRL(summary.totalFipe)}
           </div>
           <div className="text-[11px] text-slate-500 mt-1">
@@ -180,7 +180,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
 
       {/* Sector Breakdown Table */}
       <div className="rounded-xl bg-white border border-slate-200 overflow-hidden">
-        <div className="px-4 py-3 bg-[#0A2E5C] text-white">
+        <div className="px-4 py-3 bg-[#0231cc] text-white">
           <h3 className="font-display text-sm font-bold">
             Distribuição Patrimonial e Operacional por Setor
           </h3>
@@ -218,7 +218,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                     <td className="py-2.5 px-4 text-right font-mono-tabular text-slate-700">
                       {avail}%
                     </td>
-                    <td className="py-2.5 px-4 text-right font-mono-tabular font-semibold text-[#0A2E5C]">
+                    <td className="py-2.5 px-4 text-right font-mono-tabular font-semibold text-[#0231cc]">
                       {formatCurrencyBRL(row.fipe)}
                     </td>
                   </tr>

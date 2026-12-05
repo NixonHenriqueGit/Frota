@@ -93,19 +93,19 @@ function createBlankDraftSteps(): DraftStepMap {
 }
 
 function scoreBarGradient(score: number): string {
-  if (score === 100) return 'linear-gradient(180deg, #2563EB 0%, #0B3C7D 100%)';
-  if (score >= 80) return 'linear-gradient(180deg, #3B82F6 0%, #1565D8 100%)';
+  if (score === 100) return 'linear-gradient(180deg, #2563EB 0%, #0231cc 100%)';
+  if (score >= 80) return 'linear-gradient(180deg, #3B82F6 0%, #2455F5 100%)';
   return 'linear-gradient(180deg, #60A5FA 0%, #1E40AF 100%)';
 }
 
 function actionBadgeClass(band: DtoActionBand): string {
   if (band === 'Reconhecimento da equipe') {
-    return 'bg-blue-50 text-[#1565D8] border-blue-200';
+    return 'bg-blue-50 text-[#2455F5] border-blue-200';
   }
   if (band === 'Dar feedback e realizar nova DTO em mais 1 blitz') {
     return 'bg-sky-50 text-sky-700 border-sky-200';
   }
-  return 'bg-slate-100 text-[#06295A] border-slate-300';
+  return 'bg-slate-100 text-[#012499] border-slate-300';
 }
 
 function shortActionLabel(band: DtoActionBand): string {
@@ -652,7 +652,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
       <section className="bg-white rounded-2xl border border-slate-200/90 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div>
-            <h2 className="font-display text-lg font-bold text-[#06295A]">
+            <h2 className="font-display text-lg font-bold text-[#012499]">
               1.3 · Item 9 — DTO — Checklist Frota & Análises
             </h2>
             <p className="text-xs text-black mt-0.5">
@@ -667,8 +667,8 @@ export const DtoView: React.FC<DtoViewProps> = ({
                 onClick={() => setActiveTab('analises')}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   activeTab === 'analises'
-                    ? 'bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-white shadow-sm'
-                    : 'text-slate-600 hover:text-[#06295A]'
+                    ? 'bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#2455F5] text-white shadow-sm'
+                    : 'text-slate-600 hover:text-[#012499]'
                 }`}
               >
                 <BarChart3 className="w-3.5 h-3.5" />
@@ -679,8 +679,8 @@ export const DtoView: React.FC<DtoViewProps> = ({
                 onClick={() => setActiveTab('realizar')}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   activeTab === 'realizar'
-                    ? 'bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-white shadow-sm'
-                    : 'text-slate-600 hover:text-[#06295A]'
+                    ? 'bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#2455F5] text-white shadow-sm'
+                    : 'text-slate-600 hover:text-[#012499]'
                 }`}
               >
                 <ClipboardCheck className="w-3.5 h-3.5" />
@@ -708,23 +708,23 @@ export const DtoView: React.FC<DtoViewProps> = ({
                   }}
                   className="h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                 >
-                  <SlidersHorizontal className="w-3.5 h-3.5 text-[#1565D8]" />
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-[#2455F5]" />
                   Meta Mensal
                 </button>
 
                 <button
                   type="button"
                   onClick={handleExportExcel}
-                  className="h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#06295A] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#012499] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Download className="w-3.5 h-3.5 text-[#1565D8]" />
+                  <Download className="w-3.5 h-3.5 text-[#2455F5]" />
                   Excel
                 </button>
 
                 <button
                   type="button"
                   onClick={openStartDtoFlow}
-                  className="h-9 px-4 rounded-xl bg-[#0B3C7D] hover:bg-[#06295A] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                  className="h-9 px-4 rounded-xl bg-[#0231cc] hover:bg-[#012499] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <Play className="w-3.5 h-3.5" />
                   {processStage === 'running' ? 'Continuar DTO' : 'Iniciar DTO'}
@@ -735,7 +735,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
         </div>
 
         {notice && (
-          <div className="mt-2.5 pt-2.5 border-t border-slate-100 flex items-center gap-1.5 text-xs font-semibold text-[#1565D8]">
+          <div className="mt-2.5 pt-2.5 border-t border-slate-100 flex items-center gap-1.5 text-xs font-semibold text-[#2455F5]">
             <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
             <span>{notice}</span>
           </div>
@@ -750,14 +750,14 @@ export const DtoView: React.FC<DtoViewProps> = ({
             <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-xs">
               <div
                 className={`inline-flex items-center gap-2 font-bold ${
-                  processStage === 'idle' ? 'text-[#1565D8]' : 'text-[#06295A]'
+                  processStage === 'idle' ? 'text-[#2455F5]' : 'text-[#012499]'
                 }`}
               >
                 <span
                   className={`w-6 h-6 rounded-full inline-flex items-center justify-center text-[11px] font-mono-tabular ${
                     processStage === 'idle'
-                      ? 'bg-[#1565D8] text-white'
-                      : 'bg-blue-100 text-[#1565D8]'
+                      ? 'bg-[#2455F5] text-white'
+                      : 'bg-blue-100 text-[#2455F5]'
                   }`}
                 >
                   {processStage === 'running' ? '✓' : '1'}
@@ -769,13 +769,13 @@ export const DtoView: React.FC<DtoViewProps> = ({
 
               <div
                 className={`inline-flex items-center gap-2 font-bold ${
-                  processStage === 'running' ? 'text-[#1565D8]' : 'text-slate-400'
+                  processStage === 'running' ? 'text-[#2455F5]' : 'text-slate-400'
                 }`}
               >
                 <span
                   className={`w-6 h-6 rounded-full inline-flex items-center justify-center text-[11px] font-mono-tabular ${
                     processStage === 'running'
-                      ? 'bg-[#1565D8] text-white'
+                      ? 'bg-[#2455F5] text-white'
                       : 'bg-slate-100 text-slate-400'
                   }`}
                 >
@@ -799,8 +799,8 @@ export const DtoView: React.FC<DtoViewProps> = ({
                 <span
                   className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl border text-xs font-bold font-mono-tabular ${
                     liveFormMetrics.blitzAbove30
-                      ? 'bg-blue-100 border-[#06295A] text-[#06295A]'
-                      : 'bg-blue-50 border-blue-200 text-[#1565D8]'
+                      ? 'bg-blue-100 border-[#012499] text-[#012499]'
+                      : 'bg-blue-50 border-blue-200 text-[#2455F5]'
                   }`}
                 >
                   <Clock className="w-3.5 h-3.5" />
@@ -821,14 +821,14 @@ export const DtoView: React.FC<DtoViewProps> = ({
             >
               <div className="px-6 py-4 border-b border-slate-200 bg-[#F8FAFD] flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h3 className="font-display text-base font-extrabold text-[#06295A]">
+                  <h3 className="font-display text-base font-extrabold text-[#012499]">
                     DTO - CHECKLIST FROTA · Abertura do Processo
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
                     Preencha os dados do cabeçalho e clique em &ldquo;Iniciar DTO&rdquo; para abrir os 19 passos e iniciar a contagem de tempo
                   </p>
                 </div>
-                <span className="text-[11px] font-bold tracking-wider uppercase text-[#1565D8]">
+                <span className="text-[11px] font-bold tracking-wider uppercase text-[#2455F5]">
                   ABInBev · DPO
                 </span>
               </div>
@@ -836,7 +836,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
               <div className="p-6 space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-[#06295A] mb-1">
+                    <label className="block text-xs font-bold text-[#012499] mb-1">
                       Data *
                     </label>
                     <input
@@ -844,12 +844,12 @@ export const DtoView: React.FC<DtoViewProps> = ({
                       required
                       value={formDateIso}
                       onChange={(e) => setFormDateIso(e.target.value)}
-                      className="w-full h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1565D8]/30"
+                      className="w-full h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#06295A] mb-1">
+                    <label className="block text-xs font-bold text-[#012499] mb-1">
                       Responsável DTO *
                     </label>
                     <input
@@ -859,7 +859,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                       onChange={(e) => setFormResponsible(e.target.value)}
                       placeholder="Nome do líder / supervisor aplicador"
                       list="dto-leaders-datalist"
-                      className="w-full h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1565D8]/30"
+                      className="w-full h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30"
                     />
                     <datalist id="dto-leaders-datalist">
                       {leaderOptions.map((l) => (
@@ -869,7 +869,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#06295A] mb-1">
+                    <label className="block text-xs font-bold text-[#012499] mb-1">
                       Motivo DTO *
                     </label>
                     <input
@@ -879,7 +879,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                       onChange={(e) => setFormReason(e.target.value)}
                       list="dto-reasons-datalist"
                       placeholder="Ex.: DTO Mensal, Blitz, Reciclagem..."
-                      className="w-full h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1565D8]/30"
+                      className="w-full h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30"
                     />
                     <datalist id="dto-reasons-datalist">
                       {DTO_REASON_OPTIONS.map((opt) => (
@@ -889,7 +889,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#06295A] mb-1">
+                    <label className="block text-xs font-bold text-[#012499] mb-1">
                       Motorista *
                     </label>
                     <input
@@ -898,12 +898,12 @@ export const DtoView: React.FC<DtoViewProps> = ({
                       value={formDriver}
                       onChange={(e) => setFormDriver(e.target.value)}
                       placeholder="Nome do motorista ou operador"
-                      className="w-full h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1565D8]/30"
+                      className="w-full h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#06295A] mb-1">
+                    <label className="block text-xs font-bold text-[#012499] mb-1">
                       Veículo *
                     </label>
                     <div className="flex flex-col sm:flex-row gap-2">
@@ -911,7 +911,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                         required={formVehiclePlate !== '__CUSTOM__'}
                         value={formVehiclePlate}
                         onChange={(e) => handleVehicleSelect(e.target.value)}
-                        className="flex-1 h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#1565D8]/30"
+                        className="flex-1 h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30"
                       >
                         <option value="">Selecione a placa ou equipamento...</option>
                         {vehicles.map((v) => (
@@ -928,14 +928,14 @@ export const DtoView: React.FC<DtoViewProps> = ({
                           value={formCustomVehicle}
                           onChange={(e) => setFormCustomVehicle(e.target.value)}
                           placeholder="Placa / código"
-                          className="sm:w-40 h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold uppercase text-[#06295A]"
+                          className="sm:w-40 h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold uppercase text-[#012499]"
                         />
                       )}
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#06295A] mb-1">
+                    <label className="block text-xs font-bold text-[#012499] mb-1">
                       Operação
                     </label>
                     <select
@@ -966,7 +966,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                     </button>
                     <button
                       type="submit"
-                      className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1565D8] hover:brightness-110 text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer shadow-sm"
+                      className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#2455F5] hover:brightness-110 text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer shadow-sm"
                     >
                       <Play className="w-3.5 h-3.5 fill-current" />
                       Iniciar DTO
@@ -982,10 +982,10 @@ export const DtoView: React.FC<DtoViewProps> = ({
               <div className="px-4 sm:px-6 py-4 border-b border-slate-300 bg-white">
                 <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-slate-200">
                   <div>
-                    <h3 className="font-display text-lg sm:text-2xl font-extrabold text-[#06295A] tracking-tight">
+                    <h3 className="font-display text-lg sm:text-2xl font-extrabold text-[#012499] tracking-tight">
                       DTO - CHECKLIST FROTA
                     </h3>
-                    <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-[#1565D8]">
+                    <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-[#2455F5]">
                       <span>
                         Progresso: {liveFormMetrics.answeredCount}/19 passos
                       </span>
@@ -997,7 +997,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                   </div>
                   <div className="flex items-center gap-2 text-right">
                     <div className="px-3 py-1 rounded-lg bg-[#EAF1FA] border border-[#CFE0F5]">
-                      <div className="text-[11px] font-extrabold text-[#06295A] tracking-wider">
+                      <div className="text-[11px] font-extrabold text-[#012499] tracking-wider">
                         ABInBev · DPO
                       </div>
                       <div className="text-[10px] font-medium text-slate-500">
@@ -1011,7 +1011,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                 <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-1.5 text-xs">
                   <div className="flex items-center gap-2 border-b border-slate-300 py-1 min-w-0">
                     <span className="font-bold text-slate-700 w-28 sm:w-32 shrink-0">Data:</span>
-                    <span className="font-semibold text-[#06295A] font-mono-tabular truncate">
+                    <span className="font-semibold text-[#012499] font-mono-tabular truncate">
                       {isoToBrDate(formDateIso)}
                     </span>
                   </div>
@@ -1019,7 +1019,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                     <span className="font-bold text-slate-700 w-28 sm:w-32 shrink-0">
                       Responsável DTO:
                     </span>
-                    <span className="font-semibold text-[#06295A] truncate">
+                    <span className="font-semibold text-[#012499] truncate">
                       {formResponsible}
                     </span>
                   </div>
@@ -1027,7 +1027,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                     <span className="font-bold text-slate-700 w-28 sm:w-32 shrink-0">
                       Motivo DTO:
                     </span>
-                    <span className="font-semibold text-[#06295A] truncate">
+                    <span className="font-semibold text-[#012499] truncate">
                       {formReason}
                     </span>
                   </div>
@@ -1035,7 +1035,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                     <span className="font-bold text-slate-700 w-28 sm:w-32 shrink-0">
                       Motorista:
                     </span>
-                    <span className="font-semibold text-[#06295A] truncate">
+                    <span className="font-semibold text-[#012499] truncate">
                       {formDriver}
                     </span>
                   </div>
@@ -1043,7 +1043,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                     <span className="font-bold text-slate-700 w-28 sm:w-32 shrink-0">
                       Veículo:
                     </span>
-                    <span className="font-semibold text-[#06295A] truncate">
+                    <span className="font-semibold text-[#012499] truncate">
                       {resolvedPlateDisplay} ({formOperation})
                     </span>
                   </div>
@@ -1058,7 +1058,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                     <button
                       type="button"
                       onClick={() => handleMarkAllSteps('SIM')}
-                      className="px-3 py-1 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-[#1565D8] text-xs font-semibold cursor-pointer"
+                      className="px-3 py-1 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-[#2455F5] text-xs font-semibold cursor-pointer"
                     >
                       Marcar todos SIM
                     </button>
@@ -1102,7 +1102,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                       }`}
                     >
                       <div className="flex items-start gap-2.5">
-                        <span className="w-6 h-6 rounded-lg bg-[#EAF1FA] border border-[#CFE0F5] text-[#06295A] font-mono-tabular text-xs font-extrabold inline-flex items-center justify-center shrink-0 mt-0.5">
+                        <span className="w-6 h-6 rounded-lg bg-[#EAF1FA] border border-[#CFE0F5] text-[#012499] font-mono-tabular text-xs font-extrabold inline-flex items-center justify-center shrink-0 mt-0.5">
                           {step.number}
                         </span>
                         <p className="text-xs font-semibold text-slate-800 leading-snug">
@@ -1117,7 +1117,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                           onClick={() => handleStepAnswer(step.id, 'SIM')}
                           className={`h-9 rounded-lg border flex items-center justify-center gap-1.5 text-xs font-bold transition-all cursor-pointer ${
                             isSim
-                              ? 'bg-[#1565D8] border-[#1565D8] text-white shadow-sm'
+                              ? 'bg-[#2455F5] border-[#2455F5] text-white shadow-sm'
                               : 'bg-white border-slate-300 text-slate-600'
                           }`}
                         >
@@ -1131,7 +1131,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                           onClick={() => handleStepAnswer(step.id, 'NAO')}
                           className={`h-9 rounded-lg border flex items-center justify-center gap-1.5 text-xs font-bold transition-all cursor-pointer ${
                             isNao
-                              ? 'bg-[#06295A] border-[#06295A] text-white shadow-sm'
+                              ? 'bg-[#012499] border-[#012499] text-white shadow-sm'
                               : 'bg-[#5A606B] border-[#5A606B] text-white/90'
                           }`}
                         >
@@ -1147,7 +1147,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                         placeholder={
                           isNao ? 'Descreva o desvio encontrado...' : 'Observação (opcional)...'
                         }
-                        className="w-full h-9 rounded-lg border border-slate-200 bg-slate-50/70 px-3 text-xs text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1565D8]/30"
+                        className="w-full h-9 rounded-lg border border-slate-200 bg-slate-50/70 px-3 text-xs text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30"
                       />
                     </div>
                   );
@@ -1190,7 +1190,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                             missing ? 'bg-amber-50/70' : 'bg-white'
                           }`}
                         >
-                          <td className="py-2.5 px-3 text-center font-mono-tabular font-bold text-[#06295A] border-r border-slate-300">
+                          <td className="py-2.5 px-3 text-center font-mono-tabular font-bold text-[#012499] border-r border-slate-300">
                             {step.number}
                           </td>
                           <td className="py-2.5 px-3 font-medium text-slate-800 border-r border-slate-300 leading-snug">
@@ -1204,8 +1204,8 @@ export const DtoView: React.FC<DtoViewProps> = ({
                               onClick={() => handleStepAnswer(step.id, 'SIM')}
                               className={`w-full h-8 rounded-md border flex items-center justify-center transition-all cursor-pointer ${
                                 isSim
-                                  ? 'bg-[#1565D8] border-[#1565D8] text-white font-bold shadow-sm'
-                                  : 'bg-white border-slate-200 text-slate-300 hover:border-[#1565D8] hover:text-[#1565D8]'
+                                  ? 'bg-[#2455F5] border-[#2455F5] text-white font-bold shadow-sm'
+                                  : 'bg-white border-slate-200 text-slate-300 hover:border-[#2455F5] hover:text-[#2455F5]'
                               }`}
                             >
                               {isSim ? (
@@ -1223,7 +1223,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                               onClick={() => handleStepAnswer(step.id, 'NAO')}
                               className={`w-full h-8 rounded-md border flex items-center justify-center transition-all cursor-pointer ${
                                 isNao
-                                  ? 'bg-[#06295A] border-white text-white font-bold shadow-sm'
+                                  ? 'bg-[#012499] border-white text-white font-bold shadow-sm'
                                   : 'bg-[#5A606B] border-slate-400/50 text-slate-300/70 hover:bg-[#4B515B] hover:text-white'
                               }`}
                             >
@@ -1242,7 +1242,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                               placeholder={
                                 isNao ? 'Descreva o desvio encontrado...' : 'Observação...'
                               }
-                              className="w-full h-8 rounded-md border border-slate-200 px-2.5 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#1565D8]/30"
+                              className="w-full h-8 rounded-md border border-slate-200 px-2.5 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30"
                             />
                           </td>
                         </tr>
@@ -1264,7 +1264,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                 </div>
 
                 <div className="lg:col-span-2 bg-white px-4 py-4 flex flex-col items-center justify-center border-b lg:border-b-0 lg:border-r border-slate-300">
-                  <span className="font-display text-3xl font-extrabold font-mono-tabular text-[#1565D8]">
+                  <span className="font-display text-3xl font-extrabold font-mono-tabular text-[#2455F5]">
                     {liveFormMetrics.scorePct}%
                   </span>
                   <span className="text-[11px] font-mono-tabular text-slate-500 mt-0.5">
@@ -1276,7 +1276,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                   <div
                     className={`px-3 py-2 transition-colors ${
                       liveFormMetrics.scorePct === 100 && liveFormMetrics.allAnswered
-                        ? 'bg-blue-50 text-[#06295A] font-extrabold'
+                        ? 'bg-blue-50 text-[#012499] font-extrabold'
                         : 'text-slate-700'
                     }`}
                   >
@@ -1287,7 +1287,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                       liveFormMetrics.scorePct >= 80 &&
                       liveFormMetrics.scorePct < 100 &&
                       liveFormMetrics.allAnswered
-                        ? 'bg-sky-50 text-[#06295A] font-extrabold'
+                        ? 'bg-sky-50 text-[#012499] font-extrabold'
                         : 'text-slate-700'
                     }`}
                   >
@@ -1296,7 +1296,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                   <div
                     className={`px-3 py-2 transition-colors ${
                       liveFormMetrics.scorePct < 80 && liveFormMetrics.allAnswered
-                        ? 'bg-slate-200 text-[#06295A] font-extrabold'
+                        ? 'bg-slate-200 text-[#012499] font-extrabold'
                         : 'text-slate-700'
                     }`}
                   >
@@ -1305,7 +1305,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                   <div
                     className={`px-3 py-2 transition-colors ${
                       liveFormMetrics.blitzAbove30
-                        ? 'bg-blue-100 text-[#06295A] font-extrabold'
+                        ? 'bg-blue-100 text-[#012499] font-extrabold'
                         : 'text-slate-700'
                     }`}
                   >
@@ -1317,7 +1317,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
               {/* General Observation + Finish Process Footer */}
               <div className="p-5 bg-[#F8FAFD] border-t border-slate-200 space-y-3">
                 <div>
-                  <label className="block text-xs font-bold text-[#06295A] mb-1">
+                  <label className="block text-xs font-bold text-[#012499] mb-1">
                     Observação Geral / Combinados do Feedback (opcional)
                   </label>
                   <textarea
@@ -1325,7 +1325,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                     value={formGeneralObservation}
                     onChange={(e) => setFormGeneralObservation(e.target.value)}
                     placeholder="Anote aqui o feedback dado ao condutor ou ações combinadas..."
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1565D8]/30"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30"
                   />
                 </div>
 
@@ -1344,7 +1344,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                   <button
                     type="button"
                     onClick={handleFinishDto}
-                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1565D8] hover:brightness-110 text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer shadow-sm"
+                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#2455F5] hover:brightness-110 text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer shadow-sm"
                   >
                     <SquareCheck className="w-4 h-4" />
                     {editingId ? 'Finalizar Edição do DTO' : 'Finalizar DTO'}
@@ -1428,7 +1428,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="h-9 px-3 rounded-xl border border-blue-200 bg-blue-50 text-[#1565D8] hover:bg-blue-100 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="h-9 px-3 rounded-xl border border-blue-200 bg-blue-50 text-[#2455F5] hover:bg-blue-100 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <FilterX className="w-3.5 h-3.5" />
                   Limpar
@@ -1451,7 +1451,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
           {/* 4 KPI Cards */}
           <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-white rounded-2xl border border-slate-200/90 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-              <div className="font-display text-3xl font-extrabold font-mono-tabular leading-none text-[#0B3C7D]">
+              <div className="font-display text-3xl font-extrabold font-mono-tabular leading-none text-[#0231cc]">
                 {analysis.totalCount}
               </div>
               <div className="text-xs font-medium text-slate-600 mt-1.5">
@@ -1460,7 +1460,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
             </div>
 
             <div className="bg-white rounded-2xl border border-slate-200/90 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-              <div className="font-display text-3xl font-extrabold font-mono-tabular leading-none text-[#1565D8]">
+              <div className="font-display text-3xl font-extrabold font-mono-tabular leading-none text-[#2455F5]">
                 {analysis.avgScorePct}%
               </div>
               <div className="text-xs font-medium text-slate-600 mt-1.5">
@@ -1469,7 +1469,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
             </div>
 
             <div className="bg-white rounded-2xl border border-slate-200/90 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-              <div className="font-display text-3xl font-extrabold font-mono-tabular leading-none text-[#06295A]">
+              <div className="font-display text-3xl font-extrabold font-mono-tabular leading-none text-[#012499]">
                 {analysis.perfectCount}
               </div>
               <div className="text-xs font-medium text-slate-600 mt-1.5">
@@ -1478,7 +1478,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
             </div>
 
             <div className="bg-white rounded-2xl border border-slate-200/90 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-              <div className="font-display text-3xl font-extrabold font-mono-tabular leading-none text-[#06295A]">
+              <div className="font-display text-3xl font-extrabold font-mono-tabular leading-none text-[#012499]">
                 {analysis.retrainCount + analysis.blitzAbove30Count}
               </div>
               <div className="text-xs font-medium text-slate-600 mt-1.5">
@@ -1489,8 +1489,8 @@ export const DtoView: React.FC<DtoViewProps> = ({
 
           {allRecords.length === 0 ? (
             <section className="bg-white rounded-2xl border border-slate-200/90 p-10 text-center shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-              <ClipboardCheck className="w-10 h-10 text-[#1565D8] mx-auto mb-3" />
-              <h3 className="font-display text-base font-bold text-[#06295A]">
+              <ClipboardCheck className="w-10 h-10 text-[#2455F5] mx-auto mb-3" />
+              <h3 className="font-display text-base font-bold text-[#012499]">
                 Nenhum DTO finalizado ainda
               </h3>
               <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
@@ -1499,7 +1499,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
               <button
                 type="button"
                 onClick={openStartDtoFlow}
-                className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B3C7D] hover:bg-[#06295A] text-white text-xs font-bold cursor-pointer transition-colors"
+                className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0231cc] hover:bg-[#012499] text-white text-xs font-bold cursor-pointer transition-colors"
               >
                 <Play className="w-3.5 h-3.5 fill-current" />
                 Iniciar Primeiro DTO
@@ -1512,7 +1512,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                 {/* Monthly Bar Chart */}
                 <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col justify-between">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="font-display text-sm font-bold text-[#06295A]">
+                    <h3 className="font-display text-sm font-bold text-[#012499]">
                       PONTUAÇÃO MÉDIA DTO (%) POR MÊS
                     </h3>
                     <span className="text-xs font-medium text-slate-500">
@@ -1565,7 +1565,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                               className="group h-full flex flex-col items-center justify-end cursor-pointer focus-visible:outline-none min-w-0"
                             >
                               {pt.avgScorePct !== null && (
-                                <span className="text-[11px] font-bold font-mono-tabular text-[#06295A] mb-1 leading-none">
+                                <span className="text-[11px] font-bold font-mono-tabular text-[#012499] mb-1 leading-none">
                                   {val}%
                                 </span>
                               )}
@@ -1603,7 +1603,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                           <div
                             className={`text-[11px] ${
                               selectedMonth === pt.month
-                                ? 'font-bold text-[#1565D8]'
+                                ? 'font-bold text-[#2455F5]'
                                 : 'font-semibold text-slate-600'
                             }`}
                           >
@@ -1620,7 +1620,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
 
                 {/* Action Classification Donut */}
                 <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col justify-between">
-                  <h3 className="font-display text-sm font-bold text-[#06295A]">
+                  <h3 className="font-display text-sm font-bold text-[#012499]">
                     ENQUADRAMENTO DOS DTOS
                   </h3>
 
@@ -1670,7 +1670,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                             })}
                       </svg>
                       <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-2">
-                        <span className="font-display text-2xl font-extrabold text-[#06295A] font-mono-tabular leading-none">
+                        <span className="font-display text-2xl font-extrabold text-[#012499] font-mono-tabular leading-none">
                           {donutData.total}
                         </span>
                         <span className="text-[11px] font-medium text-slate-500 mt-1">
@@ -1691,7 +1691,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                               }
                               className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
                                 active
-                                  ? 'bg-blue-50 font-semibold text-[#06295A]'
+                                  ? 'bg-blue-50 font-semibold text-[#012499]'
                                   : 'text-slate-700 hover:bg-slate-50'
                               }`}
                             >
@@ -1704,7 +1704,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                                   {shortActionLabel(slice.band)}
                                 </span>
                               </span>
-                              <span className="font-mono-tabular shrink-0 font-bold text-[#06295A]">
+                              <span className="font-mono-tabular shrink-0 font-bold text-[#012499]">
                                 {slice.count} ({slice.pct}%)
                               </span>
                             </button>
@@ -1712,9 +1712,9 @@ export const DtoView: React.FC<DtoViewProps> = ({
                         );
                       })}
                       {analysis.blitzAbove30Count > 0 && (
-                        <li className="px-2.5 py-1.5 rounded-lg bg-blue-50/70 border border-blue-200 text-[11px] font-semibold text-[#06295A] flex items-center justify-between">
+                        <li className="px-2.5 py-1.5 rounded-lg bg-blue-50/70 border border-blue-200 text-[11px] font-semibold text-[#012499] flex items-center justify-between">
                           <span className="inline-flex items-center gap-1.5">
-                            <AlertTriangle className="w-3.5 h-3.5 text-[#1565D8]" />
+                            <AlertTriangle className="w-3.5 h-3.5 text-[#2455F5]" />
                             Blitz &gt; 30 min (Tempos e mov.)
                           </span>
                           <span className="font-mono-tabular font-bold">
@@ -1733,7 +1733,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                 <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <div>
-                      <h3 className="font-display text-sm font-bold text-[#06295A]">
+                      <h3 className="font-display text-sm font-bold text-[#012499]">
                         CONFORMIDADE POR PASSO DO CHECKLIST (TOP DESVIOS)
                       </h3>
                       <p className="text-xs text-slate-500">
@@ -1747,12 +1747,12 @@ export const DtoView: React.FC<DtoViewProps> = ({
                       <div key={st.id} className="space-y-1">
                         <div className="flex items-center justify-between gap-3 text-xs">
                           <span className="font-medium text-slate-700 truncate">
-                            <strong className="text-[#06295A] font-mono-tabular">
+                            <strong className="text-[#012499] font-mono-tabular">
                               #{st.number}
                             </strong>{' '}
                             {st.label}
                           </span>
-                          <span className="font-mono-tabular font-bold text-[#06295A] shrink-0">
+                          <span className="font-mono-tabular font-bold text-[#012499] shrink-0">
                             {st.conformityPct}% SIM ({st.naoCount} NÃO)
                           </span>
                         </div>
@@ -1763,10 +1763,10 @@ export const DtoView: React.FC<DtoViewProps> = ({
                               width: `${Math.max(4, st.conformityPct)}%`,
                               backgroundColor:
                                 st.conformityPct === 100
-                                  ? '#1565D8'
+                                  ? '#2455F5'
                                   : st.conformityPct >= 80
                                     ? '#3B82F6'
-                                    : '#06295A',
+                                    : '#012499',
                             }}
                           />
                         </div>
@@ -1777,7 +1777,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
 
                 {/* Leaders Summary */}
                 <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-                  <h3 className="font-display text-sm font-bold text-[#06295A]">
+                  <h3 className="font-display text-sm font-bold text-[#012499]">
                     DTOS POR LIDERANÇA (RESPONSÁVEL)
                   </h3>
                   <p className="text-xs text-slate-500 mb-3">
@@ -1803,21 +1803,21 @@ export const DtoView: React.FC<DtoViewProps> = ({
                           }
                           className={`w-full text-left p-2.5 rounded-xl border transition-colors cursor-pointer ${
                             selectedLeader === ld.responsible
-                              ? 'border-[#1565D8] bg-blue-50/60'
+                              ? 'border-[#2455F5] bg-blue-50/60'
                               : 'border-slate-100 hover:bg-slate-50'
                           }`}
                         >
                           <div className="flex items-center justify-between text-xs mb-1">
-                            <span className="font-bold text-[#06295A] truncate">
+                            <span className="font-bold text-[#012499] truncate">
                               {ld.responsible}
                             </span>
-                            <span className="font-mono-tabular font-bold text-[#1565D8] shrink-0">
+                            <span className="font-mono-tabular font-bold text-[#2455F5] shrink-0">
                               {ld.count} DTO{ld.count > 1 ? 's' : ''} · {ld.avgScorePct}%
                             </span>
                           </div>
                           <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
                             <div
-                              className="h-full rounded-full bg-[#1565D8]"
+                              className="h-full rounded-full bg-[#2455F5]"
                               style={{ width: `${Math.max(8, pctGoal)}%` }}
                             />
                           </div>
@@ -1831,7 +1831,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
               {/* History Table */}
               <section className="bg-white rounded-2xl border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.03)] overflow-hidden">
                 <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
-                  <h3 className="font-display text-sm font-bold text-[#06295A]">
+                  <h3 className="font-display text-sm font-bold text-[#012499]">
                     HISTÓRICO DE DTOS REALIZADOS ({filteredRecords.length})
                   </h3>
                 </div>
@@ -1842,7 +1842,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                     <div key={row.id} className="p-4 space-y-2 text-xs">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <div className="font-bold text-[#06295A] truncate">
+                          <div className="font-bold text-[#012499] truncate">
                             {row.driver}
                           </div>
                           <div className="text-[11px] text-slate-500">
@@ -1850,7 +1850,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                           </div>
                         </div>
                         <div className="text-right shrink-0">
-                          <div className="font-mono-tabular font-extrabold text-sm text-[#1565D8]">
+                          <div className="font-mono-tabular font-extrabold text-sm text-[#2455F5]">
                             {row.scorePct}%
                           </div>
                           <div className="text-[10px] font-mono-tabular text-slate-400">
@@ -1880,7 +1880,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                             type="button"
                             onClick={() => setDetailRecord(row)}
                             title="Ver DTO completo"
-                            className="p-1.5 rounded-lg border border-slate-200 text-[#06295A] cursor-pointer"
+                            className="p-1.5 rounded-lg border border-slate-200 text-[#012499] cursor-pointer"
                           >
                             <Eye className="w-3.5 h-3.5" />
                           </button>
@@ -1888,7 +1888,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                             type="button"
                             onClick={() => startEditDto(row)}
                             title="Editar DTO"
-                            className="p-1.5 rounded-lg border border-slate-200 text-[#1565D8] cursor-pointer"
+                            className="p-1.5 rounded-lg border border-slate-200 text-[#2455F5] cursor-pointer"
                           >
                             <Pencil className="w-3.5 h-3.5" />
                           </button>
@@ -1928,14 +1928,14 @@ export const DtoView: React.FC<DtoViewProps> = ({
                           <td className="py-2.5 px-4 font-mono-tabular whitespace-nowrap">
                             {row.date}
                           </td>
-                          <td className="py-2.5 px-3 font-semibold text-[#06295A]">
+                          <td className="py-2.5 px-3 font-semibold text-[#012499]">
                             {row.responsible}
                           </td>
                           <td className="py-2.5 px-3 font-medium text-slate-800">
                             {row.driver}
                           </td>
                           <td className="py-2.5 px-3">
-                            <span className="font-mono-tabular font-bold text-[#06295A]">
+                            <span className="font-mono-tabular font-bold text-[#012499]">
                               {row.vehiclePlate}
                             </span>
                             <span className="text-slate-400 ml-1.5 text-[11px]">
@@ -1950,7 +1950,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                               ? formatDurationMMSS(row.durationSeconds)
                               : `${row.blitzDurationMin ?? 0} min`}
                           </td>
-                          <td className="py-2.5 px-3 text-right font-mono-tabular font-extrabold text-[#1565D8]">
+                          <td className="py-2.5 px-3 text-right font-mono-tabular font-extrabold text-[#2455F5]">
                             {row.scorePct}%
                             <span className="block text-[10px] font-normal text-slate-400">
                               {row.simCount}/19 SIM
@@ -1965,7 +1965,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                               {shortActionLabel(row.actionBand)}
                             </span>
                             {row.blitzAbove30 && (
-                              <span className="block text-[10px] font-bold text-[#0B3C7D] mt-0.5">
+                              <span className="block text-[10px] font-bold text-[#0231cc] mt-0.5">
                                 Blitz &gt;30min (Tempos e mov.)
                               </span>
                             )}
@@ -1976,7 +1976,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                                 type="button"
                                 onClick={() => setDetailRecord(row)}
                                 title="Ver DTO completo"
-                                className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-[#06295A] cursor-pointer"
+                                className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-[#012499] cursor-pointer"
                               >
                                 <Eye className="w-3.5 h-3.5" />
                               </button>
@@ -1984,7 +1984,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                                 type="button"
                                 onClick={() => startEditDto(row)}
                                 title="Editar DTO"
-                                className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-[#1565D8] cursor-pointer"
+                                className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-[#2455F5] cursor-pointer"
                               >
                                 <Pencil className="w-3.5 h-3.5" />
                               </button>
@@ -2021,7 +2021,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
           >
             <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-3 bg-[#F7FAFE]">
               <div>
-                <h4 className="font-display text-sm font-bold text-[#06295A]">
+                <h4 className="font-display text-sm font-bold text-[#012499]">
                   DTO - CHECKLIST FROTA · {detailRecord.driver} ({detailRecord.vehiclePlate})
                 </h4>
                 <p className="text-xs text-slate-500">
@@ -2035,7 +2035,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                 <button
                   type="button"
                   onClick={() => startEditDto(detailRecord)}
-                  className="px-3 py-1.5 rounded-lg bg-[#0B3C7D] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-[#0231cc] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Pencil className="w-3 h-3" />
                   Editar
@@ -2073,7 +2073,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
 
               {detailRecord.generalObservation && (
                 <div className="rounded-xl bg-blue-50/50 border border-blue-200 px-3.5 py-2 text-xs text-slate-700">
-                  <strong className="text-[#06295A]">Observação geral:</strong>{' '}
+                  <strong className="text-[#012499]">Observação geral:</strong>{' '}
                   {detailRecord.generalObservation}
                 </div>
               )}
@@ -2090,7 +2090,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                     >
                       <div className="flex items-start justify-between gap-2">
                         <span className="font-medium text-slate-800">
-                          <strong className="text-[#06295A] font-mono-tabular mr-1.5">
+                          <strong className="text-[#012499] font-mono-tabular mr-1.5">
                             #{step.number}
                           </strong>
                           {step.label}
@@ -2098,7 +2098,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                         <span
                           className={`px-2 py-0.5 rounded text-[11px] font-bold shrink-0 ${
                             isSim
-                              ? 'bg-blue-50 text-[#1565D8]'
+                              ? 'bg-blue-50 text-[#2455F5]'
                               : 'bg-[#5A606B] text-white'
                           }`}
                         >
@@ -2139,13 +2139,13 @@ export const DtoView: React.FC<DtoViewProps> = ({
                       const isSim = ans?.answer === 'SIM';
                       return (
                         <tr key={step.id}>
-                          <td className="py-2 px-2.5 text-center font-mono-tabular font-bold text-[#06295A] border-r border-slate-300">
+                          <td className="py-2 px-2.5 text-center font-mono-tabular font-bold text-[#012499] border-r border-slate-300">
                             {step.number}
                           </td>
                           <td className="py-2 px-2.5 text-slate-800 border-r border-slate-300">
                             {step.label}
                           </td>
-                          <td className="py-2 px-2 text-center bg-white border-r border-slate-300 font-bold text-[#1565D8]">
+                          <td className="py-2 px-2 text-center bg-white border-r border-slate-300 font-bold text-[#2455F5]">
                             {isSim ? '✓' : ''}
                           </td>
                           <td className="py-2 px-2 text-center bg-[#5A606B] text-white border-r border-slate-300 font-bold">
@@ -2168,15 +2168,15 @@ export const DtoView: React.FC<DtoViewProps> = ({
                     ({detailRecord.simCount} espaços em branco ÷ 19)
                   </span>
                 </div>
-                <div className="sm:col-span-2 bg-white p-3 flex items-center justify-center font-display text-2xl font-extrabold font-mono-tabular text-[#1565D8] border-b sm:border-b-0 sm:border-r border-slate-300">
+                <div className="sm:col-span-2 bg-white p-3 flex items-center justify-center font-display text-2xl font-extrabold font-mono-tabular text-[#2455F5] border-b sm:border-b-0 sm:border-r border-slate-300">
                   {detailRecord.scorePct}%
                 </div>
                 <div className="sm:col-span-4 bg-white p-2.5 flex flex-col justify-center gap-1">
-                  <span className="font-bold text-[#06295A]">
+                  <span className="font-bold text-[#012499]">
                     {detailRecord.actionBand}
                   </span>
                   {detailRecord.blitzAbove30 && (
-                    <span className="text-[11px] font-bold text-[#1565D8]">
+                    <span className="text-[11px] font-bold text-[#2455F5]">
                       Blitz &gt; 30 min ► Fazer tempos e movimentos da blitz
                     </span>
                   )}
@@ -2199,7 +2199,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
             className="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 shadow-2xl space-y-4"
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h4 className="font-display text-base font-bold text-[#06295A]">
+              <h4 className="font-display text-base font-bold text-[#012499]">
                 Meta Mensal de DTO
               </h4>
               <button
@@ -2221,7 +2221,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                 max={200}
                 value={draftMonthlyTarget}
                 onChange={(e) => setDraftMonthlyTarget(Number(e.target.value))}
-                className="w-full h-9 rounded-xl border border-slate-200 px-3 text-sm font-mono-tabular font-bold text-[#06295A]"
+                className="w-full h-9 rounded-xl border border-slate-200 px-3 text-sm font-mono-tabular font-bold text-[#012499]"
               />
             </div>
 
@@ -2235,7 +2235,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
                 max={100}
                 value={draftTargetScore}
                 onChange={(e) => setDraftTargetScore(Number(e.target.value))}
-                className="w-full h-9 rounded-xl border border-slate-200 px-3 text-sm font-mono-tabular font-bold text-[#1565D8]"
+                className="w-full h-9 rounded-xl border border-slate-200 px-3 text-sm font-mono-tabular font-bold text-[#2455F5]"
               />
             </div>
 
@@ -2249,7 +2249,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-xl bg-[#0B3C7D] text-white text-xs font-semibold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#0231cc] text-white text-xs font-semibold cursor-pointer"
               >
                 Salvar Meta
               </button>
@@ -2268,7 +2268,7 @@ export const DtoView: React.FC<DtoViewProps> = ({
             onClick={(e) => e.stopPropagation()}
             className="bg-white rounded-2xl border border-slate-200 max-w-sm w-full p-5 shadow-2xl space-y-4"
           >
-            <h4 className="font-display text-base font-bold text-[#06295A]">
+            <h4 className="font-display text-base font-bold text-[#012499]">
               Excluir DTO?
             </h4>
             <p className="text-xs text-slate-600">

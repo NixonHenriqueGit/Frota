@@ -124,15 +124,15 @@ export const PdfCanvasPreview: React.FC<PdfCanvasPreviewProps> = ({
   if (errorMsg) {
     return (
       <div className="text-center space-y-3 bg-white rounded-xl p-8 border border-slate-200 shadow-sm max-w-md">
-        <FileText className="w-12 h-12 text-[#1565D8] mx-auto" />
-        <p className="text-sm font-bold text-[#06295A]">
+        <FileText className="w-12 h-12 text-[#2455F5] mx-auto" />
+        <p className="text-sm font-bold text-[#012499]">
           Não foi possível exibir este PDF na prévia
         </p>
         <p className="text-xs text-slate-500">{errorMsg}</p>
         <button
           type="button"
           onClick={onDownload}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#06295A] text-white text-xs font-semibold cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#012499] text-white text-xs font-semibold cursor-pointer"
         >
           <Download className="w-4 h-4" />
           <span>Baixar {fileName}</span>
@@ -145,7 +145,7 @@ export const PdfCanvasPreview: React.FC<PdfCanvasPreviewProps> = ({
     <div className="w-full h-full flex flex-col">
       {/* Compact Zoom / Page Bar */}
       <div className="flex items-center justify-between gap-2 px-3 py-2 mb-3 rounded-lg bg-white border border-slate-200 shadow-xs shrink-0">
-        <span className="text-xs font-semibold text-[#06295A]">
+        <span className="text-xs font-semibold text-[#012499]">
           {loading
             ? 'Carregando páginas do PDF...'
             : `${numPages} ${numPages === 1 ? 'página' : 'páginas'}`}
@@ -155,14 +155,14 @@ export const PdfCanvasPreview: React.FC<PdfCanvasPreviewProps> = ({
             type="button"
             onClick={() => setScale((s) => Math.max(0.75, Number((s - 0.25).toFixed(2))))}
             title="Diminuir zoom"
-            className="p-1.5 rounded-md border border-slate-200 text-slate-600 hover:text-[#06295A] hover:bg-slate-50 cursor-pointer"
+            className="p-1.5 rounded-md border border-slate-200 text-slate-600 hover:text-[#012499] hover:bg-slate-50 cursor-pointer"
           >
             <ZoomOut className="w-3.5 h-3.5" />
           </button>
           <button
             type="button"
             onClick={() => setScale(1.25)}
-            className="px-2 py-1 rounded-md text-xs font-mono-tabular font-semibold text-[#06295A] hover:bg-slate-50 cursor-pointer"
+            className="px-2 py-1 rounded-md text-xs font-mono-tabular font-semibold text-[#012499] hover:bg-slate-50 cursor-pointer"
           >
             {Math.round((scale / 1.25) * 100)}%
           </button>
@@ -170,7 +170,7 @@ export const PdfCanvasPreview: React.FC<PdfCanvasPreviewProps> = ({
             type="button"
             onClick={() => setScale((s) => Math.min(2.5, Number((s + 0.25).toFixed(2))))}
             title="Aumentar zoom"
-            className="p-1.5 rounded-md border border-slate-200 text-slate-600 hover:text-[#06295A] hover:bg-slate-50 cursor-pointer"
+            className="p-1.5 rounded-md border border-slate-200 text-slate-600 hover:text-[#012499] hover:bg-slate-50 cursor-pointer"
           >
             <ZoomIn className="w-3.5 h-3.5" />
           </button>
@@ -181,7 +181,7 @@ export const PdfCanvasPreview: React.FC<PdfCanvasPreviewProps> = ({
       <div className="flex-1 overflow-auto flex flex-col items-center gap-4 pb-4">
         {loading ? (
           <div className="my-auto flex flex-col items-center gap-2.5 text-slate-600">
-            <div className="w-7 h-7 border-2 border-[#06295A] border-t-transparent rounded-full animate-spin" />
+            <div className="w-7 h-7 border-2 border-[#012499] border-t-transparent rounded-full animate-spin" />
             <span className="text-xs font-medium">Renderizando documento PDF...</span>
           </div>
         ) : (

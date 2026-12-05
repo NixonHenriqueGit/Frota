@@ -159,14 +159,14 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar placa, modelo ou protocolo..."
-              className="w-full rounded-lg border border-slate-200 pl-9 pr-3 py-2 text-xs text-slate-900 focus:border-[#0A2E5C] focus:outline-none"
+              className="w-full rounded-lg border border-slate-200 pl-9 pr-3 py-2 text-xs text-slate-900 focus:border-[#0231cc] focus:outline-none"
             />
           </div>
 
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value as 'Todos' | DocumentType)}
-            className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 bg-white focus:border-[#0A2E5C] focus:outline-none"
+            className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 bg-white focus:border-[#0231cc] focus:outline-none"
           >
             <option value="Todos">Todos os Documentos</option>
             {DOCUMENT_TYPES.map((t) => (
@@ -179,7 +179,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as 'Todos' | DocumentStatus)}
-            className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 bg-white focus:border-[#0A2E5C] focus:outline-none"
+            className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 bg-white focus:border-[#0231cc] focus:outline-none"
           >
             <option value="Todos">Todas Situações</option>
             <option value="Regular">Regular</option>
@@ -191,7 +191,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
         <button
           type="button"
           onClick={() => setShowAddModal(true)}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0A2E5C] hover:bg-[#0D3C78] text-white text-xs font-semibold cursor-pointer whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0231cc] hover:bg-[#0D3C78] text-white text-xs font-semibold cursor-pointer whitespace-nowrap"
         >
           <FilePlus2 className="w-4 h-4" />
           <span>Lançar Documento</span>
@@ -200,7 +200,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
 
       {/* Table */}
       <div className="rounded-xl bg-white border border-slate-200 overflow-hidden">
-        <div className="px-4 py-3 bg-[#0A2E5C] text-white flex items-center justify-between">
+        <div className="px-4 py-3 bg-[#0231cc] text-white flex items-center justify-between">
           <h2 className="font-display text-sm font-bold">
             Vencimentos e Certidões ({filtered.length} registros)
           </h2>
@@ -231,7 +231,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
               ) : (
                 filtered.map((doc) => (
                   <tr key={doc.id} className="hover:bg-slate-50 transition-colors">
-                    <td className="py-2.5 px-3 font-mono-tabular font-bold text-[#0A2E5C] whitespace-nowrap">
+                    <td className="py-2.5 px-3 font-mono-tabular font-bold text-[#0231cc] whitespace-nowrap">
                       {doc.plate}
                     </td>
                     <td className="py-2.5 px-3 text-slate-800 whitespace-nowrap">
@@ -275,7 +275,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
                           setRenewDate('15/12/2027');
                           setRenewStatus('Regular');
                         }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 hover:border-[#0A2E5C] text-xs font-semibold text-[#0A2E5C] hover:bg-blue-50/60 cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 hover:border-[#0231cc] text-xs font-semibold text-[#0231cc] hover:bg-blue-50/60 cursor-pointer"
                       >
                         <RefreshCw className="w-3 h-3" />
                         <span>Atualizar</span>
@@ -293,7 +293,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
       {renewTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
           <div className="w-full max-w-md rounded-xl bg-white border border-slate-200 shadow-xl overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-3.5 bg-[#0A2E5C] text-white">
+            <div className="flex items-center justify-between px-5 py-3.5 bg-[#0231cc] text-white">
               <h3 className="font-display text-sm font-bold">
                 Atualizar {renewTarget.type} — {renewTarget.plate}
               </h3>
@@ -321,7 +321,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
                   type="text"
                   value={renewDate}
                   onChange={(e) => setRenewDate(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono-tabular focus:border-[#0A2E5C] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono-tabular focus:border-[#0231cc] focus:outline-none"
                 />
               </div>
               <div>
@@ -331,7 +331,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
                 <select
                   value={renewStatus}
                   onChange={(e) => setRenewStatus(e.target.value as DocumentStatus)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-[#0A2E5C] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-[#0231cc] focus:outline-none"
                 >
                   <option value="Regular">Regular</option>
                   <option value="A vencer">A vencer</option>
@@ -348,7 +348,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-[#0A2E5C] text-white text-xs font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-[#0231cc] text-white text-xs font-semibold cursor-pointer"
                 >
                   Salvar Renovação
                 </button>
@@ -362,7 +362,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
       {showAddModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
           <div className="w-full max-w-md rounded-xl bg-white border border-slate-200 shadow-xl overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-3.5 bg-[#0A2E5C] text-white">
+            <div className="flex items-center justify-between px-5 py-3.5 bg-[#0231cc] text-white">
               <h3 className="font-display text-sm font-bold">Lançar Novo Documento</h3>
               <button
                 type="button"
@@ -456,7 +456,7 @@ export const DocumentsView: React.FC<DocumentsViewProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-[#0A2E5C] text-white text-xs font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-[#0231cc] text-white text-xs font-semibold cursor-pointer"
                 >
                   Adicionar
                 </button>

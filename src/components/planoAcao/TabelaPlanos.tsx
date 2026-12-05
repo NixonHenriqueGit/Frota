@@ -99,10 +99,10 @@ export const TabelaPlanos: React.FC<TabelaPlanosProps> = ({
                           : 'bg-white hover:bg-slate-50'
                   }`}
                 >
-                  <td className="py-2.5 px-2.5 border-r border-slate-300 align-middle text-center font-bold text-[#06295A] whitespace-nowrap">
+                  <td className="py-2.5 px-2.5 border-r border-slate-300 align-middle text-center font-bold text-[#012499] whitespace-nowrap">
                     {PLANO_AREA_FIXA}
                   </td>
-                  <td className="py-2.5 px-2.5 border-r border-slate-300 align-middle text-center font-bold text-[#06295A] whitespace-nowrap">
+                  <td className="py-2.5 px-2.5 border-r border-slate-300 align-middle text-center font-bold text-[#012499] whitespace-nowrap">
                     {PLANO_REUNIAO_FIXA}
                   </td>
                   <td className="py-2.5 px-2.5 border-r border-slate-300 align-middle text-center font-medium text-slate-800">
@@ -114,7 +114,7 @@ export const TabelaPlanos: React.FC<TabelaPlanosProps> = ({
                   <td className="py-2.5 px-2.5 border-r border-slate-300 align-middle text-slate-900">
                     <div className="font-medium leading-snug">{acao.o_que}</div>
                   </td>
-                  <td className="py-2.5 px-2.5 border-r border-slate-300 align-middle text-center font-bold text-[#06295A] whitespace-nowrap">
+                  <td className="py-2.5 px-2.5 border-r border-slate-300 align-middle text-center font-bold text-[#012499] whitespace-nowrap">
                     {PLANO_ONDE_FIXO}
                   </td>
                   <td className="py-2.5 px-2.5 border-r border-slate-300 align-middle text-center font-mono-tabular text-slate-700 whitespace-nowrap">
@@ -140,7 +140,7 @@ export const TabelaPlanos: React.FC<TabelaPlanosProps> = ({
                           ? 'text-rose-700'
                           : acao.status === 'Concluída'
                             ? 'text-emerald-700'
-                            : 'text-[#0B3C7D]'
+                            : 'text-[#0231cc]'
                       }
                     >
                       {acao.status}
@@ -217,7 +217,7 @@ export const TabelaPlanos: React.FC<TabelaPlanosProps> = ({
               >
                 <td className="py-3 pr-3 align-middle">
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-[#06295A] leading-snug">
+                    <span className="font-semibold text-[#012499] leading-snug">
                       {plano.veiculo}
                     </span>
                     {plano.fotoEvidencia && (
@@ -225,7 +225,7 @@ export const TabelaPlanos: React.FC<TabelaPlanosProps> = ({
                         className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500"
                         title="Plano com evidência fotográfica"
                       >
-                        <Camera className="w-3 h-3 text-[#1256BA]" />
+                        <Camera className="w-3 h-3 text-[#1445EB]" />
                         <span>Foto</span>
                       </span>
                     )}
@@ -258,7 +258,7 @@ export const TabelaPlanos: React.FC<TabelaPlanosProps> = ({
                   ) : statusGeral === 'Concluído' ? (
                     <span className="text-xs font-bold text-emerald-700">Concluído</span>
                   ) : (
-                    <span className="text-xs font-bold text-[#1256BA]">Em andamento</span>
+                    <span className="text-xs font-bold text-[#1445EB]">Em andamento</span>
                   )}
                 </td>
 

@@ -107,7 +107,7 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
         className="relative max-w-lg w-full rounded-2xl bg-white shadow-2xl overflow-hidden border border-slate-200"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-5 py-3.5 bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-white">
+        <div className="flex items-center justify-between px-5 py-3.5 bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#2455F5] text-white">
           <div className="flex items-center gap-2.5">
             <Shield className="w-4 h-4 text-blue-200" />
             <div>
@@ -142,9 +142,9 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
               <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
                 Sessão Atual · Mat. {currentUserMatricula}
               </div>
-              <div className="text-xs font-bold text-[#06295A] mt-0.5 flex items-center gap-1.5">
+              <div className="text-xs font-bold text-[#012499] mt-0.5 flex items-center gap-1.5">
                 {currentRole === 'usuario' ? (
-                  <UserCheck className="w-4 h-4 text-[#1565D8] shrink-0" />
+                  <UserCheck className="w-4 h-4 text-[#2455F5] shrink-0" />
                 ) : (
                   <Eye className="w-4 h-4 text-amber-700 shrink-0" />
                 )}
@@ -165,7 +165,7 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                     onClick={() => onSwitchRole('usuario')}
                     className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
                       currentRole === 'usuario'
-                        ? 'bg-[#0B3C7D] text-white shadow-xs'
+                        ? 'bg-[#0231cc] text-white shadow-xs'
                         : 'text-slate-600 hover:bg-slate-100'
                     }`}
                   >
@@ -214,7 +214,7 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                 <button
                   type="button"
                   onClick={() => onSwitchRole('usuario')}
-                  className="px-3 py-1.5 rounded-lg bg-[#0B3C7D] text-white text-xs font-bold hover:bg-[#1565D8] cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-[#0231cc] text-white text-xs font-bold hover:bg-[#2455F5] cursor-pointer"
                 >
                   Voltar ao Modo Usuário
                 </button>
@@ -226,8 +226,8 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
               className="space-y-3.5 rounded-xl border border-slate-200 p-4 bg-slate-50/70"
             >
               <div className="flex items-center gap-2">
-                <UserPlus className="w-4 h-4 text-[#1565D8]" />
-                <h4 className="font-display text-xs font-bold uppercase tracking-wider text-[#06295A]">
+                <UserPlus className="w-4 h-4 text-[#2455F5]" />
+                <h4 className="font-display text-xs font-bold uppercase tracking-wider text-[#012499]">
                   Cadastrar Novo Acesso
                 </h4>
               </div>
@@ -253,7 +253,7 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                     value={matricula}
                     onChange={(e) => setMatricula(e.target.value)}
                     placeholder="Ex: G1010"
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-mono-tabular uppercase focus:outline-none focus:border-[#1565D8]"
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-mono-tabular uppercase focus:outline-none focus:border-[#2455F5]"
                   />
                 </div>
                 <div>
@@ -265,7 +265,7 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                     value={senha}
                     onChange={(e) => setSenha(e.target.value)}
                     placeholder="Digite a senha"
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:border-[#1565D8]"
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:border-[#2455F5]"
                   />
                 </div>
               </div>
@@ -279,7 +279,7 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Ex: João Silva / Auditoria Ambev"
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:border-[#1565D8]"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:border-[#2455F5]"
                 />
               </div>
 
@@ -293,12 +293,12 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                     onClick={() => setRole('usuario')}
                     className={`rounded-xl border-2 p-2.5 text-left transition-all cursor-pointer ${
                       role === 'usuario'
-                        ? 'border-[#1565D8] bg-blue-50/70'
+                        ? 'border-[#2455F5] bg-blue-50/70'
                         : 'border-slate-200 bg-white hover:border-slate-300'
                     }`}
                   >
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#06295A]">
-                      <UserCheck className="w-3.5 h-3.5 text-[#1565D8]" />
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#012499]">
+                      <UserCheck className="w-3.5 h-3.5 text-[#2455F5]" />
                       <span>Usuário</span>
                     </div>
                     <p className="text-[11px] text-slate-600 mt-0.5">
@@ -329,7 +329,7 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
               <div className="pt-1 flex justify-end">
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-[#0B3C7D] text-white text-xs font-bold hover:bg-[#1565D8] cursor-pointer shadow-sm transition-colors"
+                  className="px-4 py-2 rounded-lg bg-[#0231cc] text-white text-xs font-bold hover:bg-[#2455F5] cursor-pointer shadow-sm transition-colors"
                 >
                   Salvar Cadastro
                 </button>
@@ -352,7 +352,7 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
                     <div
                       className={`p-1.5 rounded-lg shrink-0 ${
                         u.role === 'usuario'
-                          ? 'bg-blue-50 text-[#1565D8]'
+                          ? 'bg-blue-50 text-[#2455F5]'
                           : 'bg-amber-50 text-amber-700'
                       }`}
                     >

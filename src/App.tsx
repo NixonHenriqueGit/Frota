@@ -164,7 +164,7 @@ export default function App() {
 
   const [activeSection, setActiveSection] = useState<NavSection>('bloco-1');
   const [bloco1Group, setBloco1Group] = useState<'1.1' | '1.2' | '1.3' | '1.4' | null>(null);
-  const [bloco2Group, setBloco2Group] = useState<'2.4' | null>(null);
+  const [bloco2Group, setBloco2Group] = useState<'2.1' | '2.2' | '2.3' | '2.4' | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>('');
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -495,6 +495,8 @@ export default function App() {
           d.folder !== 'POLÍTICA DE PEÇAS E REPOSIÇÕES' &&
           d.folder !== 'IC IV PEÇAS' &&
           d.folder !== 'PADRÃO MANUTENÇÃO CORRETIVA' &&
+          d.folder !== 'PADRÃO MANUTENÇÃO PREVENTIVA' &&
+          d.folder !== 'PADRÃO SOCORRO EM ROTA' &&
           d.folder !== 'BLOQUEIO DOCUMENTAL' &&
           d.folder !== 'CONFORMIDADE DOCUMENTAL' &&
           d.folder !== 'PLANO FORA DO PADRÃO' &&
@@ -607,6 +609,16 @@ export default function App() {
 
   const padraoManutencaoCorretivaDocs = useMemo(
     () => legalizedDocs.filter((d) => d.folder === 'PADRÃO MANUTENÇÃO CORRETIVA'),
+    [legalizedDocs]
+  );
+
+  const padraoManutencaoPreventivaDocs = useMemo(
+    () => legalizedDocs.filter((d) => d.folder === 'PADRÃO MANUTENÇÃO PREVENTIVA'),
+    [legalizedDocs]
+  );
+
+  const padraoSocorroRotaDocs = useMemo(
+    () => legalizedDocs.filter((d) => d.folder === 'PADRÃO SOCORRO EM ROTA'),
     [legalizedDocs]
   );
 
@@ -1264,12 +1276,12 @@ export default function App() {
             <div className="flex-1 flex flex-col items-center justify-center rounded-2xl bg-white border border-slate-200/90 p-10 min-h-[360px] text-center shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
               <div className="relative w-24 h-24 flex items-center justify-center mb-4">
                 <div className="absolute inset-0 rounded-full border-[3.5px] border-blue-100" />
-                <div className="absolute inset-0 rounded-full border-[3.5px] border-[#1565D8] border-t-transparent animate-spin" />
-                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#001A6E] via-[#0B3C7D] to-[#1565D8] flex items-center justify-center shadow-[0_6px_18px_rgba(11,60,125,0.28)]">
+                <div className="absolute inset-0 rounded-full border-[3.5px] border-[#2455F5] border-t-transparent animate-spin" />
+                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#0231cc] via-[#0231cc] to-[#2455F5] flex items-center justify-center shadow-[0_6px_18px_rgba(2,49,204,0.28)]">
                   <PauBrasilTreeMark className="w-9 h-9 drop-shadow-sm" />
                 </div>
               </div>
-              <div className="text-sm tracking-[0.16em] text-[#001A6E] leading-none">
+              <div className="text-sm tracking-[0.16em] text-[#0231cc] leading-none">
                 <span className="font-light">PAU</span>
                 <span className="font-extrabold">BRASIL</span>
               </div>
@@ -1311,6 +1323,8 @@ export default function App() {
                   onSelectSection={setActiveSection}
                   politicaPecasCount={politicaPecasDocs.length}
                   padraoCorretivaCount={padraoManutencaoCorretivaDocs.length}
+                  padraoPreventivaCount={padraoManutencaoPreventivaDocs.length}
+                  padraoSocorroRotaCount={padraoSocorroRotaDocs.length}
                   activeGroup={bloco2Group}
                   onSelectGroup={setBloco2Group}
                 />
@@ -1473,18 +1487,57 @@ export default function App() {
                   onDeleteRecord={handleDeleteLegalizedDoc}
                   folder="PADRÃO MANUTENÇÃO CORRETIVA"
                   idPrefix="pmc-"
-                  headerTitle="1.2.1 — PADRÃO DE MANUTENÇÃO CORRETIVA"
-                  headerSubtitle="Bloco 2 · Item 1.2.1 — Documentos padrão de manutenção corretiva (Entrega e Puxada / Armazém — Word / PDF)"
-                  modalHeaderTitle="Anexar Documento — 1.2.1 — Padrão de Manutenção Corretiva"
-                  dropHeadline="Arraste e solte os arquivos Word (.docx) ou PDF aqui para salvar em 1.2.1 — PADRÃO DE MANUTENÇÃO CORRETIVA"
-                  emptyTitle="Nenhum documento anexado em 1.2.1 — Padrão de Manutenção Corretiva"
+                  headerTitle="2.1.1 — PADRÃO DE MANUTENÇÃO CORRETIVA"
+                  headerSubtitle="Bloco 2 · 2.1.1 — Padrões de manutenção corretiva definidos (Entrega e Puxada / Armazém — Word / PDF)"
+                  modalHeaderTitle="Anexar Documento — 2.1.1 — Padrão de Manutenção Corretiva"
+                  dropHeadline="Arraste e solte os arquivos Word (.docx) ou PDF aqui para salvar em 2.1.1 — PADRÃO DE MANUTENÇÃO CORRETIVA"
+                  emptyTitle="Nenhum documento anexado em 2.1.1 — Padrão de Manutenção Corretiva"
                   summaryAriaLabel="Resumo do Padrão de Manutenção Corretiva"
                   defaultNotesPlaceholder="Ex.: DPO - Pilar Frota - Padrão Manutenção Corretiva (Entrega e Puxada / Armazém)..."
                 />
               )}
 
+              {activeSection === 'padrao-manutencao-preventiva' && (
+                <EquipmentStandardsView
+                  records={padraoManutencaoPreventivaDocs}
+                  onAddRecords={handleAddLegalizedDocs}
+                  onUpdateRecord={handleUpdateLegalizedDoc}
+                  onDeleteRecord={handleDeleteLegalizedDoc}
+                  folder="PADRÃO MANUTENÇÃO PREVENTIVA"
+                  idPrefix="pmp-"
+                  headerTitle="2.2.1 — PADRÃO DE MANUTENÇÃO PREVENTIVA"
+                  headerSubtitle="Bloco 2 · 2.2.1 — Padrões de manutenção preventiva definidos para a frota (Word / PDF)"
+                  modalHeaderTitle="Anexar Documento — 2.2.1 — Padrão de Manutenção Preventiva"
+                  dropHeadline="Arraste e solte os arquivos Word (.docx) ou PDF aqui para salvar em 2.2.1 — PADRÃO DE MANUTENÇÃO PREVENTIVA"
+                  emptyTitle="Nenhum documento anexado em 2.2.1 — Padrão de Manutenção Preventiva"
+                  summaryAriaLabel="Resumo do Padrão de Manutenção Preventiva"
+                  defaultNotesPlaceholder="Ex.: DPO - Pilar Frota - Padrão de Manutenção Preventiva..."
+                />
+              )}
+
+              {activeSection === 'padrao-socorro-rota' && (
+                <EquipmentStandardsView
+                  records={padraoSocorroRotaDocs}
+                  onAddRecords={handleAddLegalizedDocs}
+                  onUpdateRecord={handleUpdateLegalizedDoc}
+                  onDeleteRecord={handleDeleteLegalizedDoc}
+                  folder="PADRÃO SOCORRO EM ROTA"
+                  idPrefix="psr-"
+                  headerTitle="2.3.1 — PADRÃO SOCORRO EM ROTA"
+                  headerSubtitle="Bloco 2 · 2.3.1 — Padrão oficial de socorro em rota e atendimento emergencial da frota (Word / PDF)"
+                  modalHeaderTitle="Anexar Documento — 2.3.1 — Padrão Socorro em Rota"
+                  dropHeadline="Arraste e solte os arquivos Word (.docx) ou PDF aqui para salvar em 2.3.1 — PADRÃO SOCORRO EM ROTA"
+                  emptyTitle="Nenhum documento anexado em 2.3.1 — Padrão Socorro em Rota"
+                  summaryAriaLabel="Resumo do Padrão Socorro em Rota"
+                  defaultNotesPlaceholder="Ex.: DPO - Pilar Frota - Padrão de Socorro em Rota..."
+                />
+              )}
+
               {activeSection === 'manutencoes-sistema-frota' && (
                 <ManutencoesSistemaFrotaView
+                  planos={planosAcao}
+                  vehicles={vehicles}
+                  firestoreError={planosAcaoError}
                   readOnly={currentUserRole === 'visita'}
                   onReadOnlyBlocked={() => {
                     guardWrite();

@@ -490,7 +490,7 @@ export function computeDtoAnalysis(
       band: 'Reconhecimento da equipe',
       count: perfectCount,
       pct: totalCount > 0 ? Math.round((perfectCount / totalCount) * 100) : 0,
-      color: '#1565D8',
+      color: '#2455F5',
     },
     {
       band: 'Dar feedback e realizar nova DTO em mais 1 blitz',
@@ -502,7 +502,7 @@ export function computeDtoAnalysis(
       band: 'Refazer treinamento',
       count: retrainCount,
       pct: totalCount > 0 ? Math.round((retrainCount / totalCount) * 100) : 0,
-      color: '#06295A',
+      color: '#012499',
     },
   ];
 

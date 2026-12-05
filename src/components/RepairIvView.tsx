@@ -47,37 +47,37 @@ const ANS_BUCKET_META: Record<
   { color: string; badgeClass: string }
 > = {
   'No prazo (ANS)': {
-    color: '#1565D8',
-    badgeClass: 'bg-blue-50 text-[#1565D8] border-blue-200',
+    color: '#2455F5',
+    badgeClass: 'bg-blue-50 text-[#2455F5] border-blue-200',
   },
   'Fora do ANS': {
     color: '#60A5FA',
     badgeClass: 'bg-sky-50 text-sky-700 border-sky-200',
   },
   'Em aberto': {
-    color: '#06295A',
-    badgeClass: 'bg-slate-100 text-[#06295A] border-slate-300',
+    color: '#012499',
+    badgeClass: 'bg-slate-100 text-[#012499] border-slate-300',
   },
 };
 
 function barGradient(score: number): string {
-  if (score >= 90) return 'linear-gradient(180deg, #2563EB 0%, #0B3C7D 100%)';
-  if (score >= 78) return 'linear-gradient(180deg, #3B82F6 0%, #1565D8 100%)';
+  if (score >= 90) return 'linear-gradient(180deg, #2563EB 0%, #0231cc 100%)';
+  if (score >= 78) return 'linear-gradient(180deg, #3B82F6 0%, #2455F5 100%)';
   if (score >= 62) return 'linear-gradient(180deg, #60A5FA 0%, #2563EB 100%)';
   return 'linear-gradient(180deg, #93C5FD 0%, #3B82F6 100%)';
 }
 
 function scoreTextClass(score: number): string {
-  if (score >= 90) return 'text-[#0B3C7D]';
-  if (score >= 78) return 'text-[#1565D8]';
+  if (score >= 90) return 'text-[#0231cc]';
+  if (score >= 78) return 'text-[#2455F5]';
   if (score >= 62) return 'text-sky-700';
-  return 'text-[#06295A]';
+  return 'text-[#012499]';
 }
 
 function daysColor(days: number, limitDays: number): string {
-  if (days <= limitDays) return '#1565D8';
+  if (days <= limitDays) return '#2455F5';
   if (days <= limitDays + 1.5) return '#3B82F6';
-  return '#06295A';
+  return '#012499';
 }
 
 export const RepairIvView: React.FC<RepairIvViewProps> = ({
@@ -338,7 +338,7 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
       <section className="bg-white rounded-2xl border border-slate-200/90 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div>
-            <h2 className="font-display text-lg font-bold text-[#06295A]">
+            <h2 className="font-display text-lg font-bold text-[#012499]">
               1.3 · Item 8 — Tempo de Reparo e ANS das Anomalias (IV)
             </h2>
             <p className="text-xs text-black mt-0.5">
@@ -411,23 +411,23 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
               onClick={openConfigModal}
               className="h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <SlidersHorizontal className="w-3.5 h-3.5 text-[#1565D8]" />
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#2455F5]" />
               Meta & ANS
             </button>
 
             <button
               type="button"
               onClick={() => setRecordsModalOpen(true)}
-              className="h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#06295A] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              className="h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#012499] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <Database className="w-3.5 h-3.5 text-[#1565D8]" />
+              <Database className="w-3.5 h-3.5 text-[#2455F5]" />
               Anomalias ({analysis.totals.totalAnomalies})
             </button>
 
             <button
               type="button"
               onClick={handleExportExcel}
-              className="h-9 px-4 rounded-xl bg-[#0B3C7D] hover:bg-[#06295A] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="h-9 px-4 rounded-xl bg-[#0231cc] hover:bg-[#012499] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <Download className="w-3.5 h-3.5" />
               Excel
@@ -442,7 +442,7 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setSelectedAnsBucket('ALL')}
-                  className="font-semibold text-[#06295A] hover:underline cursor-pointer"
+                  className="font-semibold text-[#012499] hover:underline cursor-pointer"
                 >
                   Situação ANS: {selectedAnsBucket} ×
                 </button>
@@ -474,7 +474,7 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
         </div>
 
         <div className="bg-white rounded-2xl border border-slate-200/90 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-          <div className="font-display text-3xl font-extrabold text-[#06295A] font-mono-tabular leading-none">
+          <div className="font-display text-3xl font-extrabold text-[#012499] font-mono-tabular leading-none">
             {analysis.avgRepairDays.toFixed(1)} d
           </div>
           <div className="text-xs font-medium text-slate-600 mt-1.5">
@@ -483,7 +483,7 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
         </div>
 
         <div className="bg-white rounded-2xl border border-slate-200/90 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-          <div className="font-display text-3xl font-extrabold text-[#06295A] font-mono-tabular leading-none">
+          <div className="font-display text-3xl font-extrabold text-[#012499] font-mono-tabular leading-none">
             {analysis.criticalResponseDays.toFixed(1)} d
           </div>
           <div className="text-xs font-medium text-slate-600 mt-1.5">
@@ -510,7 +510,7 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
         {/* Chart 1 */}
         <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="font-display text-sm font-bold text-[#06295A]">
+            <h3 className="font-display text-sm font-bold text-[#012499]">
               IV DE REPARO (%) POR MÊS
             </h3>
             <span className="text-xs font-medium text-slate-500">
@@ -562,7 +562,7 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
                       className="group h-full flex flex-col items-center justify-end cursor-pointer focus-visible:outline-none min-w-0"
                     >
                       {pt.ivReparoPct !== null && (
-                        <span className="text-xs font-bold font-mono-tabular text-[#06295A] mb-1 leading-none">
+                        <span className="text-xs font-bold font-mono-tabular text-[#012499] mb-1 leading-none">
                           {val}%
                         </span>
                       )}
@@ -597,9 +597,9 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
                   }
                   className={`text-center text-xs cursor-pointer ${
                     selectedMonth === pt.month
-                      ? 'font-bold text-[#06295A]'
+                      ? 'font-bold text-[#012499]'
                       : pt.isLastThree
-                        ? 'font-bold text-[#1565D8]'
+                        ? 'font-bold text-[#2455F5]'
                         : 'font-semibold text-slate-600'
                   }`}
                 >
@@ -613,12 +613,12 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
         {/* Chart 2: Últimos 3 Meses vs Meta */}
         <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="font-display text-sm font-bold text-[#06295A]">
+            <h3 className="font-display text-sm font-bold text-[#012499]">
               ÚLTIMOS 3 MESES × META ({savedConfig.targetIvPct}%)
             </h3>
             <span
               className={`text-xs font-bold font-mono-tabular ${
-                lastThreeDelta >= 0 ? 'text-[#1565D8]' : 'text-[#06295A]'
+                lastThreeDelta >= 0 ? 'text-[#2455F5]' : 'text-[#012499]'
               }`}
             >
               Média: {analysis.lastThreeAvgIvPct}% ({lastThreeDelta >= 0 ? `+${lastThreeDelta}` : lastThreeDelta} p.p.)
@@ -666,7 +666,7 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
                       }
                       className="group h-full flex flex-col items-center justify-end cursor-pointer focus-visible:outline-none"
                     >
-                      <span className="text-xs font-extrabold font-mono-tabular text-[#06295A] mb-1 leading-none">
+                      <span className="text-xs font-extrabold font-mono-tabular text-[#012499] mb-1 leading-none">
                         {val}%
                       </span>
                       <div className="w-full max-w-[58px] flex-1 flex items-end justify-center">
@@ -692,7 +692,7 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
             >
               {analysis.lastThreeMonths.map((pt) => (
                 <div key={pt.month} className="text-center">
-                  <div className="text-xs font-bold text-[#06295A]">{pt.month}</div>
+                  <div className="text-xs font-bold text-[#012499]">{pt.month}</div>
                   <div className="text-[11px] font-mono-tabular text-slate-500">
                     {pt.avgDays ?? 0}d méd · {pt.totalCount} NOK
                   </div>
@@ -707,7 +707,7 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         {/* Chart 3: Aderência ao ANS (Rosca) */}
         <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col justify-between">
-          <h3 className="font-display text-sm font-bold text-[#06295A]">
+          <h3 className="font-display text-sm font-bold text-[#012499]">
             ADERÊNCIA AO ANS DE CORRETIVAS
           </h3>
 
@@ -763,7 +763,7 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
                     })}
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-2">
-                <span className="font-display text-2xl font-extrabold text-[#06295A] font-mono-tabular leading-none">
+                <span className="font-display text-2xl font-extrabold text-[#012499] font-mono-tabular leading-none">
                   {hoveredAns
                     ? ansDonutData.slices.find((s) => s.bucket === hoveredAns)?.count ??
                       ansDonutData.total
@@ -789,7 +789,7 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
                       }
                       className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
                         active
-                          ? 'bg-blue-50 font-semibold text-[#06295A]'
+                          ? 'bg-blue-50 font-semibold text-[#012499]'
                           : 'text-slate-700 hover:bg-slate-50'
                       }`}
                     >
@@ -800,7 +800,7 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
                         />
                         <span className="truncate">{slice.bucket}</span>
                       </span>
-                      <span className="font-mono-tabular shrink-0 font-bold text-[#06295A]">
+                      <span className="font-mono-tabular shrink-0 font-bold text-[#012499]">
                         {slice.count} ({slice.pct}%)
                       </span>
                     </button>
@@ -814,7 +814,7 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
         {/* Chart 4: Tempo Médio por Criticidade (Dias vs ANS) */}
         <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col justify-between">
           <div>
-            <h3 className="font-display text-sm font-bold text-[#06295A]">
+            <h3 className="font-display text-sm font-bold text-[#012499]">
               TEMPO DE RESPOSTA POR CRITICIDADE
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -842,13 +842,13 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
                   }`}
                 >
                   <div className="flex items-center justify-between text-xs mb-1.5">
-                    <span className="font-bold text-[#06295A]">
+                    <span className="font-bold text-[#012499]">
                       {c.criticality}{' '}
                       <span className="font-normal text-slate-500">
                         (ANS ≤ {c.ansLimitDays}d · {c.totalCount} itens)
                       </span>
                     </span>
-                    <span className="font-mono-tabular font-bold text-[#06295A]">
+                    <span className="font-mono-tabular font-bold text-[#012499]">
                       {c.avgDays.toFixed(1)}d · {c.ansPct}% ANS
                     </span>
                   </div>
@@ -875,7 +875,7 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
         {/* Chart 5: Tempo Médio por Tipo de Anomalia */}
         <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-col justify-between">
           <div>
-            <h3 className="font-display text-sm font-bold text-[#06295A]">
+            <h3 className="font-display text-sm font-bold text-[#012499]">
               TEMPO MÉDIO POR TIPO DE ANOMALIA
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -911,7 +911,7 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
                         }}
                       />
                     </div>
-                    <span className="w-16 text-right font-mono-tabular font-bold text-[#06295A] shrink-0">
+                    <span className="w-16 text-right font-mono-tabular font-bold text-[#012499] shrink-0">
                       {item.avgDays.toFixed(1)}d ({item.totalCount})
                     </span>
                   </div>
@@ -934,7 +934,7 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
           >
             <div className="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-[#F7FAFE]">
               <div>
-                <h4 className="font-display text-sm font-bold text-[#06295A]">
+                <h4 className="font-display text-sm font-bold text-[#012499]">
                   Anomalias dos Checklists & Tempo de Reparo ({modalFilteredRecords.length})
                 </h4>
                 <p className="text-xs text-slate-500">
@@ -982,7 +982,7 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
                       <td className="py-2 px-3 font-mono-tabular text-[11px]">
                         {row.month} {row.date}
                       </td>
-                      <td className="py-2 px-2 font-mono-tabular font-bold text-[#06295A]">
+                      <td className="py-2 px-2 font-mono-tabular font-bold text-[#012499]">
                         {row.plate}
                       </td>
                       <td className="py-2 px-2 max-w-[230px] truncate" title={row.itemName}>
@@ -1013,9 +1013,9 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
                             setDraftRepairDays(row.resolutionDays);
                             setDraftRepairResolved(row.resolved);
                           }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold text-[#06295A] cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold text-[#012499] cursor-pointer"
                         >
-                          <Wrench className="w-3 h-3 text-[#1565D8]" />
+                          <Wrench className="w-3 h-3 text-[#2455F5]" />
                           Atualizar
                         </button>
                       </td>
@@ -1041,7 +1041,7 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <h4 className="font-display text-base font-bold text-[#06295A]">
+                <h4 className="font-display text-base font-bold text-[#012499]">
                   Registrar Reparo — {editingRepairRow.plate}
                 </h4>
                 <p className="text-xs text-slate-500">
@@ -1082,7 +1082,7 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
                   max={120}
                   value={draftRepairDays}
                   onChange={(e) => setDraftRepairDays(Number(e.target.value) || 0)}
-                  className="w-full h-9 px-3 rounded-lg border border-slate-300 text-sm font-mono-tabular font-bold text-[#06295A]"
+                  className="w-full h-9 px-3 rounded-lg border border-slate-300 text-sm font-mono-tabular font-bold text-[#012499]"
                 />
               </div>
             </div>
@@ -1097,7 +1097,7 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
               </button>
               <button
                 type="submit"
-                className="h-9 px-4 rounded-lg bg-[#0B3C7D] hover:bg-[#06295A] text-white text-xs font-bold cursor-pointer"
+                className="h-9 px-4 rounded-lg bg-[#0231cc] hover:bg-[#012499] text-white text-xs font-bold cursor-pointer"
               >
                 Salvar Reparo
               </button>
@@ -1118,7 +1118,7 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
             className="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 shadow-2xl space-y-4"
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h4 className="font-display text-base font-bold text-[#06295A]">
+              <h4 className="font-display text-base font-bold text-[#012499]">
                 Meta IV e Limites de ANS
               </h4>
               <button
@@ -1141,7 +1141,7 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
                   max={100}
                   value={draftTarget}
                   onChange={(e) => setDraftTarget(Number(e.target.value) || 90)}
-                  className="w-full h-9 px-3 rounded-lg border border-slate-300 text-sm font-mono-tabular font-bold text-[#06295A]"
+                  className="w-full h-9 px-3 rounded-lg border border-slate-300 text-sm font-mono-tabular font-bold text-[#012499]"
                 />
               </div>
 
@@ -1156,7 +1156,7 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
                     max={30}
                     value={draftAnsImediata}
                     onChange={(e) => setDraftAnsImediata(Number(e.target.value) || 1)}
-                    className="w-full h-9 px-2.5 rounded-lg border border-slate-300 text-xs font-mono-tabular font-bold text-[#06295A]"
+                    className="w-full h-9 px-2.5 rounded-lg border border-slate-300 text-xs font-mono-tabular font-bold text-[#012499]"
                   />
                 </div>
                 <div>
@@ -1169,7 +1169,7 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
                     max={30}
                     value={draftAnsAlta}
                     onChange={(e) => setDraftAnsAlta(Number(e.target.value) || 3)}
-                    className="w-full h-9 px-2.5 rounded-lg border border-slate-300 text-xs font-mono-tabular font-bold text-[#06295A]"
+                    className="w-full h-9 px-2.5 rounded-lg border border-slate-300 text-xs font-mono-tabular font-bold text-[#012499]"
                   />
                 </div>
                 <div>
@@ -1182,7 +1182,7 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
                     max={60}
                     value={draftAnsMedia}
                     onChange={(e) => setDraftAnsMedia(Number(e.target.value) || 5)}
-                    className="w-full h-9 px-2.5 rounded-lg border border-slate-300 text-xs font-mono-tabular font-bold text-[#06295A]"
+                    className="w-full h-9 px-2.5 rounded-lg border border-slate-300 text-xs font-mono-tabular font-bold text-[#012499]"
                   />
                 </div>
               </div>
@@ -1210,7 +1210,7 @@ export const RepairIvView: React.FC<RepairIvViewProps> = ({
               </button>
               <button
                 type="submit"
-                className="h-9 px-4 rounded-lg bg-[#0B3C7D] hover:bg-[#06295A] text-white text-xs font-bold cursor-pointer"
+                className="h-9 px-4 rounded-lg bg-[#0231cc] hover:bg-[#012499] text-white text-xs font-bold cursor-pointer"
               >
                 Salvar Parâmetros
               </button>

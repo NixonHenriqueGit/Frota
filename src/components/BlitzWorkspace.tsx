@@ -491,7 +491,7 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
   return (
     <section className="flex-1 flex flex-col rounded-xl bg-white border border-slate-200/90 shadow-[0_3px_14px_rgba(15,23,42,0.05)] overflow-hidden">
       {/* Navy Header Bar */}
-      <div className="px-4 py-3 bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-white flex flex-wrap items-center justify-between gap-3">
+      <div className="px-4 py-3 bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#2455F5] text-white flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
@@ -530,7 +530,7 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
               onClick={() => setViewMode('form')}
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer ${
                 viewMode === 'form'
-                  ? 'bg-white text-[#06295A] shadow-xs'
+                  ? 'bg-white text-[#012499] shadow-xs'
                   : 'text-white/90 hover:text-white'
               }`}
             >
@@ -542,7 +542,7 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
               onClick={() => setViewMode('table')}
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer ${
                 viewMode === 'table'
-                  ? 'bg-white text-[#06295A] shadow-xs'
+                  ? 'bg-white text-[#012499] shadow-xs'
                   : 'text-white/90 hover:text-white'
               }`}
             >
@@ -583,13 +583,13 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
               <div className="md:col-span-4">
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <label className="text-[11px] font-extrabold uppercase tracking-wide text-[#06295A]">
+                  <label className="text-[11px] font-extrabold uppercase tracking-wide text-[#012499]">
                     1. {config.plateLabel} *
                   </label>
                   <button
                     type="button"
                     onClick={() => setManualPlateMode((prev) => !prev)}
-                    className="text-[10.5px] font-bold text-[#1256BA] hover:underline cursor-pointer"
+                    className="text-[10.5px] font-bold text-[#1445EB] hover:underline cursor-pointer"
                   >
                     {manualPlateMode ? 'Escolher da lista' : 'Digitar outra placa'}
                   </button>
@@ -601,13 +601,13 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
                     value={placa}
                     onChange={(e) => setPlaca(e.target.value.toUpperCase())}
                     placeholder={config.platePlaceholder}
-                    className="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono-tabular text-xs font-extrabold text-[#06295A] focus:outline-none focus:ring-2 focus:ring-[#1565D8]"
+                    className="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono-tabular text-xs font-extrabold text-[#012499] focus:outline-none focus:ring-2 focus:ring-[#2455F5]"
                   />
                 ) : (
                   <select
                     value={operationPlates.includes(placa) ? placa : ''}
                     onChange={(e) => setPlaca(e.target.value)}
-                    className="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono-tabular text-xs font-bold text-[#06295A] focus:outline-none focus:ring-2 focus:ring-[#1565D8] cursor-pointer"
+                    className="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 font-mono-tabular text-xs font-bold text-[#012499] focus:outline-none focus:ring-2 focus:ring-[#2455F5] cursor-pointer"
                   >
                     <option value="">
                       Selecione um veículo ({pendingPlates.length} pendentes)...
@@ -639,13 +639,13 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-[11px] font-extrabold uppercase tracking-wide text-[#06295A] mb-1">
+                <label className="block text-[11px] font-extrabold uppercase tracking-wide text-[#012499] mb-1">
                   Mês *
                 </label>
                 <select
                   value={mes}
                   onChange={(e) => setMes(e.target.value as ComplianceMonth)}
-                  className="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs font-bold text-[#06295A] focus:outline-none focus:ring-2 focus:ring-[#1565D8] cursor-pointer"
+                  className="w-full h-9 px-3 rounded-lg bg-white border border-slate-300 text-xs font-bold text-[#012499] focus:outline-none focus:ring-2 focus:ring-[#2455F5] cursor-pointer"
                 >
                   {BLITZ_MONTHS.map((m) => (
                     <option key={m.month} value={m.month}>
@@ -656,7 +656,7 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
               </div>
 
               <div className="md:col-span-3">
-                <label className="block text-[11px] font-extrabold uppercase tracking-wide text-[#06295A] mb-1">
+                <label className="block text-[11px] font-extrabold uppercase tracking-wide text-[#012499] mb-1">
                   Momento
                 </label>
                 <div className="grid grid-cols-2 h-9 p-0.5 rounded-lg bg-slate-200/80 border border-slate-300">
@@ -668,9 +668,9 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
                       className={`rounded-md text-xs font-bold transition-all cursor-pointer ${
                         momento === opt
                           ? opt === 'Saída'
-                            ? 'bg-[#0B3C7D] text-white shadow-xs'
+                            ? 'bg-[#0231cc] text-white shadow-xs'
                             : 'bg-emerald-600 text-white shadow-xs'
-                          : 'text-slate-600 hover:text-[#06295A]'
+                          : 'text-slate-600 hover:text-[#012499]'
                       }`}
                     >
                       {opt}
@@ -683,7 +683,7 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
                 <button
                   type="button"
                   onClick={handleSelectNextPending}
-                  className="w-full h-9 inline-flex items-center justify-center gap-1.5 px-3 rounded-lg bg-[#0B3C7D] hover:bg-[#1256BA] text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
+                  className="w-full h-9 inline-flex items-center justify-center gap-1.5 px-3 rounded-lg bg-[#0231cc] hover:bg-[#1445EB] text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <span>Próximo Pendente</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -707,7 +707,7 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
                     value={criador}
                     onChange={(e) => setCriador(e.target.value)}
                     placeholder="Seu nome"
-                    className="w-full h-8 px-2.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-[#06295A] focus:outline-none focus:ring-2 focus:ring-[#1565D8]"
+                    className="w-full h-8 px-2.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-[#012499] focus:outline-none focus:ring-2 focus:ring-[#2455F5]"
                   />
                 </div>
 
@@ -720,7 +720,7 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
                     value={nome}
                     onChange={(e) => setNome(e.target.value)}
                     placeholder={config.driverPlaceholder}
-                    className="w-full h-8 px-2.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-[#06295A] focus:outline-none focus:ring-2 focus:ring-[#1565D8]"
+                    className="w-full h-8 px-2.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-[#012499] focus:outline-none focus:ring-2 focus:ring-[#2455F5]"
                   />
                 </div>
 
@@ -734,7 +734,7 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
                       value={mapa}
                       onChange={(e) => setMapa(e.target.value)}
                       placeholder="Nº Mapa"
-                      className="w-full h-8 px-2.5 rounded-lg bg-white border border-slate-300 font-mono-tabular text-xs font-semibold text-[#06295A] focus:outline-none focus:ring-2 focus:ring-[#1565D8]"
+                      className="w-full h-8 px-2.5 rounded-lg bg-white border border-slate-300 font-mono-tabular text-xs font-semibold text-[#012499] focus:outline-none focus:ring-2 focus:ring-[#2455F5]"
                     />
                   </div>
                 )}
@@ -750,7 +750,7 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowExtraDetails((prev) => !prev)}
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1256BA] hover:underline cursor-pointer shrink-0"
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1445EB] hover:underline cursor-pointer shrink-0"
                   >
                     <Pencil className="w-3 h-3" />
                     <span>{showExtraDetails ? 'Ocultar' : 'Data/CPF'}</span>
@@ -768,7 +768,7 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
                       type="text"
                       value={dataStr}
                       onChange={(e) => setDataStr(e.target.value)}
-                      className="w-full h-8 px-2.5 rounded-lg bg-white border border-slate-300 font-mono-tabular text-xs font-semibold text-[#06295A] focus:outline-none focus:ring-2 focus:ring-[#1565D8]"
+                      className="w-full h-8 px-2.5 rounded-lg bg-white border border-slate-300 font-mono-tabular text-xs font-semibold text-[#012499] focus:outline-none focus:ring-2 focus:ring-[#2455F5]"
                     />
                   </div>
 
@@ -780,7 +780,7 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
                       type="text"
                       value={horaStr}
                       onChange={(e) => setHoraStr(e.target.value)}
-                      className="w-full h-8 px-2.5 rounded-lg bg-white border border-slate-300 font-mono-tabular text-xs font-semibold text-[#06295A] focus:outline-none focus:ring-2 focus:ring-[#1565D8]"
+                      className="w-full h-8 px-2.5 rounded-lg bg-white border border-slate-300 font-mono-tabular text-xs font-semibold text-[#012499] focus:outline-none focus:ring-2 focus:ring-[#2455F5]"
                     />
                   </div>
 
@@ -793,7 +793,7 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
                       value={cpf}
                       onChange={(e) => setCpf(e.target.value)}
                       placeholder="000.000.000-00"
-                      className="w-full h-8 px-2.5 rounded-lg bg-white border border-slate-300 font-mono-tabular text-xs font-semibold text-[#06295A] focus:outline-none focus:ring-2 focus:ring-[#1565D8]"
+                      className="w-full h-8 px-2.5 rounded-lg bg-white border border-slate-300 font-mono-tabular text-xs font-semibold text-[#012499] focus:outline-none focus:ring-2 focus:ring-[#2455F5]"
                     />
                   </div>
                 </div>
@@ -804,7 +804,7 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
           {/* Step 2: Top Quick Actions Bar */}
           <div className="px-4 py-2.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-extrabold text-[#06295A]">
+              <span className="text-xs font-extrabold text-[#012499]">
                 Etapas do Check ({completedStagesCount}/{config.zones.length} concluídas)
               </span>
               <button
@@ -845,8 +845,8 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
           {/* Step 3: Stage-by-Stage Guided Inspection (Left Stage Buttons + Right Active Check Items) */}
           <div className="flex-1 p-4 bg-[#F6F9FE] grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
             {/* Left Column: 6 Stages with "Iniciar" button beside each stage */}
-            <aside className="lg:col-span-4 rounded-xl bg-white border border-slate-200/90 shadow-[0_2px_8px_rgba(6,41,90,0.04)] overflow-hidden">
-              <div className="px-3.5 py-2.5 bg-[#06295A] text-white flex items-center justify-between gap-2">
+            <aside className="lg:col-span-4 rounded-xl bg-white border border-slate-200/90 shadow-[0_2px_8px_rgba(2,49,204,0.04)] overflow-hidden">
+              <div className="px-3.5 py-2.5 bg-[#012499] text-white flex items-center justify-between gap-2">
                 <span className="font-display text-xs font-bold uppercase tracking-wide">
                   Etapas da Inspeção
                 </span>
@@ -869,7 +869,7 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
                       key={zone.key}
                       className={`px-3.5 py-2.5 flex items-center justify-between gap-2.5 transition-colors ${
                         isActive
-                          ? 'bg-[#EEF4FC] ring-1 ring-inset ring-[#1565D8]/40'
+                          ? 'bg-[#EEF4FC] ring-1 ring-inset ring-[#2455F5]/40'
                           : isDone
                             ? 'bg-emerald-50/40'
                             : 'bg-white hover:bg-slate-50'
@@ -877,7 +877,7 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-extrabold text-[#06295A] truncate">
+                          <span className="text-xs font-extrabold text-[#012499] truncate">
                             {zone.label}
                           </span>
                         </div>
@@ -904,12 +904,12 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
                         onClick={() => handleStartStage(zone.key)}
                         className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer shrink-0 ${
                           isActive
-                            ? 'bg-[#0B3C7D] text-white shadow-xs'
+                            ? 'bg-[#0231cc] text-white shadow-xs'
                             : isDone
                               ? 'bg-white border border-emerald-300 text-emerald-700 hover:bg-emerald-50'
                               : isFirstSuggested
-                                ? 'bg-[#1256BA] hover:bg-[#0B3C7D] text-white shadow-xs'
-                                : 'bg-white border border-[#1256BA]/40 text-[#0B3C7D] hover:bg-blue-50'
+                                ? 'bg-[#1445EB] hover:bg-[#0231cc] text-white shadow-xs'
+                                : 'bg-white border border-[#1445EB]/40 text-[#0231cc] hover:bg-blue-50'
                         }`}
                       >
                         <Play className="w-3 h-3 fill-current" />
@@ -924,7 +924,7 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
             </aside>
 
             {/* Right Column: Active Stage Items OR NOK Review OR Start Prompt */}
-            <div className="lg:col-span-8 rounded-xl bg-white border border-slate-200/90 shadow-[0_2px_8px_rgba(6,41,90,0.04)] overflow-hidden">
+            <div className="lg:col-span-8 rounded-xl bg-white border border-slate-200/90 shadow-[0_2px_8px_rgba(2,49,204,0.04)] overflow-hidden">
               {showNokOnly ? (
                 <div className="p-4 space-y-4">
                   <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200">
@@ -939,7 +939,7 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
                           setActiveStageKey(config.zones[0].key);
                         }
                       }}
-                      className="text-xs font-bold text-[#1256BA] hover:underline cursor-pointer"
+                      className="text-xs font-bold text-[#1445EB] hover:underline cursor-pointer"
                     >
                       Voltar para etapas
                     </button>
@@ -948,7 +948,7 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
                   {liveStats.nokCount === 0 ? (
                     <div className="p-8 text-center border border-dashed border-emerald-200 rounded-xl bg-emerald-50/40">
                       <CheckCircle2 className="w-6 h-6 text-emerald-600 mx-auto mb-1.5" />
-                      <p className="text-xs font-bold text-[#06295A]">
+                      <p className="text-xs font-bold text-[#012499]">
                         Nenhum item com NOK nesta blitz ({liveStats.percent}% de conformidade).
                       </p>
                     </div>
@@ -1005,10 +1005,10 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
                     <div className="flex flex-col">
                       <div className="px-4 py-3 bg-[#F4F8FD] border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <div className="text-[10.5px] font-bold uppercase tracking-wider text-[#1256BA]">
+                          <div className="text-[10.5px] font-bold uppercase tracking-wider text-[#1445EB]">
                             Etapa {activeStageIndex + 1} de {config.zones.length}
                           </div>
-                          <h3 className="font-display text-sm font-extrabold uppercase text-[#06295A]">
+                          <h3 className="font-display text-sm font-extrabold uppercase text-[#012499]">
                             {zone.label}{' '}
                             <span className="font-mono-tabular text-xs font-semibold text-slate-500">
                               ({zoneItems.length} itens{zoneNok > 0 ? ` · ${zoneNok} NOK` : ''})
@@ -1044,7 +1044,7 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
                                 className={`text-xs font-semibold leading-snug ${
                                   status === 'NOK'
                                     ? 'text-red-900 font-bold'
-                                    : 'text-[#06295A]'
+                                    : 'text-[#012499]'
                                 }`}
                               >
                                 {item.label}
@@ -1083,7 +1083,7 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
                             <button
                               type="button"
                               onClick={() => setActiveStageKey(prevZone.key)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-[#06295A] cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-[#012499] cursor-pointer"
                             >
                               <ArrowLeft className="w-3.5 h-3.5" />
                               <span>Etapa Anterior</span>
@@ -1094,7 +1094,7 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
                         <button
                           type="button"
                           onClick={handleCompleteStageAndAdvance}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B3C7D] hover:bg-[#1256BA] text-white text-xs font-bold shadow-xs cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0231cc] hover:bg-[#1445EB] text-white text-xs font-bold shadow-xs cursor-pointer"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           <span>
@@ -1110,12 +1110,12 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
                 })()
               ) : (
                 <div className="p-8 text-center space-y-3">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#1256BA]">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#1445EB]">
                     {completedStagesCount === config.zones.length
                       ? 'Todas as etapas finalizadas'
                       : 'Inspeção Guiada por Etapa'}
                   </div>
-                  <h3 className="font-display text-base font-extrabold text-[#06295A]">
+                  <h3 className="font-display text-base font-extrabold text-[#012499]">
                     {completedStagesCount === config.zones.length
                       ? `Checklist completo (${liveStats.percent}% de conformidade)`
                       : `Primeiro passo: ${config.zones[0]?.label ?? 'Iniciar Check'}`}
@@ -1129,7 +1129,7 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
                     <button
                       type="button"
                       onClick={() => handleStartStage(config.zones[0].key)}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B3C7D] hover:bg-[#1256BA] text-white text-xs font-bold shadow-sm cursor-pointer"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0231cc] hover:bg-[#1445EB] text-white text-xs font-bold shadow-sm cursor-pointer"
                     >
                       <Play className="w-3.5 h-3.5 fill-current" />
                       <span>Iniciar {config.zones[0].label}</span>
@@ -1142,7 +1142,7 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
 
           {/* Sticky Footer Save Bar — Always Auto-Syncs with Check de Segurança */}
           <div className="sticky bottom-0 z-10 px-4 py-3 bg-[#F4F8FD] border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#06295A]">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#012499]">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>
                 Atualiza sempre automaticamente o % de <strong>{mes}</strong> em Check de Segurança ({config.safetyOperation})
@@ -1150,7 +1150,7 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono-tabular text-xs font-extrabold text-[#06295A] mr-1">
+              <span className="font-mono-tabular text-xs font-extrabold text-[#012499] mr-1">
                 Resultado: {liveStats.percent}% ({liveStats.okCount} OK · {liveStats.nokCount} NOK ·{' '}
                 {liveStats.naCount} N/A)
               </span>
@@ -1158,7 +1158,7 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
               <button
                 type="button"
                 onClick={() => handleSave(false)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#0B3C7D] bg-white text-[#0B3C7D] hover:bg-blue-50 text-xs font-bold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#0231cc] bg-white text-[#0231cc] hover:bg-blue-50 text-xs font-bold transition-colors cursor-pointer"
               >
                 <Save className="w-3.5 h-3.5" />
                 <span>{editingRecordId ? 'Atualizar Blitz' : 'Salvar Blitz'}</span>
@@ -1167,7 +1167,7 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
               <button
                 type="button"
                 onClick={() => handleSave(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B3C7D] hover:bg-[#1256BA] text-white text-xs font-bold shadow-sm transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0231cc] hover:bg-[#1445EB] text-white text-xs font-bold shadow-sm transition-colors cursor-pointer"
               >
                 <span>Salvar e Próxima Placa</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -1187,7 +1187,7 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
                   value={tableSearch}
                   onChange={(e) => setTableSearch(e.target.value)}
                   placeholder="Buscar placa, criador, motorista..."
-                  className="w-full h-8 pl-8 pr-7 rounded-lg bg-white border border-slate-200 text-xs font-medium text-[#06295A] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1565D8]/40"
+                  className="w-full h-8 pl-8 pr-7 rounded-lg bg-white border border-slate-200 text-xs font-medium text-[#012499] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/40"
                 />
                 {tableSearch && (
                   <button
@@ -1206,7 +1206,7 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
                 onChange={(e) =>
                   setTableMonthFilter(e.target.value as 'ALL' | ComplianceMonth)
                 }
-                className="h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-[#06295A]"
+                className="h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-[#012499]"
               >
                 <option value="ALL">Todos os Meses</option>
                 {BLITZ_MONTHS.map((m) => (
@@ -1225,7 +1225,7 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
           <div className="flex-1 overflow-x-auto">
             {filteredTableRows.length === 0 ? (
               <div className="p-10 text-center">
-                <p className="text-sm font-bold text-[#06295A]">
+                <p className="text-sm font-bold text-[#012499]">
                   Nenhum registro de {config.title} ainda.
                 </p>
                 <p className="text-xs text-slate-500 mt-1">
@@ -1235,8 +1235,8 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
             ) : (
               <table className="w-full border-collapse text-left text-[11px]">
                 <thead>
-                  <tr className="bg-[#06295A] text-white font-extrabold whitespace-nowrap">
-                    <th className="py-2 px-2.5 border-r border-[#16427C] sticky left-0 z-10 bg-[#06295A]">
+                  <tr className="bg-[#012499] text-white font-extrabold whitespace-nowrap">
+                    <th className="py-2 px-2.5 border-r border-[#16427C] sticky left-0 z-10 bg-[#012499]">
                       Ações
                     </th>
                     <th className="py-2 px-2.5 border-r border-[#16427C]">Mês</th>
@@ -1279,7 +1279,7 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
                             type="button"
                             onClick={() => handleLoadEntry(entry)}
                             title="Editar blitz"
-                            className="p-1 rounded text-slate-500 hover:text-[#1256BA] hover:bg-blue-50 cursor-pointer"
+                            className="p-1 rounded text-slate-500 hover:text-[#1445EB] hover:bg-blue-50 cursor-pointer"
                           >
                             <Pencil className="w-3.5 h-3.5" />
                           </button>
@@ -1293,7 +1293,7 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
                           </button>
                         </div>
                       </td>
-                      <td className="py-1.5 px-2.5 font-bold text-[#06295A] border-r border-slate-200">
+                      <td className="py-1.5 px-2.5 font-bold text-[#012499] border-r border-slate-200">
                         {entry.mes}
                       </td>
                       <td className="py-1.5 px-2 font-mono-tabular text-slate-600 border-r border-slate-200">
@@ -1339,7 +1339,7 @@ export const BlitzWorkspace: React.FC<BlitzWorkspaceProps> = ({
                           key={midCol}
                           className={`py-1.5 px-2.5 border-r border-slate-200 ${
                             midCol === 'PLACA:'
-                              ? 'font-mono-tabular font-extrabold text-[#06295A]'
+                              ? 'font-mono-tabular font-extrabold text-[#012499]'
                               : midCol === 'Nome:'
                                 ? 'text-slate-700'
                                 : 'font-mono-tabular text-slate-700'

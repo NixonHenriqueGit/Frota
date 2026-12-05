@@ -64,7 +64,7 @@ interface DocumentConformityViewProps {
 type ConformitySubTab = 'timeline' | 'tools' | 'items';
 
 const TOOL_BADGE_STYLES: Record<ManagementToolType, string> = {
-  PDCA: 'bg-blue-50 text-[#0B3C7D] border-blue-200',
+  PDCA: 'bg-blue-50 text-[#0231cc] border-blue-200',
   '5W2H': 'bg-indigo-50 text-indigo-800 border-indigo-200',
   'Ishikawa (6M)': 'bg-amber-50 text-amber-900 border-amber-200',
   '5 Porquês': 'bg-purple-50 text-purple-800 border-purple-200',
@@ -73,7 +73,7 @@ const TOOL_BADGE_STYLES: Record<ManagementToolType, string> = {
 
 const STATUS_BADGE_STYLES: Record<ConformityReviewStatus, string> = {
   'Em andamento': 'bg-amber-100 text-amber-900 border-amber-200',
-  Concluída: 'bg-blue-100 text-[#0B3C7D] border-blue-200',
+  Concluída: 'bg-blue-100 text-[#0231cc] border-blue-200',
   'Validada DPO': 'bg-emerald-100 text-emerald-800 border-emerald-200',
 };
 
@@ -574,7 +574,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
       )}
 
       {/* Top Hero / Verification Banner */}
-      <section className="rounded-2xl bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-white p-4 sm:p-5 shadow-[0_8px_22px_rgba(7,43,94,0.18)]">
+      <section className="rounded-2xl bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#2455F5] text-white p-4 sm:p-5 shadow-[0_8px_22px_rgba(7,43,94,0.18)]">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-blue-200">
@@ -611,7 +611,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
             <button
               type="button"
               onClick={() => openSnapshotModal()}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white text-[#072B5E] hover:bg-blue-50 text-xs font-extrabold shadow-xs transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white text-[#022BB0] hover:bg-blue-50 text-xs font-extrabold shadow-xs transition-colors cursor-pointer"
             >
               <BarChart3 className="w-3.5 h-3.5" />
               <span>Registrar Medição</span>
@@ -685,7 +685,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
             </span>
             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
           </div>
-          <div className="mt-2 font-display text-2xl font-extrabold font-mono-tabular text-[#06295A]">
+          <div className="mt-2 font-display text-2xl font-extrabold font-mono-tabular text-[#012499]">
             {formatPctBr(summary.currentConformityPct)}
           </div>
           <p className="text-[11px] text-slate-500 mt-1">
@@ -719,10 +719,10 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Ferramentas de Gestão
             </span>
-            <Wrench className="w-4 h-4 text-[#1565D8]" />
+            <Wrench className="w-4 h-4 text-[#2455F5]" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-display text-2xl font-extrabold font-mono-tabular text-[#1565D8]">
+            <span className="font-display text-2xl font-extrabold font-mono-tabular text-[#2455F5]">
               {summary.reviewsTotal}
             </span>
             <span className="text-xs font-semibold text-emerald-700">
@@ -743,8 +743,8 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
             onClick={() => setSubTab('timeline')}
             className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-all ${
               subTab === 'timeline'
-                ? 'bg-[#072B5E] text-white shadow-xs'
-                : 'text-slate-600 hover:text-[#06295A] hover:bg-white/80'
+                ? 'bg-[#022BB0] text-white shadow-xs'
+                : 'text-slate-600 hover:text-[#012499] hover:bg-white/80'
             }`}
           >
             <BarChart3 className="w-3.5 h-3.5" />
@@ -755,8 +755,8 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
             onClick={() => setSubTab('tools')}
             className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-all ${
               subTab === 'tools'
-                ? 'bg-[#072B5E] text-white shadow-xs'
-                : 'text-slate-600 hover:text-[#06295A] hover:bg-white/80'
+                ? 'bg-[#022BB0] text-white shadow-xs'
+                : 'text-slate-600 hover:text-[#012499] hover:bg-white/80'
             }`}
           >
             <Wrench className="w-3.5 h-3.5" />
@@ -767,8 +767,8 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
             onClick={() => setSubTab('items')}
             className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-all ${
               subTab === 'items'
-                ? 'bg-[#072B5E] text-white shadow-xs'
-                : 'text-slate-600 hover:text-[#06295A] hover:bg-white/80'
+                ? 'bg-[#022BB0] text-white shadow-xs'
+                : 'text-slate-600 hover:text-[#012499] hover:bg-white/80'
             }`}
           >
             <ClipboardCheck className="w-3.5 h-3.5" />
@@ -777,7 +777,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
         </div>
 
         {selectedMonthChart && (
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-xs font-bold text-[#0B3C7D]">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-xs font-bold text-[#0231cc]">
             <span>Mês selecionado: {selectedMonthChart}</span>
             <button
               type="button"
@@ -799,7 +799,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
             <div className="xl:col-span-8 rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-2xs">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <div>
-                  <h3 className="font-display text-sm font-bold text-[#06295A]">
+                  <h3 className="font-display text-sm font-bold text-[#012499]">
                     Rastreamento Temporal — % de Não Conformidade Documental
                   </h3>
                   <p className="text-[11px] text-slate-500">
@@ -849,7 +849,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
                           setSelectedMonthChart(isSelected ? null : pt.month)
                         }
                         className={`h-full flex flex-col items-center justify-end group cursor-pointer rounded-lg p-1 transition-colors ${
-                          isSelected ? 'bg-blue-50 ring-1 ring-[#1565D8]' : 'hover:bg-slate-50'
+                          isSelected ? 'bg-blue-50 ring-1 ring-[#2455F5]' : 'hover:bg-slate-50'
                         }`}
                         title={
                           hasVal
@@ -884,7 +884,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
                           {pt.shortLabel}
                         </span>
                         {pt.reviewsCount > 0 && (
-                          <span className="mt-0.5 w-1.5 h-1.5 rounded-full bg-[#1565D8]" title={`${pt.reviewsCount} revisão(ões) de gestão`} />
+                          <span className="mt-0.5 w-1.5 h-1.5 rounded-full bg-[#2455F5]" title={`${pt.reviewsCount} revisão(ões) de gestão`} />
                         )}
                       </button>
                     );
@@ -897,14 +897,14 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
             <div className="xl:col-span-4 rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-2xs flex flex-col">
               <div className="flex items-center justify-between mb-3">
                 <div>
-                  <h3 className="font-display text-sm font-bold text-[#06295A]">
+                  <h3 className="font-display text-sm font-bold text-[#012499]">
                     Não Conformidade por Documento
                   </h3>
                   <p className="text-[11px] text-slate-500">
                     Ofensores acumulados para priorização
                   </p>
                 </div>
-                <Layers className="w-4 h-4 text-[#1565D8]" />
+                <Layers className="w-4 h-4 text-[#2455F5]" />
               </div>
 
               <div className="space-y-3 flex-1">
@@ -918,7 +918,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
                     return (
                       <div key={item.docType} className="space-y-1">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="font-semibold text-[#06295A]">
+                          <span className="font-semibold text-[#012499]">
                             {item.docType}
                           </span>
                           <span className="font-mono-tabular text-[11px] font-bold text-slate-700">
@@ -951,7 +951,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
 
           {/* Monthly Tracking Table */}
           <div className="rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-2xs">
-            <div className="px-4 py-3 bg-[#072B5E] text-white flex flex-wrap items-center justify-between gap-2">
+            <div className="px-4 py-3 bg-[#022BB0] text-white flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-display text-sm font-bold">
                 Histórico Mensal de % Não Conformidade Documental
               </h3>
@@ -989,7 +989,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
                           selectedMonthChart === row.month ? 'bg-blue-50/50' : ''
                         }`}
                       >
-                        <td className="py-2.5 px-4 font-bold text-[#06295A] whitespace-nowrap">
+                        <td className="py-2.5 px-4 font-bold text-[#012499] whitespace-nowrap">
                           {row.month}
                         </td>
                         <td className="py-2.5 px-3 whitespace-nowrap text-slate-600">
@@ -1043,7 +1043,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
                                 setSelectedMonthChart(row.month);
                                 setSubTab('tools');
                               }}
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-[#0B3C7D] font-bold text-[11px] hover:bg-blue-100 cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-[#0231cc] font-bold text-[11px] hover:bg-blue-100 cursor-pointer"
                             >
                               <Wrench className="w-3 h-3" />
                               {row.reviewsCount}{' '}
@@ -1073,7 +1073,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
                             <button
                               type="button"
                               onClick={() => openSnapshotModal(row)}
-                              className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-[#06295A] text-[11px] font-semibold cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-[#012499] text-[11px] font-semibold cursor-pointer"
                               title="Registrar ou ajustar medição deste mês"
                             >
                               <Edit3 className="w-3 h-3" />
@@ -1091,7 +1091,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
                                       : 'CRLV',
                                 })
                               }
-                              className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#0B3C7D] hover:bg-[#1565D8] text-white text-[11px] font-semibold cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#0231cc] hover:bg-[#2455F5] text-white text-[11px] font-semibold cursor-pointer"
                               title="Criar revisão com ferramenta de gestão para este mês"
                             >
                               <Plus className="w-3 h-3" />
@@ -1121,7 +1121,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
                   value={reviewSearch}
                   onChange={(e) => setReviewSearch(e.target.value)}
                   placeholder="Buscar causa raiz, ação, responsável..."
-                  className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#1565D8]/30"
+                  className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30"
                 />
               </div>
 
@@ -1161,7 +1161,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
             <button
               type="button"
               onClick={() => openNewReviewModal()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#072B5E] hover:bg-[#0B3C7D] text-white text-xs font-bold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#022BB0] hover:bg-[#0231cc] text-white text-xs font-bold cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Registrar Revisão (PDCA / 5W2H / Ishikawa)</span>
@@ -1171,7 +1171,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
           {filteredReviews.length === 0 ? (
             <div className="rounded-2xl bg-white border border-slate-200 p-10 text-center">
               <Wrench className="w-9 h-9 text-slate-300 mx-auto mb-2.5" />
-              <p className="text-sm font-bold text-[#06295A]">
+              <p className="text-sm font-bold text-[#012499]">
                 Nenhuma revisão registrada com ferramentas de gestão ainda
               </p>
               <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
@@ -1181,7 +1181,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
               <button
                 type="button"
                 onClick={() => openNewReviewModal()}
-                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0B3C7D] hover:bg-[#1565D8] text-white text-xs font-bold cursor-pointer"
+                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0231cc] hover:bg-[#2455F5] text-white text-xs font-bold cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Criar Primeira Revisão</span>
@@ -1202,7 +1202,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
                         >
                           {rev.tool}
                         </span>
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-[#06295A] text-[11px] font-bold">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-[#012499] text-[11px] font-bold">
                           {rev.month}
                         </span>
                         <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-semibold">
@@ -1240,7 +1240,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
                         <p className="text-slate-800 mt-0.5">{rev.rootCause}</p>
                       </div>
                       <div className="rounded-xl bg-blue-50/50 border border-blue-100 p-2.5">
-                        <div className="text-[10px] font-bold uppercase tracking-wider text-[#0B3C7D]">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-[#0231cc]">
                           Plano de Ação / Contenção
                         </div>
                         <p className="text-slate-800 mt-0.5">{rev.actionPlan}</p>
@@ -1263,7 +1263,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
                             const matched = conformityDocs.find((d) => d.id === rev.id);
                             if (matched) setPreviewDoc(matched);
                           }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-[#06295A] text-[11px] font-bold cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-[#012499] text-[11px] font-bold cursor-pointer"
                         >
                           <Eye className="w-3.5 h-3.5" />
                           <span>Ver Evidência</span>
@@ -1286,7 +1286,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
                         <button
                           type="button"
                           onClick={() => handleQuickStatusAdvance(rev, 'Validada DPO')}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#0B3C7D] hover:bg-[#1565D8] text-white text-[11px] font-bold cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#0231cc] hover:bg-[#2455F5] text-white text-[11px] font-bold cursor-pointer"
                         >
                           <CheckCircle2 className="w-3 h-3" />
                           <span>Validar DPO</span>
@@ -1295,7 +1295,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
                       <button
                         type="button"
                         onClick={() => openEditReviewModal(rev)}
-                        className="p-1.5 rounded-md border border-slate-200 text-slate-600 hover:text-[#06295A] hover:bg-slate-50 cursor-pointer"
+                        className="p-1.5 rounded-md border border-slate-200 text-slate-600 hover:text-[#012499] hover:bg-slate-50 cursor-pointer"
                         title="Editar revisão"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
@@ -1326,7 +1326,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
         <div className="rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-2xs">
           <div className="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="font-display text-sm font-bold text-[#06295A]">
+              <h3 className="font-display text-sm font-bold text-[#012499]">
                 Itens Não Conformes Rastreados na Frota ({filteredItems.length})
               </h3>
               <p className="text-[11px] text-slate-500">
@@ -1340,7 +1340,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
                 value={itemSearch}
                 onChange={(e) => setItemSearch(e.target.value)}
                 placeholder="Buscar placa, documento ou setor..."
-                className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#1565D8]/30"
+                className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30"
               />
             </div>
           </div>
@@ -1368,7 +1368,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
                 ) : (
                   filteredItems.map((item) => (
                     <tr key={item.id} className="hover:bg-blue-50/35 transition-colors">
-                      <td className="py-2.5 px-4 font-mono-tabular font-bold text-[#06295A] whitespace-nowrap">
+                      <td className="py-2.5 px-4 font-mono-tabular font-bold text-[#012499] whitespace-nowrap">
                         {item.plate}
                       </td>
                       <td className="py-2.5 px-3 text-slate-800 whitespace-nowrap">
@@ -1397,7 +1397,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
                               rootCause: `${item.plate} — ${item.docType} (${item.expiryOrInfo})`,
                             })
                           }
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#0B3C7D] hover:bg-[#1565D8] text-white text-[11px] font-semibold cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#0231cc] hover:bg-[#2455F5] text-white text-[11px] font-semibold cursor-pointer"
                         >
                           <Wrench className="w-3 h-3" />
                           <span>Tratar c/ Ferramenta</span>
@@ -1416,7 +1416,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
       {configModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
           <div className="w-full max-w-md rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-3.5 bg-[#072B5E] text-white">
+            <div className="flex items-center justify-between px-5 py-3.5 bg-[#022BB0] text-white">
               <h3 className="font-display text-sm font-bold">
                 Configurar Meta DPO — 1.1.5
               </h3>
@@ -1440,7 +1440,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
                   max="100"
                   value={draftTargetNc}
                   onChange={(e) => setDraftTargetNc(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono-tabular focus:border-[#1565D8] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono-tabular focus:border-[#2455F5] focus:outline-none"
                 />
               </div>
               <div>
@@ -1451,7 +1451,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
                   type="text"
                   value={draftOwnerName}
                   onChange={(e) => setDraftOwnerName(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#1565D8] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#2455F5] focus:outline-none"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2">
@@ -1464,7 +1464,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-[#072B5E] text-white text-xs font-bold cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-[#022BB0] text-white text-xs font-bold cursor-pointer"
                 >
                   Salvar Meta
                 </button>
@@ -1478,7 +1478,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
       {snapshotModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
           <div className="w-full max-w-lg rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-3.5 bg-[#072B5E] text-white">
+            <div className="flex items-center justify-between px-5 py-3.5 bg-[#022BB0] text-white">
               <h3 className="font-display text-sm font-bold">
                 Registrar Medição Mensal — % Não Conformidade
               </h3>
@@ -1551,7 +1551,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
                     % Calculado
                   </label>
-                  <div className="h-[34px] flex items-center px-3 rounded-lg bg-slate-100 border border-slate-200 text-xs font-extrabold font-mono-tabular text-[#06295A]">
+                  <div className="h-[34px] flex items-center px-3 rounded-lg bg-slate-100 border border-slate-200 text-xs font-extrabold font-mono-tabular text-[#012499]">
                     {(() => {
                       const tot = Math.max(1, Number(snapTotal) || 0);
                       const nok = Math.max(0, Math.min(tot, Number(snapNok) || 0));
@@ -1601,7 +1601,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-[#072B5E] text-white text-xs font-bold cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-[#022BB0] text-white text-xs font-bold cursor-pointer"
                 >
                   Salvar Medição Mensal
                 </button>
@@ -1615,7 +1615,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
       {reviewModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
           <div className="w-full max-w-2xl rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
-            <div className="flex items-center justify-between px-5 py-3.5 bg-[#072B5E] text-white shrink-0">
+            <div className="flex items-center justify-between px-5 py-3.5 bg-[#022BB0] text-white shrink-0">
               <h3 className="font-display text-sm font-bold">
                 {editingReviewId
                   ? 'Editar Revisão com Ferramenta de Gestão'
@@ -1783,7 +1783,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
 
               <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-xs text-slate-600 min-w-0">
-                  <Paperclip className="w-4 h-4 text-[#1565D8] shrink-0" />
+                  <Paperclip className="w-4 h-4 text-[#2455F5] shrink-0" />
                   <span className="truncate">
                     {revFileName
                       ? `Anexo: ${revFileName}`
@@ -1815,7 +1815,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
                   <button
                     type="button"
                     onClick={() => reviewFileInputRef.current?.click()}
-                    className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-[#1565D8] text-xs font-semibold text-[#06295A] cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-[#2455F5] text-xs font-semibold text-[#012499] cursor-pointer"
                   >
                     Selecionar arquivo
                   </button>
@@ -1832,7 +1832,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-[#072B5E] hover:bg-[#0B3C7D] text-white text-xs font-bold cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-[#022BB0] hover:bg-[#0231cc] text-white text-xs font-bold cursor-pointer"
                 >
                   {editingReviewId ? 'Salvar Alterações' : 'Salvar Revisão'}
                 </button>
@@ -1846,7 +1846,7 @@ export const DocumentConformityView: React.FC<DocumentConformityViewProps> = ({
       {previewDoc && previewDoc.fileDataUrl && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4">
           <div className="w-full max-w-4xl h-[85vh] rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden flex flex-col">
-            <div className="flex items-center justify-between px-4 py-3 bg-[#072B5E] text-white shrink-0">
+            <div className="flex items-center justify-between px-4 py-3 bg-[#022BB0] text-white shrink-0">
               <div className="flex items-center gap-2 min-w-0">
                 <FileText className="w-4 h-4 text-blue-200 shrink-0" />
                 <span className="font-display text-sm font-bold truncate">

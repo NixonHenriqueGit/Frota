@@ -76,7 +76,7 @@ function getFileTypeLabel(fileType: string, fileName: string): string {
 function renderFileTypeIcon(fileType: string, fileName: string) {
   const lower = fileName.toLowerCase();
   if (/\.docx?$/i.test(lower) || fileType.includes('wordprocessingml') || fileType.includes('msword')) {
-    return <FileText className="w-4 h-4 text-[#1565D8] shrink-0" />;
+    return <FileText className="w-4 h-4 text-[#2455F5] shrink-0" />;
   }
   if (fileType.startsWith('image/') || /\.(png|jpe?g|webp|gif)$/i.test(lower)) {
     return <FileImage className="w-4 h-4 text-sky-600 shrink-0" />;
@@ -393,7 +393,7 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
               {records.length === 1 ? 'arquivo carregado' : 'arquivos carregados'}
             </div>
           </div>
-          <span className="font-mono-tabular text-xl font-extrabold text-[#06295A] shrink-0">
+          <span className="font-mono-tabular text-xl font-extrabold text-[#012499] shrink-0">
             {String(records.length).padStart(2, '0')}
           </span>
         </div>
@@ -407,7 +407,7 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
               Data registrada mais recente
             </div>
           </div>
-          <span className="font-mono-tabular text-sm font-extrabold text-[#0B3C7D] shrink-0">
+          <span className="font-mono-tabular text-sm font-extrabold text-[#0231cc] shrink-0">
             {latestRefDate}
           </span>
         </div>
@@ -421,7 +421,7 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
               Word (.docx/.doc), PDF, Excel e imagens
             </div>
           </div>
-          <div className="w-9 h-9 rounded-lg bg-[#E6F0FD] text-[#1565D8] flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-lg bg-[#E6F0FD] text-[#2455F5] flex items-center justify-center shrink-0">
             <Wrench className="w-4 h-4" />
           </div>
         </div>
@@ -430,7 +430,7 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
       {/* Main Workspace Card */}
       <section className="flex-1 flex flex-col rounded-xl bg-white border border-slate-200/90 shadow-[0_1px_4px_rgba(15,23,42,0.04)] overflow-hidden">
         {/* Header Bar */}
-        <div className="px-4 py-3 bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1256BA] text-white flex flex-wrap items-center justify-between gap-3">
+        <div className="px-4 py-3 bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#1445EB] text-white flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <h2 className="font-display text-sm sm:text-base font-bold tracking-[0.015em] [word-spacing:0.12em] truncate">
               {headerTitle}
@@ -443,7 +443,7 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
           <button
             type="button"
             onClick={handleOpenAddModal}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-[#06295A] hover:bg-blue-50 text-xs font-bold shadow-sm transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-[#012499] hover:bg-blue-50 text-xs font-bold shadow-sm transition-colors cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
             <span>Anexar Documento</span>
@@ -459,14 +459,14 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar documento ou observação..."
-              className="w-full rounded-lg border border-slate-200 bg-white pl-8 pr-3 py-1.5 text-xs text-slate-900 focus:border-[#1565D8] focus:outline-none"
+              className="w-full rounded-lg border border-slate-200 bg-white pl-8 pr-3 py-1.5 text-xs text-slate-900 focus:border-[#2455F5] focus:outline-none"
             />
           </div>
 
           <button
             type="button"
             onClick={() => quickFileInputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#1565D8]/40 bg-blue-50/70 hover:bg-blue-100/70 text-[#0B3C7D] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#2455F5]/40 bg-blue-50/70 hover:bg-blue-100/70 text-[#0231cc] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
           >
             <UploadCloud className="w-3.5 h-3.5" />
             <span>Enviar Word / PDF</span>
@@ -506,16 +506,16 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
             onClick={() => quickFileInputRef.current?.click()}
             className={`mx-4 mt-3 mb-2 rounded-xl border-2 border-dashed px-4 py-3 flex items-center justify-between gap-3 transition-colors cursor-pointer ${
               isDragging
-                ? 'border-[#1565D8] bg-blue-50'
+                ? 'border-[#2455F5] bg-blue-50'
                 : 'border-slate-200 bg-slate-50/60 hover:border-[#60A5FA] hover:bg-blue-50/30'
             }`}
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-lg bg-[#E6F0FD] text-[#1565D8] flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-lg bg-[#E6F0FD] text-[#2455F5] flex items-center justify-center shrink-0">
                 <UploadCloud className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <p className="text-sm sm:text-[0.95rem] font-bold text-[#06295A] truncate">
+                <p className="text-sm sm:text-[0.95rem] font-bold text-[#012499] truncate">
                   {dropHeadline}
                 </p>
                 <p className="text-xs sm:text-[0.82rem] text-slate-500 truncate mt-0.5">
@@ -523,7 +523,7 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
                 </p>
               </div>
             </div>
-            <span className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs sm:text-[0.82rem] font-semibold text-[#06295A] shrink-0 hidden sm:inline-block">
+            <span className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs sm:text-[0.82rem] font-semibold text-[#012499] shrink-0 hidden sm:inline-block">
               Selecionar arquivo
             </span>
           </div>
@@ -534,7 +534,7 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
               <div className="w-12 h-12 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
                 <FileText className="w-6 h-6" />
               </div>
-              <p className="text-sm font-bold text-[#06295A]">
+              <p className="text-sm font-bold text-[#012499]">
                 {emptyTitle}
               </p>
               <p className="text-xs text-slate-500 mt-1 max-w-md">
@@ -569,14 +569,14 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => openDocumentPreview(rec, true)}
-                                    className="font-semibold text-[#06295A] hover:text-[#1565D8] hover:underline truncate max-w-[320px] text-left cursor-pointer"
+                                    className="font-semibold text-[#012499] hover:text-[#2455F5] hover:underline truncate max-w-[320px] text-left cursor-pointer"
                                     title={`${rec.fileName} — Clique para abrir por inteiro`}
                                   >
                                     {rec.fileName}
                                   </button>
                                 ) : (
                                   <span
-                                    className="font-semibold text-[#06295A] truncate max-w-[320px]"
+                                    className="font-semibold text-[#012499] truncate max-w-[320px]"
                                     title={rec.fileName}
                                   >
                                     {rec.fileName}
@@ -598,7 +598,7 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
                           </div>
                         </td>
                         <td className="py-2.5 px-3 whitespace-nowrap">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded bg-slate-100 text-[#06295A] font-semibold text-[0.7rem]">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded bg-slate-100 text-[#012499] font-semibold text-[0.7rem]">
                             {getFileTypeLabel(rec.fileType, rec.fileName)}
                           </span>
                         </td>
@@ -617,14 +617,14 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
                               }}
                               placeholder="DD/MM/AAAA"
                               aria-label="Editar validade"
-                              className="w-28 h-7 px-2 rounded border border-[#1565D8] bg-white text-xs font-mono text-[#06295A] focus:outline-none focus:ring-2 focus:ring-[#1565D8]/25"
+                              className="w-28 h-7 px-2 rounded border border-[#2455F5] bg-white text-xs font-mono text-[#012499] focus:outline-none focus:ring-2 focus:ring-[#2455F5]/25"
                             />
                           ) : (
                             <button
                               type="button"
                               onClick={() => startInlineEdit(rec)}
                               title="Clique para editar validade"
-                              className="text-left hover:text-[#1565D8] hover:underline cursor-pointer"
+                              className="text-left hover:text-[#2455F5] hover:underline cursor-pointer"
                             >
                               {rec.expiryDate || '—'}
                             </button>
@@ -657,14 +657,14 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
                               }}
                               placeholder="Adicionar observação..."
                               aria-label="Editar observação"
-                              className="w-full min-w-[160px] h-7 px-2 rounded border border-[#1565D8] bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1565D8]/25"
+                              className="w-full min-w-[160px] h-7 px-2 rounded border border-[#2455F5] bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/25"
                             />
                           ) : (
                             <button
                               type="button"
                               onClick={() => startInlineEdit(rec)}
                               title={rec.notes ? `${rec.notes} (clique para editar)` : 'Clique para adicionar observação'}
-                              className="text-left truncate block w-full hover:text-[#1565D8] hover:underline cursor-pointer"
+                              className="text-left truncate block w-full hover:text-[#2455F5] hover:underline cursor-pointer"
                             >
                               {rec.notes || '—'}
                             </button>
@@ -697,7 +697,7 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
                                   type="button"
                                   onClick={() => startInlineEdit(rec)}
                                   title="Editar validade e observação"
-                                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-[#EAF2FD] hover:border-[#1565D8]/40 text-[#06295A] text-[0.72rem] font-semibold transition-colors cursor-pointer mr-1"
+                                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-[#EAF2FD] hover:border-[#2455F5]/40 text-[#012499] text-[0.72rem] font-semibold transition-colors cursor-pointer mr-1"
                                 >
                                   <Edit3 className="w-3 h-3" />
                                   <span>Editar</span>
@@ -708,7 +708,7 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
                                       type="button"
                                       onClick={() => openDocumentPreview(rec, true)}
                                       title="Abrir documento por inteiro em tela cheia"
-                                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0B3C7D] hover:bg-[#1256BA] text-white text-[0.72rem] font-semibold shadow-xs transition-colors cursor-pointer mr-1 whitespace-nowrap"
+                                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0231cc] hover:bg-[#1445EB] text-white text-[0.72rem] font-semibold shadow-xs transition-colors cursor-pointer mr-1 whitespace-nowrap"
                                     >
                                       <Maximize2 className="w-3 h-3" />
                                       <span>Abrir por inteiro</span>
@@ -717,7 +717,7 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
                                       type="button"
                                       onClick={() => openDocumentPreview(rec, false)}
                                       title="Visualizar prévia em janela"
-                                      className="p-1.5 rounded-lg text-[#0B3C7D] hover:bg-blue-100/70 transition-colors cursor-pointer"
+                                      className="p-1.5 rounded-lg text-[#0231cc] hover:bg-blue-100/70 transition-colors cursor-pointer"
                                     >
                                       <Eye className="w-3.5 h-3.5" />
                                     </button>
@@ -748,7 +748,7 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
                                       setRowAttachTarget(rec);
                                       rowAttachInputRef.current?.click();
                                     }}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0B3C7D] hover:bg-[#1256BA] text-white text-[0.72rem] font-semibold transition-colors cursor-pointer"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0231cc] hover:bg-[#1445EB] text-white text-[0.72rem] font-semibold transition-colors cursor-pointer"
                                   >
                                     <UploadCloud className="w-3.5 h-3.5" />
                                     <span>Anexar</span>
@@ -764,7 +764,7 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
                                     setEditNotes(rec.notes);
                                   }}
                                   title="Editar todos os detalhes"
-                                  className="p-1.5 rounded-lg text-slate-500 hover:text-[#06295A] hover:bg-slate-100 transition-colors cursor-pointer"
+                                  className="p-1.5 rounded-lg text-slate-500 hover:text-[#012499] hover:bg-slate-100 transition-colors cursor-pointer"
                                 >
                                   <Edit3 className="w-3.5 h-3.5" />
                                 </button>
@@ -795,7 +795,7 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
       {addModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-[2px] flex items-center justify-center p-4">
           <div className="w-full max-w-lg rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
-            <div className="px-5 py-3.5 bg-gradient-to-r from-[#072B5E] to-[#1256BA] text-white flex items-center justify-between">
+            <div className="px-5 py-3.5 bg-gradient-to-r from-[#022BB0] to-[#1445EB] text-white flex items-center justify-between">
               <div>
                 <h3 className="font-display text-sm font-bold tracking-[0.01em] [word-spacing:0.1em]">
                   {modalHeaderTitle}
@@ -833,10 +833,10 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => modalFileInputRef.current?.click()}
-                  className="w-full rounded-xl border-2 border-dashed border-slate-300 hover:border-[#1565D8] bg-slate-50/70 hover:bg-blue-50/40 px-4 py-4 text-center transition-colors cursor-pointer"
+                  className="w-full rounded-xl border-2 border-dashed border-slate-300 hover:border-[#2455F5] bg-slate-50/70 hover:bg-blue-50/40 px-4 py-4 text-center transition-colors cursor-pointer"
                 >
-                  <UploadCloud className="w-5 h-5 text-[#1565D8] mx-auto mb-1" />
-                  <span className="font-semibold text-[#06295A] block">
+                  <UploadCloud className="w-5 h-5 text-[#2455F5] mx-auto mb-1" />
+                  <span className="font-semibold text-[#012499] block">
                     {draftFiles.length > 0
                       ? `${draftFiles.length} arquivo(s) selecionado(s)`
                       : 'Clique para selecionar Word (.docx), PDF ou imagem'}
@@ -859,7 +859,7 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
                     value={draftRefDate}
                     onChange={(e) => setDraftRefDate(e.target.value)}
                     placeholder="DD/MM/AAAA"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-[#1565D8] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-[#2455F5] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -871,7 +871,7 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
                     value={draftExpiry}
                     onChange={(e) => setDraftExpiry(e.target.value)}
                     placeholder="Opcional (DD/MM/AAAA)"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-[#1565D8] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-[#2455F5] focus:outline-none"
                   />
                 </div>
               </div>
@@ -885,7 +885,7 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
                   value={draftNotes}
                   onChange={(e) => setDraftNotes(e.target.value)}
                   placeholder={defaultNotesPlaceholder}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-[#1565D8] focus:outline-none resize-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-[#2455F5] focus:outline-none resize-none"
                 />
               </div>
 
@@ -900,7 +900,7 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
                 <button
                   type="submit"
                   disabled={draftFiles.length === 0 || isSubmitting}
-                  className="px-4 py-2 rounded-lg bg-[#0B3C7D] hover:bg-[#1256BA] disabled:opacity-50 text-white font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-[#0231cc] hover:bg-[#1445EB] disabled:opacity-50 text-white font-semibold cursor-pointer"
                 >
                   {isSubmitting ? 'Salvando...' : 'Salvar Documento'}
                 </button>
@@ -914,7 +914,7 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
       {editingRecord && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-[2px] flex items-center justify-center p-4">
           <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
-            <div className="px-5 py-3.5 bg-gradient-to-r from-[#072B5E] to-[#1256BA] text-white flex items-center justify-between">
+            <div className="px-5 py-3.5 bg-gradient-to-r from-[#022BB0] to-[#1445EB] text-white flex items-center justify-between">
               <h3 className="font-display text-sm font-bold tracking-[0.01em] [word-spacing:0.1em] truncate pr-3">
                 Editar — {editingRecord.fileName}
               </h3>
@@ -948,7 +948,7 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
                     type="text"
                     value={editRefDate}
                     onChange={(e) => setEditRefDate(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-[#1565D8] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-[#2455F5] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -959,7 +959,7 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
                     type="text"
                     value={editExpiry}
                     onChange={(e) => setEditExpiry(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-[#1565D8] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-[#2455F5] focus:outline-none"
                   />
                 </div>
               </div>
@@ -972,7 +972,7 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
                   rows={3}
                   value={editNotes}
                   onChange={(e) => setEditNotes(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-[#1565D8] focus:outline-none resize-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-[#2455F5] focus:outline-none resize-none"
                 />
               </div>
 
@@ -986,7 +986,7 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-[#0B3C7D] hover:bg-[#1256BA] text-white font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-[#0231cc] hover:bg-[#1445EB] text-white font-semibold cursor-pointer"
                 >
                   Salvar Alterações
                 </button>
@@ -1010,7 +1010,7 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
                 : 'max-w-5xl h-[88vh] rounded-2xl border border-slate-200'
             }`}
           >
-            <div className="px-5 py-3 bg-gradient-to-r from-[#072B5E] to-[#1256BA] text-white flex items-center justify-between gap-3 shrink-0">
+            <div className="px-5 py-3 bg-gradient-to-r from-[#022BB0] to-[#1445EB] text-white flex items-center justify-between gap-3 shrink-0">
               <div className="min-w-0">
                 <h3 className="font-display text-sm font-extrabold truncate">
                   {previewRecord.fileName}
@@ -1042,7 +1042,7 @@ export const EquipmentStandardsView: React.FC<EquipmentStandardsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => handleDownload(previewRecord)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-[#06295A] hover:bg-blue-50 text-xs font-bold cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-[#012499] hover:bg-blue-50 text-xs font-bold cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Baixar</span>

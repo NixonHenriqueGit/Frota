@@ -114,6 +114,8 @@ const VALID_LEGALIZED_FOLDERS = new Set<LegalizedFolderName>([
   'POLÍTICA DE PEÇAS E REPOSIÇÕES',
   'IC IV PEÇAS',
   'PADRÃO MANUTENÇÃO CORRETIVA',
+  'PADRÃO MANUTENÇÃO PREVENTIVA',
+  'PADRÃO SOCORRO EM ROTA',
   'BLOQUEIO DOCUMENTAL',
   'CONFORMIDADE DOCUMENTAL',
   'PLANO FORA DO PADRÃO',
@@ -134,6 +136,8 @@ export const RECIBOS_ID_PREFIX = 'rec-';
 const POLITICA_PECAS_ID_PREFIX = 'ppr-';
 const IC_IV_ID_PREFIX = 'ic4-';
 const PADRAO_MANUTENCAO_CORRETIVA_ID_PREFIX = 'pmc-';
+const PADRAO_MANUTENCAO_PREVENTIVA_ID_PREFIX = 'pmp-';
+const PADRAO_SOCORRO_ROTA_ID_PREFIX = 'psr-';
 export const BLOQUEIO_DOCUMENTAL_ID_PREFIX = 'blq-';
 export const CONFORMIDADE_DOCUMENTAL_ID_PREFIX = 'cfd-';
 export const PLANO_FORA_PADRAO_ID_PREFIX = 'pfp-';
@@ -156,6 +160,8 @@ function toFirestoreLegalizedFolder(folder: LegalizedFolderName): string {
     folder === 'POLÍTICA DE PEÇAS E REPOSIÇÕES' ||
     folder === 'IC IV PEÇAS' ||
     folder === 'PADRÃO MANUTENÇÃO CORRETIVA' ||
+    folder === 'PADRÃO MANUTENÇÃO PREVENTIVA' ||
+    folder === 'PADRÃO SOCORRO EM ROTA' ||
     folder === 'BLOQUEIO DOCUMENTAL' ||
     folder === 'CONFORMIDADE DOCUMENTAL' ||
     folder === 'PLANO FORA DO PADRÃO' ||
@@ -631,17 +637,21 @@ export function mapDocToLegalizedDoc(data: Record<string, unknown>): LegalizedDo
                               ? 'IC IV PEÇAS'
                               : id.startsWith(PADRAO_MANUTENCAO_CORRETIVA_ID_PREFIX)
                                 ? 'PADRÃO MANUTENÇÃO CORRETIVA'
-                                : id.startsWith(BLOQUEIO_DOCUMENTAL_ID_PREFIX)
-                                  ? 'BLOQUEIO DOCUMENTAL'
-                                  : id.startsWith(CONFORMIDADE_DOCUMENTAL_ID_PREFIX)
-                                    ? 'CONFORMIDADE DOCUMENTAL'
-                                    : id.startsWith(PLANO_FORA_PADRAO_ID_PREFIX)
-                                      ? 'PLANO FORA DO PADRÃO'
-                                      : id.startsWith(CHECKLIST_ATIVOS_ID_PREFIX)
-                                        ? 'CHECKLIST ATIVOS'
-                                        : VALID_LEGALIZED_FOLDERS.has(data.folder as LegalizedFolderName)
-                                          ? (data.folder as LegalizedFolderName)
-                                          : 'ANTT';
+                                : id.startsWith(PADRAO_MANUTENCAO_PREVENTIVA_ID_PREFIX)
+                                  ? 'PADRÃO MANUTENÇÃO PREVENTIVA'
+                                  : id.startsWith(PADRAO_SOCORRO_ROTA_ID_PREFIX)
+                                    ? 'PADRÃO SOCORRO EM ROTA'
+                                    : id.startsWith(BLOQUEIO_DOCUMENTAL_ID_PREFIX)
+                                      ? 'BLOQUEIO DOCUMENTAL'
+                                      : id.startsWith(CONFORMIDADE_DOCUMENTAL_ID_PREFIX)
+                                        ? 'CONFORMIDADE DOCUMENTAL'
+                                        : id.startsWith(PLANO_FORA_PADRAO_ID_PREFIX)
+                                          ? 'PLANO FORA DO PADRÃO'
+                                          : id.startsWith(CHECKLIST_ATIVOS_ID_PREFIX)
+                                            ? 'CHECKLIST ATIVOS'
+                                            : VALID_LEGALIZED_FOLDERS.has(data.folder as LegalizedFolderName)
+                                              ? (data.folder as LegalizedFolderName)
+                                              : 'ANTT';
   const rawSub = data.subfolder as CrlvSubfolderName | undefined;
   const subfolder =
     folder === 'CRLV' && rawSub && VALID_CRLV_SUBFOLDERS.has(rawSub) ? rawSub : '';
@@ -1539,7 +1549,10 @@ export async function addLegalizedDocInFirestore(
                                 : item.folder === 'PADRÃO MANUTENÇÃO CORRETIVA' &&
                                     !rawSafeId.startsWith(PADRAO_MANUTENCAO_CORRETIVA_ID_PREFIX)
                                   ? `${PADRAO_MANUTENCAO_CORRETIVA_ID_PREFIX}${rawSafeId}`.slice(0, 120)
-                                  : item.folder === 'BLOQUEIO DOCUMENTAL' &&
+                                  : item.folder === 'PADRÃO MANUTENÇÃO PREVENTIVA' &&
+                                      !rawSafeId.startsWith(PADRAO_MANUTENCAO_PREVENTIVA_ID_PREFIX)
+                                    ? `${PADRAO_MANUTENCAO_PREVENTIVA_ID_PREFIX}${rawSafeId}`.slice(0, 120)
+                                    : item.folder === 'BLOQUEIO DOCUMENTAL' &&
                                       !rawSafeId.startsWith(BLOQUEIO_DOCUMENTAL_ID_PREFIX)
                                     ? `${BLOQUEIO_DOCUMENTAL_ID_PREFIX}${rawSafeId}`.slice(0, 120)
                                     : item.folder === 'CONFORMIDADE DOCUMENTAL' &&

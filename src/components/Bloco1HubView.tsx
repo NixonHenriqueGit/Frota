@@ -427,7 +427,7 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
   return (
     <div className="flex-1 flex flex-col gap-4 py-1">
       {/* Category Index Hero Banner */}
-      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#001A6F] via-[#06295A] to-[#0B3C7D] px-5 py-4 sm:px-6 sm:py-5 shadow-[0_10px_26px_rgba(6,41,90,0.18)] border border-[#1B4A94]/60">
+      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0231cc] via-[#012499] to-[#0231cc] px-5 py-4 sm:px-6 sm:py-5 shadow-[0_10px_26px_rgba(2,49,204,0.18)] border border-[#2956E0]/60">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-[#38BDF8]/10 blur-3xl"
@@ -498,7 +498,7 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
               onChange={(e) => setSearch(e.target.value)}
               placeholder={heroPlaceholder}
               aria-label="Filtrar módulos no Bloco 1"
-              className="w-full h-10 pl-10 pr-9 rounded-xl bg-white text-[0.84rem] font-medium text-[#06295A] placeholder:text-slate-400 border border-white/80 shadow-[0_4px_14px_rgba(0,12,48,0.18)] focus:outline-none focus:ring-2 focus:ring-[#38BDF8] transition-all"
+              className="w-full h-10 pl-10 pr-9 rounded-xl bg-white text-[0.84rem] font-medium text-[#012499] placeholder:text-slate-400 border border-white/80 shadow-[0_4px_14px_rgba(0,12,48,0.18)] focus:outline-none focus:ring-2 focus:ring-[#38BDF8] transition-all"
             />
             {search && (
               <button
@@ -540,10 +540,10 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
           </div>
         </section>
       ) : filteredModules.length === 0 ? (
-        <div className="rounded-xl bg-white border border-slate-200/90 p-10 text-center shadow-[0_2px_10px_rgba(6,41,90,0.04)]">
+        <div className="rounded-xl bg-white border border-slate-200/90 p-10 text-center shadow-[0_2px_10px_rgba(2,49,204,0.04)]">
           {query ? (
             <>
-              <p className="text-sm font-semibold text-[#06295A]">
+              <p className="text-sm font-semibold text-[#012499]">
                 Nenhum módulo encontrado para &ldquo;{search}&rdquo;.
               </p>
               <p className="text-xs text-slate-500 mt-1">
@@ -552,14 +552,14 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
               <button
                 type="button"
                 onClick={() => setSearch('')}
-                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B3C7D] text-white text-xs font-semibold hover:bg-[#1256BA] transition-colors cursor-pointer"
+                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0231cc] text-white text-xs font-semibold hover:bg-[#1445EB] transition-colors cursor-pointer"
               >
                 Limpar filtro
               </button>
             </>
           ) : (
             <>
-              <p className="text-sm font-semibold text-[#06295A]">
+              <p className="text-sm font-semibold text-[#012499]">
                 {heroTitle} — Em preparação
               </p>
               <p className="text-xs text-slate-500 mt-1">
@@ -571,7 +571,7 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
                   onSelectGroup(null);
                   setSearch('');
                 }}
-                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B3C7D] text-white text-xs font-semibold hover:bg-[#1256BA] transition-colors cursor-pointer"
+                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0231cc] text-white text-xs font-semibold hover:bg-[#1445EB] transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Voltar ao Bloco 1</span>

@@ -317,7 +317,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     <div className="flex-1 flex flex-col gap-4">
       {/* 4 Top Summary KPI Cards with real metrics & progress bars */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="rounded-2xl bg-gradient-to-br from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-white p-4 shadow-[0_6px_22px_rgba(11,60,125,0.22)] hover:shadow-[0_10px_28px_rgba(11,60,125,0.3)] transition-all duration-200 flex flex-col justify-between gap-2.5">
+        <div className="rounded-2xl bg-gradient-to-br from-[#022BB0] via-[#0231cc] to-[#2455F5] text-white p-4 shadow-[0_6px_22px_rgba(2,49,204,0.22)] hover:shadow-[0_10px_28px_rgba(2,49,204,0.3)] transition-all duration-200 flex flex-col justify-between gap-2.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-blue-100 uppercase tracking-wider">
               Total de Equipamentos
@@ -342,7 +342,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           </div>
         </div>
 
-        <div className="rounded-2xl bg-gradient-to-br from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-white p-4 shadow-[0_6px_22px_rgba(11,60,125,0.22)] hover:shadow-[0_10px_28px_rgba(11,60,125,0.3)] transition-all duration-200 flex flex-col justify-between gap-2.5">
+        <div className="rounded-2xl bg-gradient-to-br from-[#022BB0] via-[#0231cc] to-[#2455F5] text-white p-4 shadow-[0_6px_22px_rgba(2,49,204,0.22)] hover:shadow-[0_10px_28px_rgba(2,49,204,0.3)] transition-all duration-200 flex flex-col justify-between gap-2.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-blue-100 uppercase tracking-wider">
               Documentação em Dia
@@ -367,7 +367,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           </div>
         </div>
 
-        <div className="rounded-2xl bg-gradient-to-br from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-white p-4 shadow-[0_6px_22px_rgba(11,60,125,0.22)] hover:shadow-[0_10px_28px_rgba(11,60,125,0.3)] transition-all duration-200 flex flex-col justify-between gap-2.5">
+        <div className="rounded-2xl bg-gradient-to-br from-[#022BB0] via-[#0231cc] to-[#2455F5] text-white p-4 shadow-[0_6px_22px_rgba(2,49,204,0.22)] hover:shadow-[0_10px_28px_rgba(2,49,204,0.3)] transition-all duration-200 flex flex-col justify-between gap-2.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-blue-100 uppercase tracking-wider">
               Pendências Documentais
@@ -392,7 +392,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           </div>
         </div>
 
-        <div className="rounded-2xl bg-gradient-to-br from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-white p-4 shadow-[0_6px_22px_rgba(11,60,125,0.22)] hover:shadow-[0_10px_28px_rgba(11,60,125,0.3)] transition-all duration-200 flex flex-col justify-between gap-2.5">
+        <div className="rounded-2xl bg-gradient-to-br from-[#022BB0] via-[#0231cc] to-[#2455F5] text-white p-4 shadow-[0_6px_22px_rgba(2,49,204,0.22)] hover:shadow-[0_10px_28px_rgba(2,49,204,0.3)] transition-all duration-200 flex flex-col justify-between gap-2.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-blue-100 uppercase tracking-wider">
               Em Manutenção
@@ -440,7 +440,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       <section className="flex flex-col gap-4">
         {/* Equipment Table (Full Width so all columns are visible) */}
         <div className="w-full rounded-2xl bg-white border border-slate-200/90 shadow-[0_4px_20px_rgba(15,23,42,0.04)] overflow-hidden flex flex-col">
-          <div className="px-4 py-3.5 bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-white flex flex-wrap items-center justify-between gap-2 shadow-sm">
+          <div className="px-4 py-3.5 bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#2455F5] text-white flex flex-wrap items-center justify-between gap-2 shadow-sm">
             <div className="flex items-center gap-2">
               <Truck className="w-4 h-4 text-blue-200" />
               <h2 className="font-display text-sm font-extrabold tracking-wide">
@@ -465,7 +465,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 <button
                   type="button"
                   onClick={onAddVehicle}
-                  className="px-3 py-1.5 rounded-lg bg-white text-[#06295A] text-xs font-bold hover:bg-blue-50 cursor-pointer shadow-xs transition-colors"
+                  className="px-3 py-1.5 rounded-lg bg-white text-[#012499] text-xs font-bold hover:bg-blue-50 cursor-pointer shadow-xs transition-colors"
                 >
                   + Novo Veículo
                 </button>
@@ -485,7 +485,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   onFiltersChange({ ...filters, search: e.target.value });
                 }}
                 placeholder="Buscar por nº do bem, placa, VIN ou fabricante..."
-                className="w-full h-9 rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-xs text-slate-800 focus:outline-none focus:border-[#1565D8] shadow-2xs"
+                className="w-full h-9 rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-xs text-slate-800 focus:outline-none focus:border-[#2455F5] shadow-2xs"
               />
             </div>
 
@@ -551,7 +551,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <button
                 type="button"
                 onClick={resetFilters}
-                className="h-9 px-3 rounded-xl border border-blue-200 bg-blue-50 text-[#1565D8] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                className="h-9 px-3 rounded-xl border border-blue-200 bg-blue-50 text-[#2455F5] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Limpar</span>
@@ -604,9 +604,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                             : 'hover:bg-slate-50/80'
                         }`}
                       >
-                        <td className="py-2.5 pl-3 pr-2 font-mono-tabular font-extrabold text-[#06295A] whitespace-nowrap">
+                        <td className="py-2.5 pl-3 pr-2 font-mono-tabular font-extrabold text-[#012499] whitespace-nowrap">
                           <div className="flex items-center gap-1.5">
-                            <Truck className="w-3.5 h-3.5 text-[#1565D8] shrink-0" />
+                            <Truck className="w-3.5 h-3.5 text-[#2455F5] shrink-0" />
                             <span>{v.plate}</span>
                           </div>
                         </td>
@@ -667,7 +667,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                                 onSelectVehicle(v.id);
                                 setPhotoPreviewOpen(true);
                               }}
-                              className="p-1.5 rounded-lg bg-blue-50 text-[#1565D8] hover:bg-blue-100 cursor-pointer transition-colors shadow-2xs"
+                              className="p-1.5 rounded-lg bg-blue-50 text-[#2455F5] hover:bg-blue-100 cursor-pointer transition-colors shadow-2xs"
                               title="Visualizar Foto"
                             >
                               <Eye className="w-3.5 h-3.5" />
@@ -727,7 +727,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         <div>
           {selectedVehicle ? (
             <div className="rounded-2xl bg-white border border-slate-200/90 shadow-[0_4px_20px_rgba(15,23,42,0.04)] overflow-hidden flex flex-col">
-              <div className="px-4 py-3.5 bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-white flex items-center justify-between gap-2 shadow-sm">
+              <div className="px-4 py-3.5 bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#2455F5] text-white flex items-center justify-between gap-2 shadow-sm">
                 <div className="min-w-0 flex items-center gap-2">
                   <span className="font-mono-tabular font-black text-sm">
                     {selectedVehicle.plate}
@@ -774,7 +774,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                           type="button"
                           onClick={() => handleCycleVehicle(-1)}
                           aria-label="Veículo anterior"
-                          className="p-2 rounded-xl border border-slate-200 text-[#0B3C7D] hover:bg-blue-50 cursor-pointer shrink-0 shadow-xs transition-colors"
+                          className="p-2 rounded-xl border border-slate-200 text-[#0231cc] hover:bg-blue-50 cursor-pointer shrink-0 shadow-xs transition-colors"
                         >
                           <ChevronLeft className="w-4 h-4" />
                         </button>
@@ -806,7 +806,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                               <button
                                 type="button"
                                 onClick={() => photoInputRef.current?.click()}
-                                className="inline-flex items-center gap-1 rounded-lg bg-[#1565D8] px-2.5 py-1 text-[11px] font-extrabold text-white cursor-pointer shadow-md hover:bg-blue-700"
+                                className="inline-flex items-center gap-1 rounded-lg bg-[#2455F5] px-2.5 py-1 text-[11px] font-extrabold text-white cursor-pointer shadow-md hover:bg-blue-700"
                               >
                                 <Camera className="w-3 h-3" />
                                 Alterar Foto
@@ -819,7 +819,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                           type="button"
                           onClick={() => handleCycleVehicle(1)}
                           aria-label="Próximo veículo"
-                          className="p-2 rounded-xl border border-slate-200 text-[#0B3C7D] hover:bg-blue-50 cursor-pointer shrink-0 shadow-xs transition-colors"
+                          className="p-2 rounded-xl border border-slate-200 text-[#0231cc] hover:bg-blue-50 cursor-pointer shrink-0 shadow-xs transition-colors"
                         >
                           <ChevronRight className="w-4 h-4" />
                         </button>
@@ -833,19 +833,19 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   <div className="grid grid-cols-2 gap-2.5 text-xs">
                     <div className="rounded-xl bg-slate-50 border border-slate-200/90 px-3.5 py-2.5 shadow-2xs">
                       <div className="text-[11px] text-slate-500 font-semibold">Categoria / Setor</div>
-                      <div className="font-extrabold text-[#06295A] truncate mt-0.5">
+                      <div className="font-extrabold text-[#012499] truncate mt-0.5">
                         {selectedVehicle.category} · {selectedVehicle.sector}
                       </div>
                     </div>
                     <div className="rounded-xl bg-slate-50 border border-slate-200/90 px-3.5 py-2.5 shadow-2xs">
                       <div className="text-[11px] text-slate-500 font-semibold">Km / Horímetro</div>
-                      <div className="font-mono-tabular font-extrabold text-[#06295A] mt-0.5">
+                      <div className="font-mono-tabular font-extrabold text-[#012499] mt-0.5">
                         {formatKmOrHours(selectedVehicle.kmOrHours, selectedVehicle.unit)}
                       </div>
                     </div>
                     <div className="rounded-xl bg-slate-50 border border-slate-200/90 px-3.5 py-2.5 shadow-2xs">
                       <div className="text-[11px] text-slate-500 font-semibold">CRLV Vencimento</div>
-                      <div className="font-mono-tabular font-extrabold text-[#06295A] mt-0.5 flex items-center gap-1.5 flex-wrap">
+                      <div className="font-mono-tabular font-extrabold text-[#012499] mt-0.5 flex items-center gap-1.5 flex-wrap">
                         <span>{selectedVehicle.expiryDates.crlv || 'Não informado'}</span>
                         {(() => {
                           const info = getDaysToExpiryInfo(selectedVehicle.expiryDates.crlv);
@@ -862,7 +862,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     </div>
                     <div className="rounded-xl bg-slate-50 border border-slate-200/90 px-3.5 py-2.5 shadow-2xs">
                       <div className="text-[11px] text-slate-500 font-semibold">ANTT / Tacógrafo</div>
-                      <div className="font-mono-tabular font-extrabold text-[#06295A] mt-0.5 flex items-center gap-1.5 flex-wrap">
+                      <div className="font-mono-tabular font-extrabold text-[#012499] mt-0.5 flex items-center gap-1.5 flex-wrap">
                         <span>
                           {selectedVehicle.expiryDates.antt || '—'} ·{' '}
                           {selectedVehicle.expiryDates.cronotacografo || '—'}
@@ -892,16 +892,16 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   {/* Checklist & Evidences Progress */}
                   <div className="rounded-xl border border-blue-200/80 p-3.5 bg-blue-50/30 space-y-2.5 shadow-2xs">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-extrabold text-[#06295A]">
+                      <span className="font-extrabold text-[#012499]">
                         Checklist 15 Itens ({selectedVehicleChecklistStats.done}/{selectedVehicleChecklistStats.total})
                       </span>
-                      <span className="font-mono-tabular font-black text-[#1565D8]">
+                      <span className="font-mono-tabular font-black text-[#2455F5]">
                         {selectedVehicleChecklistStats.pct}%
                       </span>
                     </div>
                     <div className="h-2.5 w-full rounded-full bg-slate-200/80 overflow-hidden shadow-inner">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-blue-600 to-[#1565D8] transition-all"
+                        className="h-full rounded-full bg-gradient-to-r from-blue-600 to-[#2455F5] transition-all"
                         style={{ width: `${selectedVehicleChecklistStats.pct}%` }}
                       />
                     </div>
@@ -942,7 +942,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             className="relative max-w-4xl w-full rounded-2xl bg-white shadow-2xl overflow-hidden border border-slate-200"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-5 py-3.5 bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-white">
+            <div className="flex items-center justify-between px-5 py-3.5 bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#2455F5] text-white">
               <span className="font-display text-sm font-bold">
                 {selectedVehicle.plate} · {selectedVehicle.manufacturerModel} ({selectedVehicle.category})
               </span>

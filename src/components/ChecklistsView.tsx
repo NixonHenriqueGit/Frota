@@ -67,7 +67,7 @@ export const ChecklistsView: React.FC<ChecklistsViewProps> = ({
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
       {/* Left Vehicle Selector List */}
       <div className="lg:col-span-4 rounded-xl bg-white border border-slate-200 overflow-hidden flex flex-col max-h-[760px]">
-        <div className="px-4 py-3 bg-[#0A2E5C] text-white flex items-center justify-between">
+        <div className="px-4 py-3 bg-[#0231cc] text-white flex items-center justify-between">
           <h2 className="font-display text-sm font-bold">
             Frota — Inspeção ({fleetCompliance}% conforme)
           </h2>
@@ -81,7 +81,7 @@ export const ChecklistsView: React.FC<ChecklistsViewProps> = ({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Filtrar placa ou modelo..."
-              className="w-full rounded-lg border border-slate-200 pl-9 pr-3 py-2 text-xs text-slate-900 focus:border-[#0A2E5C] focus:outline-none"
+              className="w-full rounded-lg border border-slate-200 pl-9 pr-3 py-2 text-xs text-slate-900 focus:border-[#0231cc] focus:outline-none"
             />
           </div>
         </div>
@@ -108,7 +108,7 @@ export const ChecklistsView: React.FC<ChecklistsViewProps> = ({
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono-tabular text-xs font-bold text-[#0A2E5C]">
+                      <span className="font-mono-tabular text-xs font-bold text-[#0231cc]">
                         {v.plate}
                       </span>
                       <span className="text-[11px] text-slate-500 truncate">
@@ -139,7 +139,7 @@ export const ChecklistsView: React.FC<ChecklistsViewProps> = ({
       {/* Right Active Vehicle Checklist */}
       {activeVehicle ? (
         <div className="lg:col-span-8 rounded-xl bg-white border border-slate-200 overflow-hidden flex flex-col">
-          <div className="px-5 py-3.5 bg-[#0A2E5C] text-white flex flex-wrap items-center justify-between gap-3">
+          <div className="px-5 py-3.5 bg-[#0231cc] text-white flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <ClipboardCheck className="w-5 h-5 text-blue-200" />
               <div>
@@ -193,7 +193,7 @@ export const ChecklistsView: React.FC<ChecklistsViewProps> = ({
                 <div className="text-xs text-slate-500">
                   Itens Conforme ({activeVehicle.category})
                 </div>
-                <div className="font-display text-2xl font-extrabold text-[#0A2E5C] tabular-nums">
+                <div className="font-display text-2xl font-extrabold text-[#0231cc] tabular-nums">
                   {activeCheckedCount} / {activeChecklistItems.length}
                 </div>
               </div>

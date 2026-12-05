@@ -439,7 +439,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
               {records.length === 1 ? 'arquivo carregado' : 'arquivos carregados'}
             </div>
           </div>
-          <span className="font-mono-tabular text-xl font-extrabold text-[#06295A] shrink-0">
+          <span className="font-mono-tabular text-xl font-extrabold text-[#012499] shrink-0">
             {String(records.length).padStart(2, '0')}
           </span>
         </div>
@@ -453,7 +453,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
               Última modificação registrada
             </div>
           </div>
-          <span className="font-mono-tabular text-sm font-extrabold text-[#0B3C7D] shrink-0">
+          <span className="font-mono-tabular text-sm font-extrabold text-[#0231cc] shrink-0">
             {latestRefDate}
           </span>
         </div>
@@ -467,7 +467,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
               Veículos com registro sanitário
             </div>
           </div>
-          <span className="font-mono-tabular text-sm font-extrabold text-[#06295A] shrink-0">
+          <span className="font-mono-tabular text-sm font-extrabold text-[#012499] shrink-0">
             {vehiclesWithAlvaraCount} / {vehicles.length}
           </span>
         </div>
@@ -476,7 +476,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
       {/* Main Workspace Card */}
       <section className="flex-1 flex flex-col rounded-xl bg-white border border-slate-200/90 shadow-[0_3px_14px_rgba(15,23,42,0.05)] overflow-hidden">
         {/* Card Header */}
-        <div className="px-4 py-2.5 bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1565D8] text-white flex flex-wrap items-center justify-between gap-3">
+        <div className="px-4 py-2.5 bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#2455F5] text-white flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <h2 className="font-display text-[0.92rem] font-bold text-white tracking-tight truncate">
               LAUDO DE VIGILÂNCIA SANITÁRIA
@@ -493,7 +493,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
                 onClick={() => setActiveTab('files')}
                 className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   activeTab === 'files'
-                    ? 'bg-white text-[#06295A] shadow-sm'
+                    ? 'bg-white text-[#012499] shadow-sm'
                     : 'text-blue-100 hover:text-white'
                 }`}
               >
@@ -504,7 +504,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
                 onClick={() => setActiveTab('fleet')}
                 className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   activeTab === 'fleet'
-                    ? 'bg-white text-[#06295A] shadow-sm'
+                    ? 'bg-white text-[#012499] shadow-sm'
                     : 'text-blue-100 hover:text-white'
                 }`}
               >
@@ -515,7 +515,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
             <button
               type="button"
               onClick={handleOpenAddModal}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-[#06295A] hover:bg-blue-50 text-xs font-bold shadow-sm transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-[#012499] hover:bg-blue-50 text-xs font-bold shadow-sm transition-colors cursor-pointer whitespace-nowrap"
             >
               <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>Anexar Laudo</span>
@@ -533,7 +533,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Buscar laudo, placa ou observação..."
-                className="w-full rounded-lg border border-slate-200 bg-white pl-8 pr-3 py-1.5 text-xs text-slate-900 focus:border-[#1565D8] focus:outline-none"
+                className="w-full rounded-lg border border-slate-200 bg-white pl-8 pr-3 py-1.5 text-xs text-slate-900 focus:border-[#2455F5] focus:outline-none"
               />
             </div>
 
@@ -541,7 +541,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
               value={plateFilter}
               onChange={(e) => setPlateFilter(e.target.value)}
               aria-label="Filtrar por placa"
-              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-[#1565D8] focus:outline-none"
+              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-[#2455F5] focus:outline-none"
             >
               <option value="Todas">Todas as Placas</option>
               <option value="GERAL">GERAL (Unidade / Frota)</option>
@@ -556,7 +556,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
           <button
             type="button"
             onClick={() => quickFileInputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#1565D8]/40 bg-blue-50/70 hover:bg-blue-100/70 text-[#0B3C7D] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#2455F5]/40 bg-blue-50/70 hover:bg-blue-100/70 text-[#0231cc] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
           >
             <UploadCloud className="w-3.5 h-3.5" />
             <span>Enviar PDF / Arquivo</span>
@@ -597,25 +597,25 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
               onClick={() => quickFileInputRef.current?.click()}
               className={`mx-4 mt-3 mb-2 rounded-xl border-2 border-dashed px-4 py-3 flex items-center justify-between gap-3 transition-colors cursor-pointer ${
                 isDragging
-                  ? 'border-[#1565D8] bg-blue-50'
+                  ? 'border-[#2455F5] bg-blue-50'
                   : 'border-slate-200 bg-slate-50/60 hover:border-[#60A5FA] hover:bg-blue-50/30'
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-lg bg-[#E6F0FD] text-[#1565D8] flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-lg bg-[#E6F0FD] text-[#2455F5] flex items-center justify-center shrink-0">
                   <UploadCloud className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm sm:text-[0.95rem] font-bold text-[#06295A] truncate">
+                  <p className="text-sm sm:text-[0.95rem] font-bold text-[#012499] truncate">
                     Arraste e solte o arquivo{' '}
-                    <span className="text-[#1565D8]">LAUDO DA VIGILÂNCIA.pdf</span> ou outros laudos aqui
+                    <span className="text-[#2455F5]">LAUDO DA VIGILÂNCIA.pdf</span> ou outros laudos aqui
                   </p>
                   <p className="text-xs sm:text-[0.82rem] text-slate-500 truncate mt-0.5">
                     Suporta PDF e imagens (JPG/PNG). Se o nome coincidir com o registro pré-cadastrado, o arquivo é vinculado automaticamente.
                   </p>
                 </div>
               </div>
-              <span className="hidden sm:inline-flex px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs sm:text-[0.82rem] font-semibold text-[#06295A] shrink-0 whitespace-nowrap">
+              <span className="hidden sm:inline-flex px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs sm:text-[0.82rem] font-semibold text-[#012499] shrink-0 whitespace-nowrap">
                 Selecionar arquivo
               </span>
             </div>
@@ -640,7 +640,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
                       <td colSpan={7} className="py-12 px-4 text-center">
                         <div className="max-w-sm mx-auto space-y-2">
                           <FileText className="w-9 h-9 text-slate-300 mx-auto" />
-                          <p className="text-sm font-bold text-[#06295A]">
+                          <p className="text-sm font-bold text-[#012499]">
                             Nenhum laudo cadastrado ainda
                           </p>
                           <p className="text-xs text-slate-500">
@@ -662,13 +662,13 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => openDocumentPreview(rec, true)}
-                                    className="font-semibold text-[#06295A] hover:text-[#1565D8] hover:underline truncate max-w-[260px] text-left cursor-pointer"
+                                    className="font-semibold text-[#012499] hover:text-[#2455F5] hover:underline truncate max-w-[260px] text-left cursor-pointer"
                                     title={`${rec.fileName} — Clique para abrir por inteiro`}
                                   >
                                     {rec.fileName}
                                   </button>
                                 ) : (
-                                  <span className="font-semibold text-[#06295A] truncate max-w-[260px]">
+                                  <span className="font-semibold text-[#012499] truncate max-w-[260px]">
                                     {rec.fileName}
                                   </span>
                                 )}
@@ -687,7 +687,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
                             </div>
                           </div>
                         </td>
-                        <td className="py-2.5 px-3 whitespace-nowrap font-mono-tabular font-bold text-[#06295A] text-[0.73rem]">
+                        <td className="py-2.5 px-3 whitespace-nowrap font-mono-tabular font-bold text-[#012499] text-[0.73rem]">
                           {rec.plate || 'GERAL'}
                         </td>
                         <td className="py-2.5 px-3 font-mono-tabular text-slate-700 whitespace-nowrap">
@@ -705,14 +705,14 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
                               }}
                               placeholder="DD/MM/AAAA"
                               aria-label="Editar validade"
-                              className="w-28 h-7 px-2 rounded border border-[#1565D8] bg-white text-xs font-mono text-[#06295A] focus:outline-none focus:ring-2 focus:ring-[#1565D8]/25"
+                              className="w-28 h-7 px-2 rounded border border-[#2455F5] bg-white text-xs font-mono text-[#012499] focus:outline-none focus:ring-2 focus:ring-[#2455F5]/25"
                             />
                           ) : (
                             <button
                               type="button"
                               onClick={() => startInlineEdit(rec)}
                               title="Clique para editar validade"
-                              className="text-left hover:text-[#1565D8] hover:underline cursor-pointer"
+                              className="text-left hover:text-[#2455F5] hover:underline cursor-pointer"
                             >
                               {rec.expiryDate || '—'}
                             </button>
@@ -745,14 +745,14 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
                               }}
                               placeholder="Adicionar observação..."
                               aria-label="Editar observação"
-                              className="w-full min-w-[160px] h-7 px-2 rounded border border-[#1565D8] bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1565D8]/25"
+                              className="w-full min-w-[160px] h-7 px-2 rounded border border-[#2455F5] bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/25"
                             />
                           ) : (
                             <button
                               type="button"
                               onClick={() => startInlineEdit(rec)}
                               title={rec.notes ? `${rec.notes} (clique para editar)` : 'Clique para adicionar observação'}
-                              className="text-left truncate block w-full hover:text-[#1565D8] hover:underline cursor-pointer"
+                              className="text-left truncate block w-full hover:text-[#2455F5] hover:underline cursor-pointer"
                             >
                               {rec.notes || '—'}
                             </button>
@@ -785,7 +785,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
                                   type="button"
                                   onClick={() => startInlineEdit(rec)}
                                   title="Editar validade e observação"
-                                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-200 bg-white hover:bg-[#EAF2FD] hover:border-[#1565D8]/40 text-[#06295A] text-[0.71rem] font-semibold cursor-pointer mr-1"
+                                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-200 bg-white hover:bg-[#EAF2FD] hover:border-[#2455F5]/40 text-[#012499] text-[0.71rem] font-semibold cursor-pointer mr-1"
                                 >
                                   <Edit3 className="w-3 h-3" />
                                   <span>Editar</span>
@@ -796,7 +796,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
                                       type="button"
                                       onClick={() => openDocumentPreview(rec, true)}
                                       title="Abrir documento por inteiro em tela cheia"
-                                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0B3C7D] hover:bg-[#1256BA] text-white text-[0.72rem] font-semibold shadow-xs transition-colors cursor-pointer mr-1 whitespace-nowrap"
+                                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0231cc] hover:bg-[#1445EB] text-white text-[0.72rem] font-semibold shadow-xs transition-colors cursor-pointer mr-1 whitespace-nowrap"
                                     >
                                       <Maximize2 className="w-3 h-3" />
                                       <span>Abrir por inteiro</span>
@@ -805,7 +805,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
                                       type="button"
                                       onClick={() => openDocumentPreview(rec, false)}
                                       title="Visualizar prévia em janela"
-                                      className="p-1.5 rounded-md text-[#1565D8] hover:bg-blue-50 cursor-pointer"
+                                      className="p-1.5 rounded-md text-[#2455F5] hover:bg-blue-50 cursor-pointer"
                                     >
                                       <Eye className="w-3.5 h-3.5" />
                                     </button>
@@ -813,7 +813,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
                                       type="button"
                                       onClick={() => handleDownload(rec)}
                                       title="Baixar arquivo"
-                                      className="p-1.5 rounded-md text-slate-600 hover:text-[#06295A] hover:bg-slate-100 cursor-pointer"
+                                      className="p-1.5 rounded-md text-slate-600 hover:text-[#012499] hover:bg-slate-100 cursor-pointer"
                                     >
                                       <Download className="w-3.5 h-3.5" />
                                     </button>
@@ -824,7 +824,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
                                         rowAttachInputRef.current?.click();
                                       }}
                                       title="Substituir arquivo"
-                                      className="p-1.5 rounded-md text-slate-600 hover:text-[#06295A] hover:bg-slate-100 cursor-pointer"
+                                      className="p-1.5 rounded-md text-slate-600 hover:text-[#012499] hover:bg-slate-100 cursor-pointer"
                                     >
                                       <UploadCloud className="w-3.5 h-3.5" />
                                     </button>
@@ -836,7 +836,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
                                       setRowAttachTarget(rec);
                                       rowAttachInputRef.current?.click();
                                     }}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#0B3C7D] hover:bg-[#1565D8] text-white text-[0.71rem] font-semibold cursor-pointer mr-1"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#0231cc] hover:bg-[#2455F5] text-white text-[0.71rem] font-semibold cursor-pointer mr-1"
                                   >
                                     <UploadCloud className="w-3.5 h-3.5" />
                                     <span>Anexar PDF</span>
@@ -852,7 +852,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
                                     setEditNotes(rec.notes);
                                   }}
                                   title="Editar todos os detalhes"
-                                  className="p-1.5 rounded-md text-slate-600 hover:text-[#06295A] hover:bg-slate-100 cursor-pointer"
+                                  className="p-1.5 rounded-md text-slate-600 hover:text-[#012499] hover:bg-slate-100 cursor-pointer"
                                 >
                                   <Edit3 className="w-3.5 h-3.5" />
                                 </button>
@@ -892,7 +892,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
               <tbody className="divide-y divide-slate-100">
                 {fleetRows.map(({ vehicle: v, alvara, attached }) => (
                   <tr key={v.id} className="hover:bg-blue-50/35 transition-colors">
-                    <td className="py-2.5 px-4 font-mono-tabular font-bold text-[#06295A] whitespace-nowrap">
+                    <td className="py-2.5 px-4 font-mono-tabular font-bold text-[#012499] whitespace-nowrap">
                       {v.plate}
                     </td>
                     <td className="py-2.5 px-3 text-slate-800 whitespace-nowrap">
@@ -949,9 +949,9 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
                           setVehicleUploadTarget(v);
                           vehicleUploadInputRef.current?.click();
                         }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 hover:border-[#1565D8] text-xs font-semibold text-[#06295A] hover:bg-blue-50/60 cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 hover:border-[#2455F5] text-xs font-semibold text-[#012499] hover:bg-blue-50/60 cursor-pointer"
                       >
-                        <UploadCloud className="w-3.5 h-3.5 text-[#1565D8]" />
+                        <UploadCloud className="w-3.5 h-3.5 text-[#2455F5]" />
                         <span>Anexar</span>
                       </button>
                     </td>
@@ -967,7 +967,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
       {addModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
           <div className="w-full max-w-lg rounded-xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-3.5 bg-[#06295A] text-white">
+            <div className="flex items-center justify-between px-5 py-3.5 bg-[#012499] text-white">
               <h3 className="font-display text-sm font-bold text-white">
                 Anexar em 1.1 · Item 4 — Laudo de Vigilância Sanitária
               </h3>
@@ -988,7 +988,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
                 <select
                   value={draftPlate}
                   onChange={(e) => setDraftPlate(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-900 bg-white focus:border-[#1565D8] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-900 bg-white focus:border-[#2455F5] focus:outline-none"
                 >
                   <option value="GERAL">GERAL (Laudo da Unidade / Frota)</option>
                   {sortedVehicles.map((v) => (
@@ -1009,7 +1009,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
                     value={draftRefDate}
                     onChange={(e) => setDraftRefDate(e.target.value)}
                     placeholder="DD/MM/AAAA"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 font-mono-tabular focus:border-[#1565D8] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 font-mono-tabular focus:border-[#2455F5] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -1021,7 +1021,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
                     value={draftExpiry}
                     onChange={(e) => setDraftExpiry(e.target.value)}
                     placeholder="DD/MM/AAAA"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 font-mono-tabular focus:border-[#1565D8] focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 font-mono-tabular focus:border-[#2455F5] focus:outline-none"
                   />
                 </div>
               </div>
@@ -1035,7 +1035,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
                   value={draftNotes}
                   onChange={(e) => setDraftNotes(e.target.value)}
                   placeholder="Ex.: Laudo sanitário anual emitido pela Vigilância Municipal"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-[#1565D8] focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-[#2455F5] focus:outline-none"
                 />
               </div>
 
@@ -1058,15 +1058,15 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
                 <button
                   type="button"
                   onClick={() => modalFileInputRef.current?.click()}
-                  className="w-full rounded-xl border-2 border-dashed border-slate-300 hover:border-[#1565D8] bg-slate-50 hover:bg-blue-50/40 p-4 text-center transition-colors cursor-pointer"
+                  className="w-full rounded-xl border-2 border-dashed border-slate-300 hover:border-[#2455F5] bg-slate-50 hover:bg-blue-50/40 p-4 text-center transition-colors cursor-pointer"
                 >
-                  <UploadCloud className="w-6 h-6 text-[#1565D8] mx-auto mb-1" />
+                  <UploadCloud className="w-6 h-6 text-[#2455F5] mx-auto mb-1" />
                   {draftFiles.length === 0 ? (
                     <span className="block text-xs font-semibold text-slate-700">
                       Clique para selecionar o PDF ou imagem do Laudo
                     </span>
                   ) : (
-                    <span className="block text-xs font-bold text-[#06295A]">
+                    <span className="block text-xs font-bold text-[#012499]">
                       {draftFiles.length}{' '}
                       {draftFiles.length === 1
                         ? `arquivo selecionado: ${draftFiles[0].name}`
@@ -1087,7 +1087,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
                 <button
                   type="submit"
                   disabled={draftFiles.length === 0 || isSubmitting}
-                  className="px-4 py-2 rounded-lg bg-[#06295A] hover:bg-[#0B3C7D] disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-[#012499] hover:bg-[#0231cc] disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
                 >
                   {isSubmitting ? 'Salvando...' : 'Salvar Laudo'}
                 </button>
@@ -1101,7 +1101,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
       {editingRecord && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
           <div className="w-full max-w-md rounded-xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-3.5 bg-[#06295A] text-white">
+            <div className="flex items-center justify-between px-5 py-3.5 bg-[#012499] text-white">
               <h3 className="font-display text-sm font-bold text-white truncate">
                 Editar Registro — {editingRecord.fileName}
               </h3>
@@ -1191,7 +1191,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-[#06295A] text-white text-xs font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-[#012499] text-white text-xs font-semibold cursor-pointer"
                 >
                   Salvar Alterações
                 </button>
@@ -1215,7 +1215,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
                 : 'max-w-5xl h-[88vh] rounded-2xl border border-slate-200'
             }`}
           >
-            <div className="flex items-center justify-between gap-3 px-5 py-3 bg-gradient-to-r from-[#072B5E] to-[#1256BA] text-white shrink-0">
+            <div className="flex items-center justify-between gap-3 px-5 py-3 bg-gradient-to-r from-[#022BB0] to-[#1445EB] text-white shrink-0">
               <div className="min-w-0">
                 <h3 className="font-display text-sm font-bold text-white truncate">
                   {previewRecord.fileName}
@@ -1246,7 +1246,7 @@ export const SanitaryLaudoView: React.FC<SanitaryLaudoViewProps> = ({
                 <button
                   type="button"
                   onClick={() => handleDownload(previewRecord)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-[#06295A] hover:bg-blue-50 text-xs font-bold cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-[#012499] hover:bg-blue-50 text-xs font-bold cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Baixar</span>

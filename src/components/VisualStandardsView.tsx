@@ -486,7 +486,7 @@ export const VisualStandardsView: React.FC<VisualStandardsViewProps> = ({
       {activeScope === null ? (
         <>
           {/* Header Banner */}
-          <section className="rounded-xl bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1256BA] text-white px-5 py-4 shadow-[0_6px_18px_rgba(11,60,125,0.18)] flex flex-wrap items-center justify-between gap-3">
+          <section className="rounded-xl bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#1445EB] text-white px-5 py-4 shadow-[0_6px_18px_rgba(2,49,204,0.18)] flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <div className="text-[0.68rem] font-bold uppercase tracking-wider text-blue-200/90">
                 BLOCO 1 · PARTE 1.2 · ITEM 2 — INSPEÇÃO DE PADRÃO VISUAL AMBEV
@@ -529,7 +529,7 @@ export const VisualStandardsView: React.FC<VisualStandardsViewProps> = ({
         activeDeck && (
           <>
             {/* Top Workspace Bar */}
-            <section className="rounded-xl bg-gradient-to-r from-[#072B5E] via-[#0B3C7D] to-[#1256BA] text-white px-4 py-3 shadow-[0_6px_16px_rgba(11,60,125,0.20)] flex flex-wrap items-center justify-between gap-3">
+            <section className="rounded-xl bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#1445EB] text-white px-4 py-3 shadow-[0_6px_16px_rgba(2,49,204,0.20)] flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <button
                   type="button"
@@ -553,7 +553,7 @@ export const VisualStandardsView: React.FC<VisualStandardsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => resetFormForScope(activeScope)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-[#06295A] hover:bg-blue-50 text-xs font-bold shadow-sm cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-[#012499] hover:bg-blue-50 text-xs font-bold shadow-sm cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                   <span>Nova Validação</span>
@@ -567,7 +567,7 @@ export const VisualStandardsView: React.FC<VisualStandardsViewProps> = ({
               <aside className="xl:col-span-3 rounded-xl bg-white border border-slate-200/90 flex flex-col overflow-hidden xl:max-h-[960px]">
                 <div className="px-4 py-3 border-b border-slate-200/80 space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="font-display text-xs font-bold text-[#06295A]">
+                    <h3 className="font-display text-xs font-bold text-[#012499]">
                       {activeScope === 'frota'
                         ? 'Frota da Plataforma'
                         : 'Frota e Equipamentos'}
@@ -584,7 +584,7 @@ export const VisualStandardsView: React.FC<VisualStandardsViewProps> = ({
                       value={historySearch}
                       onChange={(e) => setHistorySearch(e.target.value)}
                       placeholder="Buscar placa ou modelo..."
-                      className="w-full rounded-lg border border-slate-200 bg-slate-50/60 pl-8 pr-3 py-1.5 text-xs text-slate-900 focus:bg-white focus:border-[#1565D8] focus:outline-none"
+                      className="w-full rounded-lg border border-slate-200 bg-slate-50/60 pl-8 pr-3 py-1.5 text-xs text-slate-900 focus:bg-white focus:border-[#2455F5] focus:outline-none"
                     />
                   </div>
 
@@ -602,8 +602,8 @@ export const VisualStandardsView: React.FC<VisualStandardsViewProps> = ({
                         onClick={() => setHistoryStatusFilter(st.id)}
                         className={`py-1 rounded-md text-[0.7rem] font-semibold cursor-pointer transition-colors whitespace-nowrap ${
                           historyStatusFilter === st.id
-                            ? 'bg-white text-[#06295A] shadow-xs'
-                            : 'text-slate-600 hover:text-[#06295A]'
+                            ? 'bg-white text-[#012499] shadow-xs'
+                            : 'text-slate-600 hover:text-[#012499]'
                         }`}
                       >
                         {st.label}
@@ -646,13 +646,13 @@ export const VisualStandardsView: React.FC<VisualStandardsViewProps> = ({
                           }}
                           className={`px-3.5 py-2.5 cursor-pointer transition-colors flex items-center justify-between gap-2 ${
                             isSelected
-                              ? 'bg-[#EEF4FC] ring-1 ring-inset ring-[#1565D8]/40'
+                              ? 'bg-[#EEF4FC] ring-1 ring-inset ring-[#2455F5]/40'
                               : 'hover:bg-slate-50'
                           }`}
                         >
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="font-mono-tabular text-xs font-extrabold text-[#06295A]">
+                              <span className="font-mono-tabular text-xs font-extrabold text-[#012499]">
                                 {row.plate}
                               </span>
                               {entry ? (
@@ -712,7 +712,7 @@ export const VisualStandardsView: React.FC<VisualStandardsViewProps> = ({
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="min-w-0">
                         <div className="flex items-center gap-2.5 flex-wrap">
-                          <h3 className="font-display text-sm font-extrabold text-[#06295A]">
+                          <h3 className="font-display text-sm font-extrabold text-[#012499]">
                             {assetCode
                               ? `Validação — ${assetCode}`
                               : 'Nova Validação de Padrão Visual'}
@@ -751,7 +751,7 @@ export const VisualStandardsView: React.FC<VisualStandardsViewProps> = ({
                         </button>
                         <button
                           type="submit"
-                          className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#0B3C7D] hover:bg-[#1256BA] text-white text-xs font-bold shadow-xs cursor-pointer whitespace-nowrap"
+                          className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#0231cc] hover:bg-[#1445EB] text-white text-xs font-bold shadow-xs cursor-pointer whitespace-nowrap"
                         >
                           <Save className="w-3.5 h-3.5" />
                           <span>
@@ -762,12 +762,12 @@ export const VisualStandardsView: React.FC<VisualStandardsViewProps> = ({
                     </div>
 
                     {saveNotice && (
-                      <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-[#0B3C7D] flex items-center justify-between gap-2">
+                      <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-[#0231cc] flex items-center justify-between gap-2">
                         <span>{saveNotice}</span>
                         <button
                           type="button"
                           onClick={() => setSaveNotice(null)}
-                          className="text-[#0B3C7D] hover:text-[#06295A] cursor-pointer"
+                          className="text-[#0231cc] hover:text-[#012499] cursor-pointer"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -787,7 +787,7 @@ export const VisualStandardsView: React.FC<VisualStandardsViewProps> = ({
                             activeScope === 'frota' ? 'Ex: QFX5B21' : 'Ex: EMP-01'
                           }
                           required
-                          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono-tabular font-bold uppercase text-[#06295A] focus:border-[#1565D8] focus:outline-none"
+                          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono-tabular font-bold uppercase text-[#012499] focus:border-[#2455F5] focus:outline-none"
                         />
                       </div>
 
@@ -798,7 +798,7 @@ export const VisualStandardsView: React.FC<VisualStandardsViewProps> = ({
                         <select
                           value={modalType}
                           onChange={(e) => setModalType(e.target.value)}
-                          className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-[#1565D8] focus:outline-none"
+                          className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-[#2455F5] focus:outline-none"
                         >
                           {activeDeck.modalOptions.map((opt) => (
                             <option key={opt} value={opt}>
@@ -817,7 +817,7 @@ export const VisualStandardsView: React.FC<VisualStandardsViewProps> = ({
                           value={validatedAt}
                           onChange={(e) => setValidatedAt(e.target.value)}
                           placeholder="DD/MM/AAAA"
-                          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono-tabular text-slate-900 focus:border-[#1565D8] focus:outline-none"
+                          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono-tabular text-slate-900 focus:border-[#2455F5] focus:outline-none"
                         />
                       </div>
 
@@ -830,7 +830,7 @@ export const VisualStandardsView: React.FC<VisualStandardsViewProps> = ({
                           value={inspector}
                           onChange={(e) => setInspector(e.target.value)}
                           placeholder="Nome do responsável"
-                          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-[#1565D8] focus:outline-none"
+                          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-[#2455F5] focus:outline-none"
                         />
                       </div>
                     </div>
@@ -842,7 +842,7 @@ export const VisualStandardsView: React.FC<VisualStandardsViewProps> = ({
                           value={generalNotes}
                           onChange={(e) => setGeneralNotes(e.target.value)}
                           placeholder="Observação geral da inspeção..."
-                          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-[#1565D8] focus:outline-none"
+                          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-[#2455F5] focus:outline-none"
                         />
                       </div>
                     )}
@@ -858,7 +858,7 @@ export const VisualStandardsView: React.FC<VisualStandardsViewProps> = ({
                           value={itemSearch}
                           onChange={(e) => setItemSearch(e.target.value)}
                           placeholder="Buscar item..."
-                          className="w-full rounded-lg border border-slate-200 bg-white pl-8 pr-3 py-1.5 text-xs text-slate-900 focus:border-[#1565D8] focus:outline-none"
+                          className="w-full rounded-lg border border-slate-200 bg-white pl-8 pr-3 py-1.5 text-xs text-slate-900 focus:border-[#2455F5] focus:outline-none"
                         />
                       </div>
 
@@ -866,7 +866,7 @@ export const VisualStandardsView: React.FC<VisualStandardsViewProps> = ({
                         value={appFilter}
                         onChange={(e) => setAppFilter(e.target.value)}
                         aria-label="Filtrar por aplicação"
-                        className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-[#1565D8] focus:outline-none cursor-pointer"
+                        className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-[#2455F5] focus:outline-none cursor-pointer"
                       >
                         {activeDeck.applicationFilters.map((app) => (
                           <option key={app} value={app}>
@@ -928,7 +928,7 @@ export const VisualStandardsView: React.FC<VisualStandardsViewProps> = ({
                                   type="button"
                                   onClick={() => setZoomedItem(item)}
                                   title={`Ampliar foto de referência — ${item.name}`}
-                                  className="group relative w-[134px] sm:w-[150px] shrink-0 rounded-xl border-2 border-[#1565D8] bg-[#06295A] shadow-sm overflow-hidden cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+                                  className="group relative w-[134px] sm:w-[150px] shrink-0 rounded-xl border-2 border-[#2455F5] bg-[#012499] shadow-sm overflow-hidden cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
                                 >
                                   {item.imageUrl && !imgBroken ? (
                                     <img
@@ -945,23 +945,23 @@ export const VisualStandardsView: React.FC<VisualStandardsViewProps> = ({
                                       className="w-full h-full object-cover object-center scale-[1.04] transition-transform duration-200 group-hover:scale-[1.08]"
                                     />
                                   ) : (
-                                    <div className="w-full h-full flex flex-col items-center justify-center p-2 text-center bg-[#072B5E] text-blue-100">
+                                    <div className="w-full h-full flex flex-col items-center justify-center p-2 text-center bg-[#022BB0] text-blue-100">
                                       <Camera className="w-6 h-6 text-[#60A5FA] mb-1.5" />
                                       <span className="text-[0.66rem] font-semibold leading-tight">
                                         {item.name}
                                       </span>
                                     </div>
                                   )}
-                                  <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded-md bg-[#06295A]/90 border border-white/20 text-blue-100 font-mono-tabular text-[0.64rem] font-extrabold shadow-xs">
+                                  <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded-md bg-[#012499]/90 border border-white/20 text-blue-100 font-mono-tabular text-[0.64rem] font-extrabold shadow-xs">
                                     {String(item.order).padStart(2, '0')}
                                   </span>
-                                  <span className="absolute bottom-2 right-2 p-1.5 rounded-md bg-[#06295A]/85 border border-white/20 text-white opacity-0 group-hover:opacity-100 transition-opacity shadow-xs">
+                                  <span className="absolute bottom-2 right-2 p-1.5 rounded-md bg-[#012499]/85 border border-white/20 text-white opacity-0 group-hover:opacity-100 transition-opacity shadow-xs">
                                     <ZoomIn className="w-3.5 h-3.5" />
                                   </span>
                                 </button>
 
                                 {/* Structured Blue Info Card */}
-                                <div className="flex-1 min-w-0 flex flex-col rounded-xl overflow-hidden border border-[#1B4A94]/80 bg-gradient-to-br from-[#06295A] via-[#0B3C7D] to-[#1256BA] text-white shadow-sm">
+                                <div className="flex-1 min-w-0 flex flex-col rounded-xl overflow-hidden border border-[#2956E0]/80 bg-gradient-to-br from-[#012499] via-[#0231cc] to-[#1445EB] text-white shadow-sm">
                                   {/* Card Header */}
                                   <div className="px-3 py-2 bg-[#051F47]/65 border-b border-white/15 flex items-center justify-between gap-2">
                                     <div className="flex items-center gap-2 min-w-0">
@@ -1091,9 +1091,9 @@ export const VisualStandardsView: React.FC<VisualStandardsViewProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl rounded-2xl bg-[#06295A] border-2 border-[#1565D8] shadow-2xl overflow-hidden"
+            className="w-full max-w-2xl rounded-2xl bg-[#012499] border-2 border-[#2455F5] shadow-2xl overflow-hidden"
           >
-            <div className="px-4 py-3 bg-gradient-to-r from-[#0B3C7D] to-[#1565D8] text-white flex items-center justify-between gap-3">
+            <div className="px-4 py-3 bg-gradient-to-r from-[#0231cc] to-[#2455F5] text-white flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 min-w-0">
                 <Camera className="w-4 h-4 shrink-0 text-blue-100" />
                 <h3 className="font-display text-sm font-extrabold uppercase truncate">
@@ -1119,7 +1119,7 @@ export const VisualStandardsView: React.FC<VisualStandardsViewProps> = ({
                   className="max-h-[60vh] w-auto rounded-lg border-2 border-[#60A5FA] object-contain"
                 />
               ) : (
-                <div className="w-48 h-60 rounded-lg border-2 border-[#60A5FA] bg-[#072B5E] flex flex-col items-center justify-center text-blue-100 p-4 text-center">
+                <div className="w-48 h-60 rounded-lg border-2 border-[#60A5FA] bg-[#022BB0] flex flex-col items-center justify-center text-blue-100 p-4 text-center">
                   <Camera className="w-8 h-8 text-[#60A5FA] mb-2" />
                   <span className="text-xs font-bold">{zoomedItem.name}</span>
                 </div>
