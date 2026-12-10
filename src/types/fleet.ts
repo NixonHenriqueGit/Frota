@@ -388,6 +388,10 @@ export type NavSection =
   | 'bloco-1'
   | 'bloco-2'
   | 'plano-acao'
+  | 'notas-postadas'
+  | 'agenda'
+  | 'demandas-diarias'
+  | 'manutencoes'
   | 'documentos-legalizados'
   | 'processo-garantia'
   | 'laudo-vigilancia'
@@ -411,6 +415,8 @@ export type NavSection =
   | 'ic-iv-pecas'
   | 'padrao-manutencao-corretiva'
   | 'padrao-manutencao-preventiva'
+  | 'pasta-p-preventiva'
+  | 'plano-manutencao-preventiva-digital'
   | 'padrao-socorro-rota'
   | 'manutencoes-sistema-frota'
   | 'conformidade-documental'
@@ -711,6 +717,164 @@ export interface StratifiedProblemRecord {
   resolutionDays: number;
   resolved: boolean;
   details: string;
+}
+
+export type AgendaCategoria =
+  | 'Operacional'
+  | 'Manutenção'
+  | 'Reunião'
+  | 'Vencimento'
+  | 'Outro';
+
+export interface AgendaEventoDraft {
+  titulo: string;
+  descricao: string;
+  data: string; // YYYY-MM-DD
+  hora: string; // HH:MM
+  alertasAntesMinutos: number[]; // ex.: [15, 60, 1440]
+  categoria: AgendaCategoria;
+  concluido: boolean;
+}
+
+export interface AgendaEventoRecord extends AgendaEventoDraft {
+  id: string;
+  ownerId: string;
+  createdAtIso?: string;
+  updatedAtIso?: string;
+}
+
+export interface AgendaDemandaDiariaDraft {
+  titulo: string;
+  descricao: string;
+  hora: string; // HH:MM (início do intervalo)
+  horaFim: string; // HH:MM (fim / prazo do intervalo)
+  alertasAntesMinutos: number[];
+  categoria: AgendaCategoria;
+}
+
+export interface AgendaDemandaDiariaRecord extends AgendaDemandaDiariaDraft {
+  id: string;
+  completedDates: string[]; // ['YYYY-MM-DD', ...]
+  createdAtIso: string;
+  updatedAtIso: string;
+}
+
+export interface AgendaDemandaConclusaoRecord {
+  id: string; // `${demandId}:${dateIso}`
+  demandId: string;
+  titulo: string;
+  descricao: string;
+  categoria: AgendaCategoria;
+  horaProgramada: string;
+  horaInicioProgramada?: string;
+  horaFimProgramada?: string;
+  withinInterval?: boolean;
+  dateIso: string; // YYYY-MM-DD
+  completedAtIso: string; // ISO timestamp
+}
+
+export type ManutencaoSolicitacaoTipo =
+  | 'Corretiva'
+  | 'Preventiva'
+  | 'Preditiva'
+  | 'Elétrica'
+  | 'Pneumática / Freios'
+  | 'Pneus'
+  | 'Baú / Carroceria'
+  | 'Outros';
+
+export type ManutencaoSolicitacaoPrioridade = 'Urgente' | 'Alta' | 'Normal';
+
+export type ManutencaoSolicitacaoStatus = 'Pendente' | 'Em Execução' | 'Concluída';
+
+export interface ManutencaoFotoItem {
+  id: string;
+  dataUrl: string;
+  fileName: string;
+  addedAtIso: string;
+}
+
+export interface ManutencaoSolicitacaoDraft {
+  vehicleId: string;
+  plate: string;
+  fleetNumber: string;
+  vehicleModel: string;
+  vehicleCategory: string;
+  vehicleSector: string;
+  titulo: string;
+  descricao: string;
+  tipo: ManutencaoSolicitacaoTipo;
+  prioridade: ManutencaoSolicitacaoPrioridade;
+  dataPrevista: string; // YYYY-MM-DD ou ''
+  responsavel: string;
+  fotos: ManutencaoFotoItem[];
+  status: ManutencaoSolicitacaoStatus;
+}
+
+export interface ManutencaoSolicitacaoRecord extends ManutencaoSolicitacaoDraft {
+  id: string;
+  createdAtIso: string;
+  updatedAtIso: string;
+  completedAtIso?: string;
+}
+
+export type PreventiveGroupKey =
+  | 'Distribuição'
+  | 'Puxada'
+  | 'Empilhadeiras'
+  | 'Paleteiras';
+
+export type PreventiveAssetStatus = 'Em dia' | 'Próximo' | 'Vencido';
+
+export type PreventiveCriterionSource =
+  | 'KM'
+  | 'Horas'
+  | 'Legislação'
+  | 'Fabricante'
+  | 'Histórico';
+
+export interface PreventiveGroupCycleRule {
+  kmPlano: number; // 0 = não se aplica
+  horasPlano: number; // 0 = não se aplica
+  legislacaoMeses: number; // 0 = não se aplica (prazo legal/normativo)
+  fabricanteKm: number; // 0 = não se aplica
+  fabricanteHoras: number; // 0 = não se aplica
+  fabricanteMeses: number; // 0 = não se aplica
+  historicoKm: number; // 0 = não se aplica
+  historicoHoras: number; // 0 = não se aplica
+  historicoMeses: number; // 0 = não se aplica
+  useObservedHistory: boolean; // considera menor intervalo observado no histórico real
+}
+
+export interface PreventivePaleteiraAsset {
+  id: string;
+  code: string; // Ex: PLT001
+  model: string;
+  sector: string;
+  status: 'Ativo' | 'Parado';
+  lastRevisionDate: string; // YYYY-MM-DD ou ''
+}
+
+export interface PreventiveMaintenanceRecord {
+  id: string;
+  assetId: string;
+  plate: string;
+  group: PreventiveGroupKey;
+  assetType: string;
+  revisionDate: string; // YYYY-MM-DD
+  meterReading: number; // km ou horas no momento da revisão
+  meterUnit: 'km' | 'h' | 'meses';
+  nextDueMeter?: number;
+  nextDueDate?: string; // YYYY-MM-DD
+  strictestCriterion?: PreventiveCriterionSource;
+  services: string[];
+  executor: string;
+  notes: string;
+  createdAtIso: string;
+}
+
+export interface PreventivePeriodicityConfig {
+  groups: Record<PreventiveGroupKey, PreventiveGroupCycleRule>;
 }
 
 export interface DashboardFilters {

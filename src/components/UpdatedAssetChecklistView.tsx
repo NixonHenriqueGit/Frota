@@ -1176,7 +1176,7 @@ export const UpdatedAssetChecklistView: React.FC<
                             required
                             value={draftPlate}
                             onChange={(e) => handlePlateChange(e.target.value)}
-                            placeholder="Ex.: QFO0083 / EMP-01"
+                            placeholder="Ex.: OXO0532 / EMP0008"
                             className="w-full h-10 px-3 rounded-xl bg-white border border-slate-300 font-mono-tabular font-bold uppercase text-[#012499]"
                           />
                         ) : (

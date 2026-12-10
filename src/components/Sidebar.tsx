@@ -1,12 +1,16 @@
 import React, { useId, useState } from 'react';
 import {
+  CalendarClock,
   ChevronLeft,
   ChevronRight,
   ClipboardList,
   Layers,
   LogOut,
+  Receipt,
+  Repeat,
   Settings,
   ShieldCheck,
+  Wrench,
   X,
 } from 'lucide-react';
 import { NavSection } from '../types/fleet';
@@ -18,6 +22,10 @@ interface SidebarProps {
   onCloseMobile: () => void;
   onLogout?: () => void;
   onOpenSettings?: () => void;
+  notasAlertCount?: { dueToday: number; overdue: number };
+  agendaAlertCount?: { active: number; overdue: number };
+  dailyAlertCount?: { pendingToday: number; urgent: number };
+  manutencoesPendingCount?: number;
 }
 
 const MARK_VIEWBOX = '10.2 21.7 209.0 250.7';
@@ -69,9 +77,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onCloseMobile,
   onLogout,
   onOpenSettings,
+  notasAlertCount,
+  agendaAlertCount,
+  dailyAlertCount,
+  manutencoesPendingCount = 0,
 }) => {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const urgentNotasCount =
+    (notasAlertCount?.dueToday ?? 0) + (notasAlertCount?.overdue ?? 0);
+  const urgentAgendaCount =
+    (agendaAlertCount?.active ?? 0) + (agendaAlertCount?.overdue ?? 0);
+  const dailyPendingCount = dailyAlertCount?.pendingToday ?? 0;
+  const dailyUrgentCount = dailyAlertCount?.urgent ?? 0;
 
   const handleSelect = (id: NavSection) => {
     onSelectSection(id);
@@ -111,7 +129,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
     activeSection === 'padrao-manutencao-corretiva' ||
     activeSection === 'padrao-manutencao-preventiva' ||
     activeSection === 'padrao-socorro-rota' ||
-    activeSection === 'manutencoes-sistema-frota';
+    activeSection === 'manutencoes-sistema-frota' ||
+    activeSection === 'pasta-p-preventiva' ||
+    activeSection === 'plano-manutencao-preventiva-digital';
 
   const sidebarContent = (
     <aside
@@ -291,6 +311,254 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     : 'text-blue-200/45 group-hover:text-white/90 group-hover:translate-x-0.5'
                 }`}
               />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleSelect('notas-postadas')}
+            aria-current={activeSection === 'notas-postadas' ? 'page' : undefined}
+            title={
+              urgentNotasCount > 0
+                ? `Notas Postadas (${urgentNotasCount} com alerta de vencimento)`
+                : 'Notas Postadas'
+            }
+            className={`group relative w-full flex items-center ${
+              collapsed ? 'justify-center px-2 py-3' : 'justify-between px-3.5 py-2.5'
+            } gap-3 rounded-xl text-left transition-all duration-150 cursor-pointer border ${
+              activeSection === 'notas-postadas'
+                ? 'bg-gradient-to-r from-white/18 via-white/14 to-white/10 border-white/25 text-white shadow-[0_8px_20px_rgba(0,12,52,0.28)]'
+                : 'bg-white/[0.04] hover:bg-white/[0.09] border-transparent hover:border-white/12 text-blue-100/80 hover:text-white'
+            }`}
+          >
+            <span className="flex items-center gap-3 min-w-0">
+              <Receipt
+                className={`w-[18px] h-[18px] shrink-0 transition-colors ${
+                  activeSection === 'notas-postadas'
+                    ? 'text-[#7DD3FC]'
+                    : 'text-blue-200/70 group-hover:text-white'
+                }`}
+              />
+              {!collapsed && (
+                <span className="font-display text-[0.84rem] font-bold tracking-[0.08em] leading-none truncate">
+                  NOTAS POSTADAS
+                </span>
+              )}
+            </span>
+
+            {!collapsed ? (
+              <span className="flex items-center gap-1.5 shrink-0">
+                {urgentNotasCount > 0 && (
+                  <span
+                    className={`inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-md text-[10px] font-bold font-mono-tabular ${
+                      (notasAlertCount?.dueToday ?? 0) > 0
+                        ? 'bg-amber-400 text-amber-950'
+                        : 'bg-rose-400 text-rose-950'
+                    }`}
+                  >
+                    {urgentNotasCount}
+                  </span>
+                )}
+                <ChevronRight
+                  className={`w-4 h-4 shrink-0 transition-all ${
+                    activeSection === 'notas-postadas'
+                      ? 'text-white opacity-95 translate-x-0.5'
+                      : 'text-blue-200/45 group-hover:text-white/90 group-hover:translate-x-0.5'
+                  }`}
+                />
+              </span>
+            ) : (
+              urgentNotasCount > 0 && (
+                <span
+                  className={`absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full ${
+                    (notasAlertCount?.dueToday ?? 0) > 0 ? 'bg-amber-400' : 'bg-rose-400'
+                  }`}
+                />
+              )
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleSelect('agenda')}
+            aria-current={activeSection === 'agenda' ? 'page' : undefined}
+            title={
+              urgentAgendaCount > 0
+                ? `Agenda (${urgentAgendaCount} alerta(s) ativo(s))`
+                : 'Agenda'
+            }
+            className={`group relative w-full flex items-center ${
+              collapsed ? 'justify-center px-2 py-3' : 'justify-between px-3.5 py-2.5'
+            } gap-3 rounded-xl text-left transition-all duration-150 cursor-pointer border ${
+              activeSection === 'agenda'
+                ? 'bg-gradient-to-r from-white/18 via-white/14 to-white/10 border-white/25 text-white shadow-[0_8px_20px_rgba(0,12,52,0.28)]'
+                : 'bg-white/[0.04] hover:bg-white/[0.09] border-transparent hover:border-white/12 text-blue-100/80 hover:text-white'
+            }`}
+          >
+            <span className="flex items-center gap-3 min-w-0">
+              <CalendarClock
+                className={`w-[18px] h-[18px] shrink-0 transition-colors ${
+                  activeSection === 'agenda'
+                    ? 'text-[#7DD3FC]'
+                    : 'text-blue-200/70 group-hover:text-white'
+                }`}
+              />
+              {!collapsed && (
+                <span className="font-display text-[0.84rem] font-bold tracking-[0.08em] leading-none truncate">
+                  AGENDA
+                </span>
+              )}
+            </span>
+
+            {!collapsed ? (
+              <span className="flex items-center gap-1.5 shrink-0">
+                {urgentAgendaCount > 0 && (
+                  <span
+                    className={`inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-md text-[10px] font-bold font-mono-tabular ${
+                      (agendaAlertCount?.active ?? 0) > 0
+                        ? 'bg-amber-400 text-amber-950'
+                        : 'bg-rose-400 text-rose-950'
+                    }`}
+                  >
+                    {urgentAgendaCount}
+                  </span>
+                )}
+                <ChevronRight
+                  className={`w-4 h-4 shrink-0 transition-all ${
+                    activeSection === 'agenda'
+                      ? 'text-white opacity-95 translate-x-0.5'
+                      : 'text-blue-200/45 group-hover:text-white/90 group-hover:translate-x-0.5'
+                  }`}
+                />
+              </span>
+            ) : (
+              urgentAgendaCount > 0 && (
+                <span
+                  className={`absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full ${
+                    (agendaAlertCount?.active ?? 0) > 0 ? 'bg-amber-400' : 'bg-rose-400'
+                  }`}
+                />
+              )
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleSelect('demandas-diarias')}
+            aria-current={activeSection === 'demandas-diarias' ? 'page' : undefined}
+            title={
+              dailyUrgentCount > 0
+                ? `Demandas Diárias (${dailyUrgentCount} alerta(s) ativo(s))`
+                : dailyPendingCount > 0
+                  ? `Demandas Diárias (${dailyPendingCount} pendente(s) hoje)`
+                  : 'Demandas Diárias'
+            }
+            className={`group relative w-full flex items-center ${
+              collapsed ? 'justify-center px-2 py-3' : 'justify-between px-3.5 py-2.5'
+            } gap-3 rounded-xl text-left transition-all duration-150 cursor-pointer border ${
+              activeSection === 'demandas-diarias'
+                ? 'bg-gradient-to-r from-white/18 via-white/14 to-white/10 border-white/25 text-white shadow-[0_8px_20px_rgba(0,12,52,0.28)]'
+                : 'bg-white/[0.04] hover:bg-white/[0.09] border-transparent hover:border-white/12 text-blue-100/80 hover:text-white'
+            }`}
+          >
+            <span className="flex items-center gap-3 min-w-0">
+              <Repeat
+                className={`w-[18px] h-[18px] shrink-0 transition-colors ${
+                  activeSection === 'demandas-diarias'
+                    ? 'text-[#7DD3FC]'
+                    : 'text-blue-200/70 group-hover:text-white'
+                }`}
+              />
+              {!collapsed && (
+                <span className="font-display text-[0.84rem] font-bold tracking-[0.08em] leading-none truncate">
+                  DEMANDAS DIÁRIAS
+                </span>
+              )}
+            </span>
+
+            {!collapsed ? (
+              <span className="flex items-center gap-1.5 shrink-0">
+                {(dailyUrgentCount > 0 || dailyPendingCount > 0) && (
+                  <span
+                    className={`inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-md text-[10px] font-bold font-mono-tabular ${
+                      dailyUrgentCount > 0
+                        ? 'bg-amber-400 text-amber-950'
+                        : 'bg-white/20 text-white'
+                    }`}
+                  >
+                    {dailyUrgentCount > 0 ? dailyUrgentCount : dailyPendingCount}
+                  </span>
+                )}
+                <ChevronRight
+                  className={`w-4 h-4 shrink-0 transition-all ${
+                    activeSection === 'demandas-diarias'
+                      ? 'text-white opacity-95 translate-x-0.5'
+                      : 'text-blue-200/45 group-hover:text-white/90 group-hover:translate-x-0.5'
+                  }`}
+                />
+              </span>
+            ) : (
+              (dailyUrgentCount > 0 || dailyPendingCount > 0) && (
+                <span
+                  className={`absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full ${
+                    dailyUrgentCount > 0 ? 'bg-amber-400' : 'bg-[#7DD3FC]'
+                  }`}
+                />
+              )
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleSelect('manutencoes')}
+            aria-current={activeSection === 'manutencoes' ? 'page' : undefined}
+            title={
+              manutencoesPendingCount > 0
+                ? `Manutenções (${manutencoesPendingCount} em aberto)`
+                : 'Manutenções'
+            }
+            className={`group relative w-full flex items-center ${
+              collapsed ? 'justify-center px-2 py-3' : 'justify-between px-3.5 py-2.5'
+            } gap-3 rounded-xl text-left transition-all duration-150 cursor-pointer border ${
+              activeSection === 'manutencoes'
+                ? 'bg-gradient-to-r from-white/18 via-white/14 to-white/10 border-white/25 text-white shadow-[0_8px_20px_rgba(0,12,52,0.28)]'
+                : 'bg-white/[0.04] hover:bg-white/[0.09] border-transparent hover:border-white/12 text-blue-100/80 hover:text-white'
+            }`}
+          >
+            <span className="flex items-center gap-3 min-w-0">
+              <Wrench
+                className={`w-[18px] h-[18px] shrink-0 transition-colors ${
+                  activeSection === 'manutencoes'
+                    ? 'text-[#7DD3FC]'
+                    : 'text-blue-200/70 group-hover:text-white'
+                }`}
+              />
+              {!collapsed && (
+                <span className="font-display text-[0.84rem] font-bold tracking-[0.08em] leading-none truncate">
+                  MANUTENÇÕES
+                </span>
+              )}
+            </span>
+
+            {!collapsed ? (
+              <span className="flex items-center gap-1.5 shrink-0">
+                {manutencoesPendingCount > 0 && (
+                  <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-md text-[10px] font-bold font-mono-tabular bg-amber-400 text-amber-950">
+                    {manutencoesPendingCount}
+                  </span>
+                )}
+                <ChevronRight
+                  className={`w-4 h-4 shrink-0 transition-all ${
+                    activeSection === 'manutencoes'
+                      ? 'text-white opacity-95 translate-x-0.5'
+                      : 'text-blue-200/45 group-hover:text-white/90 group-hover:translate-x-0.5'
+                  }`}
+                />
+              </span>
+            ) : (
+              manutencoesPendingCount > 0 && (
+                <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-amber-400" />
+              )
             )}
           </button>
         </nav>

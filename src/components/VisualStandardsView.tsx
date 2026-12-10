@@ -784,7 +784,7 @@ export const VisualStandardsView: React.FC<VisualStandardsViewProps> = ({
                           value={assetCode}
                           onChange={(e) => setAssetCode(e.target.value.toUpperCase())}
                           placeholder={
-                            activeScope === 'frota' ? 'Ex: QFX5B21' : 'Ex: EMP-01'
+                            activeScope === 'frota' ? 'Ex: OXO0532' : 'Ex: EMP0008'
                           }
                           required
                           className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono-tabular font-bold uppercase text-[#012499] focus:border-[#2455F5] focus:outline-none"

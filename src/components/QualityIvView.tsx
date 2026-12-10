@@ -9,8 +9,6 @@ import {
   Database,
   Download,
   FilterX,
-  Grid,
-  Layers,
   Search,
   ShieldAlert,
   SlidersHorizontal,
@@ -53,7 +51,7 @@ interface QualityIvViewProps {
 }
 
 type OperationTypeFilter = 'Entrega' | 'Puxada' | 'Armazém' | 'Frota Geral';
-type AnalysisSubTab = 'overview' | 'pareto' | 'heatmap' | 'crosscheck';
+type AnalysisSubTab = 'overview' | 'pareto';
 type MonthlyMetricKey =
   | 'ivPct'
   | 'conformityPct'
@@ -117,14 +115,6 @@ function scoreTextClass(score: number): string {
   return 'text-sky-700';
 }
 
-function heatmapCellClass(score: number | null): string {
-  if (score === null) return 'bg-slate-50 text-slate-400 border-slate-200/70';
-  if (score >= 90) return 'bg-[#0231cc] text-white border-[#012499] font-bold';
-  if (score >= 78) return 'bg-blue-100 text-[#012499] border-blue-300 font-bold';
-  if (score >= 62) return 'bg-sky-50 text-[#2455F5] border-sky-200 font-bold';
-  return 'bg-slate-100 text-slate-700 border-slate-300 font-bold';
-}
-
 export const QualityIvView: React.FC<QualityIvViewProps> = ({
   vehicles,
   complianceChecks,
@@ -154,7 +144,6 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
 
   const [hoveredGrade, setHoveredGrade] = useState<QualityGrade | null>(null);
   const [rankingTab, setRankingTab] = useState<RankingTabKey>('bottom');
-  const [crossCheckFilter, setCrossCheckFilter] = useState<'ALL' | 'DIVERGENT' | 'CONSISTENT'>('ALL');
 
   const [recordsModalOpen, setRecordsModalOpen] = useState(false);
   const [recordsSearch, setRecordsSearch] = useState('');
@@ -283,16 +272,6 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
       unansweredPct: Math.round((unansweredTotal / totalSlots) * 1000) / 10,
     };
   }, [analysis.answerComposition]);
-
-  const filteredCrossChecks = useMemo(() => {
-    if (crossCheckFilter === 'DIVERGENT') {
-      return analysis.crossChecks.filter((c) => !c.consistent);
-    }
-    if (crossCheckFilter === 'CONSISTENT') {
-      return analysis.crossChecks.filter((c) => c.consistent);
-    }
-    return analysis.crossChecks;
-  }, [analysis.crossChecks, crossCheckFilter]);
 
   const gradeDonutData = useMemo(() => {
     const size = 166;
@@ -562,12 +541,6 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
                 id: 'pareto' as const,
                 label: `Pareto, Respostas & Frota (${analysis.flagPareto.length})`,
                 icon: ShieldAlert,
-              },
-              { id: 'heatmap' as const, label: 'Matriz Mensal (Heatmap)', icon: Grid },
-              {
-                id: 'crosscheck' as const,
-                label: `Auditoria Cruzada (${analysis.totals.crossCheckCount})`,
-                icon: Layers,
               },
             ].map((tab) => {
               const Icon = tab.icon;
@@ -1460,243 +1433,6 @@ export const QualityIvView: React.FC<QualityIvViewProps> = ({
             )}
           </section>
         </div>
-      )}
-
-      {/* SUB-TAB 3: HEATMAP MENSAL */}
-      {subTab === 'heatmap' && (
-        <section className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <div>
-              <h3 className="font-display text-sm font-bold text-[#012499]">
-                MATRIZ MENSAL (HEATMAP) — IV (%) POR CHECKLIST × MÊS
-              </h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">
-                Clique em qualquer célula para aplicar o filtro de checklist + mês e ver os registros
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-              <span className="px-2 py-0.5 rounded bg-[#0231cc] text-white border border-[#012499]">
-                ≥90% Excelente
-              </span>
-              <span className="px-2 py-0.5 rounded bg-blue-100 text-[#012499] border border-blue-300">
-                78–89% Adequado
-              </span>
-              <span className="px-2 py-0.5 rounded bg-sky-50 text-[#2455F5] border border-sky-200">
-                62–77% Atenção
-              </span>
-              <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-300">
-                &lt;62% Crítico
-              </span>
-            </div>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse min-w-[780px] text-xs">
-              <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600">
-                  <th className="py-2.5 px-3">Família de Checklist</th>
-                  {analysis.heatmapMonths.map((m) => (
-                    <th key={m} className="py-2.5 px-2 text-center">
-                      {m}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {analysis.heatmapRows.map((row) => (
-                  <tr key={row.familyId} className="hover:bg-slate-50/60">
-                    <td className="py-2.5 px-3 font-bold text-[#012499] whitespace-nowrap">
-                      {row.shortLabel}
-                    </td>
-                    {row.cells.map((cell) => (
-                      <td key={cell.month} className="p-1.5 text-center">
-                        <button
-                          type="button"
-                          disabled={cell.ivPct === null}
-                          onClick={() => {
-                            setSelectedFamily(row.familyId);
-                            setSelectedMonth(cell.month);
-                            setSubTab('overview');
-                          }}
-                          className={`w-full py-1.5 px-1 rounded-lg border font-mono-tabular transition-transform ${
-                            cell.ivPct !== null
-                              ? 'hover:scale-105 cursor-pointer'
-                              : 'cursor-default'
-                          } ${heatmapCellClass(cell.ivPct)}`}
-                        >
-                          {cell.ivPct !== null ? (
-                            <>
-                              <div>{cell.ivPct}%</div>
-                              <div className="text-[9.5px] opacity-75 font-normal">
-                                {cell.count}x
-                              </div>
-                            </>
-                          ) : (
-                            '—'
-                          )}
-                        </button>
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      )}
-
-      {/* SUB-TAB 4: AUDITORIA CRUZADA BLITZ × MENSAL */}
-      {subTab === 'crosscheck' && (
-        <section className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 className="font-display text-sm font-bold text-[#012499]">
-                AUDITORIA CRUZADA — RIGOR ENTRE BLITZ RÁPIDA × CHECK MENSAL
-              </h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">
-                Compara a conformidade da Blitz de Campo com o Check Mensal na mesma placa e mesmo mês (tolerância ≤ 10 p.p.)
-              </p>
-            </div>
-
-            <div className="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
-              {[
-                { key: 'ALL' as const, label: `Todos (${analysis.crossChecks.length})` },
-                {
-                  key: 'DIVERGENT' as const,
-                  label: `Divergentes (${
-                    analysis.crossChecks.filter((c) => !c.consistent).length
-                  })`,
-                },
-                {
-                  key: 'CONSISTENT' as const,
-                  label: `Consistentes (${
-                    analysis.crossChecks.filter((c) => c.consistent).length
-                  })`,
-                },
-              ].map((opt) => (
-                <button
-                  key={opt.key}
-                  type="button"
-                  onClick={() => setCrossCheckFilter(opt.key)}
-                  className={`px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer ${
-                    crossCheckFilter === opt.key
-                      ? 'bg-white text-[#012499] shadow-xs'
-                      : 'text-slate-600'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-            <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
-              <div className="text-[11px] font-bold text-slate-500 uppercase">
-                Pares Auditados
-              </div>
-              <div className="mt-1 font-display text-xl font-extrabold text-[#012499] font-mono-tabular">
-                {analysis.totals.crossCheckCount}
-              </div>
-            </div>
-            <div className="rounded-xl bg-blue-50/80 border border-blue-200 p-3">
-              <div className="text-[11px] font-bold text-[#0231cc] uppercase">
-                Consistentes (≤10 p.p.)
-              </div>
-              <div className="mt-1 font-display text-xl font-extrabold text-[#0231cc] font-mono-tabular">
-                {analysis.totals.crossCheckConsistentCount}
-              </div>
-            </div>
-            <div className="rounded-xl bg-sky-50/80 border border-sky-200 p-3">
-              <div className="text-[11px] font-bold text-[#2455F5] uppercase">
-                Divergentes (&gt;10 p.p.)
-              </div>
-              <div className="mt-1 font-display text-xl font-extrabold text-[#2455F5] font-mono-tabular">
-                {analysis.totals.crossCheckCount -
-                  analysis.totals.crossCheckConsistentCount}
-              </div>
-            </div>
-            <div className="rounded-xl bg-blue-100/50 border border-blue-200 p-3">
-              <div className="text-[11px] font-bold text-[#012499] uppercase">
-                Diferença Média
-              </div>
-              <div className="mt-1 font-display text-xl font-extrabold text-[#012499] font-mono-tabular">
-                {analysis.totals.crossCheckAvgDiffPp} p.p.
-              </div>
-            </div>
-          </div>
-
-          {filteredCrossChecks.length === 0 ? (
-            <div className="p-8 rounded-xl border border-dashed border-slate-200 text-center text-xs text-slate-500">
-              Nenhum par comparável entre Blitz e Check Mensal encontrado para os filtros aplicados.
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse min-w-[740px] text-xs">
-                <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600">
-                    <th className="py-2.5 px-3">Placa</th>
-                    <th className="py-2.5 px-3">Mês</th>
-                    <th className="py-2.5 px-3">Blitz Aplicada</th>
-                    <th className="py-2.5 px-3 text-center">% Blitz</th>
-                    <th className="py-2.5 px-3">Check Mensal</th>
-                    <th className="py-2.5 px-3 text-center">% Mensal</th>
-                    <th className="py-2.5 px-3 text-center">Diferença</th>
-                    <th className="py-2.5 px-3">Status de Rigor</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {filteredCrossChecks.map((c, idx) => (
-                    <tr
-                      key={`${c.plate}-${c.month}-${idx}`}
-                      onClick={() => {
-                        setSelectedPlate(c.plate);
-                        setSelectedMonth(c.month);
-                        setSubTab('overview');
-                      }}
-                      className="hover:bg-blue-50/40 cursor-pointer"
-                    >
-                      <td className="py-2.5 px-3 font-mono-tabular font-bold text-[#012499]">
-                        {c.plate}
-                      </td>
-                      <td className="py-2.5 px-3 font-semibold text-slate-700">
-                        {c.month}
-                      </td>
-                      <td className="py-2.5 px-3 text-slate-600">{c.blitzLabel}</td>
-                      <td className="py-2.5 px-3 text-center font-mono-tabular font-bold text-[#012499]">
-                        {c.blitzPct}%
-                      </td>
-                      <td className="py-2.5 px-3 text-slate-600">{c.mensalLabel}</td>
-                      <td className="py-2.5 px-3 text-center font-mono-tabular font-bold text-[#012499]">
-                        {c.mensalPct}%
-                      </td>
-                      <td className="py-2.5 px-3 text-center font-mono-tabular font-extrabold">
-                        <span
-                          className={
-                            c.consistent ? 'text-[#0231cc]' : 'text-[#2455F5]'
-                          }
-                        >
-                          {c.diffPp} p.p.
-                        </span>
-                      </td>
-                      <td className="py-2.5 px-3">
-                        <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-bold ${
-                            c.consistent
-                              ? 'bg-blue-50 text-[#0231cc] border-blue-200'
-                              : 'bg-sky-50 text-[#2455F5] border-sky-200'
-                          }`}
-                        >
-                          {c.consistent ? 'Consistente' : 'Divergência (>10 p.p.)'}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
       )}
 
       {/* Modal: Ver Lista */}

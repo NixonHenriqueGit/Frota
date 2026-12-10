@@ -62,7 +62,7 @@ export const DriversView: React.FC<DriversViewProps> = ({
       cnhExpiry: cnhExpiry.trim() || '15/12/2028',
       phone: phone.trim() || '(98) 99000-0000',
       sector,
-      assignedPlates: assigned.length > 0 ? assigned : [vehicles[0]?.plate ?? 'QXW-1234'],
+      assignedPlates: assigned.length > 0 ? assigned : [vehicles[0]?.plate ?? 'OXO0532'],
       status: 'Ativo',
     });
 
@@ -323,7 +323,7 @@ export const DriversView: React.FC<DriversViewProps> = ({
                     type="text"
                     value={platesInput}
                     onChange={(e) => setPlatesInput(e.target.value)}
-                    placeholder="QXW-1234, RTE-5678"
+                    placeholder="OXO0532, NPR2601"
                     className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono uppercase"
                   />
                 </div>

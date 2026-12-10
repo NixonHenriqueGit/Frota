@@ -1045,7 +1045,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
                   list="ic4-placa-list"
                   value={cotPlaca}
                   onChange={(e) => setCotPlaca(e.target.value.toUpperCase())}
-                  placeholder="Ex: RLU6A86"
+                  placeholder="Ex: NPR2601"
                   className="w-full h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs font-mono-tabular uppercase text-[#012499] focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30 focus:border-[#2455F5]"
                 />
                 <datalist id="ic4-placa-list">

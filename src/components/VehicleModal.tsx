@@ -237,7 +237,7 @@ export const VehicleModal: React.FC<VehicleModalProps> = ({
     const cleanPlate = plate.trim().toUpperCase();
     if (cleanPlate.length < 7) {
       setActiveTab('identificacao');
-      setError('Informe uma placa válida (ex: QXW-1234 ou ABC1D23).');
+      setError('Informe uma placa válida (ex: OXO0532 ou SLB4A26).');
       return;
     }
     if (!model.trim() && !manufacturer.trim()) {
@@ -362,7 +362,7 @@ export const VehicleModal: React.FC<VehicleModalProps> = ({
                   type="text"
                   value={plate}
                   onChange={(e) => setPlate(e.target.value)}
-                  placeholder="QXW-1234"
+                  placeholder="OXO0532"
                   maxLength={8}
                   className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono uppercase focus:border-[#0231cc] focus:outline-none"
                 />

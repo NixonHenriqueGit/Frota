@@ -1040,7 +1040,7 @@ export const OutOfStandardActionPlanView: React.FC<
                     list="pfp-plate-suggestions"
                     value={draftPlate}
                     onChange={(e) => setDraftPlate(e.target.value.toUpperCase())}
-                    placeholder="Ex.: QFO0083 ou EMP0008"
+                    placeholder="Ex.: OXO0532 ou EMP0008"
                     className="w-full h-9 px-3 rounded-lg border border-slate-300 font-mono-tabular font-semibold uppercase text-[#012499] focus:outline-none focus:ring-2 focus:ring-[#2455F5]"
                   />
                   <datalist id="pfp-plate-suggestions">

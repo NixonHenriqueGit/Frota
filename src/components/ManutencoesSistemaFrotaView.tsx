@@ -1,26 +1,23 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as XLSX from 'xlsx';
 import {
   AlertCircle,
-  Camera,
   CheckCircle2,
   ClipboardList,
   Clock,
   DollarSign,
-  Edit3,
   FilterX,
   Layers,
   LayoutDashboard,
   Plus,
   RotateCcw,
-  Search,
   Timer,
-  Trash2,
   Truck,
   Upload,
   Wrench,
   X,
 } from 'lucide-react';
+import { gerarPlanoAcaoComIA } from '../services/ai';
 import {
   BASELINE_OS_RECORDS,
   BusinessUnitKind,
@@ -29,11 +26,13 @@ import {
   PriorityKind,
 } from '../data/manutencaoCorretivaBaseline';
 import {
+  PLANO_AREA_FIXA,
   PLANO_ONDE_FIXO,
-  compressEvidenceImageFile,
+  PLANO_REUNIAO_FIXA,
   computeAtrasoAcao,
   computeFarolAcao,
   computePlanoStatus,
+  computePrazoAcao,
   deletePlanoAcaoInFirestore,
   formatIsoDateToBr,
   getTodayIsoDate,
@@ -41,13 +40,16 @@ import {
   updatePlanoAcaoInFirestore,
 } from '../services/planosAcaoFirestore';
 import {
-  Acao5W2H,
   PlanoAcaoDraft,
   PlanoAcaoRecord,
-  StatusAcao5W2H,
   StatusPlanoGeral,
+  TipoManutencaoPlano,
   Vehicle,
 } from '../types/fleet';
+import { FormularioPlano } from './planoAcao/FormularioPlano';
+import { CardPlano } from './planoAcao/CardPlano';
+import { Filtros } from './planoAcao/Filtros';
+import { TabelaPlanos } from './planoAcao/TabelaPlanos';
 
 const MONTH_ABBR = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 const MONTH_FULL = [
@@ -416,53 +418,6 @@ interface ManutencoesSistemaFrotaViewProps {
   onReadOnlyBlocked?: () => void;
 }
 
-interface ActionPlanFormState {
-  id: string | null;
-  veiculo: string;
-  titulo: string;
-  problema: string;
-  causa_raiz: string;
-  o_que: string;
-  por_que: string;
-  como: string;
-  responsavel: string;
-  inicio: string;
-  termino: string;
-  custo: string;
-  status: StatusAcao5W2H;
-  acao_preventiva: string;
-  indicador_acompanhamento: string;
-  resultado_esperado: string;
-  fotoEvidencia: string;
-  fotoNome: string;
-  extraAcoes: Acao5W2H[];
-}
-
-function buildEmptyPlanForm(): ActionPlanFormState {
-  const today = getTodayIsoDate();
-  return {
-    id: null,
-    veiculo: '',
-    titulo: '',
-    problema: '',
-    causa_raiz: '',
-    o_que: '',
-    por_que: 'Disponibilidade de Frota / Redução de Reincidência',
-    como: 'Executar tratativa técnica em oficina e validar em check pós-manutenção.',
-    responsavel: 'Coordenador de Frota',
-    inicio: today,
-    termino: '',
-    custo: 'a definir',
-    status: 'Em andamento',
-    acao_preventiva: 'Incluir item no plano de inspeção preventiva periódica.',
-    indicador_acompanhamento: 'Reincidência de OS Corretiva / MTTR',
-    resultado_esperado: 'Eliminar reincidência do defeito e garantir disponibilidade do veículo.',
-    fotoEvidencia: '',
-    fotoNome: '',
-    extraAcoes: [],
-  };
-}
-
 export const ManutencoesSistemaFrotaView: React.FC<ManutencoesSistemaFrotaViewProps> = ({
   planos = [],
   vehicles = [],
@@ -477,15 +432,56 @@ export const ManutencoesSistemaFrotaView: React.FC<ManutencoesSistemaFrotaViewPr
   const [filters, setFilters] = useState<FilterState>(EMPTY_FILTERS);
   const [activeViewTab, setActiveViewTab] = useState<'dashboard' | 'planos'>('dashboard');
 
-  // Estado da aba Plano de Ações
-  const [planSearch, setPlanSearch] = useState('');
+  // Estado da aba Plano de Ações (padrão Gerador de Ações · RPS Frota)
+  const [planVeiculo, setPlanVeiculo] = useState('');
+  const [planTipoManutencao, setPlanTipoManutencao] =
+    useState<TipoManutencaoPlano>('Corretiva');
+  const [planDataInicio, setPlanDataInicio] = useState<string>(() => getTodayIsoDate());
+  const [planDataTermino, setPlanDataTermino] = useState<string>('');
+  const [planDescricao, setPlanDescricao] = useState('');
+  const [planFotoEvidencia, setPlanFotoEvidencia] = useState('');
+  const [planFotoNome, setPlanFotoNome] = useState('');
+
+  const [generatingPlan, setGeneratingPlan] = useState(false);
+  const [aiPlanError, setAiPlanError] = useState<string | null>(null);
+  const [draftPlano, setDraftPlano] = useState<PlanoAcaoDraft | null>(null);
+  const [rowEvidences, setRowEvidences] = useState<
+    Record<number, { dataUrl: string; fileName: string }>
+  >({});
+  const [savingDraftPlan, setSavingDraftPlan] = useState(false);
+
+  const [planVeiculoSearch, setPlanVeiculoSearch] = useState('');
+  const [planTipoFilter, setPlanTipoFilter] = useState<'Todos' | TipoManutencaoPlano>('Todos');
   const [planStatusFilter, setPlanStatusFilter] = useState<'Todos' | StatusPlanoGeral>('Todos');
-  const [planModalOpen, setPlanModalOpen] = useState(false);
-  const [planForm, setPlanForm] = useState<ActionPlanFormState>(buildEmptyPlanForm);
-  const [savingPlan, setSavingPlan] = useState(false);
-  const [deletingPlanId, setDeletingPlanId] = useState<string | null>(null);
+  const [planViewMode, setPlanViewMode] = useState<'planos' | 'planilha'>('planilha');
+  const [selectedPlanoRecord, setSelectedPlanoRecord] = useState<PlanoAcaoRecord | null>(null);
+  const [updatingSavedPlan, setUpdatingSavedPlan] = useState(false);
+  const [deletingSavedPlan, setDeletingSavedPlan] = useState(false);
+  const [printingPlan, setPrintingPlan] = useState<PlanoAcaoDraft | null>(null);
   const [planError, setPlanError] = useState<string | null>(null);
   const [planFeedback, setPlanFeedback] = useState<string | null>(null);
+  const planFormSectionRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!planFeedback) return;
+    const timer = window.setTimeout(() => setPlanFeedback(null), 5000);
+    return () => window.clearTimeout(timer);
+  }, [planFeedback]);
+
+  useEffect(() => {
+    const handleAfterPrint = () => {
+      setPrintingPlan(null);
+    };
+    window.addEventListener('afterprint', handleAfterPrint);
+    return () => window.removeEventListener('afterprint', handleAfterPrint);
+  }, []);
+
+  const triggerPrintPlan = (plano: PlanoAcaoDraft) => {
+    setPrintingPlan(plano);
+    window.setTimeout(() => {
+      window.print();
+    }, 100);
+  };
 
   const sourceRecords = importedRecords ?? BASELINE_OS_RECORDS;
 
@@ -706,10 +702,13 @@ export const ManutencoesSistemaFrotaView: React.FC<ManutencoesSistemaFrotaViewPr
       .sort((a, b) => b.count - a.count || b.cost - a.cost);
   }, [activeRecords]);
 
-  // 10. Planos de Ação da Manutenção Corretiva (sincronizados com Firestore planos_acao)
-  const correctivePlanos = useMemo(
-    () => planos.filter((p) => p.tipoManutencao === 'Corretiva'),
-    [planos]
+  // 10. Planos de Ação sincronizados com Firestore planos_acao (compartilhados com o Gerador de Ações)
+  const scopedPlanos = useMemo(
+    () =>
+      planTipoFilter === 'Todos'
+        ? planos
+        : planos.filter((p) => p.tipoManutencao === planTipoFilter),
+    [planos, planTipoFilter]
   );
 
   // 11. IC (Item de Controle) e IV (Item de Verificação) analisando as OS filtradas em tempo real
@@ -911,7 +910,7 @@ export const ManutencoesSistemaFrotaView: React.FC<ManutencoesSistemaFrotaViewPr
     let atrasados = 0;
     let totalAcoes = 0;
 
-    correctivePlanos.forEach((p) => {
+    planos.forEach((p) => {
       totalAcoes += p.acoes.length;
       const st = computePlanoStatus(p);
       if (st === 'Atrasado') atrasados += 1;
@@ -920,265 +919,320 @@ export const ManutencoesSistemaFrotaView: React.FC<ManutencoesSistemaFrotaViewPr
     });
 
     const platesWithPlan = new Set(
-      correctivePlanos.map((p) => p.veiculo.trim().toUpperCase()).filter(Boolean)
+      planos.map((p) => p.veiculo.trim().toUpperCase()).filter(Boolean)
     );
     const pendingReincidences = recurringReincidences
       .filter((r) => !platesWithPlan.has(r.plate.trim().toUpperCase()))
       .slice(0, 6);
 
-    const searchLower = planSearch.trim().toLowerCase();
-    const filteredPlanos = correctivePlanos.filter((p) => {
+    const searchLower = planVeiculoSearch.trim().toLowerCase();
+    const filteredPlanos = scopedPlanos.filter((p) => {
       const st = computePlanoStatus(p);
       if (planStatusFilter !== 'Todos' && st !== planStatusFilter) return false;
       if (!searchLower) return true;
-      const acoesText = p.acoes
-        .map((a) => `${a.o_que} ${a.por_que} ${a.responsavel} ${a.como}`)
-        .join(' ')
-        .toLowerCase();
       return (
         p.veiculo.toLowerCase().includes(searchLower) ||
-        p.titulo.toLowerCase().includes(searchLower) ||
-        p.problema.toLowerCase().includes(searchLower) ||
-        p.causa_raiz.toLowerCase().includes(searchLower) ||
-        acoesText.includes(searchLower)
+        p.titulo.toLowerCase().includes(searchLower)
       );
     });
 
     return {
-      total: correctivePlanos.length,
+      total: planos.length,
       totalAcoes,
       emAndamento,
       concluidos,
       atrasados,
       concluidosPct:
-        correctivePlanos.length > 0
-          ? Math.round((concluidos / correctivePlanos.length) * 100)
-          : 0,
+        planos.length > 0 ? Math.round((concluidos / planos.length) * 100) : 0,
       pendingReincidences,
       platesWithPlanCount: platesWithPlan.size,
       filteredPlanos,
     };
-  }, [correctivePlanos, recurringReincidences, planSearch, planStatusFilter]);
+  }, [planos, scopedPlanos, recurringReincidences, planVeiculoSearch, planStatusFilter]);
 
-  const availablePlates = useMemo(() => {
-    const set = new Set<string>();
-    sourceRecords.forEach((r) => {
-      if (r.plate) set.add(r.plate.toUpperCase());
-    });
-    vehicles.forEach((v) => {
-      if (v.plate) set.add(v.plate.toUpperCase());
-    });
-    return Array.from(set).sort((a, b) => a.localeCompare(b));
-  }, [sourceRecords, vehicles]);
-
-  const openNewPlanModal = (prefill?: {
-    plate?: string;
-    purpose?: string;
-    count?: number;
-    cost?: number;
-    months?: string[];
+  const prefillPlanFromReincidence = (prefill: {
+    plate: string;
+    purpose: string;
+    count: number;
+    cost: number;
+    months: string[];
   }) => {
     if (readOnly) {
       onReadOnlyBlocked?.();
       return;
     }
-    const base = buildEmptyPlanForm();
-    if (prefill?.plate) {
-      const purposeText = prefill.purpose || 'Manutenção Corretiva';
-      base.veiculo = prefill.plate;
-      base.titulo = `Corretiva ${prefill.plate} — ${purposeText}`;
-      base.problema =
-        prefill.count && prefill.purpose
-          ? `Reincidência de ${prefill.count} OS em "${purposeText}" (${(prefill.months || []).join(', ')}), custo acumulado de ${formatCurrencyFull(prefill.cost || 0)}.`
-          : `Atendimento corretivo recorrente no veículo ${prefill.plate}.`;
-      base.o_que = `Diagnosticar e corrigir definitivamente falhas de ${purposeText} no veículo ${prefill.plate}`;
-      base.por_que = `Reduzir reincidência de ${purposeText}`;
-      base.indicador_acompanhamento = `Reincidência em ${purposeText} / MTTR`;
-    }
-    setPlanError(null);
-    setPlanForm(base);
-    setPlanModalOpen(true);
     setActiveViewTab('planos');
-  };
-
-  const openEditPlanModal = (plano: PlanoAcaoRecord) => {
-    if (readOnly) {
-      onReadOnlyBlocked?.();
-      return;
-    }
-    const first = plano.acoes[0] ?? {
-      o_que: '',
-      por_que: 'Disponibilidade de Frota / Redução de Reincidência',
-      como: 'Execução em oficina e validação pós-serviço.',
-      responsavel: 'Coordenador de Frota',
-      onde: PLANO_ONDE_FIXO,
-      inicio: plano.dataInicio || getTodayIsoDate(),
-      termino: plano.dataTermino || '',
-      custo: 'a definir',
-      status: 'Em andamento' as StatusAcao5W2H,
-    };
+    setPlanVeiculo(prefill.plate);
+    setPlanTipoManutencao('Corretiva');
+    setPlanDataInicio(getTodayIsoDate());
+    setPlanDataTermino('');
+    setPlanDescricao(
+      `Reincidência de ${prefill.count} OS em "${prefill.purpose}" (${prefill.months.join(', ')}), custo acumulado de ${formatCurrencyFull(prefill.cost)} no veículo ${prefill.plate}. Diagnosticar causa raiz e executar reparo definitivo.`
+    );
+    setAiPlanError(null);
     setPlanError(null);
-    setPlanForm({
-      id: plano.id,
-      veiculo: plano.veiculo,
-      titulo: plano.titulo,
-      problema: plano.problema,
-      causa_raiz: plano.causa_raiz,
-      o_que: first.o_que,
-      por_que: first.por_que,
-      como: first.como,
-      responsavel: first.responsavel,
-      inicio: first.inicio || plano.dataInicio || getTodayIsoDate(),
-      termino: first.termino || plano.dataTermino || '',
-      custo: first.custo || 'a definir',
-      status: first.status,
-      acao_preventiva: plano.acao_preventiva,
-      indicador_acompanhamento: plano.indicador_acompanhamento,
-      resultado_esperado: plano.resultado_esperado,
-      fotoEvidencia: plano.fotoEvidencia || '',
-      fotoNome: plano.fotoNome || '',
-      extraAcoes: plano.acoes.slice(1),
-    });
-    setPlanModalOpen(true);
+    setPlanFeedback(
+      `Dados da reincidência de ${prefill.plate} preenchidos no gerador abaixo. Anexe a foto de evidência e gere o plano.`
+    );
+    window.setTimeout(() => {
+      planFormSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
   };
 
-  const handlePlanPhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const compressed = await compressEvidenceImageFile(file);
-      setPlanForm((prev) => ({
-        ...prev,
-        fotoEvidencia: compressed.dataUrl,
-        fotoNome: compressed.fileName,
-      }));
-      setPlanError(null);
-    } catch (err) {
-      setPlanError(err instanceof Error ? err.message : 'Erro ao processar foto.');
-    } finally {
-      e.target.value = '';
-    }
-  };
-
-  const handleSavePlanModal = async (e: React.FormEvent) => {
+  const handleGeneratePlanWithAi = async (e: React.FormEvent) => {
     e.preventDefault();
     if (readOnly) {
       onReadOnlyBlocked?.();
       return;
     }
-    if (!planForm.veiculo.trim()) {
-      setPlanError('Informe a placa ou identificação do veículo.');
-      return;
-    }
-    if (!planForm.titulo.trim()) {
-      setPlanError('Informe o título do plano de ação.');
-      return;
-    }
-    if (!planForm.o_que.trim()) {
-      setPlanError('Descreva o que será feito (ação principal).');
-      return;
-    }
-    if (!planForm.inicio) {
-      setPlanError('Informe a data de início.');
-      return;
-    }
-    if (planForm.termino && planForm.termino < planForm.inicio) {
-      setPlanError('A data de término não pode ser anterior à data de início.');
-      return;
-    }
-
-    setSavingPlan(true);
+    setAiPlanError(null);
     setPlanError(null);
+    setPlanFeedback(null);
 
-    const primaryAction: Acao5W2H = {
-      o_que: planForm.o_que.trim(),
-      por_que: planForm.por_que.trim() || 'Disponibilidade de Frota / MTTR',
-      como: planForm.como.trim() || 'Execução acompanhada na RPS Frota.',
-      responsavel: planForm.responsavel.trim() || 'Coordenador de Frota',
-      onde: PLANO_ONDE_FIXO,
-      inicio: planForm.inicio,
-      termino: planForm.termino,
-      custo: planForm.custo.trim() || 'a definir',
-      status: planForm.status,
-    };
+    if (!planVeiculo.trim()) {
+      setAiPlanError('Informe o veículo ou equipamento antes de gerar o plano.');
+      return;
+    }
+    if (!planDataInicio) {
+      setAiPlanError('Informe a data de início do serviço.');
+      return;
+    }
+    if (planDataTermino && planDataTermino < planDataInicio) {
+      setAiPlanError('A data de término não pode ser anterior à data de início.');
+      return;
+    }
+    if (planDescricao.trim().length < 5) {
+      setAiPlanError('Descreva o serviço realizado com um pouco mais de detalhe.');
+      return;
+    }
+    if (!planFotoEvidencia || !planFotoEvidencia.trim().startsWith('data:image/')) {
+      setAiPlanError('Anexe uma foto de evidência obrigatória para gerar o plano de ação.');
+      return;
+    }
 
-    const draft: PlanoAcaoDraft = {
-      titulo: planForm.titulo.trim(),
-      veiculo: planForm.veiculo.trim().toUpperCase(),
-      tipoManutencao: 'Corretiva',
-      dataInicio: planForm.inicio,
-      dataTermino: planForm.termino,
-      descricaoServico: planForm.problema.trim() || planForm.o_que.trim(),
-      problema: planForm.problema.trim() || planForm.o_que.trim(),
-      causa_raiz: planForm.causa_raiz.trim() || 'Em análise técnica na oficina',
-      acoes: [primaryAction, ...planForm.extraAcoes],
-      acao_preventiva:
-        planForm.acao_preventiva.trim() || 'Incluir verificação na revisão preventiva.',
-      indicador_acompanhamento:
-        planForm.indicador_acompanhamento.trim() || 'Reincidência de OS Corretiva / MTTR',
-      resultado_esperado:
-        planForm.resultado_esperado.trim() || 'Eliminar reincidência da falha corretiva.',
-      fotoEvidencia: planForm.fotoEvidencia,
-      fotoNome: planForm.fotoNome,
-    };
+    if (draftPlano && draftPlano.acoes.length >= 25) {
+      setAiPlanError(
+        'Limite de 25 ações na lista atual atingido. Salve este plano antes de adicionar novas ações.'
+      );
+      return;
+    }
 
+    setGeneratingPlan(true);
     try {
-      if (planForm.id) {
-        await updatePlanoAcaoInFirestore(planForm.id, draft);
-        setPlanFeedback('Plano de ação atualizado com sucesso.');
+      const generated = await gerarPlanoAcaoComIA({
+        veiculo: planVeiculo.trim(),
+        tipoManutencao: planTipoManutencao,
+        dataInicio: planDataInicio,
+        dataTermino: planDataTermino,
+        descricao: planDescricao.trim(),
+      });
+
+      const novaAcao = generated.acoes[0];
+      if (draftPlano && novaAcao) {
+        const nextIdx = draftPlano.acoes.length;
+        setDraftPlano({
+          ...draftPlano,
+          acoes: [...draftPlano.acoes, novaAcao],
+          fotoEvidencia: planFotoEvidencia,
+          fotoNome: planFotoNome,
+        });
+        setRowEvidences((prev) => ({
+          ...prev,
+          [nextIdx]: { dataUrl: planFotoEvidencia, fileName: planFotoNome },
+        }));
+        setPlanFeedback(
+          `Nova ação adicionada abaixo da lista (${nextIdx + 1} ações no total).`
+        );
       } else {
-        await savePlanoAcaoInFirestore(draft);
-        setPlanFeedback('Novo plano de ação salvo com sucesso.');
+        setDraftPlano({
+          ...generated,
+          veiculo: planVeiculo.trim(),
+          tipoManutencao: planTipoManutencao,
+          dataInicio: planDataInicio,
+          dataTermino: planDataTermino,
+          descricaoServico: planDescricao.trim(),
+          fotoEvidencia: planFotoEvidencia,
+          fotoNome: planFotoNome,
+        });
+        setRowEvidences({ 0: { dataUrl: planFotoEvidencia, fileName: planFotoNome } });
+        setPlanFeedback('Ação gerada na planilha RPS Frota.');
       }
-      setPlanModalOpen(false);
+      setPlanDescricao('');
     } catch (err) {
-      setPlanError(err instanceof Error ? err.message : 'Erro ao salvar plano de ação.');
+      setAiPlanError(
+        err instanceof Error
+          ? err.message
+          : 'Não foi possível gerar o plano de ação com a IA.'
+      );
     } finally {
-      setSavingPlan(false);
+      setGeneratingPlan(false);
     }
   };
 
-  const handleToggleConcludePlan = async (plano: PlanoAcaoRecord) => {
+  const handleStartManualPlan = () => {
     if (readOnly) {
       onReadOnlyBlocked?.();
       return;
     }
-    const today = getTodayIsoDate();
-    const currentlyDone = computePlanoStatus(plano) === 'Concluído';
-    const nextStatus: StatusAcao5W2H = currentlyDone ? 'Em andamento' : 'Concluída';
-    const updated: PlanoAcaoDraft = {
-      ...plano,
-      dataTermino: currentlyDone ? '' : plano.dataTermino || today,
-      acoes: plano.acoes.map((a) => ({
-        ...a,
-        status: nextStatus,
-        termino: currentlyDone ? a.termino : a.termino || today,
-      })),
+    setAiPlanError(null);
+    setPlanError(null);
+    setPlanFeedback(null);
+
+    if (!planVeiculo.trim()) {
+      setAiPlanError('Informe o veículo ou equipamento antes de iniciar o plano.');
+      return;
+    }
+    if (!planDataInicio) {
+      setAiPlanError('Informe a data de início do serviço.');
+      return;
+    }
+    if (planDataTermino && planDataTermino < planDataInicio) {
+      setAiPlanError('A data de término não pode ser anterior à data de início.');
+      return;
+    }
+    if (planDescricao.trim().length < 5) {
+      setAiPlanError('Descreva o serviço realizado com um pouco mais de detalhe.');
+      return;
+    }
+    if (!planFotoEvidencia || !planFotoEvidencia.trim().startsWith('data:image/')) {
+      setAiPlanError('Anexe uma foto de evidência obrigatória para iniciar o plano de ação.');
+      return;
+    }
+
+    if (draftPlano && draftPlano.acoes.length >= 25) {
+      setAiPlanError(
+        'Limite de 25 ações na lista atual atingido. Salve este plano antes de adicionar novas ações.'
+      );
+      return;
+    }
+
+    const novaAcao = {
+      o_que: `${planDescricao.trim()} (${planVeiculo.trim()})`,
+      por_que: 'Disponibilidade de Frota / MTTR',
+      como: 'Execução registrada na RPS FROTA em Guarabira.',
+      responsavel: 'Mecânico de Frota',
+      onde: PLANO_ONDE_FIXO,
+      inicio: planDataInicio,
+      termino: planDataTermino,
+      custo: 'a definir',
+      status: (planDataTermino ? 'Concluída' : 'Em andamento') as 'Concluída' | 'Em andamento',
     };
-    try {
-      await updatePlanoAcaoInFirestore(plano.id, updated);
+
+    if (draftPlano) {
+      const nextIdx = draftPlano.acoes.length;
+      setDraftPlano({
+        ...draftPlano,
+        acoes: [...draftPlano.acoes, novaAcao],
+        fotoEvidencia: planFotoEvidencia,
+        fotoNome: planFotoNome,
+      });
+      setRowEvidences((prev) => ({
+        ...prev,
+        [nextIdx]: { dataUrl: planFotoEvidencia, fileName: planFotoNome },
+      }));
       setPlanFeedback(
-        currentlyDone ? 'Plano reaberto para acompanhamento.' : 'Plano marcado como concluído.'
+        `Nova ação adicionada abaixo da lista (${nextIdx + 1} ações no total).`
+      );
+    } else {
+      setDraftPlano({
+        veiculo: planVeiculo.trim(),
+        tipoManutencao: planTipoManutencao,
+        dataInicio: planDataInicio,
+        dataTermino: planDataTermino,
+        descricaoServico: planDescricao.trim(),
+        titulo: `Plano de Ação (${planTipoManutencao}) - ${planVeiculo.trim()}`,
+        problema: planDescricao.trim(),
+        causa_raiz: 'A preencher',
+        acoes: [novaAcao],
+        acao_preventiva: 'A preencher',
+        indicador_acompanhamento: 'Disponibilidade de Frota / MTTR',
+        resultado_esperado: 'Garantir disponibilidade e confiabilidade do ativo.',
+        fotoEvidencia: planFotoEvidencia,
+        fotoNome: planFotoNome,
+      });
+      setRowEvidences({ 0: { dataUrl: planFotoEvidencia, fileName: planFotoNome } });
+      setPlanFeedback('Ação adicionada à planilha RPS Frota.');
+    }
+    setPlanDescricao('');
+  };
+
+  const handleSaveDraftPlan = async () => {
+    if (readOnly) {
+      onReadOnlyBlocked?.();
+      return;
+    }
+    if (!draftPlano) return;
+    if (
+      !draftPlano.fotoEvidencia ||
+      !draftPlano.fotoEvidencia.trim().startsWith('data:image/')
+    ) {
+      setPlanError('A foto de evidência é obrigatória para salvar o plano de ação.');
+      return;
+    }
+    setPlanError(null);
+    setSavingDraftPlan(true);
+    try {
+      await savePlanoAcaoInFirestore(draftPlano);
+      setDraftPlano(null);
+      setRowEvidences({});
+      setPlanVeiculo('');
+      setPlanDataTermino('');
+      setPlanDescricao('');
+      setPlanFotoEvidencia('');
+      setPlanFotoNome('');
+      setPlanFeedback(
+        'Plano de ação salvo e sincronizado com o Gerador de Ações (Plano de Ação).'
       );
     } catch (err) {
-      setPlanError(err instanceof Error ? err.message : 'Erro ao atualizar status do plano.');
+      setPlanError(
+        err instanceof Error
+          ? err.message
+          : 'Erro ao salvar o plano de ação no Firestore.'
+      );
+    } finally {
+      setSavingDraftPlan(false);
     }
   };
 
-  const handleDeletePlan = async (id: string) => {
+  const handleUpdateSavedPlan = async () => {
     if (readOnly) {
       onReadOnlyBlocked?.();
       return;
     }
-    setDeletingPlanId(id);
+    if (!selectedPlanoRecord) return;
+    setUpdatingSavedPlan(true);
     setPlanError(null);
     try {
-      await deletePlanoAcaoInFirestore(id);
-      setPlanFeedback('Plano de ação excluído.');
+      await updatePlanoAcaoInFirestore(selectedPlanoRecord.id, selectedPlanoRecord);
+      setSelectedPlanoRecord(null);
+      setPlanFeedback('Plano de ação atualizado com sucesso.');
     } catch (err) {
-      setPlanError(err instanceof Error ? err.message : 'Erro ao excluir plano de ação.');
+      setPlanError(
+        err instanceof Error ? err.message : 'Erro ao atualizar plano de ação.'
+      );
     } finally {
-      setDeletingPlanId(null);
+      setUpdatingSavedPlan(false);
+    }
+  };
+
+  const handleDeleteSavedPlan = async () => {
+    if (readOnly) {
+      onReadOnlyBlocked?.();
+      return;
+    }
+    if (!selectedPlanoRecord) return;
+    setDeletingSavedPlan(true);
+    setPlanError(null);
+    try {
+      await deletePlanoAcaoInFirestore(selectedPlanoRecord.id);
+      setSelectedPlanoRecord(null);
+      setPlanFeedback('Plano de ação excluído com sucesso.');
+    } catch (err) {
+      setPlanError(
+        err instanceof Error ? err.message : 'Erro ao excluir plano de ação.'
+      );
+    } finally {
+      setDeletingSavedPlan(false);
     }
   };
 
@@ -1287,7 +1341,8 @@ export const ManutencoesSistemaFrotaView: React.FC<ManutencoesSistemaFrotaViewPr
     : 'Fonte: Manutenção_corretiva_Janeiro_a_Agosto.xlsx · OS e serviços deduplicados; custo = soma de "Valor Total" dos serviços (ago/26 sem despesas lançadas).';
 
   return (
-    <div className="space-y-4 pb-4">
+    <>
+      <div className="space-y-4 pb-4 no-print">
       {/* Platform Header Card */}
       <section className="bg-white rounded-2xl border border-slate-200/90 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-3">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
@@ -1499,7 +1554,7 @@ export const ManutencoesSistemaFrotaView: React.FC<ManutencoesSistemaFrotaViewPr
         <>
           {/* PLANO DE AÇÕES: 4 Executive Blue Gradient KPIs */}
           <section
-            aria-label="Indicadores do plano de ações corretivas"
+            aria-label="Indicadores do plano de ações"
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
           >
             <button
@@ -1513,7 +1568,7 @@ export const ManutencoesSistemaFrotaView: React.FC<ManutencoesSistemaFrotaViewPr
             >
               <div className="flex items-center justify-between gap-1.5 w-full">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-blue-100 truncate">
-                  Planos Corretivos
+                  Total de Planos
                 </span>
                 <div className="w-7 h-7 rounded-lg bg-white/15 border border-white/20 flex items-center justify-center text-sky-200 shrink-0">
                   <ClipboardList className="w-3.5 h-3.5" />
@@ -1641,60 +1696,6 @@ export const ManutencoesSistemaFrotaView: React.FC<ManutencoesSistemaFrotaViewPr
             </div>
           )}
 
-          {/* Toolbar: Search, Status Pills & New Plan Button */}
-          <section className="bg-white rounded-2xl border border-slate-200/90 px-4 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="relative w-full sm:w-72">
-                <Search className="w-3.5 h-3.5 text-black absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="text"
-                  value={planSearch}
-                  onChange={(e) => setPlanSearch(e.target.value)}
-                  placeholder="Buscar por placa, título, ação ou responsável..."
-                  className="w-full h-9 pl-8 pr-8 rounded-xl border border-slate-200 bg-white text-xs text-black focus:border-[#2455F5] focus:outline-none"
-                />
-                {planSearch && (
-                  <button
-                    type="button"
-                    onClick={() => setPlanSearch('')}
-                    aria-label="Limpar busca"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-black cursor-pointer"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
-
-              <div className="inline-flex flex-wrap items-center p-0.5 rounded-lg bg-[#EAF1FA] border border-[#D6E2F2]">
-                {(['Todos', 'Em andamento', 'Concluído', 'Atrasado'] as const).map((st) => (
-                  <button
-                    key={st}
-                    type="button"
-                    onClick={() => setPlanStatusFilter(st)}
-                    className={`px-2.5 py-1 rounded-md text-xs font-bold transition-all cursor-pointer ${
-                      planStatusFilter === st
-                        ? 'bg-[#0231cc] text-white shadow-2xs'
-                        : 'text-[#012499] hover:bg-white/80'
-                    }`}
-                  >
-                    {st}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {!readOnly && (
-              <button
-                type="button"
-                onClick={() => openNewPlanModal()}
-                className="h-9 px-4 rounded-xl bg-[#0231cc] hover:bg-[#012499] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Novo Plano de Ação</span>
-              </button>
-            )}
-          </section>
-
           {/* Recurring Vehicles/Purposes Suggested for Action Plan */}
           {planMetrics.pendingReincidences.length > 0 && (
             <section
@@ -1745,7 +1746,7 @@ export const ManutencoesSistemaFrotaView: React.FC<ManutencoesSistemaFrotaViewPr
                       <button
                         type="button"
                         onClick={() =>
-                          openNewPlanModal({
+                          prefillPlanFromReincidence({
                             plate: item.plate,
                             purpose: item.purpose,
                             count: item.count,
@@ -1765,182 +1766,207 @@ export const ManutencoesSistemaFrotaView: React.FC<ManutencoesSistemaFrotaViewPr
             </section>
           )}
 
-          {/* Action Plans Table */}
-          <section
-            aria-label="Lista de planos de ações corretivas"
-            className="bg-white rounded-2xl border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.03)] overflow-hidden"
-          >
-            <div className="px-5 py-4 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+          {/* Formulário padrão Gerador de Ações · RPS Frota */}
+          <div ref={planFormSectionRef}>
+            <FormularioPlano
+              veiculo={planVeiculo}
+              tipoManutencao={planTipoManutencao}
+              dataInicio={planDataInicio}
+              dataTermino={planDataTermino}
+              descricao={planDescricao}
+              fotoEvidencia={planFotoEvidencia}
+              fotoNome={planFotoNome}
+              vehicles={vehicles}
+              generating={generatingPlan}
+              errorMessage={aiPlanError}
+              onChangeVeiculo={setPlanVeiculo}
+              onChangeTipo={setPlanTipoManutencao}
+              onChangeDataInicio={setPlanDataInicio}
+              onChangeDataTermino={setPlanDataTermino}
+              onChangeDescricao={setPlanDescricao}
+              onChangeFoto={(dataUrl, name) => {
+                setPlanFotoEvidencia(dataUrl);
+                setPlanFotoNome(name);
+                if (dataUrl) setAiPlanError(null);
+              }}
+              onSubmit={handleGeneratePlanWithAi}
+              onManualCreate={handleStartManualPlan}
+              readOnly={readOnly}
+            />
+          </div>
+
+          {/* Prévia Editável do Rascunho antes de salvar */}
+          {draftPlano && (
+            <CardPlano
+              plano={draftPlano}
+              mode="draft"
+              saving={savingDraftPlan}
+              readOnly={readOnly}
+              rowEvidences={rowEvidences}
+              onRowEvidenceChange={(idx, dataUrl, fileName) =>
+                setRowEvidences((prev) => ({
+                  ...prev,
+                  [idx]: { dataUrl, fileName },
+                }))
+              }
+              onRemoveActionRow={(removedIdx) => {
+                setRowEvidences((prev) => {
+                  const next: Record<number, { dataUrl: string; fileName: string }> = {};
+                  Object.entries(prev).forEach(([key, val]) => {
+                    const num = Number(key);
+                    if (num < removedIdx) next[num] = val;
+                    else if (num > removedIdx) next[num - 1] = val;
+                  });
+                  return next;
+                });
+              }}
+              onChange={(next) => {
+                setDraftPlano(next);
+                if (next.fotoEvidencia) setPlanError(null);
+              }}
+              onSave={handleSaveDraftPlan}
+              onPrint={() => triggerPrintPlan(draftPlano)}
+              onDiscardOrClose={() => {
+                setDraftPlano(null);
+                setRowEvidences({});
+                setPlanError(null);
+              }}
+            />
+          )}
+
+          {/* Planos de Ação Salvos — Modelo exato do Gerador de Ações */}
+          <div className="rounded-xl bg-white border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
-                <h3 className="font-display text-sm font-bold text-[#012499]">
-                  PLANOS DE AÇÕES — MANUTENÇÃO CORRETIVA DA FROTA
-                </h3>
-                <p className="text-[11px] font-medium text-black mt-0.5">
-                  Acompanhamento 5W2H de prazos, responsáveis e ações tomadas por veículo
+                <h2 className="font-display text-sm sm:text-base font-bold text-[#012499]">
+                  Planos de Ação Salvos ({planMetrics.filteredPlanos.length} de {planos.length})
+                </h2>
+                <p className="text-xs text-black">
+                  Sincronizado em tempo real com o Gerador de Ações (Plano de Ação). Clique em qualquer linha para visualizar, editar, concluir ações ou imprimir em PDF.
                 </p>
               </div>
-              <span className="text-[11px] font-bold font-mono-tabular text-[#0231cc] bg-[#EEF4FC] px-2.5 py-1 rounded-lg">
-                {planMetrics.filteredPlanos.length} planos
-              </span>
+
+              <div className="flex items-center gap-1.5 self-start sm:self-auto bg-slate-100 p-1 rounded-lg">
+                <button
+                  type="button"
+                  onClick={() => setPlanViewMode('planilha')}
+                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                    planViewMode === 'planilha'
+                      ? 'bg-white text-[#0231cc] shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Visão Planilha
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPlanViewMode('planos')}
+                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                    planViewMode === 'planos'
+                      ? 'bg-white text-[#0231cc] shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Por Plano
+                </button>
+              </div>
             </div>
 
-            {planMetrics.filteredPlanos.length === 0 ? (
-              <div className="py-12 px-4 text-center space-y-2">
-                <ClipboardList className="w-8 h-8 text-[#2455F5]/60 mx-auto" />
-                <p className="text-sm font-bold text-[#012499]">
-                  Nenhum plano de ação corretiva cadastrado para o filtro selecionado
-                </p>
-                <p className="text-xs text-black max-w-md mx-auto">
-                  Clique em &ldquo;Novo Plano de Ação&rdquo; ou selecione uma das reincidências sugeridas acima para iniciar a tratativa.
-                </p>
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[960px] text-left border-collapse text-xs">
-                  <thead className="bg-[#EEF4FC] text-[#012499] font-bold border-b border-blue-200/80">
-                    <tr>
-                      <th className="py-2.5 px-4">Veículo</th>
-                      <th className="py-2.5 px-3">Plano / Problema</th>
-                      <th className="py-2.5 px-3">O que fazer (Ação)</th>
-                      <th className="py-2.5 px-3">Responsável</th>
-                      <th className="py-2.5 px-3 whitespace-nowrap">Início / Prazo</th>
-                      <th className="py-2.5 px-3 text-center">Farol</th>
-                      <th className="py-2.5 px-3 text-center">Status</th>
-                      <th className="py-2.5 px-4 text-right">Ações</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {planMetrics.filteredPlanos.map((plano) => {
-                      const statusGeral = computePlanoStatus(plano);
-                      const firstAcao = plano.acoes[0];
-                      const atrasoInfo = firstAcao
-                        ? computeAtrasoAcao(firstAcao)
-                        : { dias: 0, label: '', atrasado: false };
-                      const farolInfo = firstAcao
-                        ? computeFarolAcao(firstAcao)
-                        : { cor: 'Amarelo' as const, label: 'Amarelo', detalhe: 'Em aberto' };
-                      const statusBadge =
-                        statusGeral === 'Concluído'
-                          ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                          : statusGeral === 'Atrasado'
-                            ? 'bg-rose-100 text-rose-800 border border-rose-200'
-                            : 'bg-[#E6F0FD] text-[#0231cc] border border-blue-200';
+            <Filtros
+              veiculoSearch={planVeiculoSearch}
+              tipoFilter={planTipoFilter}
+              statusFilter={planStatusFilter}
+              totalFiltered={planMetrics.filteredPlanos.length}
+              hasAnyPlans={planos.length > 0}
+              onChangeVeiculoSearch={setPlanVeiculoSearch}
+              onChangeTipoFilter={setPlanTipoFilter}
+              onChangeStatusFilter={setPlanStatusFilter}
+              onClearFilters={() => {
+                setPlanVeiculoSearch('');
+                setPlanTipoFilter('Todos');
+                setPlanStatusFilter('Todos');
+              }}
+              onExportExcel={() => {
+                const header = [
+                  'Área',
+                  'Reunião',
+                  'Responsável',
+                  'Indicador',
+                  'O que fazer',
+                  'Onde',
+                  'Início',
+                  'Final',
+                  'Prazo',
+                  'Atraso',
+                  'Status',
+                  'Farol',
+                  'Obs do Responsável:',
+                ].join('\t');
+                const rows = planMetrics.filteredPlanos.flatMap((p) =>
+                  p.acoes.map((a) =>
+                    [
+                      PLANO_AREA_FIXA,
+                      PLANO_REUNIAO_FIXA,
+                      a.responsavel,
+                      a.por_que,
+                      a.o_que,
+                      PLANO_ONDE_FIXO,
+                      formatIsoDateToBr(a.inicio),
+                      a.termino ? formatIsoDateToBr(a.termino) : 'Em aberto',
+                      computePrazoAcao(a),
+                      computeAtrasoAcao(a).label,
+                      a.status,
+                      computeFarolAcao(a).label,
+                      a.como,
+                    ].join('\t')
+                  )
+                );
+                void navigator.clipboard.writeText([header, ...rows].join('\n'));
+                setPlanFeedback('Tabela completa copiada para a área de transferência.');
+              }}
+            />
 
-                      return (
-                        <tr key={plano.id} className="hover:bg-blue-50/40 align-top">
-                          <td className="py-3 px-4 whitespace-nowrap">
-                            <div className="font-mono-tabular font-extrabold text-[#012499]">
-                              {plano.veiculo}
-                            </div>
-                            {plano.fotoEvidencia && (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#2455F5] mt-0.5">
-                                <Camera className="w-3 h-3" />
-                                <span>Com foto</span>
-                              </span>
-                            )}
-                          </td>
-                          <td className="py-3 px-3 max-w-[260px]">
-                            <div className="font-bold text-[#012499] leading-snug">
-                              {plano.titulo}
-                            </div>
-                            <div className="text-[11px] text-black mt-0.5 line-clamp-2">
-                              {plano.problema}
-                            </div>
-                          </td>
-                          <td className="py-3 px-3 max-w-[260px]">
-                            <div className="font-semibold text-black leading-snug">
-                              {firstAcao?.o_que || '—'}
-                            </div>
-                            {plano.acoes.length > 1 && (
-                              <span className="inline-block mt-1 px-1.5 py-0.5 rounded bg-[#EEF4FC] text-[10px] font-bold text-[#0231cc]">
-                                +{plano.acoes.length - 1} ações
-                              </span>
-                            )}
-                          </td>
-                          <td className="py-3 px-3 text-black whitespace-nowrap">
-                            <div className="font-semibold">{firstAcao?.responsavel || '—'}</div>
-                            <div className="text-[11px] text-black">{firstAcao?.custo || ''}</div>
-                          </td>
-                          <td className="py-3 px-3 font-mono-tabular text-black whitespace-nowrap">
-                            <div>Início: {formatIsoDateToBr(plano.dataInicio) || '—'}</div>
-                            <div>
-                              Final:{' '}
-                              {firstAcao?.termino || plano.dataTermino
-                                ? formatIsoDateToBr(firstAcao?.termino || plano.dataTermino)
-                                : 'Em aberto'}
-                            </div>
-                            {atrasoInfo.atrasado && (
-                              <span className="inline-block mt-0.5 text-[10px] font-bold text-rose-700">
-                                {atrasoInfo.dias}d atraso
-                              </span>
-                            )}
-                          </td>
-                          <td className="py-3 px-3 text-center whitespace-nowrap">
-                            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-black">
-                              <span
-                                className={`w-2.5 h-2.5 rounded-full ${
-                                  farolInfo.cor === 'Verde'
-                                    ? 'bg-emerald-500'
-                                    : farolInfo.cor === 'Amarelo'
-                                      ? 'bg-amber-400'
-                                      : 'bg-rose-600'
-                                }`}
-                              />
-                              <span>{farolInfo.label}</span>
-                            </span>
-                          </td>
-                          <td className="py-3 px-3 text-center whitespace-nowrap">
-                            <span
-                              className={`inline-flex px-2 py-0.5 rounded text-[11px] font-bold ${statusBadge}`}
-                            >
-                              {statusGeral}
-                            </span>
-                          </td>
-                          <td className="py-3 px-4 text-right whitespace-nowrap">
-                            <div className="inline-flex items-center gap-1.5">
-                              {!readOnly && (
-                                <>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleToggleConcludePlan(plano)}
-                                    title={
-                                      statusGeral === 'Concluído'
-                                        ? 'Reabrir plano'
-                                        : 'Marcar como concluído'
-                                    }
-                                    className="p-1.5 rounded-lg border border-blue-200 bg-[#EEF4FC] text-[#0231cc] hover:bg-[#0231cc] hover:text-white transition-colors cursor-pointer"
-                                  >
-                                    <CheckCircle2 className="w-3.5 h-3.5" />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => openEditPlanModal(plano)}
-                                    title="Editar plano"
-                                    className="p-1.5 rounded-lg border border-slate-200 bg-white text-[#012499] hover:bg-blue-50 transition-colors cursor-pointer"
-                                  >
-                                    <Edit3 className="w-3.5 h-3.5" />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    disabled={deletingPlanId === plano.id}
-                                    onClick={() => handleDeletePlan(plano.id)}
-                                    title="Excluir plano"
-                                    className="p-1.5 rounded-lg border border-rose-200 bg-white text-rose-700 hover:bg-rose-50 disabled:opacity-50 transition-colors cursor-pointer"
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                  </button>
-                                </>
-                              )}
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+            <TabelaPlanos
+              planos={planMetrics.filteredPlanos}
+              selectedPlanoId={selectedPlanoRecord?.id}
+              viewMode={planViewMode}
+              onSelectPlano={(plano) => {
+                setSelectedPlanoRecord(plano);
+              }}
+            />
+          </div>
+
+          {/* Modal de Detalhes / Edição de Plano Salvo */}
+          {selectedPlanoRecord && (
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 overflow-y-auto"
+              onClick={() => setSelectedPlanoRecord(null)}
+            >
+              <div
+                className="w-full max-w-5xl bg-white rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto p-2"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <CardPlano
+                  plano={selectedPlanoRecord}
+                  mode="detail"
+                  saving={updatingSavedPlan}
+                  deleting={deletingSavedPlan}
+                  readOnly={readOnly}
+                  onChange={(next) => {
+                    if (readOnly) return;
+                    setSelectedPlanoRecord({
+                      ...selectedPlanoRecord,
+                      ...next,
+                    });
+                  }}
+                  onSave={handleUpdateSavedPlan}
+                  onPrint={() => triggerPrintPlan(selectedPlanoRecord)}
+                  onDiscardOrClose={() => setSelectedPlanoRecord(null)}
+                  onDelete={handleDeleteSavedPlan}
+                />
               </div>
-            )}
-          </section>
+            </div>
+          )}
 
           {/* Source Footer */}
           <footer className="text-[11px] text-slate-500 px-1">
@@ -3440,280 +3466,162 @@ export const ManutencoesSistemaFrotaView: React.FC<ManutencoesSistemaFrotaViewPr
         </>
       )}
 
-      {/* Modal: Criar / Editar Plano de Ação */}
-      {planModalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={planForm.id ? 'Editar Plano de Ação' : 'Novo Plano de Ação'}
-          className="fixed inset-0 z-[70] bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4"
-        >
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
-            <div className="px-5 py-4 bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#2455F5] text-white flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <ClipboardList className="w-5 h-5 text-sky-200" />
-                <div>
-                  <h3 className="font-display text-sm font-bold">
-                    {planForm.id ? 'Editar Plano de Ação Corretiva' : 'Novo Plano de Ação Corretiva'}
-                  </h3>
-                  <p className="text-[11px] text-blue-100">
-                    2.1.2.3 — Manutenção Corretiva da Frota e ações tomadas
-                  </p>
-                </div>
+      </div>
+
+      {/* Área dedicada para Impressão / PDF do plano individual */}
+      {printingPlan && (
+        <div className="hidden print:block p-6 bg-white text-slate-900">
+          <div className="border-b-2 border-[#012499] pb-3 mb-4 flex items-start justify-between gap-4">
+            <div>
+              <div className="text-xs font-bold uppercase tracking-wider text-[#0231cc]">
+                Pau Brasil Distribuidora Ambev · DPO Pilar Frota
               </div>
-              <button
-                type="button"
-                onClick={() => setPlanModalOpen(false)}
-                aria-label="Fechar modal"
-                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <h1 className="text-xl font-bold text-[#012499] mt-1">
+                {printingPlan.titulo}
+              </h1>
             </div>
-
-            <form onSubmit={handleSavePlanModal} className="p-5 overflow-y-auto space-y-3.5 text-xs">
-              {planError && (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-800 flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
-                  <span>{planError}</span>
-                </div>
-              )}
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block font-bold text-[#012499] mb-1">
-                    Veículo / Placa *
-                  </label>
-                  <input
-                    type="text"
-                    list="manutencao-corretiva-plates"
-                    value={planForm.veiculo}
-                    onChange={(e) =>
-                      setPlanForm((p) => ({ ...p, veiculo: e.target.value.toUpperCase() }))
-                    }
-                    placeholder="Ex.: NPT1753"
-                    className="w-full h-9 px-3 rounded-xl border border-slate-300 text-black font-mono-tabular font-semibold focus:border-[#2455F5] focus:outline-none"
-                    required
-                  />
-                  <datalist id="manutencao-corretiva-plates">
-                    {availablePlates.map((plate) => (
-                      <option key={plate} value={plate} />
-                    ))}
-                  </datalist>
-                </div>
-
-                <div className="sm:col-span-2">
-                  <label className="block font-bold text-[#012499] mb-1">
-                    Título do Plano *
-                  </label>
-                  <input
-                    type="text"
-                    value={planForm.titulo}
-                    onChange={(e) => setPlanForm((p) => ({ ...p, titulo: e.target.value }))}
-                    placeholder="Ex.: Tratativa recorrente de Freios e Pneumática"
-                    className="w-full h-9 px-3 rounded-xl border border-slate-300 text-black focus:border-[#2455F5] focus:outline-none"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-bold text-[#012499] mb-1">
-                    Problema / Recorrência Identificada
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={planForm.problema}
-                    onChange={(e) => setPlanForm((p) => ({ ...p, problema: e.target.value }))}
-                    placeholder="Descreva o problema ou reincidência das OS..."
-                    className="w-full p-2.5 rounded-xl border border-slate-300 text-black focus:border-[#2455F5] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-bold text-[#012499] mb-1">
-                    Causa Raiz
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={planForm.causa_raiz}
-                    onChange={(e) => setPlanForm((p) => ({ ...p, causa_raiz: e.target.value }))}
-                    placeholder="Ex.: Desgaste prematuro por falta de regulagem periódica..."
-                    className="w-full p-2.5 rounded-xl border border-slate-300 text-black focus:border-[#2455F5] focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block font-bold text-[#012499] mb-1">
-                  O que fazer (Ação Corretiva) *
-                </label>
-                <input
-                  type="text"
-                  value={planForm.o_que}
-                  onChange={(e) => setPlanForm((p) => ({ ...p, o_que: e.target.value }))}
-                  placeholder="Ex.: Realizar revisão completa do sistema de freios e substituir válvulas..."
-                  className="w-full h-9 px-3 rounded-xl border border-slate-300 text-black focus:border-[#2455F5] focus:outline-none"
-                  required
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-bold text-[#012499] mb-1">
-                    Como / Observações do Responsável
-                  </label>
-                  <input
-                    type="text"
-                    value={planForm.como}
-                    onChange={(e) => setPlanForm((p) => ({ ...p, como: e.target.value }))}
-                    className="w-full h-9 px-3 rounded-xl border border-slate-300 text-black focus:border-[#2455F5] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-bold text-[#012499] mb-1">
-                    Por quê / Indicador (Finalidade)
-                  </label>
-                  <input
-                    type="text"
-                    value={planForm.por_que}
-                    onChange={(e) => setPlanForm((p) => ({ ...p, por_que: e.target.value }))}
-                    className="w-full h-9 px-3 rounded-xl border border-slate-300 text-black focus:border-[#2455F5] focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="col-span-2 sm:col-span-1">
-                  <label className="block font-bold text-[#012499] mb-1">
-                    Responsável *
-                  </label>
-                  <input
-                    type="text"
-                    value={planForm.responsavel}
-                    onChange={(e) => setPlanForm((p) => ({ ...p, responsavel: e.target.value }))}
-                    className="w-full h-9 px-3 rounded-xl border border-slate-300 text-black focus:border-[#2455F5] focus:outline-none"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-bold text-[#012499] mb-1">
-                    Início *
-                  </label>
-                  <input
-                    type="date"
-                    value={planForm.inicio}
-                    onChange={(e) => setPlanForm((p) => ({ ...p, inicio: e.target.value }))}
-                    className="w-full h-9 px-2.5 rounded-xl border border-slate-300 text-black font-mono-tabular focus:border-[#2455F5] focus:outline-none"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-bold text-[#012499] mb-1">
-                    Prazo Final
-                  </label>
-                  <input
-                    type="date"
-                    value={planForm.termino}
-                    onChange={(e) => setPlanForm((p) => ({ ...p, termino: e.target.value }))}
-                    className="w-full h-9 px-2.5 rounded-xl border border-slate-300 text-black font-mono-tabular focus:border-[#2455F5] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-bold text-[#012499] mb-1">
-                    Status
-                  </label>
-                  <select
-                    value={planForm.status}
-                    onChange={(e) =>
-                      setPlanForm((p) => ({
-                        ...p,
-                        status: e.target.value as StatusAcao5W2H,
-                      }))
-                    }
-                    className="w-full h-9 px-2.5 rounded-xl border border-slate-300 text-black bg-white focus:border-[#2455F5] focus:outline-none"
-                  >
-                    <option value="Planejada">Planejada</option>
-                    <option value="Em andamento">Em andamento</option>
-                    <option value="Concluída">Concluída</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-                <div>
-                  <label className="block font-bold text-[#012499] mb-1">
-                    Custo Estimado
-                  </label>
-                  <input
-                    type="text"
-                    value={planForm.custo}
-                    onChange={(e) => setPlanForm((p) => ({ ...p, custo: e.target.value }))}
-                    placeholder="Ex.: R$ 1.200,00"
-                    className="w-full h-9 px-3 rounded-xl border border-slate-300 text-black focus:border-[#2455F5] focus:outline-none"
-                  />
-                </div>
-
-                <div className="sm:col-span-2">
-                  <label className="block font-bold text-[#012499] mb-1">
-                    Evidência Fotográfica (opcional)
-                  </label>
-                  <div className="flex items-center gap-2">
-                    <label className="h-9 px-3 rounded-xl border border-blue-200 bg-[#EEF4FC] hover:bg-blue-100 text-[#0231cc] font-semibold inline-flex items-center gap-1.5 cursor-pointer">
-                      <Camera className="w-3.5 h-3.5" />
-                      <span>{planForm.fotoEvidencia ? 'Trocar foto' : 'Anexar foto'}</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handlePlanPhotoChange}
-                        className="hidden"
-                      />
-                    </label>
-                    {planForm.fotoNome && (
-                      <span className="text-[11px] font-medium text-black truncate max-w-[200px]">
-                        {planForm.fotoNome}
-                      </span>
-                    )}
-                    {planForm.fotoEvidencia && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setPlanForm((p) => ({ ...p, fotoEvidencia: '', fotoNome: '' }))
-                        }
-                        className="text-[11px] font-bold text-rose-700 hover:underline cursor-pointer"
-                      >
-                        Remover
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setPlanModalOpen(false)}
-                  className="h-9 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-black font-semibold cursor-pointer"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingPlan}
-                  className="h-9 px-5 rounded-xl bg-[#0231cc] hover:bg-[#012499] disabled:opacity-60 text-white font-semibold cursor-pointer"
-                >
-                  {savingPlan ? 'Salvando...' : planForm.id ? 'Salvar Alterações' : 'Salvar Plano'}
-                </button>
-              </div>
-            </form>
+            <div className="text-right text-xs text-slate-600 font-mono-tabular">
+              <div>Emissão: {formatIsoDateToBr(getTodayIsoDate())}</div>
+              <div>Status: {computePlanoStatus(printingPlan)}</div>
+            </div>
           </div>
+
+          <div className="grid grid-cols-4 gap-3 text-xs border border-slate-300 rounded-lg p-3 mb-4">
+            <div>
+              <span className="font-bold text-slate-500 block">Veículo / Equipamento</span>
+              <span className="font-semibold text-slate-900">{printingPlan.veiculo}</span>
+            </div>
+            <div>
+              <span className="font-bold text-slate-500 block">Tipo de Manutenção</span>
+              <span className="font-semibold text-slate-900">{printingPlan.tipoManutencao}</span>
+            </div>
+            <div>
+              <span className="font-bold text-slate-500 block">Data de Início</span>
+              <span className="font-mono-tabular font-semibold text-slate-900">
+                {formatIsoDateToBr(printingPlan.dataInicio)}
+              </span>
+            </div>
+            <div>
+              <span className="font-bold text-slate-500 block">Data de Término</span>
+              <span className="font-mono-tabular font-semibold text-slate-900">
+                {printingPlan.dataTermino
+                  ? formatIsoDateToBr(printingPlan.dataTermino)
+                  : 'Em andamento'}
+              </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 mb-4 text-xs">
+            <div className="border border-slate-300 rounded-lg p-3">
+              <div className="font-bold text-[#012499] mb-1">Problema</div>
+              <p className="text-slate-800 whitespace-pre-wrap">{printingPlan.problema}</p>
+            </div>
+            <div className="border border-slate-300 rounded-lg p-3">
+              <div className="font-bold text-[#012499] mb-1">Causa Raiz</div>
+              <p className="text-slate-800 whitespace-pre-wrap">{printingPlan.causa_raiz}</p>
+            </div>
+          </div>
+
+          <div className="mb-4">
+            <div className="text-xs font-bold text-[#012499] mb-1.5 uppercase tracking-wider">
+              Plano de Ação · Padrão RPS Frota
+            </div>
+            <table className="w-full border-collapse border border-slate-400 text-[9px]">
+              <thead>
+                <tr className="bg-[#595959] text-white">
+                  <th className="border border-slate-400 p-1 text-center">Área</th>
+                  <th className="border border-slate-400 p-1 text-center">Reunião</th>
+                  <th className="border border-slate-400 p-1 text-center">Responsável</th>
+                  <th className="border border-slate-400 p-1 text-center">Indicador</th>
+                  <th className="border border-slate-400 p-1 text-center">O que fazer</th>
+                  <th className="border border-slate-400 p-1 text-center">Onde</th>
+                  <th className="border border-slate-400 p-1 text-center">Início</th>
+                  <th className="border border-slate-400 p-1 text-center">Final</th>
+                  <th className="border border-slate-400 p-1 text-center">Prazo</th>
+                  <th className="border border-slate-400 p-1 text-center">Atraso</th>
+                  <th className="border border-slate-400 p-1 text-center">Status</th>
+                  <th className="border border-slate-400 p-1 text-center">Farol</th>
+                  <th className="border border-slate-400 p-1 text-center">Obs do Responsável:</th>
+                </tr>
+              </thead>
+              <tbody>
+                {printingPlan.acoes.map((a, idx) => {
+                  const prazo = computePrazoAcao(a);
+                  const atraso = computeAtrasoAcao(a);
+                  const farol = computeFarolAcao(a);
+                  return (
+                    <tr key={idx}>
+                      <td className="border border-slate-300 p-1 align-middle text-center font-semibold">
+                        {PLANO_AREA_FIXA}
+                      </td>
+                      <td className="border border-slate-300 p-1 align-middle text-center font-semibold">
+                        {PLANO_REUNIAO_FIXA}
+                      </td>
+                      <td className="border border-slate-300 p-1 align-middle text-center">{a.responsavel}</td>
+                      <td className="border border-slate-300 p-1 align-middle text-center">{a.por_que}</td>
+                      <td className="border border-slate-300 p-1 align-middle">{a.o_que}</td>
+                      <td className="border border-slate-300 p-1 align-middle text-center font-semibold">
+                        {PLANO_ONDE_FIXO}
+                      </td>
+                      <td className="border border-slate-300 p-1 align-middle text-center font-mono-tabular whitespace-nowrap">
+                        {formatIsoDateToBr(a.inicio)}
+                      </td>
+                      <td className="border border-slate-300 p-1 align-middle text-center font-mono-tabular whitespace-nowrap">
+                        {a.termino ? formatIsoDateToBr(a.termino) : 'Em aberto'}
+                      </td>
+                      <td className="border border-slate-300 p-1 align-middle text-center font-mono-tabular font-bold whitespace-nowrap">
+                        {prazo}
+                      </td>
+                      <td className="border border-slate-300 p-1 align-middle text-center font-mono-tabular font-bold whitespace-nowrap">
+                        {atraso.label}
+                      </td>
+                      <td className="border border-slate-300 p-1 align-middle text-center font-semibold">
+                        {a.status}
+                      </td>
+                      <td className="border border-slate-300 p-1 align-middle text-center font-semibold">
+                        {farol.label}
+                      </td>
+                      <td className="border border-slate-300 p-1 align-middle bg-[#FEF9C3]">{a.como}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="grid grid-cols-3 gap-3 text-xs">
+            <div className="border border-slate-300 rounded-lg p-3">
+              <div className="font-bold text-[#012499] mb-1">Ação Preventiva</div>
+              <p className="text-slate-800 whitespace-pre-wrap">{printingPlan.acao_preventiva}</p>
+            </div>
+            <div className="border border-slate-300 rounded-lg p-3">
+              <div className="font-bold text-[#012499] mb-1">Indicador</div>
+              <p className="text-slate-800 whitespace-pre-wrap">
+                {printingPlan.indicador_acompanhamento}
+              </p>
+            </div>
+            <div className="border border-slate-300 rounded-lg p-3">
+              <div className="font-bold text-[#012499] mb-1">Resultado Esperado</div>
+              <p className="text-slate-800 whitespace-pre-wrap">
+                {printingPlan.resultado_esperado}
+              </p>
+            </div>
+          </div>
+
+          {printingPlan.fotoEvidencia && (
+            <div className="mt-4 border border-slate-300 rounded-lg p-3 break-inside-avoid">
+              <div className="text-xs font-bold text-[#012499] mb-2 uppercase tracking-wider">
+                Evidência Fotográfica {printingPlan.fotoNome ? `· ${printingPlan.fotoNome}` : ''}
+              </div>
+              <img
+                src={printingPlan.fotoEvidencia}
+                alt={printingPlan.fotoNome || 'Evidência fotográfica'}
+                className="max-h-72 w-auto object-contain rounded border border-slate-200"
+              />
+            </div>
+          )}
         </div>
       )}
-    </div>
+    </>
   );
 };

@@ -352,10 +352,10 @@ function buildSeedDataset(): StratifiedProblemRecord[] {
     { plate: 'MOM7962', equipment: 'Cavalo Mecânico', costCenter: 'Puxada' },
     { plate: 'OFH7150', equipment: 'Cavalo Mecânico', costCenter: 'Puxada' },
     { plate: 'NPT1753', equipment: 'Cavalo Mecânico', costCenter: 'Puxada' },
-    { plate: 'QFC6277', equipment: 'Cavalo Mecânico', costCenter: 'Puxada' },
-    { plate: 'QFB4891', equipment: 'Cavalo Mecânico', costCenter: 'Puxada' },
-    { plate: 'EMP0001', equipment: 'Empilhadeira', costCenter: 'Armazém' },
-    { plate: 'EMP0004', equipment: 'Empilhadeira', costCenter: 'Armazém' },
+    { plate: 'RLT5J44', equipment: 'Cavalo Mecânico', costCenter: 'Puxada' },
+    { plate: 'RLT5J54', equipment: 'Cavalo Mecânico', costCenter: 'Puxada' },
+    { plate: 'EMP0008', equipment: 'Empilhadeira', costCenter: 'Armazém' },
+    { plate: 'EMP0016', equipment: 'Empilhadeira', costCenter: 'Armazém' },
     { plate: 'EMP0008', equipment: 'Empilhadeira', costCenter: 'Armazém' },
   ];
 

@@ -658,6 +658,65 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "AgendaEvento": {
+      "title": "AgendaEvento",
+      "description": "Compromisso ou evento da agenda operacional com data, hora e alertas antecipados.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "titulo": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "descricao": { "type": "string", "minLength": 0, "maxLength": 1200 },
+        "data": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "hora": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^\\d{2}:\\d{2}$"
+        },
+        "alertasAntesMinutos": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": { "type": "number" }
+        },
+        "categoria": {
+          "type": "string",
+          "enum": ["Operacional", "Manutenção", "Reunião", "Vencimento", "Outro"]
+        },
+        "concluido": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "titulo",
+        "descricao",
+        "data",
+        "hora",
+        "alertasAntesMinutos",
+        "categoria",
+        "concluido",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -700,6 +759,10 @@
     "/planos_acao/{planoId}": {
       "schema": { "$ref": "#/entities/PlanoAcao" },
       "description": "Planos de Ação 5W2H gerados e monitorados para evidência do DPO Pilar Frota."
+    },
+    "/agenda_eventos/{eventoId}": {
+      "schema": { "$ref": "#/entities/AgendaEvento" },
+      "description": "Compromissos da agenda com data, hora e alertas antecipados."
     }
   }
 }

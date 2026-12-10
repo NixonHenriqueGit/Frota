@@ -18,6 +18,8 @@ import {
   Search,
   SlidersHorizontal,
   Truck,
+  Video,
+  VideoOff,
   Wrench,
   X,
 } from 'lucide-react';
@@ -76,15 +78,92 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   readOnly = false,
   onReadOnlyBlocked,
 }) => {
-  const [page, setPage] = useState(1);
   const [photoPreviewOpen, setPhotoPreviewOpen] = useState(false);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
   const [selectedTypeFilter, setSelectedTypeFilter] = useState<string>('Todos');
   const [selectedManufacturerFilter, setSelectedManufacturerFilter] = useState<string>('Todos');
   const [selectedLocationFilter, setSelectedLocationFilter] = useState<string>('Todas');
+  const [selectedCameraFilter, setSelectedCameraFilter] = useState<'Todos' | 'online' | 'offline'>('Todos');
   const [selectedDocStatusFilter, setSelectedDocStatusFilter] = useState<string>('Todos');
+  const [cameraStatusByVehicle, setCameraStatusByVehicle] = useState<
+    Record<string, 'online' | 'offline'>
+  >(() => {
+    try {
+      const raw = window.localStorage.getItem('pb_camera_system_status_v1');
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === 'object' ? (parsed as Record<string, 'online' | 'offline'>) : {};
+    } catch {
+      return {};
+    }
+  });
+  const [cameraCountByVehicle, setCameraCountByVehicle] = useState<Record<string, number>>(() => {
+    try {
+      const raw = window.localStorage.getItem('pb_camera_quantity_by_vehicle_v1');
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === 'object' ? (parsed as Record<string, number>) : {};
+    } catch {
+      return {};
+    }
+  });
   const photoInputRef = useRef<HTMLInputElement | null>(null);
-  const pageSize = 7;
+
+  const getCameraStatus = (vehicle: Vehicle): 'online' | 'offline' => {
+    const saved = cameraStatusByVehicle[vehicle.id] ?? cameraStatusByVehicle[vehicle.plate];
+    if (saved === 'online' || saved === 'offline') return saved;
+    return vehicle.status === 'Parado' ? 'offline' : 'online';
+  };
+
+  const getDefaultCameraCount = (vehicle: Vehicle): number => {
+    if (vehicle.category === 'Caminhão') return 4;
+    if (vehicle.category === 'Tração Caminhão Trator') return 3;
+    if (vehicle.category === 'Empilhadeira') return 2;
+    if (vehicle.category === 'Carga Semi-Reboque') return 1;
+    if (vehicle.category === 'Frota Leve') return 1;
+    return 2;
+  };
+
+  const getCameraCount = (vehicle: Vehicle): number => {
+    const saved = cameraCountByVehicle[vehicle.id] ?? cameraCountByVehicle[vehicle.plate];
+    if (typeof saved === 'number' && Number.isFinite(saved) && saved >= 0) {
+      return Math.min(16, Math.round(saved));
+    }
+    return getDefaultCameraCount(vehicle);
+  };
+
+  const handleToggleCameraStatus = (vehicle: Vehicle) => {
+    if (readOnly) {
+      onReadOnlyBlocked?.();
+      return;
+    }
+    const current = getCameraStatus(vehicle);
+    const nextStatus: 'online' | 'offline' = current === 'online' ? 'offline' : 'online';
+    setCameraStatusByVehicle((prev) => {
+      const updated = { ...prev, [vehicle.id]: nextStatus };
+      try {
+        window.localStorage.setItem('pb_camera_system_status_v1', JSON.stringify(updated));
+      } catch {
+        // Ignore storage error
+      }
+      return updated;
+    });
+  };
+
+  const handleChangeCameraCount = (vehicle: Vehicle, nextCount: number) => {
+    if (readOnly) {
+      onReadOnlyBlocked?.();
+      return;
+    }
+    const clamped = Math.max(0, Math.min(16, Math.round(nextCount)));
+    setCameraCountByVehicle((prev) => {
+      const updated = { ...prev, [vehicle.id]: clamped };
+      try {
+        window.localStorage.setItem('pb_camera_quantity_by_vehicle_v1', JSON.stringify(updated));
+      } catch {
+        // Ignore storage error
+      }
+      return updated;
+    });
+  };
 
   const handlePhotoUpload = (file: File, vehicleId: string) => {
     if (readOnly) {
@@ -130,6 +209,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       if (selectedTypeFilter !== 'Todos' && v.category !== selectedTypeFilter) return false;
       if (selectedManufacturerFilter !== 'Todos' && v.manufacturer !== selectedManufacturerFilter) return false;
       if (selectedLocationFilter !== 'Todas' && selectedLocationFilter !== 'Guarabira') return false;
+      if (selectedCameraFilter !== 'Todos' && getCameraStatus(v) !== selectedCameraFilter) {
+        return false;
+      }
       if (selectedDocStatusFilter !== 'Todos') {
         const isVencido = documents.some((d) => d.plate === v.plate && d.status === 'Vencido');
         if (selectedDocStatusFilter === 'Em Dia' && isVencido) return false;
@@ -146,13 +228,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       }
       return true;
     });
-  }, [vehicles, filters, selectedTypeFilter, selectedManufacturerFilter, selectedLocationFilter, selectedDocStatusFilter, documents]);
+  }, [vehicles, filters, selectedTypeFilter, selectedManufacturerFilter, selectedLocationFilter, selectedCameraFilter, selectedDocStatusFilter, documents, cameraStatusByVehicle]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredVehicles.length / pageSize));
-  const currentPage = Math.min(page, totalPages);
-  const paginatedVehicles = filteredVehicles.slice(
-    (currentPage - 1) * pageSize,
-    currentPage * pageSize
+  const totalFilteredCameras = useMemo(
+    () => filteredVehicles.reduce((sum, v) => sum + getCameraCount(v), 0),
+    [filteredVehicles, cameraCountByVehicle]
   );
 
   const operationalCount = useMemo(
@@ -264,13 +344,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     selectedTypeFilter !== 'Todos' ||
     selectedManufacturerFilter !== 'Todos' ||
     selectedLocationFilter !== 'Todas' ||
+    selectedCameraFilter !== 'Todos' ||
     selectedDocStatusFilter !== 'Todos';
 
   const resetFilters = () => {
-    setPage(1);
     setSelectedTypeFilter('Todos');
     setSelectedManufacturerFilter('Todos');
     setSelectedLocationFilter('Todas');
+    setSelectedCameraFilter('Todos');
     setSelectedDocStatusFilter('Todos');
     onFiltersChange({
       period: '12m',
@@ -283,7 +364,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   };
 
   const handleExportReport = () => {
-    const header = ['Placa', 'Tipo', 'Nº do Bem', 'Fabricante', 'Modelo', 'Ano/Mod', 'Km/Horas', 'Setor', 'Status'].join(';');
+    const header = ['Placa', 'Tipo', 'Nº do Bem', 'Fabricante', 'Modelo', 'Ano/Mod', 'Km/Horas', 'Setor', 'Sistema de Câmeras', 'Qtd. Câmeras', 'Status'].join(';');
     const rows = filteredVehicles.map((v) =>
       [
         v.plate,
@@ -294,6 +375,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         `${v.yearFab}/${v.yearMod}`,
         formatKmOrHours(v.kmOrHours, v.unit),
         v.sector,
+        getCameraStatus(v) === 'online' ? 'Online' : 'Offline',
+        getCameraCount(v),
         v.status,
       ]
         .map((cell) => `"${String(cell).replace(/"/g, '""')}"`)
@@ -426,12 +509,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         documents={documents}
         selectedTypeFilter={selectedTypeFilter}
         onSelectTypeFilter={(category) => {
-          setPage(1);
           setSelectedTypeFilter(category);
         }}
         statusFilter={filters.status}
         onSelectStatusFilter={(status) => {
-          setPage(1);
           onFiltersChange({ ...filters, status });
         }}
       />
@@ -441,11 +522,15 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         {/* Equipment Table (Full Width so all columns are visible) */}
         <div className="w-full rounded-2xl bg-white border border-slate-200/90 shadow-[0_4px_20px_rgba(15,23,42,0.04)] overflow-hidden flex flex-col">
           <div className="px-4 py-3.5 bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#2455F5] text-white flex flex-wrap items-center justify-between gap-2 shadow-sm">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <Truck className="w-4 h-4 text-blue-200" />
               <h2 className="font-display text-sm font-extrabold tracking-wide">
                 Lista de Equipamentos ({filteredVehicles.length})
               </h2>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/15 border border-white/20 text-[11px] font-bold text-blue-100 font-mono-tabular">
+                <Video className="w-3 h-3" />
+                {totalFilteredCameras} câmeras
+              </span>
             </div>
             <div className="flex items-center gap-2">
               {exportNotice && (
@@ -481,7 +566,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 type="text"
                 value={filters.search}
                 onChange={(e) => {
-                  setPage(1);
                   onFiltersChange({ ...filters, search: e.target.value });
                 }}
                 placeholder="Buscar por nº do bem, placa, VIN ou fabricante..."
@@ -492,7 +576,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <select
               value={selectedTypeFilter}
               onChange={(e) => {
-                setPage(1);
                 setSelectedTypeFilter(e.target.value);
               }}
               className="h-9 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 cursor-pointer shadow-2xs"
@@ -508,7 +591,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <select
               value={selectedManufacturerFilter}
               onChange={(e) => {
-                setPage(1);
                 setSelectedManufacturerFilter(e.target.value);
               }}
               className="h-9 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 cursor-pointer shadow-2xs"
@@ -525,7 +607,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <select
               value={selectedLocationFilter}
               onChange={(e) => {
-                setPage(1);
                 setSelectedLocationFilter(e.target.value);
               }}
               className="h-9 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 cursor-pointer shadow-2xs"
@@ -535,9 +616,20 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </select>
 
             <select
+              value={selectedCameraFilter}
+              onChange={(e) => {
+                setSelectedCameraFilter(e.target.value as 'Todos' | 'online' | 'offline');
+              }}
+              className="h-9 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 cursor-pointer shadow-2xs"
+            >
+              <option value="Todos">Câmeras</option>
+              <option value="online">Câmeras Online</option>
+              <option value="offline">Câmeras Offline</option>
+            </select>
+
+            <select
               value={selectedDocStatusFilter}
               onChange={(e) => {
-                setPage(1);
                 setSelectedDocStatusFilter(e.target.value);
               }}
               className="h-9 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 cursor-pointer shadow-2xs"
@@ -574,19 +666,21 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   <th className="py-2.5 px-2 whitespace-nowrap">Capacidade</th>
                   <th className="py-2.5 px-2 whitespace-nowrap">Localização</th>
                   <th className="py-2.5 px-2 whitespace-nowrap">Telemetria</th>
+                  <th className="py-2.5 px-2 whitespace-nowrap">Sistema de Câmeras</th>
+                  <th className="py-2.5 px-2 whitespace-nowrap">Qtd. Câmeras</th>
                   <th className="py-2.5 px-2 whitespace-nowrap">Status Docs</th>
                   <th className="py-2.5 pl-2 pr-3 text-right whitespace-nowrap">Ações</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-medium">
-                {paginatedVehicles.length === 0 ? (
+                {filteredVehicles.length === 0 ? (
                   <tr>
-                    <td colSpan={12} className="py-12 text-center text-slate-500 text-xs">
+                    <td colSpan={14} className="py-12 text-center text-slate-500 text-xs">
                       Nenhum equipamento encontrado com os filtros atuais.
                     </td>
                   </tr>
                 ) : (
-                  paginatedVehicles.map((v) => {
+                  filteredVehicles.map((v) => {
                     const isSelected = selectedVehicle?.id === v.id;
                     const isVencido = documents.some(
                       (d) => d.plate === v.plate && d.status === 'Vencido'
@@ -644,6 +738,86 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                           </span>
                         </td>
                         <td className="py-2.5 px-2 whitespace-nowrap">
+                          {(() => {
+                            const camOnline = getCameraStatus(v) === 'online';
+                            return (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleToggleCameraStatus(v);
+                                }}
+                                title={
+                                  readOnly
+                                    ? `Sistema de Câmeras: ${camOnline ? 'Online' : 'Offline'}`
+                                    : 'Clique para alternar entre Online e Offline'
+                                }
+                                className={`inline-flex items-center gap-1.5 text-[10px] font-extrabold px-2.5 py-0.5 rounded-lg border transition-colors ${
+                                  readOnly ? 'cursor-default' : 'cursor-pointer'
+                                } ${
+                                  camOnline
+                                    ? 'text-emerald-700 bg-emerald-50 border-emerald-200/80 hover:bg-emerald-100'
+                                    : 'text-rose-700 bg-rose-50 border-rose-200/80 hover:bg-rose-100'
+                                }`}
+                              >
+                                {camOnline ? (
+                                  <Video className="w-3 h-3 shrink-0 text-emerald-600" />
+                                ) : (
+                                  <VideoOff className="w-3 h-3 shrink-0 text-rose-600" />
+                                )}
+                                <span>{camOnline ? 'Online' : 'Offline'}</span>
+                              </button>
+                            );
+                          })()}
+                        </td>
+                        <td
+                          className="py-2.5 px-2 whitespace-nowrap"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {(() => {
+                            const camCount = getCameraCount(v);
+                            if (readOnly) {
+                              return (
+                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg border border-slate-200 bg-slate-50 text-[10px] font-mono-tabular font-extrabold text-[#012499]">
+                                  <Camera className="w-3 h-3 text-[#2455F5]" />
+                                  {camCount} {camCount === 1 ? 'câmera' : 'câmeras'}
+                                </span>
+                              );
+                            }
+                            return (
+                              <div className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50/90 overflow-hidden">
+                                <button
+                                  type="button"
+                                  disabled={camCount <= 0}
+                                  onClick={() => handleChangeCameraCount(v, camCount - 1)}
+                                  aria-label={`Diminuir quantidade de câmeras de ${v.plate}`}
+                                  className="px-2 py-0.5 text-[11px] font-extrabold text-slate-600 hover:bg-slate-200/70 disabled:opacity-35 cursor-pointer transition-colors"
+                                >
+                                  −
+                                </button>
+                                <span
+                                  title={`${camCount} ${camCount === 1 ? 'câmera' : 'câmeras'}`}
+                                  className={`px-2 py-0.5 inline-flex items-center gap-1 text-[10px] font-mono-tabular font-extrabold bg-white border-x border-slate-200 ${
+                                    camCount === 0 ? 'text-slate-400' : 'text-[#012499]'
+                                  }`}
+                                >
+                                  <Camera className="w-3 h-3 text-[#2455F5] shrink-0" />
+                                  <span>{camCount}</span>
+                                </span>
+                                <button
+                                  type="button"
+                                  disabled={camCount >= 16}
+                                  onClick={() => handleChangeCameraCount(v, camCount + 1)}
+                                  aria-label={`Aumentar quantidade de câmeras de ${v.plate}`}
+                                  className="px-2 py-0.5 text-[11px] font-extrabold text-slate-600 hover:bg-slate-200/70 disabled:opacity-35 cursor-pointer transition-colors"
+                                >
+                                  +
+                                </button>
+                              </div>
+                            );
+                          })()}
+                        </td>
+                        <td className="py-2.5 px-2 whitespace-nowrap">
                           {!isVencido && !isPendente ? (
                             <span className="inline-flex items-center text-[10px] font-extrabold text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded-md border border-emerald-200">
                               Em Dia
@@ -695,32 +869,23 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </table>
           </div>
 
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="px-4 py-3 border-t border-slate-200 flex items-center justify-between text-xs bg-white font-semibold">
-              <span className="text-slate-500">
-                Página {currentPage} de {totalPages} ({filteredVehicles.length} equipamentos)
-              </span>
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  disabled={currentPage <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="px-2.5 py-1 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer transition-colors"
-                >
-                  Anterior
-                </button>
-                <button
-                  type="button"
-                  disabled={currentPage >= totalPages}
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="px-2.5 py-1 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer transition-colors"
-                >
-                  Próxima
-                </button>
-              </div>
-            </div>
-          )}
+          {/* Fleet Table Footer */}
+          <div className="px-4 py-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs bg-white font-semibold">
+            <span className="text-slate-600">
+              {hasActiveFilters
+                ? `Exibindo ${filteredVehicles.length} de ${vehicles.length} equipamentos da frota`
+                : `Exibindo toda a frota (${filteredVehicles.length} equipamentos)`}
+            </span>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="px-3 py-1 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-[#0231cc] font-bold cursor-pointer transition-colors"
+              >
+                Mostrar toda a frota ({vehicles.length})
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Selected Vehicle Summary & Photo Card */}

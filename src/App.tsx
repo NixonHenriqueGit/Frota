@@ -5,13 +5,21 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { doc, getDoc, onSnapshot } from 'firebase/firestore';
-import { Lock } from 'lucide-react';
+import { BellRing, Lock, X } from 'lucide-react';
 import {
+  AgendaDemandaConclusaoRecord,
+  AgendaDemandaDiariaDraft,
+  AgendaDemandaDiariaRecord,
+  AgendaEventoDraft,
+  AgendaEventoRecord,
   ChecklistKey,
   ComplianceCheckRecord,
   DashboardFilters,
   DocumentStatus,
   LegalizedDocumentRecord,
+  ManutencaoSolicitacaoDraft,
+  ManutencaoSolicitacaoRecord,
+  ManutencaoSolicitacaoStatus,
   NavSection,
   PlanoAcaoRecord,
   Vehicle,
@@ -69,6 +77,47 @@ import { SanitaryLaudoView } from './components/SanitaryLaudoView';
 import { Bloco1HubView } from './components/Bloco1HubView';
 import { Bloco2HubView } from './components/Bloco2HubView';
 import { PlanoAcaoView } from './components/PlanoAcaoView';
+import { NotasPostadasView } from './components/NotasPostadasView';
+import { AgendaView } from './components/AgendaView';
+import { DailyDemandsView } from './components/DailyDemandsView';
+import { ManutencoesView } from './components/ManutencoesView';
+import { OfflineIndicator } from './components/OfflineIndicator';
+import {
+  NOTAS_POSTADAS_STORAGE_KEY,
+  NOTAS_POSTADAS_UPDATED_EVENT,
+  NotasPostadasDueSummary,
+  getNotasPostadasDueSummary,
+} from './utils/notasPostadasAlert';
+import {
+  AGENDA_DISMISSED_KEY,
+  AGENDA_SOUND_PREF_KEY,
+  formatTimeRangeLabel,
+  getLocalIsoDate,
+  parseEventDateTime,
+  playSoftAgendaChime,
+  summarizeAgendaAlerts,
+} from './utils/agendaAlerts';
+import {
+  deleteAgendaEventoInFirestore,
+  loadLocalAgendaEventos,
+  mapDocToAgendaEvento,
+  saveAgendaEventoInFirestore,
+  saveLocalAgendaEventos,
+  updateAgendaEventoInFirestore,
+} from './services/agendaFirestore';
+import {
+  buildTodayDailyVirtualEventos,
+  createDailyDemandRecord,
+  loadLocalDailyDemands,
+  loadLocalDailyHistory,
+  saveLocalDailyDemands,
+  saveLocalDailyHistory,
+} from './services/dailyDemandsStorage';
+import {
+  createManutencaoRecord,
+  loadLocalManutencoes,
+  saveLocalManutencoes,
+} from './services/manutencoesStorage';
 import { mapDocToPlanoAcao } from './services/planosAcaoFirestore';
 import { ComplianceCheckView } from './components/ComplianceCheckView';
 import { EquipmentStandardsView } from './components/EquipmentStandardsView';
@@ -81,6 +130,8 @@ import { QualityIvView } from './components/QualityIvView';
 import { RepairIvView } from './components/RepairIvView';
 import { DtoView } from './components/DtoView';
 import { ManutencoesSistemaFrotaView } from './components/ManutencoesSistemaFrotaView';
+import { PastaPPreventivaView } from './components/PastaPPreventivaView';
+import { PlanoManutencaoDigitalView } from './components/PlanoManutencaoDigitalView';
 import { DocumentConformityView } from './components/DocumentConformityView';
 import { OutOfStandardActionPlanView } from './components/OutOfStandardActionPlanView';
 import { UpdatedAssetChecklistView } from './components/UpdatedAssetChecklistView';
@@ -189,8 +240,46 @@ export default function App() {
   );
   const [registeredUsers, setRegisteredUsers] = useState<RegisteredUser[]>(loadRegisteredUsers);
   const [readOnlyNotice, setReadOnlyNotice] = useState<string | null>(null);
+  const [notasDueSummary, setNotasDueSummary] = useState<NotasPostadasDueSummary>(() =>
+    getNotasPostadasDueSummary()
+  );
+  const [dismissedDueBanner, setDismissedDueBanner] = useState(false);
+
+  const [agendaEventos, setAgendaEventos] = useState<AgendaEventoRecord[]>(() =>
+    loadLocalAgendaEventos()
+  );
+  const [dailyDemands, setDailyDemands] = useState<AgendaDemandaDiariaRecord[]>(() =>
+    loadLocalDailyDemands()
+  );
+  const [dailyHistory, setDailyHistory] = useState<AgendaDemandaConclusaoRecord[]>(() =>
+    loadLocalDailyHistory()
+  );
+  const [manutencoes, setManutencoes] = useState<ManutencaoSolicitacaoRecord[]>(() =>
+    loadLocalManutencoes()
+  );
+  const [agendaFirestoreNotice, setAgendaFirestoreNotice] = useState<string | null>(null);
+  const [agendaNowMs, setAgendaNowMs] = useState<number>(() => Date.now());
+  const [agendaSoundEnabled, setAgendaSoundEnabled] = useState<boolean>(() => {
+    try {
+      const saved = window.localStorage.getItem(AGENDA_SOUND_PREF_KEY);
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
+  const [dismissedAgendaSigs, setDismissedAgendaSigs] = useState<string[]>(() => {
+    try {
+      const raw = window.localStorage.getItem(AGENDA_DISMISSED_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? (parsed as string[]) : [];
+    } catch {
+      return [];
+    }
+  });
 
   const metaInitCheckedRef = useRef(false);
+  const seenAgendaAlertSigsRef = useRef<Set<string>>(new Set());
+  const agendaInitialTickRef = useRef(false);
 
   if (fatalError) {
     throw fatalError;
@@ -216,6 +305,60 @@ export default function App() {
     const timer = window.setTimeout(() => setReadOnlyNotice(null), 3500);
     return () => window.clearTimeout(timer);
   }, [readOnlyNotice]);
+
+  useEffect(() => {
+    const syncNotasAlerts = () => {
+      setNotasDueSummary(getNotasPostadasDueSummary());
+    };
+    const handleStorage = (e: StorageEvent) => {
+      if (!e.key || e.key === NOTAS_POSTADAS_STORAGE_KEY) {
+        syncNotasAlerts();
+      }
+    };
+    const intervalId = window.setInterval(syncNotasAlerts, 60000);
+    window.addEventListener(NOTAS_POSTADAS_UPDATED_EVENT, syncNotasAlerts);
+    window.addEventListener('storage', handleStorage);
+    window.addEventListener('visibilitychange', syncNotasAlerts);
+    window.addEventListener('focus', syncNotasAlerts);
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener(NOTAS_POSTADAS_UPDATED_EVENT, syncNotasAlerts);
+      window.removeEventListener('storage', handleStorage);
+      window.removeEventListener('visibilitychange', syncNotasAlerts);
+      window.removeEventListener('focus', syncNotasAlerts);
+    };
+  }, []);
+
+  useEffect(() => {
+    const tickClock = () => setAgendaNowMs(Date.now());
+    const intervalId = window.setInterval(tickClock, 15000);
+    window.addEventListener('visibilitychange', tickClock);
+    window.addEventListener('focus', tickClock);
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener('visibilitychange', tickClock);
+      window.removeEventListener('focus', tickClock);
+    };
+  }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(AGENDA_SOUND_PREF_KEY, String(agendaSoundEnabled));
+    } catch {
+      // Ignore storage error
+    }
+  }, [agendaSoundEnabled]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        AGENDA_DISMISSED_KEY,
+        JSON.stringify(dismissedAgendaSigs.slice(-60))
+      );
+    } catch {
+      // Ignore storage error
+    }
+  }, [dismissedAgendaSigs]);
 
   const guardWrite = useCallback((): boolean => {
     if (currentUserRole === 'visita') {
@@ -458,6 +601,33 @@ export default function App() {
       }
     );
 
+    const unsubAgendaEventos = onSnapshot(
+      buildCollectionQuery('agenda_eventos'),
+      (snapshot) => {
+        if (!active) return;
+        const list = snapshot.docs.map((d) =>
+          mapDocToAgendaEvento(d.data() as Record<string, unknown>)
+        );
+        list.sort((a, b) => `${a.data}T${a.hora}`.localeCompare(`${b.data}T${b.hora}`));
+        setAgendaEventos(list);
+        saveLocalAgendaEventos(list);
+        setAgendaFirestoreNotice(null);
+      },
+      (error) => {
+        if (!active) return;
+        const msg = error instanceof Error ? error.message : String(error);
+        if (msg.toLowerCase().includes('permission')) {
+          setAgendaFirestoreNotice(
+            'Agenda salva localmente neste navegador (para sincronizar em nuvem entre dispositivos, publique as regras atualizadas de firestore.rules).'
+          );
+        } else {
+          setAgendaFirestoreNotice(
+            `Sincronização em nuvem temporariamente indisponível (${msg}). Os compromissos continuam salvos localmente.`
+          );
+        }
+      }
+    );
+
     return () => {
       active = false;
       window.clearTimeout(hardFallbackTimeoutId);
@@ -472,6 +642,7 @@ export default function App() {
       unsubCompliance();
       unsubMeta();
       unsubPlanosAcao();
+      unsubAgendaEventos();
     };
   }, [captureAsyncError]);
 
@@ -1210,6 +1381,314 @@ export default function App() {
     }
   };
 
+  const agendaOnlyAlertsSummary = useMemo(
+    () => summarizeAgendaAlerts(agendaEventos, agendaNowMs),
+    [agendaEventos, agendaNowMs]
+  );
+
+  const dailyOnlyAlertsSummary = useMemo(() => {
+    const virtualDailyEventos = buildTodayDailyVirtualEventos(dailyDemands, agendaNowMs);
+    return summarizeAgendaAlerts(virtualDailyEventos, agendaNowMs);
+  }, [dailyDemands, agendaNowMs]);
+
+  const dailyPendingTodayCount = useMemo(() => {
+    const todayIso = getLocalIsoDate(new Date(agendaNowMs));
+    return dailyDemands.filter((d) => !d.completedDates.includes(todayIso)).length;
+  }, [dailyDemands, agendaNowMs]);
+
+  const agendaAlertsSummary = useMemo(() => {
+    const virtualDailyEventos = buildTodayDailyVirtualEventos(dailyDemands, agendaNowMs);
+    return summarizeAgendaAlerts([...agendaEventos, ...virtualDailyEventos], agendaNowMs);
+  }, [agendaEventos, dailyDemands, agendaNowMs]);
+
+  const visibleAgendaBannerAlerts = useMemo(
+    () =>
+      agendaAlertsSummary.activeAlerts.filter(
+        ({ evaluation }) =>
+          evaluation.alertSignature && !dismissedAgendaSigs.includes(evaluation.alertSignature)
+      ),
+    [agendaAlertsSummary.activeAlerts, dismissedAgendaSigs]
+  );
+
+  useEffect(() => {
+    const activeSigs = agendaAlertsSummary.activeAlerts
+      .map((item) => item.evaluation.alertSignature)
+      .filter((sig): sig is string => Boolean(sig));
+
+    if (!agendaInitialTickRef.current) {
+      agendaInitialTickRef.current = true;
+      activeSigs.forEach((sig) => seenAgendaAlertSigsRef.current.add(sig));
+      return;
+    }
+
+    let hasNewTrigger = false;
+    for (const sig of activeSigs) {
+      if (!seenAgendaAlertSigsRef.current.has(sig)) {
+        seenAgendaAlertSigsRef.current.add(sig);
+        hasNewTrigger = true;
+      }
+    }
+
+    if (hasNewTrigger && isLoggedIn && agendaSoundEnabled) {
+      playSoftAgendaChime();
+    }
+  }, [agendaAlertsSummary.activeAlerts, isLoggedIn, agendaSoundEnabled]);
+
+  const handleCreateAgendaEvento = async (draft: AgendaEventoDraft) => {
+    if (!guardWrite()) return;
+    const optimisticId = `ag-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const nowIso = new Date().toISOString();
+    const localRecord: AgendaEventoRecord = {
+      ...draft,
+      id: optimisticId,
+      ownerId: SHARED_WORKSPACE_ID,
+      createdAtIso: nowIso,
+      updatedAtIso: nowIso,
+    };
+
+    try {
+      const saved = await saveAgendaEventoInFirestore(draft, SHARED_WORKSPACE_ID);
+      setAgendaEventos((prev) => {
+        const exists = prev.some((e) => e.id === saved.id);
+        const next = exists ? prev : [...prev, saved];
+        next.sort((a, b) => `${a.data}T${a.hora}`.localeCompare(`${b.data}T${b.hora}`));
+        saveLocalAgendaEventos(next);
+        return next;
+      });
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : String(error);
+      if (msg.toLowerCase().includes('permission')) {
+        setAgendaEventos((prev) => {
+          const next = [...prev, localRecord];
+          next.sort((a, b) => `${a.data}T${a.hora}`.localeCompare(`${b.data}T${b.hora}`));
+          saveLocalAgendaEventos(next);
+          return next;
+        });
+        setAgendaFirestoreNotice(
+          'Compromisso salvo localmente neste navegador (publique firestore.rules para sincronizar na nuvem).'
+        );
+        return;
+      }
+      throw error;
+    }
+  };
+
+  const handleUpdateAgendaEvento = async (id: string, draft: AgendaEventoDraft) => {
+    if (!guardWrite()) return;
+    setAgendaEventos((prev) => {
+      const next = prev.map((item) =>
+        item.id === id
+          ? { ...item, ...draft, updatedAtIso: new Date().toISOString() }
+          : item
+      );
+      next.sort((a, b) => `${a.data}T${a.hora}`.localeCompare(`${b.data}T${b.hora}`));
+      saveLocalAgendaEventos(next);
+      return next;
+    });
+
+    try {
+      await updateAgendaEventoInFirestore(id, draft, SHARED_WORKSPACE_ID);
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : String(error);
+      if (msg.toLowerCase().includes('permission')) {
+        setAgendaFirestoreNotice(
+          'Alteração salva localmente neste navegador (publique firestore.rules para sincronizar na nuvem).'
+        );
+        return;
+      }
+      throw error;
+    }
+  };
+
+  const handleDeleteAgendaEvento = async (id: string) => {
+    if (!guardWrite()) return;
+    setAgendaEventos((prev) => {
+      const next = prev.filter((item) => item.id !== id);
+      saveLocalAgendaEventos(next);
+      return next;
+    });
+
+    try {
+      await deleteAgendaEventoInFirestore(id);
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : String(error);
+      if (msg.toLowerCase().includes('permission')) {
+        return;
+      }
+      throw error;
+    }
+  };
+
+  const handleCreateDailyDemand = (draft: AgendaDemandaDiariaDraft) => {
+    if (!guardWrite()) return;
+    const record = createDailyDemandRecord(draft);
+    setDailyDemands((prev) => {
+      const next = [...prev, record].sort((a, b) => a.hora.localeCompare(b.hora));
+      saveLocalDailyDemands(next);
+      return next;
+    });
+  };
+
+  const handleUpdateDailyDemand = (id: string, draft: AgendaDemandaDiariaDraft) => {
+    if (!guardWrite()) return;
+    const nowIso = new Date().toISOString();
+    const validHoraFim =
+      draft.horaFim && draft.horaFim >= draft.hora ? draft.horaFim : draft.hora;
+    setDailyDemands((prev) => {
+      const next = prev
+        .map((item) =>
+          item.id === id
+            ? {
+                ...item,
+                titulo: draft.titulo.trim() || item.titulo,
+                descricao: draft.descricao.trim(),
+                hora: draft.hora,
+                horaFim: validHoraFim,
+                alertasAntesMinutos: draft.alertasAntesMinutos,
+                categoria: draft.categoria,
+                updatedAtIso: nowIso,
+              }
+            : item
+        )
+        .sort((a, b) => a.hora.localeCompare(b.hora));
+      saveLocalDailyDemands(next);
+      return next;
+    });
+  };
+
+  const handleDeleteDailyDemand = (id: string) => {
+    if (!guardWrite()) return;
+    setDailyDemands((prev) => {
+      const next = prev.filter((item) => item.id !== id);
+      saveLocalDailyDemands(next);
+      return next;
+    });
+  };
+
+  const handleToggleDailyDemandToday = (demand: AgendaDemandaDiariaRecord) => {
+    if (!guardWrite()) return;
+    const nowDate = new Date();
+    const todayIso = getLocalIsoDate(new Date(agendaNowMs));
+    const alreadyDoneToday = demand.completedDates.includes(todayIso);
+    const nowIso = nowDate.toISOString();
+    const endTime = demand.horaFim && demand.horaFim >= demand.hora ? demand.horaFim : demand.hora;
+    const endDt = parseEventDateTime(todayIso, endTime);
+    const withinInterval = endDt ? nowDate.getTime() <= endDt.getTime() : true;
+
+    setDailyDemands((prev) => {
+      const next = prev.map((item) => {
+        if (item.id !== demand.id) return item;
+        const completedDates = alreadyDoneToday
+          ? item.completedDates.filter((d) => d !== todayIso)
+          : Array.from(new Set([...item.completedDates, todayIso])).sort();
+        return {
+          ...item,
+          completedDates,
+          updatedAtIso: nowIso,
+        };
+      });
+      saveLocalDailyDemands(next);
+      return next;
+    });
+
+    const historyEntryId = `${demand.id}:${todayIso}`;
+    setDailyHistory((prev) => {
+      const next = alreadyDoneToday
+        ? prev.filter((h) => h.id !== historyEntryId)
+        : [
+            {
+              id: historyEntryId,
+              demandId: demand.id,
+              titulo: demand.titulo,
+              descricao: demand.descricao,
+              categoria: demand.categoria,
+              horaProgramada: formatTimeRangeLabel(demand.hora, endTime),
+              horaInicioProgramada: demand.hora,
+              horaFimProgramada: endTime,
+              withinInterval,
+              dateIso: todayIso,
+              completedAtIso: nowIso,
+            },
+            ...prev.filter((h) => h.id !== historyEntryId),
+          ];
+      saveLocalDailyHistory(next);
+      return next;
+    });
+  };
+
+  const handleDeleteDailyHistoryItem = (historyId: string) => {
+    if (!guardWrite()) return;
+    setDailyHistory((prev) => {
+      const next = prev.filter((h) => h.id !== historyId);
+      saveLocalDailyHistory(next);
+      return next;
+    });
+  };
+
+  const manutencoesPendingCount = useMemo(
+    () => manutencoes.filter((m) => m.status !== 'Concluída').length,
+    [manutencoes]
+  );
+
+  const handleCreateManutencao = (draft: ManutencaoSolicitacaoDraft) => {
+    if (!guardWrite()) return;
+    const created = createManutencaoRecord(draft);
+    setManutencoes((prev) => {
+      const next = [created, ...prev];
+      saveLocalManutencoes(next);
+      return next;
+    });
+  };
+
+  const handleUpdateManutencao = (id: string, draft: ManutencaoSolicitacaoDraft) => {
+    if (!guardWrite()) return;
+    const nowIso = new Date().toISOString();
+    setManutencoes((prev) => {
+      const next = prev.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              ...draft,
+              updatedAtIso: nowIso,
+            }
+          : item
+      );
+      saveLocalManutencoes(next);
+      return next;
+    });
+  };
+
+  const handleDeleteManutencao = (id: string) => {
+    if (!guardWrite()) return;
+    setManutencoes((prev) => {
+      const next = prev.filter((item) => item.id !== id);
+      saveLocalManutencoes(next);
+      return next;
+    });
+  };
+
+  const handleChangeManutencaoStatus = (
+    id: string,
+    nextStatus: ManutencaoSolicitacaoStatus
+  ) => {
+    if (!guardWrite()) return;
+    const nowIso = new Date().toISOString();
+    setManutencoes((prev) => {
+      const next = prev.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              status: nextStatus,
+              updatedAtIso: nowIso,
+              completedAtIso: nextStatus === 'Concluída' ? nowIso : undefined,
+            }
+          : item
+      );
+      saveLocalManutencoes(next);
+      return next;
+    });
+  };
+
   const handleLogout = () => {
     setSettingsModalOpen(false);
     setModalOpen(false);
@@ -1247,6 +1726,19 @@ export default function App() {
         onCloseMobile={() => setMobileMenuOpen(false)}
         onLogout={handleLogout}
         onOpenSettings={() => setSettingsModalOpen(true)}
+        notasAlertCount={{
+          dueToday: notasDueSummary.dueTodayCount,
+          overdue: notasDueSummary.overdueCount,
+        }}
+        agendaAlertCount={{
+          active: agendaOnlyAlertsSummary.activeCount,
+          overdue: agendaOnlyAlertsSummary.overdueCount,
+        }}
+        dailyAlertCount={{
+          pendingToday: dailyPendingTodayCount,
+          urgent: dailyOnlyAlertsSummary.activeCount + dailyOnlyAlertsSummary.overdueCount,
+        }}
+        manutencoesPendingCount={manutencoesPendingCount}
       />
 
       <div className="flex-1 min-w-0 flex flex-col">
@@ -1259,6 +1751,123 @@ export default function App() {
         />
 
         <main className="flex-1 flex flex-col px-4 py-2.5 sm:px-5 sm:py-2.5 w-full">
+          {firestoreLoaded &&
+            visibleAgendaBannerAlerts.length > 0 &&
+            activeSection !== 'agenda' &&
+            activeSection !== 'demandas-diarias' && (
+              <div
+                role="alert"
+                className="mb-3 rounded-xl border-2 border-amber-400 bg-amber-50 px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 shadow-xs no-print"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0">
+                    <BellRing className="w-4 h-4" />
+                  </div>
+                  <div className="text-xs text-amber-950 min-w-0">
+                    <span className="font-bold">
+                      Agenda e Demandas ({visibleAgendaBannerAlerts.length}{' '}
+                      {visibleAgendaBannerAlerts.length === 1 ? 'alerta ativo' : 'alertas ativos'}):
+                    </span>{' '}
+                    <span className="text-amber-900">
+                      {visibleAgendaBannerAlerts
+                        .slice(0, 2)
+                        .map(
+                          ({ evento, evaluation }) =>
+                            `${evento.titulo} (${evento.hora} · ${evaluation.countdownLabel})`
+                        )
+                        .join(' | ')}
+                      {visibleAgendaBannerAlerts.length > 2
+                        ? ` +${visibleAgendaBannerAlerts.length - 2}`
+                        : ''}
+                    </span>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5 shrink-0 self-end sm:self-auto">
+                  {visibleAgendaBannerAlerts.some(({ evento }) => !evento.id.startsWith('daily:')) && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveSection('agenda')}
+                      className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition-colors cursor-pointer"
+                    >
+                      Abrir Agenda
+                    </button>
+                  )}
+                  {visibleAgendaBannerAlerts.some(({ evento }) => evento.id.startsWith('daily:')) && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveSection('demandas-diarias')}
+                      className="px-3 py-1.5 rounded-lg bg-[#0231cc] hover:bg-[#012499] text-white text-xs font-semibold transition-colors cursor-pointer"
+                    >
+                      Abrir Demandas Diárias
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const sigs = visibleAgendaBannerAlerts
+                        .map((item) => item.evaluation.alertSignature)
+                        .filter((s): s is string => Boolean(s));
+                      setDismissedAgendaSigs((prev) => Array.from(new Set([...prev, ...sigs])));
+                    }}
+                    aria-label="Silenciar alertas atuais"
+                    className="p-1.5 rounded-lg text-amber-800 hover:bg-amber-200/70 transition-colors cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+          {firestoreLoaded &&
+            notasDueSummary.dueTodayCount > 0 &&
+            activeSection !== 'notas-postadas' &&
+            !dismissedDueBanner && (
+              <div
+                role="alert"
+                className="mb-3 rounded-xl border-2 border-amber-400 bg-amber-50 px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 shadow-xs no-print"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0">
+                    <BellRing className="w-4 h-4" />
+                  </div>
+                  <div className="text-xs text-amber-950 min-w-0">
+                    <span className="font-bold">
+                      Alerta de Vencimento: {notasDueSummary.dueTodayCount}{' '}
+                      {notasDueSummary.dueTodayCount === 1
+                        ? 'nota vence hoje e está para vencer!'
+                        : 'notas vencem hoje e estão para vencer!'}
+                    </span>{' '}
+                    <span className="text-amber-900">
+                      (
+                      {notasDueSummary.dueTodayItems
+                        .slice(0, 3)
+                        .map((n) => `${n.fornecedor} · ${n.tipo} ${n.numero} · R$ ${n.valor}`)
+                        .join(' | ')}
+                      {notasDueSummary.dueTodayCount > 3
+                        ? ` +${notasDueSummary.dueTodayCount - 3}`
+                        : ''}
+                      )
+                    </span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-auto">
+                  <button
+                    type="button"
+                    onClick={() => setActiveSection('notas-postadas')}
+                    className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition-colors cursor-pointer"
+                  >
+                    Abrir Notas Postadas
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDismissedDueBanner(true)}
+                    aria-label="Dispensar aviso"
+                    className="p-1.5 rounded-lg text-amber-800 hover:bg-amber-200/70 transition-colors cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
           {!firestoreLoaded ? (
             <div className="flex-1 flex flex-col items-center justify-center rounded-2xl bg-white border border-slate-200/90 p-10 min-h-[360px] text-center shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
               <div className="relative w-24 h-24 flex items-center justify-center mb-4">
@@ -1281,11 +1890,8 @@ export default function App() {
               {activeSection === 'bloco-1' && (
                 <Bloco1HubView
                   onSelectSection={setActiveSection}
-                  legalizedCount={legalized111Docs.length}
                   vehiclesCount={vehicles.length}
-                  sanitaryCount={sanitaryLaudoDocs.length}
                   complianceCount={complianceChecks.length}
-                  equipmentCount={equipmentStandardDocs.length}
                   visualStandardsCount={visualStandardDocs.length}
                   safetyChecksCount={
                     safetyCheckDocs.length > 0
@@ -1307,10 +1913,6 @@ export default function App() {
               {activeSection === 'bloco-2' && (
                 <Bloco2HubView
                   onSelectSection={setActiveSection}
-                  politicaPecasCount={politicaPecasDocs.length}
-                  padraoCorretivaCount={padraoManutencaoCorretivaDocs.length}
-                  padraoPreventivaCount={padraoManutencaoPreventivaDocs.length}
-                  padraoSocorroRotaCount={padraoSocorroRotaDocs.length}
                   activeGroup={bloco2Group}
                   onSelectGroup={setBloco2Group}
                 />
@@ -1321,6 +1923,66 @@ export default function App() {
                   planos={planosAcao}
                   vehicles={vehicles}
                   firestoreError={planosAcaoError}
+                  readOnly={currentUserRole === 'visita'}
+                  onReadOnlyBlocked={() => {
+                    guardWrite();
+                  }}
+                />
+              )}
+
+              {activeSection === 'notas-postadas' && (
+                <NotasPostadasView
+                  readOnly={currentUserRole === 'visita'}
+                  onReadOnlyBlocked={() => {
+                    guardWrite();
+                  }}
+                />
+              )}
+
+              {activeSection === 'agenda' && (
+                <AgendaView
+                  eventos={agendaEventos}
+                  nowMs={agendaNowMs}
+                  soundEnabled={agendaSoundEnabled}
+                  onToggleSound={() => setAgendaSoundEnabled((prev) => !prev)}
+                  onCreateEvento={handleCreateAgendaEvento}
+                  onUpdateEvento={handleUpdateAgendaEvento}
+                  onDeleteEvento={handleDeleteAgendaEvento}
+                  firestoreNotice={agendaFirestoreNotice}
+                  readOnly={currentUserRole === 'visita'}
+                  onReadOnlyBlocked={() => {
+                    guardWrite();
+                  }}
+                />
+              )}
+
+              {activeSection === 'demandas-diarias' && (
+                <DailyDemandsView
+                  dailyDemands={dailyDemands}
+                  dailyHistory={dailyHistory}
+                  nowMs={agendaNowMs}
+                  soundEnabled={agendaSoundEnabled}
+                  onToggleSound={() => setAgendaSoundEnabled((prev) => !prev)}
+                  onCreateDailyDemand={handleCreateDailyDemand}
+                  onUpdateDailyDemand={handleUpdateDailyDemand}
+                  onDeleteDailyDemand={handleDeleteDailyDemand}
+                  onToggleDailyDemandToday={handleToggleDailyDemandToday}
+                  onDeleteDailyHistoryItem={handleDeleteDailyHistoryItem}
+                  readOnly={currentUserRole === 'visita'}
+                  onReadOnlyBlocked={() => {
+                    guardWrite();
+                  }}
+                />
+              )}
+
+              {activeSection === 'manutencoes' && (
+                <ManutencoesView
+                  vehicles={vehicles}
+                  manutencoes={manutencoes}
+                  onCreateManutencao={handleCreateManutencao}
+                  onUpdateManutencao={handleUpdateManutencao}
+                  onDeleteManutencao={handleDeleteManutencao}
+                  onChangeStatus={handleChangeManutencaoStatus}
                   readOnly={currentUserRole === 'visita'}
                   onReadOnlyBlocked={() => {
                     guardWrite();
@@ -1524,6 +2186,20 @@ export default function App() {
                   planos={planosAcao}
                   vehicles={vehicles}
                   firestoreError={planosAcaoError}
+                  readOnly={currentUserRole === 'visita'}
+                  onReadOnlyBlocked={() => {
+                    guardWrite();
+                  }}
+                />
+              )}
+
+              {activeSection === 'pasta-p-preventiva' && (
+                <PastaPPreventivaView onSelectSection={setActiveSection} />
+              )}
+
+              {activeSection === 'plano-manutencao-preventiva-digital' && (
+                <PlanoManutencaoDigitalView
+                  vehicles={vehicles}
                   readOnly={currentUserRole === 'visita'}
                   onReadOnlyBlocked={() => {
                     guardWrite();
@@ -1768,6 +2444,8 @@ export default function App() {
           <span>{readOnlyNotice}</span>
         </div>
       )}
+
+      <OfflineIndicator />
     </div>
   );
 }

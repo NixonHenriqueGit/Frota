@@ -1,0 +1,197 @@
+export type TipoNotaGd = 'NFC' | 'NFS';
+
+export interface NotaPostadaRecord {
+  id: string;
+  tipo: TipoNotaGd;
+  numero: string;
+  emissao: string;
+  fornecedor: string;
+  valor: string;
+  vencimento: string;
+  nomeNota: string;
+  nomeBoleto: string;
+  createdAtIso: string;
+  pago?: boolean;
+}
+
+export const NOTAS_POSTADAS_STORAGE_KEY = 'pb_notas_postadas_v1';
+export const NOTAS_POSTADAS_UPDATED_EVENT = 'pb-notas-postadas-updated';
+
+export type VencimentoAlertStatus =
+  | 'paid'
+  | 'none'
+  | 'overdue'
+  | 'due-today'
+  | 'due-soon'
+  | 'upcoming';
+
+export interface VencimentoAlertInfo {
+  status: VencimentoAlertStatus;
+  diffDays: number | null;
+  label: string;
+  shortLabel: string;
+  badgeClass: string;
+  rowClass: string;
+}
+
+export function getLocalTodayDateKey(now: Date = new Date()): string {
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function getCalendarDayDiff(targetIso: string, now: Date = new Date()): number | null {
+  if (!targetIso || targetIso.length < 10) return null;
+  const parts = targetIso.slice(0, 10).split('-').map(Number);
+  if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) return null;
+  const [y, m, d] = parts;
+  const targetMidnight = new Date(y, m - 1, d);
+  if (
+    targetMidnight.getFullYear() !== y ||
+    targetMidnight.getMonth() !== m - 1 ||
+    targetMidnight.getDate() !== d
+  ) {
+    return null;
+  }
+  const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((targetMidnight.getTime() - todayMidnight.getTime()) / 86400000);
+}
+
+export function getVencimentoAlertInfo(
+  vencimentoIso: string,
+  pago = false,
+  now: Date = new Date()
+): VencimentoAlertInfo {
+  if (pago) {
+    return {
+      status: 'paid',
+      diffDays: getCalendarDayDiff(vencimentoIso, now),
+      label: 'Pago',
+      shortLabel: 'Pago',
+      badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      rowClass: 'bg-emerald-50/20',
+    };
+  }
+
+  const diffDays = getCalendarDayDiff(vencimentoIso, now);
+  if (diffDays === null) {
+    return {
+      status: 'none',
+      diffDays: null,
+      label: 'Sem vencimento',
+      shortLabel: 'Sem data',
+      badgeClass: 'bg-slate-100 text-slate-500 border-slate-200',
+      rowClass: '',
+    };
+  }
+
+  if (diffDays < 0) {
+    const abs = Math.abs(diffDays);
+    return {
+      status: 'overdue',
+      diffDays,
+      label: abs === 1 ? 'Vencida há 1 dia' : `Vencida há ${abs} dias`,
+      shortLabel: `-${abs}d`,
+      badgeClass: 'bg-rose-100 text-rose-800 border-rose-300',
+      rowClass: 'bg-rose-50/55',
+    };
+  }
+
+  if (diffDays === 0) {
+    return {
+      status: 'due-today',
+      diffDays: 0,
+      label: 'HOJE · Está para vencer!',
+      shortLabel: 'HOJE',
+      badgeClass: 'bg-amber-100 text-amber-900 border-amber-400 ring-1 ring-amber-300',
+      rowClass: 'bg-amber-50/75',
+    };
+  }
+
+  if (diffDays === 1) {
+    return {
+      status: 'due-soon',
+      diffDays: 1,
+      label: 'Falta 1 dia (amanhã)',
+      shortLabel: '1 dia',
+      badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+      rowClass: 'bg-amber-50/25',
+    };
+  }
+
+  if (diffDays <= 3) {
+    return {
+      status: 'due-soon',
+      diffDays,
+      label: `Faltam ${diffDays} dias`,
+      shortLabel: `${diffDays} dias`,
+      badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+      rowClass: '',
+    };
+  }
+
+  return {
+    status: 'upcoming',
+    diffDays,
+    label: `Faltam ${diffDays} dias`,
+    shortLabel: `${diffDays} dias`,
+    badgeClass: 'bg-blue-50 text-[#012499] border-blue-200',
+    rowClass: '',
+  };
+}
+
+export function loadSavedNotasPostadas(): NotaPostadaRecord[] {
+  try {
+    const raw = window.localStorage.getItem(NOTAS_POSTADAS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as NotaPostadaRecord[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export interface NotasPostadasDueSummary {
+  dueTodayItems: NotaPostadaRecord[];
+  overdueItems: NotaPostadaRecord[];
+  dueSoonItems: NotaPostadaRecord[];
+  dueTodayCount: number;
+  overdueCount: number;
+  dueSoonCount: number;
+  urgentCount: number;
+}
+
+export function summarizeNotasPostadasDue(
+  items: NotaPostadaRecord[],
+  now: Date = new Date()
+): NotasPostadasDueSummary {
+  const dueTodayItems: NotaPostadaRecord[] = [];
+  const overdueItems: NotaPostadaRecord[] = [];
+  const dueSoonItems: NotaPostadaRecord[] = [];
+
+  for (const item of items) {
+    const info = getVencimentoAlertInfo(item.vencimento, Boolean(item.pago), now);
+    if (info.status === 'due-today') {
+      dueTodayItems.push(item);
+    } else if (info.status === 'overdue') {
+      overdueItems.push(item);
+    } else if (info.status === 'due-soon') {
+      dueSoonItems.push(item);
+    }
+  }
+
+  return {
+    dueTodayItems,
+    overdueItems,
+    dueSoonItems,
+    dueTodayCount: dueTodayItems.length,
+    overdueCount: overdueItems.length,
+    dueSoonCount: dueSoonItems.length,
+    urgentCount: dueTodayItems.length + overdueItems.length,
+  };
+}
+
+export function getNotasPostadasDueSummary(now: Date = new Date()): NotasPostadasDueSummary {
+  return summarizeNotasPostadasDue(loadSavedNotasPostadas(), now);
+}

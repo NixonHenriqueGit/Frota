@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, Search, ShieldCheck, X } from 'lucide-react';
+import { ArrowLeft, FolderOpen, Search, ShieldCheck, X } from 'lucide-react';
 import { NavSection } from '../types/fleet';
 import {
   PLATFORM_CARD_GRID_CLASS,
@@ -9,10 +9,6 @@ import {
 
 interface Bloco2HubViewProps {
   onSelectSection: (section: NavSection) => void;
-  politicaPecasCount: number;
-  padraoCorretivaCount: number;
-  padraoPreventivaCount: number;
-  padraoSocorroRotaCount: number;
   activeGroup: '2.1' | '2.2' | '2.3' | '2.4' | null;
   onSelectGroup: (group: '2.1' | '2.2' | '2.3' | '2.4' | null) => void;
 }
@@ -56,10 +52,6 @@ const GROUP_2_4_SUBTITLE =
 
 export const Bloco2HubView: React.FC<Bloco2HubViewProps> = ({
   onSelectSection,
-  politicaPecasCount,
-  padraoCorretivaCount,
-  padraoPreventivaCount,
-  padraoSocorroRotaCount,
   activeGroup,
   onSelectGroup,
 }) => {
@@ -67,16 +59,6 @@ export const Bloco2HubView: React.FC<Bloco2HubViewProps> = ({
 
   const modules21: Bloco2ModuleCardConfig[] = useMemo(
     () => [
-      {
-        id: 'padrao-manutencao-corretiva',
-        group: '2.1',
-        kicker: 'BLOCO 2 · ABA 2.1.1',
-        title: '2.1.1 PADRÃO DE MANUTENÇÃO CORRETIVA',
-        subtitle:
-          'Padrões de manutenção corretiva definidos (Entrega e Puxada / Armazém — Word / PDF)',
-        countLabel: `${String(padraoCorretivaCount).padStart(2, '0')} arq.`,
-        statusLabel: 'Documento padrão',
-      },
       {
         id: 'manutencoes-sistema-frota',
         group: '2.1',
@@ -88,20 +70,11 @@ export const Bloco2HubView: React.FC<Bloco2HubViewProps> = ({
         statusLabel: 'Ativo',
       },
     ],
-    [padraoCorretivaCount]
+    []
   );
 
   const modules24: Bloco2ModuleCardConfig[] = useMemo(
     () => [
-      {
-        id: 'politica-pecas',
-        group: '2.4',
-        kicker: '2.4 · ITEM 1',
-        title: 'POLÍTICA DE PEÇAS E REPOSIÇÕES',
-        subtitle:
-          'Documento padrão de política de peças e reposições da frota (Word / PDF)',
-        countLabel: `${String(politicaPecasCount).padStart(2, '0')} arq.`,
-      },
       {
         id: 'politica-inventario',
         group: '2.4',
@@ -121,39 +94,35 @@ export const Bloco2HubView: React.FC<Bloco2HubViewProps> = ({
         countLabel: '07 abas',
       },
     ],
-    [politicaPecasCount]
+    []
   );
 
   const modules22: Bloco2ModuleCardConfig[] = useMemo(
     () => [
       {
-        id: 'padrao-manutencao-preventiva',
+        id: 'pasta-p-preventiva',
         group: '2.2',
-        kicker: 'BLOCO 2 · ABA 2.2.1',
-        title: '2.2.1 PADRÃO DE MANUTENÇÃO PREVENTIVA',
-        subtitle: 'Padrões de manutenção preventiva definidos para a frota (Word / PDF)',
-        countLabel: `${String(padraoPreventivaCount).padStart(2, '0')} arq.`,
-        statusLabel: 'Documento padrão',
+        kicker: '2.2 · PASTA P',
+        title: 'DOCUMENTOS DESTE ITEM NA PASTA P',
+        subtitle:
+          'Informação oficial de arquivo: os documentos de manutenção preventiva deste item estão na Pasta P',
+        countLabel: 'Pasta P',
+      },
+      {
+        id: 'plano-manutencao-preventiva-digital',
+        group: '2.2',
+        kicker: '2.2 · ITEM 3-4-5',
+        title: '2.2.3.4.5 PLANO DE MANUTENÇÃO FERRAMENTA DIGITAL',
+        subtitle:
+          'Ciclo do plano baseado em KM, horas, legislação, fabricante ou histórico (o mais rigoroso)',
+        countLabel: 'Painel',
+        statusLabel: 'Ativo',
       },
     ],
-    [padraoPreventivaCount]
+    []
   );
 
-  const modules23: Bloco2ModuleCardConfig[] = useMemo(
-    () => [
-      {
-        id: 'padrao-socorro-rota',
-        group: '2.3',
-        kicker: 'BLOCO 2 · ABA 2.3.1',
-        title: '2.3.1 PADRÃO SOCORRO EM ROTA',
-        subtitle:
-          'Padrão oficial de socorro em rota e atendimento emergencial da frota (Word / PDF)',
-        countLabel: `${String(padraoSocorroRotaCount).padStart(2, '0')} arq.`,
-        statusLabel: 'Documento padrão',
-      },
-    ],
-    [padraoSocorroRotaCount]
-  );
+  const modules23: Bloco2ModuleCardConfig[] = useMemo(() => [], []);
 
   const allModules = useMemo(
     () => [...modules21, ...modules22, ...modules23, ...modules24],
@@ -191,15 +160,19 @@ export const Bloco2HubView: React.FC<Bloco2HubViewProps> = ({
         m.title.toLowerCase().includes(query) ||
         m.kicker.toLowerCase().includes(query) ||
         m.subtitle.toLowerCase().includes(query) ||
-        (m.id === 'padrao-manutencao-corretiva' &&
-          ('2.1.1'.includes(query) || '2.1'.includes(query) || 'v.1'.includes(query))) ||
-        (m.id === 'padrao-manutencao-preventiva' &&
-          ('2.2.1'.includes(query) || '2.2'.includes(query))) ||
-        (m.id === 'padrao-socorro-rota' &&
-          ('2.3.1'.includes(query) || '2.3'.includes(query))) ||
         (m.id === 'manutencoes-sistema-frota' &&
           ('2.1.2.3'.includes(query) || '2.1'.includes(query))) ||
-        (m.id === 'politica-pecas' && '2.4.1'.includes(query)) ||
+        (m.id === 'pasta-p-preventiva' &&
+          ('2.2'.includes(query) ||
+            'pasta p'.includes(query) ||
+            'pasta'.includes(query) ||
+            'preventiva'.includes(query))) ||
+        (m.id === 'plano-manutencao-preventiva-digital' &&
+          ('2.2.3.4.5'.includes(query) ||
+            '2.2'.includes(query) ||
+            'plano'.includes(query) ||
+            'preventiva'.includes(query) ||
+            'digital'.includes(query))) ||
         (m.id === 'politica-inventario' && '2.4.2'.includes(query)) ||
         (m.id === 'ic-iv-pecas' && '2.4.6'.includes(query))
     );
@@ -418,7 +391,7 @@ export const Bloco2HubView: React.FC<Bloco2HubViewProps> = ({
                 Nenhum módulo encontrado para &ldquo;{search}&rdquo;.
               </p>
               <p className="text-xs text-slate-500 mt-1">
-                Tente buscar pela parte (2.1, 2.2, 2.3, 2.4), pelo item (2.1.1, 2.1.2.3) ou pelo nome do módulo.
+                Tente buscar pela parte (2.1, 2.2, 2.3, 2.4), pelo item (2.1.2.3) ou pelo nome do módulo.
               </p>
               <button
                 type="button"
@@ -451,7 +424,32 @@ export const Bloco2HubView: React.FC<Bloco2HubViewProps> = ({
           )}
         </div>
       ) : (
-        <section aria-label={heroTitle}>
+        <section aria-label={heroTitle} className="space-y-4">
+          {activeGroup === '2.2' && (
+            <div className="rounded-xl bg-[#EEF4FC] border border-[#CFE0F5] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div className="flex items-start sm:items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-white border border-[#CFE0F5] text-[#0231cc] flex items-center justify-center shrink-0">
+                  <FolderOpen className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#2455F5]">
+                    Informação de Pasta — Pasta P
+                  </div>
+                  <p className="text-sm font-bold text-[#012499] leading-snug">
+                    Os documentos deste item estão na Pasta P.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onSelectSection('pasta-p-preventiva')}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-blue-50 border border-[#CFE0F5] text-xs font-bold text-[#0231cc] transition-colors cursor-pointer shrink-0 self-start sm:self-auto"
+              >
+                <FolderOpen className="w-3.5 h-3.5" />
+                <span>Ver Pasta P</span>
+              </button>
+            </div>
+          )}
           <div className={PLATFORM_CARD_GRID_CLASS}>
             {filteredModules.map((mod) => (
               <PlatformCard

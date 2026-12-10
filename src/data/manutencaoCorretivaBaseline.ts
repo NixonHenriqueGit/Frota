@@ -74,26 +74,19 @@ const VEHICLE_TARGETS: { plate: string; cents: number }[] = [
   { plate: 'TOU7F39', cents: 124000 },
   { plate: 'TOZ8B20', cents: 115000 },
   { plate: 'TOZ8B50', cents: 104000 },
-  { plate: 'PBR1004', cents: 92000 },
-  { plate: 'PBR1005', cents: 84000 },
-  { plate: 'PBR1006', cents: 76000 },
-  { plate: 'PBR1007', cents: 69000 },
-  { plate: 'PBR1008', cents: 62000 },
-  { plate: 'PBR1009', cents: 55000 },
-  { plate: 'PBR1010', cents: 49000 },
-  { plate: 'PBR1011', cents: 44000 },
-  { plate: 'PBR1012', cents: 39000 },
-  { plate: 'PBR1013', cents: 35000 },
-  { plate: 'PBR1014', cents: 31000 },
-  { plate: 'PBR1015', cents: 27000 },
-  { plate: 'PBR1016', cents: 24000 },
-  { plate: 'PBR1017', cents: 21000 },
-  { plate: 'PBR1018', cents: 18500 },
-  { plate: 'PBR1019', cents: 16000 },
-  { plate: 'MTO2001', cents: 14000 },
-  { plate: 'MTO2002', cents: 12000 },
-  { plate: 'MTO2003', cents: 9500 },
-  { plate: 'EMP0001', cents: 6774 },
+  { plate: 'RLR8G79', cents: 98000 },
+  { plate: 'RLT5J44', cents: 96000 },
+  { plate: 'MOM7962', cents: 88000 },
+  { plate: 'OFH7150', cents: 80000 },
+  { plate: 'PFG4163', cents: 74000 },
+  { plate: 'SLC4B62', cents: 68000 },
+  { plate: 'QSK6I01', cents: 62000 },
+  { plate: 'TPA6C30', cents: 54000 },
+  { plate: 'TPA6C40', cents: 46000 },
+  { plate: 'TPA6D10', cents: 40000 },
+  { plate: 'UST6E78', cents: 34000 },
+  { plate: 'EMP0008', cents: 26000 },
+  { plate: 'EMP0016', cents: 18774 },
 ];
 
 const PURPOSE_OPTIONS: { purpose: string; summary: string }[] = [
@@ -160,9 +153,9 @@ function resolveBaselinePurpose(
       summary: 'Manutenção corretiva em torre, mangueiras e comando hidráulico da empilhadeira',
     };
   }
-  if (plate.startsWith('MTO')) {
-    const motoPool = [PURPOSE_OPTIONS[0], PURPOSE_OPTIONS[1], PURPOSE_OPTIONS[3], PURPOSE_OPTIONS[6]];
-    return motoPool[index % motoPool.length];
+  if (['PFG4163', 'QSK6I01', 'SLC4B62', 'TPA6C30', 'TPA6C40', 'TPA6D10', 'UST6E78'].includes(plate)) {
+    const lightFleetPool = [PURPOSE_OPTIONS[0], PURPOSE_OPTIONS[1], PURPOSE_OPTIONS[3], PURPOSE_OPTIONS[6]];
+    return lightFleetPool[index % lightFleetPool.length];
   }
   // Weighted realistic distribution for trucks/utility vehicles
   const weightedIdx = [0, 0, 1, 2, 0, 3, 4, 1, 5, 2, 6, 7][index % 12];
@@ -202,7 +195,7 @@ function buildBaselineOsRecords(): InteractiveOsRecord[] {
   const janAllocations: { supName: string; plate: string; cents: number }[] = [
     { supName: 'Auto Elétrica Nordeste', plate: 'OXO0532', cents: 21500 },
     { supName: 'Central Motos', plate: 'NPR2601', cents: 18500 },
-    { supName: 'Oficina Interna (Peças)', plate: 'PBR1004', cents: 16500 },
+    { supName: 'Oficina Interna (Peças)', plate: 'RLR8G79', cents: 16500 },
   ];
   for (const alloc of janAllocations) {
     const sup = supState.find((s) => s.name === alloc.supName)!;

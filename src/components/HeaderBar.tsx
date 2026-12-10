@@ -7,6 +7,7 @@ import {
   Truck,
 } from 'lucide-react';
 import { NavSection } from '../types/fleet';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface HeaderBarProps {
   activeSection: NavSection;
@@ -29,6 +30,26 @@ const SECTION_HEADERS: Record<NavSection, { context: string; subtitle: string }>
     context: 'Frota Pau Brasil – Brejo',
     subtitle:
       'Planos de Ação 5W2H gerados com IA como evidência para o DPO Pilar Frota (Ambev)',
+  },
+  'notas-postadas': {
+    context: 'Frota Pau Brasil – Brejo',
+    subtitle:
+      'Nomenclatura GD: gere nomes padronizados de Nota Fiscal (PDF/XML) e Boleto (PDF) para postagem no GD',
+  },
+  agenda: {
+    context: 'Frota Pau Brasil – Brejo',
+    subtitle:
+      'Agenda operacional com data, hora e alertas programados antes do compromisso acontecer',
+  },
+  'demandas-diarias': {
+    context: 'Frota Pau Brasil – Brejo',
+    subtitle:
+      'Rotina diária com intervalo de horário, contagem de entregas hoje e reabertura automática ao virar o dia',
+  },
+  manutencoes: {
+    context: 'Frota Pau Brasil – Brejo',
+    subtitle:
+      'Solicitações de manutenção em todos os carros cadastrados com validação obrigatória por foto (aceita colar Ctrl+V)',
   },
   'documentos-legalizados': {
     context: 'Frota Pau Brasil – Brejo',
@@ -170,6 +191,16 @@ const SECTION_HEADERS: Record<NavSection, { context: string; subtitle: string }>
     subtitle:
       'Bloco 2 · 2.1.2.3 — Manutenções no Sistema de Frota (Painel corretiva, KPIs e relatório)',
   },
+  'pasta-p-preventiva': {
+    context: 'Frota Pau Brasil – Brejo',
+    subtitle:
+      'Bloco 2 · Parte 2.2 — Informação oficial de arquivo: os documentos deste item estão na Pasta P',
+  },
+  'plano-manutencao-preventiva-digital': {
+    context: 'Frota Pau Brasil – Brejo',
+    subtitle:
+      'Bloco 2 · 2.2.3.4.5 — Ciclo baseado em KM, horas, legislação, fabricante ou histórico (o mais rigoroso)',
+  },
 };
 
 const SUB_TABS: {
@@ -193,7 +224,11 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
   const isInsideSubmodule =
     activeSection !== 'bloco-1' &&
     activeSection !== 'bloco-2' &&
-    activeSection !== 'plano-acao';
+    activeSection !== 'plano-acao' &&
+    activeSection !== 'notas-postadas' &&
+    activeSection !== 'agenda' &&
+    activeSection !== 'demandas-diarias' &&
+    activeSection !== 'manutencoes';
   const isBloco2Submodule =
     activeSection === 'politica-pecas' ||
     activeSection === 'politica-inventario' ||
@@ -201,7 +236,9 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
     activeSection === 'padrao-manutencao-corretiva' ||
     activeSection === 'padrao-manutencao-preventiva' ||
     activeSection === 'padrao-socorro-rota' ||
-    activeSection === 'manutencoes-sistema-frota';
+    activeSection === 'manutencoes-sistema-frota' ||
+    activeSection === 'pasta-p-preventiva' ||
+    activeSection === 'plano-manutencao-preventiva-digital';
 
   return (
     <header className="sticky top-0 z-30 bg-gradient-to-b from-white via-white to-[#F7FAFE] border-b border-slate-200/90 shadow-[0_2px_12px_rgba(2,49,204,0.05)] px-4 sm:px-5 pt-2.5 pb-2 no-print">
@@ -244,6 +281,14 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                     ? 'BLOCO 2 · Confiabilidade da Frota'
                     : activeSection === 'plano-acao'
                       ? 'Plano de Ação · 5W2H DPO'
+                      : activeSection === 'notas-postadas'
+                        ? 'Notas Postadas · Nomenclatura GD'
+                        : activeSection === 'agenda'
+                          ? 'Agenda · Compromissos e Alertas'
+                          : activeSection === 'demandas-diarias'
+                            ? 'Demandas Diárias · Rotina e Intervalos'
+                            : activeSection === 'manutencoes'
+                              ? 'Manutenções · Solicitações da Frota'
                       : activeSection === 'documentos-legalizados'
                         ? '1.1 · Item 1 — Documentos Legalizados'
                         : activeSection === 'processo-garantia'
@@ -284,6 +329,10 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                                                           ? '2.3.1 — Padrão Socorro em Rota'
                                                           : activeSection === 'manutencoes-sistema-frota'
                                                             ? '2.1.2.3 — Manutenções no Sistema de Frota'
+                                                            : activeSection === 'pasta-p-preventiva'
+                                                              ? '2.2 · Pasta P — Manutenção Preventiva'
+                                                              : activeSection === 'plano-manutencao-preventiva-digital'
+                                                                ? '2.2.3.4.5 — Plano de Manutenção Ferramenta Digital'
                                                         : activeSection === 'conformidade-documental'
                                                           ? '1.1.5 — CONFORMIDADE DOCUMENTAL'
                                                           : activeSection === 'plano-acao-fora-padrao'
@@ -303,7 +352,8 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          <PWAInstallButton />
           {userRole === 'visita' && (
             <span className="px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 text-xs font-black uppercase tracking-wider shadow-2xs">
               Modo Visita (Somente Leitura)
@@ -319,6 +369,10 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
       {activeSection !== 'bloco-1' &&
         activeSection !== 'bloco-2' &&
         activeSection !== 'plano-acao' &&
+        activeSection !== 'notas-postadas' &&
+        activeSection !== 'agenda' &&
+        activeSection !== 'demandas-diarias' &&
+        activeSection !== 'manutencoes' &&
         activeSection !== 'documentos-legalizados' &&
         activeSection !== 'processo-garantia' &&
         activeSection !== 'laudo-vigilancia' &&
@@ -339,6 +393,8 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
         activeSection !== 'padrao-manutencao-preventiva' &&
         activeSection !== 'padrao-socorro-rota' &&
         activeSection !== 'manutencoes-sistema-frota' &&
+        activeSection !== 'pasta-p-preventiva' &&
+        activeSection !== 'plano-manutencao-preventiva-digital' &&
         activeSection !== 'conformidade-documental' &&
         activeSection !== 'plano-acao-fora-padrao' &&
         activeSection !== 'descarte-oleo-pneu' && (

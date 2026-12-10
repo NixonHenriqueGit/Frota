@@ -9,11 +9,8 @@ import {
 
 interface Bloco1HubViewProps {
   onSelectSection: (section: NavSection) => void;
-  legalizedCount: number;
   vehiclesCount: number;
-  sanitaryCount: number;
   complianceCount: number;
-  equipmentCount: number;
   visualStandardsCount: number;
   safetyChecksCount: number;
   outOfStandardPlanCount: number;
@@ -68,11 +65,8 @@ const GROUP_1_4_SUBTITLE =
 
 export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
   onSelectSection,
-  legalizedCount,
   vehiclesCount,
-  sanitaryCount,
   complianceCount,
-  equipmentCount,
   visualStandardsCount,
   safetyChecksCount,
   outOfStandardPlanCount,
@@ -90,15 +84,6 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
   const modules11: ModuleCardConfig[] = useMemo(
     () => [
       {
-        id: 'documentos-legalizados',
-        group: '1.1',
-        kicker: '1.1 · ITEM 1',
-        title: 'DOCUMENTOS LEGALIZADOS',
-        subtitle:
-          'ANTT, Contrato de Locação Veicular, CRLV (Entrega, Frota Leve e Puxada) e Cronotacógrafos',
-        countLabel: `${String(legalizedCount).padStart(2, '0')} arq.`,
-      },
-      {
         id: 'visao-geral',
         group: '1.1',
         kicker: '1.1 · ITEM 2',
@@ -106,24 +91,6 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
         subtitle:
           'Visão geral, cadastro de frota e bloqueio de veículos por documento vencido, perdido ou roubado',
         countLabel: `${String(vehiclesCount).padStart(2, '0')} veíc.`,
-      },
-      {
-        id: 'processo-garantia',
-        group: '1.1',
-        kicker: '1.1 · ITEM 3',
-        title: 'PROCESSO PARA GARANTIR DOCUMENTAÇÃO',
-        subtitle:
-          'Anexo 1 RACI de Controle de Documentos, Controle de Chaves e Padrão Pilar Frota',
-        countLabel: '03 docs.',
-      },
-      {
-        id: 'laudo-vigilancia',
-        group: '1.1',
-        kicker: '1.1 · ITEM 4',
-        title: 'LAUDO DE VIGILÂNCIA SANITÁRIA',
-        subtitle:
-          'Laudo técnico da Vigilância Sanitária, alvarás sanitários e certidões oficiais',
-        countLabel: `${String(sanitaryCount).padStart(2, '0')} ${sanitaryCount === 1 ? 'laudo' : 'laudos'}`,
       },
       {
         id: 'check-conformidade',
@@ -135,20 +102,11 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
         countLabel: `${String(complianceCount).padStart(2, '0')} checks`,
       },
     ],
-    [legalizedCount, vehiclesCount, sanitaryCount, complianceCount]
+    [vehiclesCount, complianceCount]
   );
 
   const modules12: ModuleCardConfig[] = useMemo(
     () => [
-      {
-        id: 'padroes-equipamentos',
-        group: '1.2',
-        kicker: '1.2 · ITEM 1',
-        title: 'PADRÕES DE EQUIPAMENTOS',
-        subtitle:
-          'Padrão de Equipamentos de Manuseio e documentos técnicos da frota (Word / PDF)',
-        countLabel: `${String(equipmentCount).padStart(2, '0')} arq.`,
-      },
       {
         id: 'padroes-visuais',
         group: '1.2',
@@ -177,7 +135,7 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
         countLabel: `${String(outOfStandardPlanCount).padStart(2, '0')} planos`,
       },
     ],
-    [equipmentCount, visualStandardsCount, safetyChecksCount, outOfStandardPlanCount]
+    [visualStandardsCount, safetyChecksCount, outOfStandardPlanCount]
   );
 
   const modules13: ModuleCardConfig[] = useMemo(
@@ -316,7 +274,7 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
         kicker: 'BLOCO 1 · PARTE 1.1',
         title: GROUP_1_1_TITLE,
         subtitle: GROUP_1_1_SUBTITLE,
-        countLabel: `${String(modules11.length).padStart(2, '0')} móds.`,
+        countLabel: `${String(modules11.length).padStart(2, '0')} ${modules11.length === 1 ? 'mód.' : 'móds.'}`,
         statusLabel: 'Módulo ativo',
       },
       {

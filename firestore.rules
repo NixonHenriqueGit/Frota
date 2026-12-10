@@ -302,6 +302,30 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidAgendaEvento(data) {
+      return hasExactKeys(data, [
+          'id', 'ownerId', 'titulo', 'descricao', 'data', 'hora',
+          'alertasAntesMinutos', 'categoria', 'concluido',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.ownerId) &&
+        data.titulo is string && data.titulo.size() >= 1 && data.titulo.size() <= 200 &&
+        data.descricao is string && data.descricao.size() <= 1200 &&
+        data.data is string && data.data.size() == 10 && data.data.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.hora is string && data.hora.size() == 5 && data.hora.matches('^\\d{2}:\\d{2}$') &&
+        data.alertasAntesMinutos is list &&
+        data.alertasAntesMinutos.size() >= 1 &&
+        data.alertasAntesMinutos.size() <= 10 &&
+        data.alertasAntesMinutos[0] is number &&
+        data.alertasAntesMinutos[0] >= 0 &&
+        data.alertasAntesMinutos[0] <= 43200 &&
+        data.categoria in ['Operacional', 'Manutenção', 'Reunião', 'Vencimento', 'Outro'] &&
+        data.concluido is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
     // --- Collection Rules ---
 
     // PII & RBAC collections remain closed when login is disabled
@@ -518,6 +542,28 @@ service cloud.firestore {
           'fotoEvidencia', 'fotoNome', 'updatedAt'
         ]);
       allow delete: if isValidId(planoId) && existing().ownerId == 'pau-brasil-brejo';
+    }
+
+    match /agenda_eventos/{eventoId} {
+      allow get: if isValidId(eventoId);
+      allow list: if existing().ownerId == 'pau-brasil-brejo';
+      allow create: if isValidId(eventoId) &&
+        isValidAgendaEvento(incoming()) &&
+        incoming().ownerId == 'pau-brasil-brejo' &&
+        incoming().id == eventoId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(eventoId) &&
+        isValidAgendaEvento(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'titulo', 'descricao', 'data', 'hora', 'alertasAntesMinutos',
+          'categoria', 'concluido', 'updatedAt'
+        ]);
+      allow delete: if isValidId(eventoId) && existing().ownerId == 'pau-brasil-brejo';
     }
   }
 }
