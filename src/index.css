@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   :root {
@@ -26,6 +27,12 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     font-weight: 500;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  html.dark body {
+    background-color: #0b1220;
+    color: #f1f5f9;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -65,6 +72,14 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
 }
 
 @media print {
@@ -122,6 +137,12 @@
     color: #000000;
     opacity: 1;
   }
+
+  html.dark input::placeholder,
+  html.dark textarea::placeholder {
+    color: #94a3b8;
+    opacity: 1;
+  }
 }
 
 @layer utilities {
@@ -151,4 +172,199 @@
     color: #000000;
     opacity: 1;
   }
+}
+
+/* Global Dark Mode Theme Adaptation across platform components */
+html.dark .bg-\[\#EEF3F9\],
+html.dark .bg-\[\#F4F7FA\],
+html.dark .bg-\[\#F8FAFC\] {
+  background-color: #0b1220 !important;
+}
+
+html.dark .bg-gradient-to-br.from-\[\#D9E3F0\] {
+  background-image: linear-gradient(to bottom right, #09101d, #0f172a, #0b1528) !important;
+}
+
+html.dark .bg-gradient-to-b.from-white.via-white.to-\[\#F7FAFE\] {
+  background-image: linear-gradient(to bottom, #111c30, #111c30, #0f172a) !important;
+}
+
+html.dark .bg-white,
+html.dark .bg-white\/95,
+html.dark .bg-white\/90,
+html.dark .bg-white\/80 {
+  background-color: #111c30 !important;
+}
+
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/80,
+html.dark .bg-slate-50\/70,
+html.dark .bg-slate-50\/50,
+html.dark .bg-slate-100,
+html.dark .bg-slate-100\/80,
+html.dark .bg-slate-100\/70,
+html.dark .bg-\[\#F7FAFE\] {
+  background-color: #17253e !important;
+}
+
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-50\/80:hover,
+html.dark .hover\:bg-slate-100:hover,
+html.dark .hover\:bg-slate-200:hover,
+html.dark .hover\:bg-slate-200\/60:hover {
+  background-color: #1e293b !important;
+}
+
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-slate-200\/90,
+html.dark .border-slate-300,
+html.dark .border-\[\#B6C6DC\],
+html.dark .border-\[\#CFE0F5\] {
+  border-color: #24344d !important;
+}
+
+html.dark .divide-slate-100 > :not(:last-child),
+html.dark .divide-slate-200 > :not(:last-child) {
+  border-color: #24344d !important;
+}
+
+html.dark .text-slate-900,
+html.dark .text-slate-800,
+html.dark .text-gray-900,
+html.dark .text-gray-800,
+html.dark .text-\[\#0F172A\],
+html.dark .text-\[\#0b1f3b\] {
+  color: #f1f5f9 !important;
+}
+
+html.dark .text-slate-700,
+html.dark .text-slate-600,
+html.dark .text-gray-700,
+html.dark .text-gray-600,
+html.dark .text-zinc-700,
+html.dark .text-zinc-600 {
+  color: #cbd5e1 !important;
+}
+
+html.dark .text-slate-500,
+html.dark .text-slate-400,
+html.dark .text-gray-500,
+html.dark .text-gray-400 {
+  color: #94a3b8 !important;
+}
+
+html.dark .placeholder\:text-slate-400::placeholder,
+html.dark .placeholder\:text-slate-500::placeholder {
+  color: #94a3b8 !important;
+}
+
+html.dark .text-\[\#012499\] {
+  color: #93c5fd !important;
+}
+
+html.dark .text-\[\#0231cc\],
+html.dark .text-\[\#2455F5\] {
+  color: #60a5fa !important;
+}
+
+html.dark .text-white {
+  color: #ffffff !important;
+}
+
+/* Keep tinted status cards & badges readable in dark mode */
+html.dark .bg-blue-50,
+html.dark .bg-blue-50\/80,
+html.dark .bg-blue-50\/70,
+html.dark .bg-\[\#EAF2FD\],
+html.dark .bg-\[\#EEF4FC\] {
+  background-color: rgba(37, 99, 235, 0.16) !important;
+}
+
+html.dark .border-blue-200,
+html.dark .border-blue-300 {
+  border-color: rgba(59, 130, 246, 0.35) !important;
+}
+
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-50\/80 {
+  background-color: rgba(16, 185, 129, 0.15) !important;
+}
+
+html.dark .text-emerald-700,
+html.dark .text-emerald-800 {
+  color: #6ee7b7 !important;
+}
+
+html.dark .border-emerald-200 {
+  border-color: rgba(16, 185, 129, 0.35) !important;
+}
+
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/90,
+html.dark .bg-amber-50\/80 {
+  background-color: rgba(245, 158, 11, 0.14) !important;
+}
+
+html.dark .text-amber-900,
+html.dark .text-amber-800,
+html.dark .text-amber-800\/90,
+html.dark .text-amber-700 {
+  color: #fcd34d !important;
+}
+
+html.dark .border-amber-200,
+html.dark .border-amber-300 {
+  border-color: rgba(245, 158, 11, 0.35) !important;
+}
+
+html.dark .bg-rose-50,
+html.dark .bg-red-50 {
+  background-color: rgba(244, 63, 94, 0.15) !important;
+}
+
+html.dark .text-rose-700,
+html.dark .text-rose-600,
+html.dark .text-red-700 {
+  color: #fda4af !important;
+}
+
+html.dark .border-rose-200,
+html.dark .border-red-200 {
+  border-color: rgba(244, 63, 94, 0.35) !important;
+}
+
+/* Inputs & Selects in dark mode */
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html.dark select,
+html.dark textarea {
+  background-color: #0f172a;
+  color: #f1f5f9;
+  border-color: #334155;
+}
+
+html.dark select.bg-transparent {
+  background-color: transparent !important;
+  color: #93c5fd !important;
+}
+
+html.dark select option {
+  background-color: #0f172a;
+  color: #f1f5f9;
+}
+
+/* SVG Chart text & grid lines in dark mode */
+html.dark .fill-slate-600,
+html.dark .fill-slate-700 {
+  fill: #cbd5e1 !important;
+}
+
+html.dark .fill-\[\#0F172A\] {
+  fill: #f1f5f9 !important;
+}
+
+html.dark svg line[stroke="#E2E8F0"],
+html.dark svg line[stroke="#F1F5F9"],
+html.dark svg circle[stroke="#E2E8F0"] {
+  stroke: #24344d !important;
 }

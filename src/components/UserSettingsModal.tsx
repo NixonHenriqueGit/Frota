@@ -3,7 +3,9 @@ import {
   Eye,
   Lock,
   LogOut,
+  Moon,
   Shield,
+  Sun,
   Trash2,
   User,
   UserCheck,
@@ -31,6 +33,8 @@ interface UserSettingsModalProps {
   currentUserMatricula: string;
   onSwitchRole: (role: 'usuario' | 'visita', name?: string, matricula?: string) => void;
   onLogout: () => void;
+  theme?: 'light' | 'dark';
+  onChangeTheme?: (theme: 'light' | 'dark') => void;
 }
 
 export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
@@ -45,6 +49,8 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
   currentUserMatricula,
   onSwitchRole,
   onLogout,
+  theme = 'light',
+  onChangeTheme,
 }) => {
   const [matricula, setMatricula] = useState('');
   const [senha, setSenha] = useState('');
@@ -199,6 +205,66 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
               </button>
             </div>
           </div>
+
+          {/* Platform Theme Selector */}
+          {onChangeTheme && (
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div
+                  className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border ${
+                    theme === 'dark'
+                      ? 'bg-slate-800 border-slate-700 text-amber-300'
+                      : 'bg-blue-50 border-blue-200 text-[#0231cc]'
+                  }`}
+                >
+                  {theme === 'dark' ? (
+                    <Moon className="w-4 h-4" />
+                  ) : (
+                    <Sun className="w-4 h-4" />
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-[#012499] leading-tight">
+                    Aparência da Plataforma
+                  </div>
+                  <div className="text-[11px] text-slate-600 mt-0.5">
+                    {theme === 'dark'
+                      ? 'Tema escuro ativo em toda a plataforma'
+                      : 'Tema claro padrão ativo'}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1 rounded-lg bg-white p-1 border border-slate-200 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => onChangeTheme('light')}
+                  aria-pressed={theme === 'light'}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
+                    theme === 'light'
+                      ? 'bg-[#0231cc] text-white shadow-xs'
+                      : 'text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  <Sun className="w-3.5 h-3.5" />
+                  <span>Claro</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onChangeTheme('dark')}
+                  aria-pressed={theme === 'dark'}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
+                    theme === 'dark'
+                      ? 'bg-[#0231cc] text-white shadow-xs'
+                      : 'text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  <Moon className="w-3.5 h-3.5" />
+                  <span>Escuro</span>
+                </button>
+              </div>
+            </div>
+          )}
 
           {!canManageUsers ? (
             <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900 space-y-2">
