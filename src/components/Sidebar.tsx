@@ -5,6 +5,7 @@ import {
   ChevronRight,
   ClipboardList,
   Layers,
+  LayoutGrid,
   LogOut,
   Receipt,
   Repeat,
@@ -131,7 +132,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
     activeSection === 'padrao-socorro-rota' ||
     activeSection === 'manutencoes-sistema-frota' ||
     activeSection === 'pasta-p-preventiva' ||
-    activeSection === 'plano-manutencao-preventiva-digital';
+    activeSection === 'plano-manutencao-preventiva-digital' ||
+    activeSection === 'acompanhamento-socorro-rota' ||
+    activeSection === 'foco-cliente';
+
+  const isBloco3Active =
+    activeSection === 'bloco-3' || activeSection === 'acompanhamento-combustivel';
 
   const sidebarContent = (
     <aside
@@ -268,6 +274,45 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <ChevronRight
                 className={`w-4 h-4 shrink-0 transition-all ${
                   isBloco2Active
+                    ? 'text-white opacity-95 translate-x-0.5'
+                    : 'text-blue-200/45 group-hover:text-white/90 group-hover:translate-x-0.5'
+                }`}
+              />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleSelect('bloco-3')}
+            aria-current={isBloco3Active ? 'page' : undefined}
+            title="Bloco 3 — Gerenciamento da Frota"
+            className={`group relative w-full flex items-center ${
+              collapsed ? 'justify-center px-2 py-3' : 'justify-between px-3.5 py-2.5'
+            } gap-3 rounded-xl text-left transition-all duration-150 cursor-pointer border ${
+              isBloco3Active
+                ? 'bg-gradient-to-r from-white/18 via-white/14 to-white/10 border-white/25 text-white shadow-[0_8px_20px_rgba(0,12,52,0.28)]'
+                : 'bg-white/[0.04] hover:bg-white/[0.09] border-transparent hover:border-white/12 text-blue-100/80 hover:text-white'
+            }`}
+          >
+            <span className="flex items-center gap-3 min-w-0">
+              <LayoutGrid
+                className={`w-[18px] h-[18px] shrink-0 transition-colors ${
+                  isBloco3Active
+                    ? 'text-[#7DD3FC]'
+                    : 'text-blue-200/70 group-hover:text-white'
+                }`}
+              />
+              {!collapsed && (
+                <span className="font-display text-[0.84rem] font-bold tracking-[0.08em] leading-none truncate">
+                  BLOCO 3
+                </span>
+              )}
+            </span>
+
+            {!collapsed && (
+              <ChevronRight
+                className={`w-4 h-4 shrink-0 transition-all ${
+                  isBloco3Active
                     ? 'text-white opacity-95 translate-x-0.5'
                     : 'text-blue-200/45 group-hover:text-white/90 group-hover:translate-x-0.5'
                 }`}

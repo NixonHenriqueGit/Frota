@@ -26,6 +26,10 @@ const SECTION_HEADERS: Record<NavSection, { context: string; subtitle: string }>
     context: 'Frota Pau Brasil – Brejo',
     subtitle: 'Central de módulos do Bloco 2: confiabilidade da frota',
   },
+  'bloco-3': {
+    context: 'Frota Pau Brasil – Brejo',
+    subtitle: 'Central de módulos do Bloco 3: gerenciamento da frota',
+  },
   'plano-acao': {
     context: 'Frota Pau Brasil – Brejo',
     subtitle:
@@ -211,6 +215,11 @@ const SECTION_HEADERS: Record<NavSection, { context: string; subtitle: string }>
     subtitle:
       'Bloco 2 · 2.5 — Foco no Cliente: Gestão de satisfação, pontualidade de entregas e feedback dos clientes',
   },
+  'acompanhamento-combustivel': {
+    context: 'Frota Pau Brasil – Brejo',
+    subtitle:
+      'Bloco 3 · 3.1.3 — Acompanhamento de Combustível: custos bruto/líquido, média km/l, eficiência, ranking e anomalias',
+  },
 };
 
 const SUB_TABS: {
@@ -234,6 +243,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
   const isInsideSubmodule =
     activeSection !== 'bloco-1' &&
     activeSection !== 'bloco-2' &&
+    activeSection !== 'bloco-3' &&
     activeSection !== 'plano-acao' &&
     activeSection !== 'notas-postadas' &&
     activeSection !== 'agenda' &&
@@ -252,6 +262,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
     activeSection === 'plano-manutencao-preventiva-digital' ||
     activeSection === 'acompanhamento-socorro-rota' ||
     activeSection === 'foco-cliente';
+  const isBloco3Submodule = activeSection === 'acompanhamento-combustivel';
 
   return (
     <header className="sticky top-0 z-30 bg-gradient-to-b from-white via-white to-[#F7FAFE] border-b border-slate-200/90 shadow-[0_2px_12px_rgba(2,49,204,0.05)] px-4 sm:px-5 pt-2.5 pb-2 no-print">
@@ -270,17 +281,23 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
           {isInsideSubmodule && (
             <button
               type="button"
-              onClick={() => onSelectSection(isBloco2Submodule ? 'bloco-2' : 'bloco-1')}
+              onClick={() =>
+                onSelectSection(
+                  isBloco3Submodule ? 'bloco-3' : isBloco2Submodule ? 'bloco-2' : 'bloco-1'
+                )
+              }
               title={
-                isBloco2Submodule
-                  ? 'Voltar aos módulos do Bloco 2'
-                  : 'Voltar aos módulos do Bloco 1'
+                isBloco3Submodule
+                  ? 'Voltar aos módulos do Bloco 3'
+                  : isBloco2Submodule
+                    ? 'Voltar aos módulos do Bloco 2'
+                    : 'Voltar aos módulos do Bloco 1'
               }
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[34px] rounded-xl bg-[#EEF4FC] hover:bg-[#DFEBFB] border border-[#CFE0F5] text-[#0231cc] text-xs font-bold whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2455F5]/50 transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden sm:inline">
-                {isBloco2Submodule ? 'Bloco 2' : 'Bloco 1'}
+                {isBloco3Submodule ? 'Bloco 3' : isBloco2Submodule ? 'Bloco 2' : 'Bloco 1'}
               </span>
             </button>
           )}
@@ -292,7 +309,9 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                   ? 'BLOCO 1 · Documentos da Frota'
                   : activeSection === 'bloco-2'
                     ? 'BLOCO 2 · Confiabilidade da Frota'
-                    : activeSection === 'plano-acao'
+                    : activeSection === 'bloco-3'
+                      ? 'BLOCO 3 · Gerenciamento da Frota'
+                      : activeSection === 'plano-acao'
                       ? 'Plano de Ação · 5W2H DPO'
                       : activeSection === 'notas-postadas'
                         ? 'Notas Postadas · Nomenclatura GD'
@@ -354,7 +373,9 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                                                             ? '1.2 · Item 4 — Plano de Ação — Fora do Padrão'
                                                             : activeSection === 'descarte-oleo-pneu'
                                                               ? '1.4 · Item 1 — Óleo e Pneu'
-                                                              : '1.1 · Item 2 — Controle de Documentos'}
+                                                              : activeSection === 'acompanhamento-combustivel'
+                                                                ? '3.1.3 — Acompanhamento de Combustível'
+                                                                : '1.1 · Item 2 — Controle de Documentos'}
               </span>
               <span className="mx-2 text-slate-300 font-normal" aria-hidden="true">
                 |
@@ -383,6 +404,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
       {/* Sub-navigation Menu Rail (1.1 · Item 2 — Controle de Documentos) */}
       {activeSection !== 'bloco-1' &&
         activeSection !== 'bloco-2' &&
+        activeSection !== 'bloco-3' &&
         activeSection !== 'plano-acao' &&
         activeSection !== 'notas-postadas' &&
         activeSection !== 'agenda' &&
@@ -412,6 +434,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
         activeSection !== 'plano-manutencao-preventiva-digital' &&
         activeSection !== 'acompanhamento-socorro-rota' &&
         activeSection !== 'foco-cliente' &&
+        activeSection !== 'acompanhamento-combustivel' &&
         activeSection !== 'conformidade-documental' &&
         activeSection !== 'plano-acao-fora-padrao' &&
         activeSection !== 'descarte-oleo-pneu' && (

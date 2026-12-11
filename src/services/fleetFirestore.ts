@@ -120,6 +120,17 @@ const VALID_LEGALIZED_FOLDERS = new Set<LegalizedFolderName>([
   'CONFORMIDADE DOCUMENTAL',
   'PLANO FORA DO PADRÃO',
   'CHECKLIST ATIVOS',
+  'SOCORRO EM ROTA',
+  'FOCO CLIENTE',
+  'MANUTENÇÕES',
+  'DEMANDAS DIÁRIAS',
+  'HISTÓRICO DIÁRIO',
+  'AGENDA EVENTOS',
+  'NOTAS POSTADAS',
+  'PLANO PREVENTIVO REVISÕES',
+  'PLANO PREVENTIVO PALETEIRAS',
+  'ABASTECIMENTO COMBUSTÍVEL',
+  'WORKSPACE CONFIG',
 ]);
 const EQUIPMENT_STANDARD_ID_PREFIX = 'equip-';
 const VISUAL_STANDARD_ID_PREFIX = 'vp-';
@@ -142,6 +153,17 @@ export const BLOQUEIO_DOCUMENTAL_ID_PREFIX = 'blq-';
 export const CONFORMIDADE_DOCUMENTAL_ID_PREFIX = 'cfd-';
 export const PLANO_FORA_PADRAO_ID_PREFIX = 'pfp-';
 export const CHECKLIST_ATIVOS_ID_PREFIX = 'caa-';
+export const SOCORRO_ROTA_ID_PREFIX = 'soc-';
+export const FOCO_CLIENTE_ID_PREFIX = 'fc-';
+export const MANUTENCOES_ID_PREFIX = 'mnt-';
+export const DEMANDAS_DIARIAS_ID_PREFIX = 'dd-';
+export const HISTORICO_DIARIO_ID_PREFIX = 'dh-';
+export const AGENDA_EVENTOS_ID_PREFIX = 'ag-';
+export const NOTAS_POSTADAS_ID_PREFIX = 'np-';
+export const PLANO_PREV_REVISOES_ID_PREFIX = 'prevrev-';
+export const PLANO_PREV_PALETEIRAS_ID_PREFIX = 'prevplt-';
+export const COMBUSTIVEL_ID_PREFIX = 'cmb-';
+export const WORKSPACE_CONFIG_ID_PREFIX = 'wscfg-';
 
 function toFirestoreLegalizedFolder(folder: LegalizedFolderName): string {
   if (
@@ -165,7 +187,18 @@ function toFirestoreLegalizedFolder(folder: LegalizedFolderName): string {
     folder === 'BLOQUEIO DOCUMENTAL' ||
     folder === 'CONFORMIDADE DOCUMENTAL' ||
     folder === 'PLANO FORA DO PADRÃO' ||
-    folder === 'CHECKLIST ATIVOS'
+    folder === 'CHECKLIST ATIVOS' ||
+    folder === 'SOCORRO EM ROTA' ||
+    folder === 'FOCO CLIENTE' ||
+    folder === 'MANUTENÇÕES' ||
+    folder === 'DEMANDAS DIÁRIAS' ||
+    folder === 'HISTÓRICO DIÁRIO' ||
+    folder === 'AGENDA EVENTOS' ||
+    folder === 'NOTAS POSTADAS' ||
+    folder === 'PLANO PREVENTIVO REVISÕES' ||
+    folder === 'PLANO PREVENTIVO PALETEIRAS' ||
+    folder === 'ABASTECIMENTO COMBUSTÍVEL' ||
+    folder === 'WORKSPACE CONFIG'
   ) {
     return 'ANTT';
   }
@@ -649,9 +682,31 @@ export function mapDocToLegalizedDoc(data: Record<string, unknown>): LegalizedDo
                                           ? 'PLANO FORA DO PADRÃO'
                                           : id.startsWith(CHECKLIST_ATIVOS_ID_PREFIX)
                                             ? 'CHECKLIST ATIVOS'
-                                            : VALID_LEGALIZED_FOLDERS.has(data.folder as LegalizedFolderName)
-                                              ? (data.folder as LegalizedFolderName)
-                                              : 'ANTT';
+                                            : id.startsWith(SOCORRO_ROTA_ID_PREFIX)
+                                              ? 'SOCORRO EM ROTA'
+                                              : id.startsWith(FOCO_CLIENTE_ID_PREFIX)
+                                                ? 'FOCO CLIENTE'
+                                                : id.startsWith(MANUTENCOES_ID_PREFIX)
+                                                  ? 'MANUTENÇÕES'
+                                                  : id.startsWith(DEMANDAS_DIARIAS_ID_PREFIX)
+                                                    ? 'DEMANDAS DIÁRIAS'
+                                                    : id.startsWith(HISTORICO_DIARIO_ID_PREFIX)
+                                                      ? 'HISTÓRICO DIÁRIO'
+                                                      : id.startsWith(AGENDA_EVENTOS_ID_PREFIX)
+                                                        ? 'AGENDA EVENTOS'
+                                                        : id.startsWith(NOTAS_POSTADAS_ID_PREFIX)
+                                                          ? 'NOTAS POSTADAS'
+                                                          : id.startsWith(PLANO_PREV_REVISOES_ID_PREFIX)
+                                                            ? 'PLANO PREVENTIVO REVISÕES'
+                                                            : id.startsWith(PLANO_PREV_PALETEIRAS_ID_PREFIX)
+                                                              ? 'PLANO PREVENTIVO PALETEIRAS'
+                                                              : id.startsWith(COMBUSTIVEL_ID_PREFIX)
+                                                                ? 'ABASTECIMENTO COMBUSTÍVEL'
+                                                                : id.startsWith(WORKSPACE_CONFIG_ID_PREFIX)
+                                                                  ? 'WORKSPACE CONFIG'
+                                                                  : VALID_LEGALIZED_FOLDERS.has(data.folder as LegalizedFolderName)
+                                                                    ? (data.folder as LegalizedFolderName)
+                                                                    : 'ANTT';
   const rawSub = data.subfolder as CrlvSubfolderName | undefined;
   const subfolder =
     folder === 'CRLV' && rawSub && VALID_CRLV_SUBFOLDERS.has(rawSub) ? rawSub : '';
@@ -1564,7 +1619,40 @@ export async function addLegalizedDocInFirestore(
                                         : item.folder === 'CHECKLIST ATIVOS' &&
                                             !rawSafeId.startsWith(CHECKLIST_ATIVOS_ID_PREFIX)
                                           ? `${CHECKLIST_ATIVOS_ID_PREFIX}${rawSafeId}`.slice(0, 120)
-                                          : rawSafeId;
+                                          : item.folder === 'SOCORRO EM ROTA' &&
+                                              !rawSafeId.startsWith(SOCORRO_ROTA_ID_PREFIX)
+                                            ? `${SOCORRO_ROTA_ID_PREFIX}${rawSafeId}`.slice(0, 120)
+                                            : item.folder === 'FOCO CLIENTE' &&
+                                                !rawSafeId.startsWith(FOCO_CLIENTE_ID_PREFIX)
+                                              ? `${FOCO_CLIENTE_ID_PREFIX}${rawSafeId}`.slice(0, 120)
+                                              : item.folder === 'MANUTENÇÕES' &&
+                                                  !rawSafeId.startsWith(MANUTENCOES_ID_PREFIX)
+                                                ? `${MANUTENCOES_ID_PREFIX}${rawSafeId}`.slice(0, 120)
+                                                : item.folder === 'DEMANDAS DIÁRIAS' &&
+                                                    !rawSafeId.startsWith(DEMANDAS_DIARIAS_ID_PREFIX)
+                                                  ? `${DEMANDAS_DIARIAS_ID_PREFIX}${rawSafeId}`.slice(0, 120)
+                                                  : item.folder === 'HISTÓRICO DIÁRIO' &&
+                                                      !rawSafeId.startsWith(HISTORICO_DIARIO_ID_PREFIX)
+                                                    ? `${HISTORICO_DIARIO_ID_PREFIX}${rawSafeId}`.slice(0, 120)
+                                                    : item.folder === 'AGENDA EVENTOS' &&
+                                                        !rawSafeId.startsWith(AGENDA_EVENTOS_ID_PREFIX)
+                                                      ? `${AGENDA_EVENTOS_ID_PREFIX}${rawSafeId}`.slice(0, 120)
+                                                      : item.folder === 'NOTAS POSTADAS' &&
+                                                          !rawSafeId.startsWith(NOTAS_POSTADAS_ID_PREFIX)
+                                                        ? `${NOTAS_POSTADAS_ID_PREFIX}${rawSafeId}`.slice(0, 120)
+                                                        : item.folder === 'PLANO PREVENTIVO REVISÕES' &&
+                                                            !rawSafeId.startsWith(PLANO_PREV_REVISOES_ID_PREFIX)
+                                                          ? `${PLANO_PREV_REVISOES_ID_PREFIX}${rawSafeId}`.slice(0, 120)
+                                                          : item.folder === 'PLANO PREVENTIVO PALETEIRAS' &&
+                                                              !rawSafeId.startsWith(PLANO_PREV_PALETEIRAS_ID_PREFIX)
+                                                            ? `${PLANO_PREV_PALETEIRAS_ID_PREFIX}${rawSafeId}`.slice(0, 120)
+                                                            : item.folder === 'ABASTECIMENTO COMBUSTÍVEL' &&
+                                                                !rawSafeId.startsWith(COMBUSTIVEL_ID_PREFIX)
+                                                              ? `${COMBUSTIVEL_ID_PREFIX}${rawSafeId}`.slice(0, 120)
+                                                              : item.folder === 'WORKSPACE CONFIG' &&
+                                                                  !rawSafeId.startsWith(WORKSPACE_CONFIG_ID_PREFIX)
+                                                                ? `${WORKSPACE_CONFIG_ID_PREFIX}${rawSafeId}`.slice(0, 120)
+                                                                : rawSafeId;
   const path = `legalizedDocs/${safeId}`;
   try {
     const rawDataUrl = typeof item.fileDataUrl === 'string' ? item.fileDataUrl : '';
@@ -1591,6 +1679,57 @@ export async function addLegalizedDocInFirestore(
       )
     );
     await upsertFleetMeta(ownerId, lastUpdatedDisplay, true);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function upsertLegalizedDocInFirestore(
+  existingList: LegalizedDocFirestoreDoc[],
+  item: LegalizedDocumentRecord,
+  ownerId: string,
+  lastUpdatedDisplay: string,
+  skipMeta = false
+): Promise<void> {
+  const safeId = sanitizeFirestoreId(item.id);
+  const existing = existingList.find((d) => d.id === safeId);
+  if (existing) {
+    try {
+      await updateLegalizedDocInFirestore(existing, item, ownerId, lastUpdatedDisplay);
+      return;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message.toLowerCase() : String(err).toLowerCase();
+      if (!msg.includes('not-found') && !msg.includes('no document to update')) {
+        throw err;
+      }
+    }
+  }
+  const path = `legalizedDocs/${safeId}`;
+  try {
+    const rawDataUrl = typeof item.fileDataUrl === 'string' ? item.fileDataUrl : '';
+    const byteLen = utf8Encoder.encode(rawDataUrl).length;
+    let storedFileDataUrl = '';
+    if (byteLen > 0 && byteLen <= MAX_LEGALIZED_INLINE_BYTES) {
+      storedFileDataUrl = rawDataUrl;
+    } else if (byteLen > MAX_LEGALIZED_INLINE_BYTES && byteLen <= MAX_LEGALIZED_FILE_DATAURL_BYTES) {
+      storedFileDataUrl = await writeLegalizedChunks(
+        safeId,
+        rawDataUrl,
+        item.folder,
+        item.uploadedAt,
+        ownerId
+      );
+    }
+    await setDoc(
+      doc(db, 'legalizedDocs', safeId),
+      sanitizeLegalizedDocForFirestore(
+        { ...item, id: safeId, fileDataUrl: storedFileDataUrl },
+        ownerId
+      )
+    );
+    if (!skipMeta) {
+      await upsertFleetMeta(ownerId, lastUpdatedDisplay, true);
+    }
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, path);
   }
@@ -1667,6 +1806,98 @@ export async function deleteLegalizedDocInFirestore(
     await upsertFleetMeta(ownerId, lastUpdatedDisplay, true);
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function batchSyncLegalizedDocsInFirestore(
+  existingList: LegalizedDocFirestoreDoc[],
+  recordsToWrite: LegalizedDocumentRecord[],
+  idsToDelete: string[],
+  ownerId: string,
+  lastUpdatedDisplay: string,
+  onProgress?: (pct: number) => void
+): Promise<void> {
+  const path = 'legalizedDocs';
+  try {
+    const existingById = new Map<string, LegalizedDocFirestoreDoc>();
+    for (const d of existingList) {
+      existingById.set(sanitizeFirestoreId(d.id), d);
+    }
+
+    const deletedSet = new Set<string>();
+    const deleteOps: BatchAction[] = [];
+    for (const rawId of idsToDelete) {
+      const safeId = sanitizeFirestoreId(rawId);
+      if (!safeId || deletedSet.has(safeId)) continue;
+      deletedSet.add(safeId);
+      deleteOps.push((batch) => batch.delete(doc(db, 'legalizedDocs', safeId)));
+    }
+
+    const writeOps: BatchAction[] = [];
+    for (const item of recordsToWrite) {
+      const safeId = sanitizeFirestoreId(item.id);
+      if (!safeId) continue;
+      const rawDataUrl = typeof item.fileDataUrl === 'string' ? item.fileDataUrl : '';
+      const existing = !deletedSet.has(safeId) ? existingById.get(safeId) : undefined;
+      if (existing) {
+        const targetOwnerId = existing.ownerId || ownerId;
+        const full = sanitizeLegalizedDocForFirestore(
+          { ...existing, ...item, id: safeId, fileDataUrl: rawDataUrl },
+          targetOwnerId,
+          existing.createdAt
+        );
+        const { id: _id, ownerId: _ownerId, createdAt: _createdAt, ...updatable } = full;
+        writeOps.push((batch) => batch.update(doc(db, 'legalizedDocs', safeId), updatable));
+      } else {
+        writeOps.push((batch) =>
+          batch.set(
+            doc(db, 'legalizedDocs', safeId),
+            sanitizeLegalizedDocForFirestore(
+              { ...item, id: safeId, fileDataUrl: rawDataUrl },
+              ownerId
+            )
+          )
+        );
+      }
+    }
+
+    const batchSize = 40;
+    const totalChunks =
+      Math.ceil(deleteOps.length / batchSize) + Math.ceil(writeOps.length / batchSize);
+    let completedChunks = 0;
+
+    const runChunkedOps = async (ops: BatchAction[]) => {
+      const chunks: BatchAction[][] = [];
+      for (let i = 0; i < ops.length; i += batchSize) {
+        chunks.push(ops.slice(i, i + batchSize));
+      }
+      for (let i = 0; i < chunks.length; i += 3) {
+        const window = chunks.slice(i, i + 3);
+        await Promise.all(
+          window.map(async (chunk) => {
+            const batch = writeBatch(db);
+            for (const op of chunk) op(batch);
+            await batch.commit();
+            completedChunks += 1;
+            if (onProgress && totalChunks > 0) {
+              onProgress(Math.min(96, Math.round((completedChunks / totalChunks) * 95)));
+            }
+          })
+        );
+      }
+    };
+
+    if (deleteOps.length > 0) {
+      await runChunkedOps(deleteOps);
+    }
+    if (writeOps.length > 0) {
+      await runChunkedOps(writeOps);
+    }
+
+    await upsertFleetMeta(ownerId, lastUpdatedDisplay, true);
+    onProgress?.(100);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
   }
 }
 

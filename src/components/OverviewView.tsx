@@ -60,6 +60,10 @@ interface OverviewViewProps {
   onAddVehicle: () => void;
   onOpenImportModal?: () => void;
   onLoadDefaultFleet?: () => void;
+  cameraStatusByVehicle?: Record<string, 'online' | 'offline'>;
+  cameraCountByVehicle?: Record<string, number>;
+  onChangeCameraStatus?: (vehicleId: string, nextStatus: 'online' | 'offline') => void;
+  onChangeCameraCount?: (vehicleId: string, nextCount: number) => void;
   readOnly?: boolean;
   onReadOnlyBlocked?: () => void;
 }
@@ -75,6 +79,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   onEditVehicle,
   onUpdateVehiclePhoto,
   onAddVehicle,
+  cameraStatusByVehicle: remoteCameraStatus,
+  cameraCountByVehicle: remoteCameraCount,
+  onChangeCameraStatus: onRemoteCameraStatus,
+  onChangeCameraCount: onRemoteCameraCount,
   readOnly = false,
   onReadOnlyBlocked,
 }) => {
@@ -85,7 +93,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   const [selectedLocationFilter, setSelectedLocationFilter] = useState<string>('Todas');
   const [selectedCameraFilter, setSelectedCameraFilter] = useState<'Todos' | 'online' | 'offline'>('Todos');
   const [selectedDocStatusFilter, setSelectedDocStatusFilter] = useState<string>('Todos');
-  const [cameraStatusByVehicle, setCameraStatusByVehicle] = useState<
+  const [localCameraStatusByVehicle, setLocalCameraStatusByVehicle] = useState<
     Record<string, 'online' | 'offline'>
   >(() => {
     try {
@@ -96,7 +104,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       return {};
     }
   });
-  const [cameraCountByVehicle, setCameraCountByVehicle] = useState<Record<string, number>>(() => {
+  const [localCameraCountByVehicle, setLocalCameraCountByVehicle] = useState<Record<string, number>>(() => {
     try {
       const raw = window.localStorage.getItem('pb_camera_quantity_by_vehicle_v1');
       const parsed = raw ? JSON.parse(raw) : {};
@@ -105,6 +113,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       return {};
     }
   });
+  const cameraStatusByVehicle = remoteCameraStatus ?? localCameraStatusByVehicle;
+  const cameraCountByVehicle = remoteCameraCount ?? localCameraCountByVehicle;
   const photoInputRef = useRef<HTMLInputElement | null>(null);
 
   const getCameraStatus = (vehicle: Vehicle): 'online' | 'offline' => {
@@ -137,7 +147,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     }
     const current = getCameraStatus(vehicle);
     const nextStatus: 'online' | 'offline' = current === 'online' ? 'offline' : 'online';
-    setCameraStatusByVehicle((prev) => {
+    if (onRemoteCameraStatus) {
+      onRemoteCameraStatus(vehicle.id, nextStatus);
+      return;
+    }
+    setLocalCameraStatusByVehicle((prev) => {
       const updated = { ...prev, [vehicle.id]: nextStatus };
       try {
         window.localStorage.setItem('pb_camera_system_status_v1', JSON.stringify(updated));
@@ -154,7 +168,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       return;
     }
     const clamped = Math.max(0, Math.min(16, Math.round(nextCount)));
-    setCameraCountByVehicle((prev) => {
+    if (onRemoteCameraCount) {
+      onRemoteCameraCount(vehicle.id, clamped);
+      return;
+    }
+    setLocalCameraCountByVehicle((prev) => {
       const updated = { ...prev, [vehicle.id]: clamped };
       try {
         window.localStorage.setItem('pb_camera_quantity_by_vehicle_v1', JSON.stringify(updated));

@@ -176,7 +176,18 @@ export type LegalizedFolderName =
   | 'BLOQUEIO DOCUMENTAL'
   | 'CONFORMIDADE DOCUMENTAL'
   | 'PLANO FORA DO PADRÃO'
-  | 'CHECKLIST ATIVOS';
+  | 'CHECKLIST ATIVOS'
+  | 'SOCORRO EM ROTA'
+  | 'FOCO CLIENTE'
+  | 'MANUTENÇÕES'
+  | 'DEMANDAS DIÁRIAS'
+  | 'HISTÓRICO DIÁRIO'
+  | 'AGENDA EVENTOS'
+  | 'NOTAS POSTADAS'
+  | 'PLANO PREVENTIVO REVISÕES'
+  | 'PLANO PREVENTIVO PALETEIRAS'
+  | 'ABASTECIMENTO COMBUSTÍVEL'
+  | 'WORKSPACE CONFIG';
 
 export type BlitzKind = 'entrega' | 'puxada' | 'empilhadeira';
 
@@ -387,6 +398,7 @@ export interface ComplianceCheckRecord {
 export type NavSection =
   | 'bloco-1'
   | 'bloco-2'
+  | 'bloco-3'
   | 'plano-acao'
   | 'notas-postadas'
   | 'agenda'
@@ -424,7 +436,8 @@ export type NavSection =
   | 'plano-acao-fora-padrao'
   | 'checklist-atualizado-ativos'
   | 'descarte-oleo-pneu'
-  | 'foco-cliente';
+  | 'foco-cliente'
+  | 'acompanhamento-combustivel';
 
 export type ManagementToolType =
   | 'PDCA'
@@ -934,6 +947,60 @@ export interface FocoClienteDraft {
 
 export interface FocoClienteRecord extends FocoClienteDraft {
   id: string;
+  createdAtIso: string;
+  updatedAtIso: string;
+}
+
+export type CombustivelUnidadeNegocio = string;
+
+export type CombustivelTipo = 'Diesel S10' | 'Diesel S500' | 'Gasolina' | 'Etanol' | 'Arla 32';
+
+export type CombustivelAnomaliaTipo =
+  | 'Consumo acima do permitido'
+  | 'Abastecimento sem tanque cheio'
+  | 'Preço elevado por litro'
+  | 'Litros acima da capacidade'
+  | 'Hodômetro inconsistente';
+
+export interface AbastecimentoDraft {
+  vehicleId: string;
+  plate: string;
+  fleetNumber: string;
+  vehicleModel: string;
+  unidadeNegocio: CombustivelUnidadeNegocio;
+  driverName: string;
+  occurredDate: string; // YYYY-MM-DD
+  tipoCombustivel: CombustivelTipo;
+  litros: number;
+  valorBruto: number;
+  valorLiquido: number;
+  kmAtual: number;
+  kmPercorridos: number;
+  consumoIdealKmL: number;
+  tanqueCheio: boolean;
+  prejuizoEstimado: number;
+  economiaEstimada: number;
+  anomalias: CombustivelAnomaliaTipo[];
+  posto: string;
+  observacoes: string;
+  // Campos adicionais do relatório de abastecimento (27 colunas)
+  status?: string;
+  numeroDocumento?: string;
+  tipoVeiculo?: string;
+  fabricante?: string;
+  modelo?: string;
+  anoVeiculo?: string;
+  valorUnitarioBruto?: number;
+  valorUnitarioLiquido?: number;
+  mediaInformadaKmL?: number;
+  custoPorKm?: number;
+  centroResultadoNivel1?: string;
+  centroResultadoNivel2?: string;
+}
+
+export interface AbastecimentoRecord extends AbastecimentoDraft {
+  id: string;
+  ownerId?: string;
   createdAtIso: string;
   updatedAtIso: string;
 }

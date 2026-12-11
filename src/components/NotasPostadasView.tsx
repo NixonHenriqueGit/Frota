@@ -43,6 +43,12 @@ interface LogItem {
 }
 
 interface NotasPostadasViewProps {
+  records?: NotaPostadaRecord[];
+  aliases?: Record<string, string>;
+  onCreateRecord?: (record: NotaPostadaRecord) => void;
+  onTogglePaidRecord?: (id: string) => void;
+  onDeleteRecord?: (id: string) => void;
+  onSaveAlias?: (fullName: string, alias: string) => void;
   readOnly?: boolean;
   onReadOnlyBlocked?: () => void;
 }
@@ -235,6 +241,12 @@ function parseBoleto(t: string): ParsedGdFields {
 }
 
 export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
+  records: remoteNotas,
+  aliases: remoteAliases,
+  onCreateRecord,
+  onTogglePaidRecord,
+  onDeleteRecord,
+  onSaveAlias,
   readOnly = false,
   onReadOnlyBlocked,
 }) => {
@@ -254,7 +266,7 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
 
-  const [savedNotas, setSavedNotas] = useState<NotaPostadaRecord[]>(() => {
+  const [localSavedNotas, setLocalSavedNotas] = useState<NotaPostadaRecord[]>(() => {
     const raw = safeGetStorage(STORAGE_KEY);
     if (!raw) return [];
     try {
@@ -264,6 +276,7 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
       return [];
     }
   });
+  const savedNotas = remoteNotas ?? localSavedNotas;
   const [searchQuery, setSearchQuery] = useState('');
   const [alertFilter, setAlertFilter] = useState<AlertFilterMode>('todas');
   const [todayKey, setTodayKey] = useState<string>(() => getLocalTodayDateKey());
@@ -299,8 +312,9 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
   useEffect(() => {
     if (fullName && cleanForn) {
       safeSetStorage(`${ALIAS_PREFIX}${fullName}`, cleanForn);
+      onSaveAlias?.(fullName, cleanForn);
     }
-  }, [fullName, cleanForn]);
+  }, [fullName, cleanForn, onSaveAlias]);
 
   const generatedNames = useMemo(() => {
     const cleanNum = num.replace(/\D/g, '');
@@ -354,7 +368,7 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
       if (r.val && !draftVal) draftVal = fmtVal(r.val);
       if (r.forn) {
         draftFullName = r.forn;
-        const alias = safeGetStorage(`${ALIAS_PREFIX}${r.forn}`);
+        const alias = remoteAliases?.[r.forn] ?? safeGetStorage(`${ALIAS_PREFIX}${r.forn}`);
         draftForn = alias || shortName(r.forn);
       }
       if (r.ven) draftVen = r.ven;
@@ -456,7 +470,11 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
       nomeBoleto: generatedNames.boleto,
       createdAtIso: new Date().toISOString(),
     };
-    setSavedNotas((prev) => [record, ...prev]);
+    if (onCreateRecord) {
+      onCreateRecord(record);
+    } else {
+      setLocalSavedNotas((prev) => [record, ...prev]);
+    }
     setFeedback('Nota registrada na lista de Notas Postadas.');
   };
 
@@ -465,7 +483,11 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
       onReadOnlyBlocked?.();
       return;
     }
-    setSavedNotas((prev) =>
+    if (onTogglePaidRecord) {
+      onTogglePaidRecord(id);
+      return;
+    }
+    setLocalSavedNotas((prev) =>
       prev.map((item) => (item.id === id ? { ...item, pago: !item.pago } : item))
     );
   };
@@ -475,7 +497,11 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
       onReadOnlyBlocked?.();
       return;
     }
-    setSavedNotas((prev) => prev.filter((item) => item.id !== id));
+    if (onDeleteRecord) {
+      onDeleteRecord(id);
+      return;
+    }
+    setLocalSavedNotas((prev) => prev.filter((item) => item.id !== id));
   };
 
   const nowRefDate = useMemo(() => {

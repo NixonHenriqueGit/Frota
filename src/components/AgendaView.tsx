@@ -50,6 +50,8 @@ interface AgendaViewProps {
   onCreateEvento: (draft: AgendaEventoDraft) => Promise<void>;
   onUpdateEvento: (id: string, draft: AgendaEventoDraft) => Promise<void>;
   onDeleteEvento: (id: string) => Promise<void>;
+  completedLog?: Record<string, string>;
+  onUpdateCompletedLog?: (nextLog: Record<string, string>) => void;
   firestoreNotice?: string | null;
   readOnly?: boolean;
   onReadOnlyBlocked?: () => void;
@@ -138,6 +140,8 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
   onCreateEvento,
   onUpdateEvento,
   onDeleteEvento,
+  completedLog: remoteCompletedLog,
+  onUpdateCompletedLog,
   firestoreNotice,
   readOnly = false,
   onReadOnlyBlocked,
@@ -169,9 +173,15 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
   const [selectedDayIso, setSelectedDayIso] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
-  const [completedLog, setCompletedLog] = useState<Record<string, string>>(() =>
+  const [localCompletedLog, setLocalCompletedLog] = useState<Record<string, string>>(() =>
     loadCompletedLog()
   );
+  const completedLog = remoteCompletedLog ?? localCompletedLog;
+  const updateCompletedLog = (nextLog: Record<string, string>) => {
+    setLocalCompletedLog(nextLog);
+    saveCompletedLog(nextLog);
+    onUpdateCompletedLog?.(nextLog);
+  };
   const [completedCategoryFilter, setCompletedCategoryFilter] = useState<
     'Todas' | AgendaCategoria
   >('Todas');
@@ -506,13 +516,11 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
     const nextConcluido = !evento.concluido;
     if (nextConcluido) {
       const nextLog = { ...completedLog, [evento.id]: new Date().toISOString() };
-      setCompletedLog(nextLog);
-      saveCompletedLog(nextLog);
+      updateCompletedLog(nextLog);
     } else if (completedLog[evento.id]) {
       const nextLog = { ...completedLog };
       delete nextLog[evento.id];
-      setCompletedLog(nextLog);
-      saveCompletedLog(nextLog);
+      updateCompletedLog(nextLog);
     }
 
     await onUpdateEvento(evento.id, {
@@ -545,8 +553,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
     if (completedLog[id]) {
       const nextLog = { ...completedLog };
       delete nextLog[id];
-      setCompletedLog(nextLog);
-      saveCompletedLog(nextLog);
+      updateCompletedLog(nextLog);
     }
     await onDeleteEvento(id);
     if (editingId === id) {

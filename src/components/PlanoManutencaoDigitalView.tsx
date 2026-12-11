@@ -53,6 +53,14 @@ import { getLocalIsoDate } from '../utils/agendaAlerts';
 interface PlanoManutencaoDigitalViewProps {
   vehicles: Vehicle[];
   manutencoes?: ManutencaoSolicitacaoRecord[];
+  revisions?: PreventiveMaintenanceRecord[];
+  paleteiras?: PreventivePaleteiraAsset[];
+  periodicity?: PreventivePeriodicityConfig;
+  onAddRevision?: (rev: PreventiveMaintenanceRecord) => void;
+  onDeleteRevision?: (id: string) => void;
+  onAddPaleteira?: (item: PreventivePaleteiraAsset) => void;
+  onUpdatePaleteira?: (item: PreventivePaleteiraAsset) => void;
+  onSavePeriodicity?: (cfg: PreventivePeriodicityConfig) => void;
   readOnly?: boolean;
   onReadOnlyBlocked?: () => void;
 }
@@ -107,18 +115,29 @@ function formatBrDate(iso?: string): string {
 export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProps> = ({
   vehicles,
   manutencoes = [],
+  revisions: remoteRevisions,
+  paleteiras: remotePaleteiras,
+  periodicity: remotePeriodicity,
+  onAddRevision,
+  onDeleteRevision,
+  onAddPaleteira,
+  onUpdatePaleteira,
+  onSavePeriodicity,
   readOnly = false,
   onReadOnlyBlocked,
 }) => {
-  const [revisions, setRevisions] = useState<PreventiveMaintenanceRecord[]>(() =>
+  const [localRevisions, setLocalRevisions] = useState<PreventiveMaintenanceRecord[]>(() =>
     loadPreventiveRevisions()
   );
-  const [paleteiras, setPaleteiras] = useState<PreventivePaleteiraAsset[]>(() =>
+  const [localPaleteiras, setLocalPaleteiras] = useState<PreventivePaleteiraAsset[]>(() =>
     loadPreventivePaleteiras()
   );
-  const [periodicity, setPeriodicity] = useState<PreventivePeriodicityConfig>(() =>
+  const [localPeriodicity, setLocalPeriodicity] = useState<PreventivePeriodicityConfig>(() =>
     loadPeriodicityConfig()
   );
+  const revisions = remoteRevisions ?? localRevisions;
+  const paleteiras = remotePaleteiras ?? localPaleteiras;
+  const periodicity = remotePeriodicity ?? localPeriodicity;
 
   const [periodFilter, setPeriodFilter] = useState<PeriodFilter>('12m');
   const [groupFilter, setGroupFilter] = useState<'Todos' | PreventiveGroupKey>('Todos');
@@ -158,6 +177,10 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
   const [cfgDraft, setCfgDraft] = useState<PreventivePeriodicityConfig>(periodicity);
 
   const [feedback, setFeedback] = useState<string | null>(null);
+
+  useEffect(() => {
+    setCfgDraft(periodicity);
+  }, [periodicity]);
 
   useEffect(() => {
     savePreventiveRevisions(revisions);
@@ -507,12 +530,24 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
       createdAtIso: new Date().toISOString(),
     };
 
-    setRevisions((prev) => [newRec, ...prev]);
+    if (onAddRevision) {
+      onAddRevision(newRec);
+    } else {
+      setLocalRevisions((prev) => [newRec, ...prev]);
+    }
 
     if (asset.isPaleteira) {
-      setPaleteiras((prev) =>
-        prev.map((p) => (p.id === asset.id ? { ...p, lastRevisionDate: formDate } : p))
-      );
+      const targetPlt = paleteiras.find((p) => p.id === asset.id);
+      if (targetPlt) {
+        const updatedPlt = { ...targetPlt, lastRevisionDate: formDate };
+        if (onUpdatePaleteira) {
+          onUpdatePaleteira(updatedPlt);
+        } else {
+          setLocalPaleteiras((prev) =>
+            prev.map((p) => (p.id === asset.id ? updatedPlt : p))
+          );
+        }
+      }
     }
 
     setRevisionModalOpen(false);
@@ -544,7 +579,11 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
       status: 'Ativo',
       lastRevisionDate: pltLastDate,
     };
-    setPaleteiras((prev) => [...prev, item]);
+    if (onAddPaleteira) {
+      onAddPaleteira(item);
+    } else {
+      setLocalPaleteiras((prev) => [...prev, item]);
+    }
     setPltCode('');
     setPltLastDate('');
     setPltError(null);
@@ -574,7 +613,11 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
       onReadOnlyBlocked?.();
       return;
     }
-    setPeriodicity(cfgDraft);
+    if (onSavePeriodicity) {
+      onSavePeriodicity(cfgDraft);
+    } else {
+      setLocalPeriodicity(cfgDraft);
+    }
     setPeriodicityModalOpen(false);
     setFeedback('Ciclos do plano atualizados (aplicando sempre o critério mais rigoroso).');
   };
@@ -1998,9 +2041,13 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
                     {!readOnly && (
                       <button
                         type="button"
-                        onClick={() =>
-                          setRevisions((prev) => prev.filter((item) => item.id !== rev.id))
-                        }
+                        onClick={() => {
+                          if (onDeleteRevision) {
+                            onDeleteRevision(rev.id);
+                          } else {
+                            setLocalRevisions((prev) => prev.filter((item) => item.id !== rev.id));
+                          }
+                        }}
                         aria-label={`Excluir revisão ${rev.plate}`}
                         className="p-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 cursor-pointer shrink-0"
                       >

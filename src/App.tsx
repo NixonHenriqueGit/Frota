@@ -7,6 +7,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { doc, getDoc, onSnapshot } from 'firebase/firestore';
 import { BellRing, Lock, X } from 'lucide-react';
 import {
+  AbastecimentoDraft,
+  AbastecimentoRecord,
   AgendaDemandaConclusaoRecord,
   AgendaDemandaDiariaDraft,
   AgendaDemandaDiariaRecord,
@@ -24,6 +26,9 @@ import {
   ManutencaoSolicitacaoStatus,
   NavSection,
   PlanoAcaoRecord,
+  PreventiveMaintenanceRecord,
+  PreventivePaleteiraAsset,
+  PreventivePeriodicityConfig,
   SocorroEmRotaDraft,
   SocorroEmRotaRecord,
   Vehicle,
@@ -37,14 +42,20 @@ import {
   handleFirestoreError,
 } from './firebase';
 import {
+  AGENDA_EVENTOS_ID_PREFIX,
+  COMBUSTIVEL_ID_PREFIX,
   ComplianceCheckFirestoreDoc,
   DocumentFirestoreDoc,
   EvidenceFirestoreDoc,
   LegalizedDocFirestoreDoc,
+  PLANO_PREV_PALETEIRAS_ID_PREFIX,
+  PLANO_PREV_REVISOES_ID_PREFIX,
+  SOCORRO_ROTA_ID_PREFIX,
   VehicleFirestoreDoc,
   addComplianceChecksInFirestore,
   addDocumentInFirestore,
   addLegalizedDocInFirestore,
+  batchSyncLegalizedDocsInFirestore,
   buildCollectionQuery,
   clearAllFleetInFirestore,
   deleteComplianceCheckInFirestore,
@@ -80,6 +91,7 @@ import { ProcessGuaranteeView } from './components/ProcessGuaranteeView';
 import { SanitaryLaudoView } from './components/SanitaryLaudoView';
 import { Bloco1HubView } from './components/Bloco1HubView';
 import { Bloco2HubView } from './components/Bloco2HubView';
+import { Bloco3HubView } from './components/Bloco3HubView';
 import { PlanoAcaoView } from './components/PlanoAcaoView';
 import { NotasPostadasView } from './components/NotasPostadasView';
 import { AgendaView } from './components/AgendaView';
@@ -89,8 +101,9 @@ import { OfflineIndicator } from './components/OfflineIndicator';
 import {
   NOTAS_POSTADAS_STORAGE_KEY,
   NOTAS_POSTADAS_UPDATED_EVENT,
-  NotasPostadasDueSummary,
-  getNotasPostadasDueSummary,
+  NotaPostadaRecord,
+  loadSavedNotasPostadas,
+  summarizeNotasPostadasDue,
 } from './utils/notasPostadasAlert';
 import {
   AGENDA_DISMISSED_KEY,
@@ -105,9 +118,7 @@ import {
   deleteAgendaEventoInFirestore,
   loadLocalAgendaEventos,
   mapDocToAgendaEvento,
-  saveAgendaEventoInFirestore,
   saveLocalAgendaEventos,
-  updateAgendaEventoInFirestore,
 } from './services/agendaFirestore';
 import {
   buildTodayDailyVirtualEventos,
@@ -138,19 +149,79 @@ import { PastaPPreventivaView } from './components/PastaPPreventivaView';
 import { PlanoManutencaoDigitalView } from './components/PlanoManutencaoDigitalView';
 import { SocorroEmRotaView } from './components/SocorroEmRotaView';
 import { FocoClienteView } from './components/FocoClienteView';
+import { AcompanhamentoCombustivelView } from './components/AcompanhamentoCombustivelView';
+import { FuelImportMode } from './components/ImportCombustivelModal';
 import {
+  DEFAULT_SOCORROS_ROTA,
   deleteSocorroRotaInFirestore,
+  isSocorroUserEmptied,
   loadLocalSocorrosRota,
   mapDocToSocorroRota,
+  markSocorroUserEmptied,
   saveLocalSocorrosRota,
-  saveSocorroRotaInFirestore,
-  updateSocorroRotaInFirestore,
 } from './services/socorroRotaFirestore';
 import {
   createFocoClienteRecord,
   loadLocalFocoClienteRecords,
   saveLocalFocoClienteRecords,
 } from './services/focoClienteStorage';
+import {
+  DEFAULT_ABASTECIMENTOS,
+  createAbastecimentoRecord,
+  isCombustivelUserEmptied,
+  loadLocalAbastecimentos,
+  markCombustivelUserEmptied,
+  saveLocalAbastecimentos,
+} from './services/combustivelStorage';
+import {
+  loadPeriodicityConfig,
+  loadPreventivePaleteiras,
+  loadPreventiveRevisions,
+  savePeriodicityConfig,
+  savePreventivePaleteiras,
+  savePreventiveRevisions,
+} from './services/preventiveMaintenanceStorage';
+import {
+  CLOUD_AGENDA_PREFS_ID,
+  CLOUD_CAMERAS_CONFIG_ID,
+  CLOUD_FUEL_DEC_CLEANUP_ID,
+  CLOUD_FUEL_SEED_SENTINEL_ID,
+  CLOUD_NOTAS_ALIASES_ID,
+  CLOUD_PREV_PERIODICITY_ID,
+  CLOUD_SEED_SENTINEL_ID,
+  CLOUD_USERS_CONFIG_ID,
+  CloudAgendaPrefs,
+  CloudCameraConfig,
+  CloudUserRecord,
+  agendaEventoToCloudDoc,
+  batchSaveCloudRecords,
+  batchSyncFuelCloudRecords,
+  combustivelToCloudDoc,
+  configToCloudDoc,
+  dailyDemandToCloudDoc,
+  dailyHistoryCloudId,
+  dailyHistoryToCloudDoc,
+  focoClienteToCloudDoc,
+  manutencaoToCloudDoc,
+  notaPostadaToCloudDoc,
+  paleteiraToCloudDoc,
+  parseAgendaEventosFromCloudDocs,
+  parseCombustivelFromCloudDocs,
+  parseConfigFromCloudDocs,
+  parseDailyDemandsFromCloudDocs,
+  parseDailyHistoryFromCloudDocs,
+  parseFocoClienteFromCloudDocs,
+  parseManutencoesFromCloudDocs,
+  parseNotasPostadasFromCloudDocs,
+  parsePaleteirasFromCloudDocs,
+  parsePreventiveRevisionsFromCloudDocs,
+  parseSocorrosFromCloudDocs,
+  preventiveRevisionToCloudDoc,
+  removeCloudRecord,
+  saveCloudRecord,
+  socorroToCloudDoc,
+} from './services/workspaceCloudSync';
+import { sanitizeFirestoreId } from './utils/fleetSpreadsheet';
 import { DocumentConformityView } from './components/DocumentConformityView';
 import { OutOfStandardActionPlanView } from './components/OutOfStandardActionPlanView';
 import { UpdatedAssetChecklistView } from './components/UpdatedAssetChecklistView';
@@ -217,6 +288,61 @@ function loadRegisteredUsers(): RegisteredUser[] {
   }
 }
 
+const CAMERA_STATUS_STORAGE_KEY = 'pb_camera_system_status_v1';
+const CAMERA_COUNT_STORAGE_KEY = 'pb_camera_quantity_by_vehicle_v1';
+const AGENDA_COMPLETED_LOG_STORAGE_KEY = 'pb_agenda_completed_log_v1';
+const NOTAS_ALIAS_STORAGE_PREFIX = 'alias3:';
+
+function loadLocalCameraConfig(): CloudCameraConfig {
+  try {
+    const rawStatus = window.localStorage.getItem(CAMERA_STATUS_STORAGE_KEY);
+    const rawCount = window.localStorage.getItem(CAMERA_COUNT_STORAGE_KEY);
+    const parsedStatus = rawStatus ? JSON.parse(rawStatus) : {};
+    const parsedCount = rawCount ? JSON.parse(rawCount) : {};
+    return {
+      statusByVehicle:
+        parsedStatus && typeof parsedStatus === 'object'
+          ? (parsedStatus as Record<string, 'online' | 'offline'>)
+          : {},
+      countByVehicle:
+        parsedCount && typeof parsedCount === 'object'
+          ? (parsedCount as Record<string, number>)
+          : {},
+    };
+  } catch {
+    return { statusByVehicle: {}, countByVehicle: {} };
+  }
+}
+
+function loadLocalAgendaCompletedLog(): Record<string, string> {
+  try {
+    const raw = window.localStorage.getItem(AGENDA_COMPLETED_LOG_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, string>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function loadLocalNotasAliases(): Record<string, string> {
+  const aliases: Record<string, string> = {};
+  try {
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const k = window.localStorage.key(i);
+      if (k && k.startsWith(NOTAS_ALIAS_STORAGE_PREFIX)) {
+        const val = window.localStorage.getItem(k);
+        if (val) {
+          aliases[k.slice(NOTAS_ALIAS_STORAGE_PREFIX.length)] = val;
+        }
+      }
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return aliases;
+}
+
 export default function App() {
   const [fatalError, setFatalError] = useState<Error | null>(null);
 
@@ -234,6 +360,7 @@ export default function App() {
   const [activeSection, setActiveSection] = useState<NavSection>('bloco-1');
   const [bloco1Group, setBloco1Group] = useState<'1.1' | '1.2' | '1.3' | '1.4' | null>(null);
   const [bloco2Group, setBloco2Group] = useState<'2.1' | '2.2' | '2.3' | '2.4' | '2.5' | null>(null);
+  const [bloco3Group, setBloco3Group] = useState<'3.1' | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>('');
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -257,35 +384,60 @@ export default function App() {
   const [currentUserMatricula, setCurrentUserMatricula] = useState<string>(
     DEFAULT_MASTER_USER.matricula
   );
-  const [registeredUsers, setRegisteredUsers] = useState<RegisteredUser[]>(loadRegisteredUsers);
-  const [readOnlyNotice, setReadOnlyNotice] = useState<string | null>(null);
-  const [notasDueSummary, setNotasDueSummary] = useState<NotasPostadasDueSummary>(() =>
-    getNotasPostadasDueSummary()
+  const [localRegisteredUsers, setLocalRegisteredUsers] = useState<RegisteredUser[]>(
+    loadRegisteredUsers
   );
+  const [readOnlyNotice, setReadOnlyNotice] = useState<string | null>(null);
   const [dismissedDueBanner, setDismissedDueBanner] = useState(false);
 
-  const [agendaEventos, setAgendaEventos] = useState<AgendaEventoRecord[]>(() =>
+  const [legalizedSnapshotLoaded, setLegalizedSnapshotLoaded] = useState(false);
+  const [remoteAgendaCollection, setRemoteAgendaCollection] = useState<AgendaEventoRecord[]>([]);
+  const [remoteSocorrosCollection, setRemoteSocorrosCollection] = useState<SocorroEmRotaRecord[]>([]);
+
+  const [localAgendaEventos, setLocalAgendaEventos] = useState<AgendaEventoRecord[]>(() =>
     loadLocalAgendaEventos()
   );
-  const [dailyDemands, setDailyDemands] = useState<AgendaDemandaDiariaRecord[]>(() =>
+  const [localDailyDemands, setLocalDailyDemands] = useState<AgendaDemandaDiariaRecord[]>(() =>
     loadLocalDailyDemands()
   );
-  const [dailyHistory, setDailyHistory] = useState<AgendaDemandaConclusaoRecord[]>(() =>
+  const [localDailyHistory, setLocalDailyHistory] = useState<AgendaDemandaConclusaoRecord[]>(() =>
     loadLocalDailyHistory()
   );
-  const [manutencoes, setManutencoes] = useState<ManutencaoSolicitacaoRecord[]>(() =>
+  const [localManutencoes, setLocalManutencoes] = useState<ManutencaoSolicitacaoRecord[]>(() =>
     loadLocalManutencoes()
   );
-  const [socorrosRota, setSocorrosRota] = useState<SocorroEmRotaRecord[]>(() =>
+  const [localSocorrosRota, setLocalSocorrosRota] = useState<SocorroEmRotaRecord[]>(() =>
     loadLocalSocorrosRota()
   );
-  const [focoClienteRecords, setFocoClienteRecords] = useState<FocoClienteRecord[]>(() =>
+  const [localFocoCliente, setLocalFocoCliente] = useState<FocoClienteRecord[]>(() =>
     loadLocalFocoClienteRecords()
   );
-  const [socorrosFirestoreNotice, setSocorrosFirestoreNotice] = useState<string | null>(null);
-  const [agendaFirestoreNotice, setAgendaFirestoreNotice] = useState<string | null>(null);
+  const [localAbastecimentos, setLocalAbastecimentos] = useState<AbastecimentoRecord[]>(() =>
+    loadLocalAbastecimentos()
+  );
+  const [localNotasPostadas, setLocalNotasPostadas] = useState<NotaPostadaRecord[]>(() =>
+    loadSavedNotasPostadas()
+  );
+  const [localNotasAliases, setLocalNotasAliases] = useState<Record<string, string>>(() =>
+    loadLocalNotasAliases()
+  );
+  const [localPreventiveRevisions, setLocalPreventiveRevisions] = useState<
+    PreventiveMaintenanceRecord[]
+  >(() => loadPreventiveRevisions());
+  const [localPreventivePaleteiras, setLocalPreventivePaleteiras] = useState<
+    PreventivePaleteiraAsset[]
+  >(() => loadPreventivePaleteiras());
+  const [localPreventivePeriodicity, setLocalPreventivePeriodicity] =
+    useState<PreventivePeriodicityConfig>(() => loadPeriodicityConfig());
+  const [localCameraConfig, setLocalCameraConfig] = useState<CloudCameraConfig>(() =>
+    loadLocalCameraConfig()
+  );
+  const [localAgendaCompletedLog, setLocalAgendaCompletedLog] = useState<Record<string, string>>(
+    () => loadLocalAgendaCompletedLog()
+  );
+
   const [agendaNowMs, setAgendaNowMs] = useState<number>(() => Date.now());
-  const [agendaSoundEnabled, setAgendaSoundEnabled] = useState<boolean>(() => {
+  const [localAgendaSoundEnabled, setLocalAgendaSoundEnabled] = useState<boolean>(() => {
     try {
       const saved = window.localStorage.getItem(AGENDA_SOUND_PREF_KEY);
       return saved === null ? true : saved === 'true';
@@ -293,7 +445,7 @@ export default function App() {
       return true;
     }
   });
-  const [dismissedAgendaSigs, setDismissedAgendaSigs] = useState<string[]>(() => {
+  const [localDismissedAgendaSigs, setLocalDismissedAgendaSigs] = useState<string[]>(() => {
     try {
       const raw = window.localStorage.getItem(AGENDA_DISMISSED_KEY);
       const parsed = raw ? JSON.parse(raw) : [];
@@ -304,6 +456,10 @@ export default function App() {
   });
 
   const metaInitCheckedRef = useRef(false);
+  const cloudMigrationStartedRef = useRef(false);
+  const fuelCloudMigrationStartedRef = useRef(false);
+  const fuelDecCleanupStartedRef = useRef(false);
+  const legalizedDocsRef = useRef<LegalizedDocFirestoreDoc[]>([]);
   const seenAgendaAlertSigsRef = useRef<Set<string>>(new Set());
   const agendaInitialTickRef = useRef(false);
 
@@ -314,6 +470,211 @@ export default function App() {
   const captureAsyncError = useCallback((err: unknown) => {
     setFatalError(err instanceof Error ? err : new Error(String(err)));
   }, []);
+
+  useEffect(() => {
+    legalizedDocsRef.current = legalizedDocs;
+  }, [legalizedDocs]);
+
+  const cloudSentinelReady = useMemo(
+    () => legalizedDocs.some((d) => d.id === CLOUD_SEED_SENTINEL_ID),
+    [legalizedDocs]
+  );
+
+  const cloudFuelSeedSentinelReady = useMemo(
+    () => legalizedDocs.some((d) => d.id === CLOUD_FUEL_SEED_SENTINEL_ID),
+    [legalizedDocs]
+  );
+
+  const cloudFuelDecCleanupDone = useMemo(
+    () => legalizedDocs.some((d) => d.id === CLOUD_FUEL_DEC_CLEANUP_ID),
+    [legalizedDocs]
+  );
+
+  const cloudSocorrosRota = useMemo(
+    () => parseSocorrosFromCloudDocs(legalizedDocs),
+    [legalizedDocs]
+  );
+  const cloudFocoCliente = useMemo(
+    () => parseFocoClienteFromCloudDocs(legalizedDocs),
+    [legalizedDocs]
+  );
+  const cloudAbastecimentos = useMemo(
+    () => parseCombustivelFromCloudDocs(legalizedDocs),
+    [legalizedDocs]
+  );
+  const cloudManutencoes = useMemo(
+    () => parseManutencoesFromCloudDocs(legalizedDocs),
+    [legalizedDocs]
+  );
+  const cloudDailyDemands = useMemo(
+    () => parseDailyDemandsFromCloudDocs(legalizedDocs),
+    [legalizedDocs]
+  );
+  const cloudDailyHistory = useMemo(
+    () => parseDailyHistoryFromCloudDocs(legalizedDocs),
+    [legalizedDocs]
+  );
+  const cloudAgendaEventos = useMemo(
+    () => parseAgendaEventosFromCloudDocs(legalizedDocs),
+    [legalizedDocs]
+  );
+  const cloudNotasPostadas = useMemo(
+    () => parseNotasPostadasFromCloudDocs(legalizedDocs),
+    [legalizedDocs]
+  );
+  const cloudPreventiveRevisions = useMemo(
+    () => parsePreventiveRevisionsFromCloudDocs(legalizedDocs),
+    [legalizedDocs]
+  );
+  const cloudPreventivePaleteiras = useMemo(
+    () => parsePaleteirasFromCloudDocs(legalizedDocs),
+    [legalizedDocs]
+  );
+  const cloudPreventivePeriodicity = useMemo(
+    () =>
+      parseConfigFromCloudDocs<PreventivePeriodicityConfig>(
+        legalizedDocs,
+        CLOUD_PREV_PERIODICITY_ID
+      ),
+    [legalizedDocs]
+  );
+  const cloudCameraConfig = useMemo(
+    () => parseConfigFromCloudDocs<CloudCameraConfig>(legalizedDocs, CLOUD_CAMERAS_CONFIG_ID),
+    [legalizedDocs]
+  );
+  const cloudUsersConfig = useMemo(
+    () => parseConfigFromCloudDocs<CloudUserRecord[]>(legalizedDocs, CLOUD_USERS_CONFIG_ID),
+    [legalizedDocs]
+  );
+  const cloudAgendaPrefs = useMemo(
+    () => parseConfigFromCloudDocs<CloudAgendaPrefs>(legalizedDocs, CLOUD_AGENDA_PREFS_ID),
+    [legalizedDocs]
+  );
+  const cloudNotasAliases = useMemo(
+    () => parseConfigFromCloudDocs<Record<string, string>>(legalizedDocs, CLOUD_NOTAS_ALIASES_ID),
+    [legalizedDocs]
+  );
+
+  const registeredUsers: RegisteredUser[] = useMemo(() => {
+    if (!cloudUsersConfig || !Array.isArray(cloudUsersConfig)) {
+      return localRegisteredUsers;
+    }
+    const valid = cloudUsersConfig.filter(
+      (u): u is RegisteredUser =>
+        Boolean(u) &&
+        typeof u.matricula === 'string' &&
+        typeof u.senha === 'string' &&
+        (u.role === 'usuario' || u.role === 'visita') &&
+        typeof u.name === 'string'
+    );
+    const withoutMaster = valid.filter(
+      (u) => u.matricula.trim().toUpperCase() !== DEFAULT_MASTER_USER.matricula
+    );
+    return [DEFAULT_MASTER_USER, ...withoutMaster];
+  }, [cloudUsersConfig, localRegisteredUsers]);
+
+  const socorrosRota = useMemo(() => {
+    const base = cloudSentinelReady ? cloudSocorrosRota : localSocorrosRota;
+    if (remoteSocorrosCollection.length === 0) return base;
+    const seen = new Set(base.map((s) => s.id));
+    const merged = [...base];
+    for (const remote of remoteSocorrosCollection) {
+      if (!seen.has(remote.id)) {
+        seen.add(remote.id);
+        merged.push(remote);
+      }
+    }
+    return merged.sort((a, b) => b.occurredDate.localeCompare(a.occurredDate));
+  }, [cloudSentinelReady, cloudSocorrosRota, localSocorrosRota, remoteSocorrosCollection]);
+
+  const focoClienteRecords = useMemo(
+    () => (cloudSentinelReady ? cloudFocoCliente : localFocoCliente),
+    [cloudSentinelReady, cloudFocoCliente, localFocoCliente]
+  );
+
+  const abastecimentos = useMemo(
+    () => (cloudFuelSeedSentinelReady ? cloudAbastecimentos : localAbastecimentos),
+    [cloudFuelSeedSentinelReady, cloudAbastecimentos, localAbastecimentos]
+  );
+
+  const manutencoes = useMemo(
+    () => (cloudSentinelReady ? cloudManutencoes : localManutencoes),
+    [cloudSentinelReady, cloudManutencoes, localManutencoes]
+  );
+
+  const dailyDemands = useMemo(
+    () => (cloudSentinelReady ? cloudDailyDemands : localDailyDemands),
+    [cloudSentinelReady, cloudDailyDemands, localDailyDemands]
+  );
+
+  const dailyHistory = useMemo(
+    () => (cloudSentinelReady ? cloudDailyHistory : localDailyHistory),
+    [cloudSentinelReady, cloudDailyHistory, localDailyHistory]
+  );
+
+  const agendaEventos = useMemo(() => {
+    const base = cloudSentinelReady ? cloudAgendaEventos : localAgendaEventos;
+    if (remoteAgendaCollection.length === 0) return base;
+    const seen = new Set(base.map((a) => a.id));
+    const merged = [...base];
+    for (const remote of remoteAgendaCollection) {
+      if (!seen.has(remote.id)) {
+        seen.add(remote.id);
+        merged.push(remote);
+      }
+    }
+    return merged.sort((a, b) => `${a.data}T${a.hora}`.localeCompare(`${b.data}T${b.hora}`));
+  }, [cloudSentinelReady, cloudAgendaEventos, localAgendaEventos, remoteAgendaCollection]);
+
+  const notasPostadas = useMemo(
+    () => (cloudSentinelReady ? cloudNotasPostadas : localNotasPostadas),
+    [cloudSentinelReady, cloudNotasPostadas, localNotasPostadas]
+  );
+
+  const notasAliases = useMemo(
+    () => cloudNotasAliases ?? localNotasAliases,
+    [cloudNotasAliases, localNotasAliases]
+  );
+
+  const preventiveRevisions = useMemo(
+    () => (cloudSentinelReady ? cloudPreventiveRevisions : localPreventiveRevisions),
+    [cloudSentinelReady, cloudPreventiveRevisions, localPreventiveRevisions]
+  );
+
+  const preventivePaleteiras = useMemo(
+    () => (cloudSentinelReady ? cloudPreventivePaleteiras : localPreventivePaleteiras),
+    [cloudSentinelReady, cloudPreventivePaleteiras, localPreventivePaleteiras]
+  );
+
+  const preventivePeriodicity = useMemo(
+    () => cloudPreventivePeriodicity ?? localPreventivePeriodicity,
+    [cloudPreventivePeriodicity, localPreventivePeriodicity]
+  );
+
+  const cameraConfig = useMemo(
+    () => cloudCameraConfig ?? localCameraConfig,
+    [cloudCameraConfig, localCameraConfig]
+  );
+
+  const agendaCompletedLog = useMemo(
+    () => cloudAgendaPrefs?.completedLog ?? localAgendaCompletedLog,
+    [cloudAgendaPrefs, localAgendaCompletedLog]
+  );
+
+  const agendaSoundEnabled = useMemo(
+    () => cloudAgendaPrefs?.soundEnabled ?? localAgendaSoundEnabled,
+    [cloudAgendaPrefs, localAgendaSoundEnabled]
+  );
+
+  const dismissedAgendaSigs = useMemo(
+    () => cloudAgendaPrefs?.dismissedSigs ?? localDismissedAgendaSigs,
+    [cloudAgendaPrefs, localDismissedAgendaSigs]
+  );
+
+  const notasDueSummary = useMemo(
+    () => summarizeNotasPostadasDue(notasPostadas, new Date(agendaNowMs)),
+    [notasPostadas, agendaNowMs]
+  );
 
   useEffect(() => {
     try {
@@ -327,33 +688,85 @@ export default function App() {
   }, [registeredUsers]);
 
   useEffect(() => {
+    saveLocalSocorrosRota(socorrosRota);
+  }, [socorrosRota]);
+
+  useEffect(() => {
+    saveLocalFocoClienteRecords(focoClienteRecords);
+  }, [focoClienteRecords]);
+
+  useEffect(() => {
+    saveLocalAbastecimentos(abastecimentos);
+  }, [abastecimentos]);
+
+  useEffect(() => {
+    saveLocalManutencoes(manutencoes);
+  }, [manutencoes]);
+
+  useEffect(() => {
+    saveLocalDailyDemands(dailyDemands);
+  }, [dailyDemands]);
+
+  useEffect(() => {
+    saveLocalDailyHistory(dailyHistory);
+  }, [dailyHistory]);
+
+  useEffect(() => {
+    saveLocalAgendaEventos(agendaEventos);
+  }, [agendaEventos]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(NOTAS_POSTADAS_STORAGE_KEY, JSON.stringify(notasPostadas));
+      window.dispatchEvent(new CustomEvent(NOTAS_POSTADAS_UPDATED_EVENT));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [notasPostadas]);
+
+  useEffect(() => {
+    savePreventiveRevisions(preventiveRevisions);
+  }, [preventiveRevisions]);
+
+  useEffect(() => {
+    savePreventivePaleteiras(preventivePaleteiras);
+  }, [preventivePaleteiras]);
+
+  useEffect(() => {
+    savePeriodicityConfig(preventivePeriodicity);
+  }, [preventivePeriodicity]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        CAMERA_STATUS_STORAGE_KEY,
+        JSON.stringify(cameraConfig.statusByVehicle)
+      );
+      window.localStorage.setItem(
+        CAMERA_COUNT_STORAGE_KEY,
+        JSON.stringify(cameraConfig.countByVehicle)
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [cameraConfig]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        AGENDA_COMPLETED_LOG_STORAGE_KEY,
+        JSON.stringify(agendaCompletedLog)
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [agendaCompletedLog]);
+
+  useEffect(() => {
     if (!readOnlyNotice) return;
     const timer = window.setTimeout(() => setReadOnlyNotice(null), 3500);
     return () => window.clearTimeout(timer);
   }, [readOnlyNotice]);
-
-  useEffect(() => {
-    const syncNotasAlerts = () => {
-      setNotasDueSummary(getNotasPostadasDueSummary());
-    };
-    const handleStorage = (e: StorageEvent) => {
-      if (!e.key || e.key === NOTAS_POSTADAS_STORAGE_KEY) {
-        syncNotasAlerts();
-      }
-    };
-    const intervalId = window.setInterval(syncNotasAlerts, 60000);
-    window.addEventListener(NOTAS_POSTADAS_UPDATED_EVENT, syncNotasAlerts);
-    window.addEventListener('storage', handleStorage);
-    window.addEventListener('visibilitychange', syncNotasAlerts);
-    window.addEventListener('focus', syncNotasAlerts);
-    return () => {
-      window.clearInterval(intervalId);
-      window.removeEventListener(NOTAS_POSTADAS_UPDATED_EVENT, syncNotasAlerts);
-      window.removeEventListener('storage', handleStorage);
-      window.removeEventListener('visibilitychange', syncNotasAlerts);
-      window.removeEventListener('focus', syncNotasAlerts);
-    };
-  }, []);
 
   useEffect(() => {
     const tickClock = () => setAgendaNowMs(Date.now());
@@ -556,6 +969,7 @@ export default function App() {
             snapshot.docs.map((d) => d.data() as Record<string, unknown>)
           );
           setLegalizedDocs(list);
+          setLegalizedSnapshotLoaded(true);
         } catch (err) {
           console.error('Erro ao processar documentos legalizados:', err);
         } finally {
@@ -635,22 +1049,10 @@ export default function App() {
           mapDocToAgendaEvento(d.data() as Record<string, unknown>)
         );
         list.sort((a, b) => `${a.data}T${a.hora}`.localeCompare(`${b.data}T${b.hora}`));
-        setAgendaEventos(list);
-        saveLocalAgendaEventos(list);
-        setAgendaFirestoreNotice(null);
+        setRemoteAgendaCollection(list);
       },
-      (error) => {
-        if (!active) return;
-        const msg = error instanceof Error ? error.message : String(error);
-        if (msg.toLowerCase().includes('permission')) {
-          setAgendaFirestoreNotice(
-            'Agenda salva localmente neste navegador (para sincronizar em nuvem entre dispositivos, publique as regras atualizadas de firestore.rules).'
-          );
-        } else {
-          setAgendaFirestoreNotice(
-            `Sincronização em nuvem temporariamente indisponível (${msg}). Os compromissos continuam salvos localmente.`
-          );
-        }
+      () => {
+        // Sincronização principal já ativa em legalizedDocs
       }
     );
 
@@ -662,22 +1064,10 @@ export default function App() {
           mapDocToSocorroRota(d.data() as Record<string, unknown>)
         );
         list.sort((a, b) => b.occurredDate.localeCompare(a.occurredDate));
-        setSocorrosRota(list);
-        saveLocalSocorrosRota(list);
-        setSocorrosFirestoreNotice(null);
+        setRemoteSocorrosCollection(list);
       },
-      (error) => {
-        if (!active) return;
-        const msg = error instanceof Error ? error.message : String(error);
-        if (msg.toLowerCase().includes('permission')) {
-          setSocorrosFirestoreNotice(
-            'Registros de socorro em rota salvos localmente neste navegador (publique as regras atualizadas de firestore.rules para sincronizar na nuvem).'
-          );
-        } else {
-          setSocorrosFirestoreNotice(
-            `Sincronização em nuvem temporariamente indisponível (${msg}). Os atendimentos continuam salvos localmente.`
-          );
-        }
+      () => {
+        // Sincronização principal já ativa em legalizedDocs
       }
     );
 
@@ -699,6 +1089,206 @@ export default function App() {
       unsubSocorrosRota();
     };
   }, [captureAsyncError]);
+
+  useEffect(() => {
+    if (!legalizedSnapshotLoaded || cloudSentinelReady || cloudMigrationStartedRef.current) {
+      return;
+    }
+    cloudMigrationStartedRef.current = true;
+
+    const currentCloudIds = new Set(legalizedDocsRef.current.map((d) => d.id));
+    const docsToUpload: LegalizedDocumentRecord[] = [];
+    const queueDoc = (docItem: LegalizedDocumentRecord) => {
+      if (!currentCloudIds.has(docItem.id)) {
+        currentCloudIds.add(docItem.id);
+        docsToUpload.push(docItem);
+      }
+    };
+
+    const existingSocorros = parseSocorrosFromCloudDocs(legalizedDocsRef.current);
+    const localSocorros = loadLocalSocorrosRota();
+    const socorrosToMigrate =
+      existingSocorros.length > 0
+        ? []
+        : localSocorros.length > 0
+          ? localSocorros
+          : isSocorroUserEmptied()
+            ? []
+            : DEFAULT_SOCORROS_ROTA;
+    for (const s of socorrosToMigrate) {
+      queueDoc(socorroToCloudDoc(s));
+    }
+
+    for (const fc of loadLocalFocoClienteRecords()) {
+      queueDoc(focoClienteToCloudDoc(fc));
+    }
+    for (const m of loadLocalManutencoes()) {
+      queueDoc(manutencaoToCloudDoc(m));
+    }
+    for (const dd of loadLocalDailyDemands()) {
+      queueDoc(dailyDemandToCloudDoc(dd));
+    }
+    for (const dh of loadLocalDailyHistory()) {
+      queueDoc(dailyHistoryToCloudDoc(dh));
+    }
+    for (const ag of loadLocalAgendaEventos()) {
+      queueDoc(agendaEventoToCloudDoc(ag));
+    }
+    for (const np of loadSavedNotasPostadas()) {
+      queueDoc(notaPostadaToCloudDoc(np));
+    }
+    for (const rev of loadPreventiveRevisions()) {
+      queueDoc(preventiveRevisionToCloudDoc(rev));
+    }
+    for (const plt of loadPreventivePaleteiras()) {
+      queueDoc(paleteiraToCloudDoc(plt));
+    }
+
+    queueDoc(
+      configToCloudDoc(
+        CLOUD_PREV_PERIODICITY_ID,
+        loadPeriodicityConfig(),
+        'Periodicidade Plano Preventivo 2.2.3.4.5'
+      )
+    );
+    queueDoc(
+      configToCloudDoc(CLOUD_CAMERAS_CONFIG_ID, loadLocalCameraConfig(), 'Câmeras da frota')
+    );
+    queueDoc(
+      configToCloudDoc(CLOUD_USERS_CONFIG_ID, loadRegisteredUsers(), 'Usuários cadastrados')
+    );
+    queueDoc(
+      configToCloudDoc(
+        CLOUD_AGENDA_PREFS_ID,
+        {
+          soundEnabled: localAgendaSoundEnabled,
+          dismissedSigs: localDismissedAgendaSigs,
+          completedLog: loadLocalAgendaCompletedLog(),
+        } satisfies CloudAgendaPrefs,
+        'Preferências e histórico da Agenda'
+      )
+    );
+    queueDoc(
+      configToCloudDoc(
+        CLOUD_NOTAS_ALIASES_ID,
+        loadLocalNotasAliases(),
+        'Apelidos de fornecedores (Notas Postadas)'
+      )
+    );
+    queueDoc(
+      configToCloudDoc(
+        CLOUD_SEED_SENTINEL_ID,
+        { migratedAtIso: new Date().toISOString(), version: 1 },
+        'Workspace Cloud Sync v1'
+      )
+    );
+
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    void batchSaveCloudRecords(legalizedDocsRef.current, docsToUpload, ts).catch(captureAsyncError);
+  }, [
+    legalizedSnapshotLoaded,
+    cloudSentinelReady,
+    localAgendaSoundEnabled,
+    localDismissedAgendaSigs,
+    captureAsyncError,
+  ]);
+
+  useEffect(() => {
+    if (
+      !legalizedSnapshotLoaded ||
+      cloudFuelSeedSentinelReady ||
+      fuelCloudMigrationStartedRef.current
+    ) {
+      return;
+    }
+    fuelCloudMigrationStartedRef.current = true;
+
+    const currentCloudIds = new Set(legalizedDocsRef.current.map((d) => d.id));
+    const existingFuel = parseCombustivelFromCloudDocs(legalizedDocsRef.current);
+    const localFuel = loadLocalAbastecimentos();
+    const fuelToMigrate =
+      existingFuel.length > 0
+        ? []
+        : localFuel.length > 0
+          ? localFuel
+          : isCombustivelUserEmptied()
+            ? []
+            : DEFAULT_ABASTECIMENTOS;
+
+    const docsToUpload: LegalizedDocumentRecord[] = [];
+    for (const rec of fuelToMigrate) {
+      const cloudDoc = combustivelToCloudDoc(rec);
+      if (!currentCloudIds.has(cloudDoc.id)) {
+        currentCloudIds.add(cloudDoc.id);
+        docsToUpload.push(cloudDoc);
+      }
+    }
+    docsToUpload.push(
+      configToCloudDoc(
+        CLOUD_FUEL_SEED_SENTINEL_ID,
+        { migratedAtIso: new Date().toISOString(), version: 1 },
+        'Combustível Cloud Sync v1'
+      )
+    );
+
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    void batchSaveCloudRecords(legalizedDocsRef.current, docsToUpload, ts).catch(captureAsyncError);
+  }, [legalizedSnapshotLoaded, cloudFuelSeedSentinelReady, captureAsyncError]);
+
+  useEffect(() => {
+    if (
+      !legalizedSnapshotLoaded ||
+      cloudFuelDecCleanupDone ||
+      fuelDecCleanupStartedRef.current
+    ) {
+      return;
+    }
+    fuelDecCleanupStartedRef.current = true;
+
+    const currentCloudFuel = parseCombustivelFromCloudDocs(legalizedDocsRef.current);
+    const decRecords = currentCloudFuel.filter((r) => r.occurredDate.startsWith('2026-12'));
+    const decDocIds = new Set<string>();
+    for (const r of decRecords) {
+      const cleanId = sanitizeFirestoreId(r.id);
+      decDocIds.add(
+        cleanId.startsWith(COMBUSTIVEL_ID_PREFIX)
+          ? cleanId
+          : `${COMBUSTIVEL_ID_PREFIX}${cleanId}`.slice(0, 120)
+      );
+    }
+    for (const d of legalizedDocsRef.current) {
+      if (d.folder === 'ABASTECIMENTO COMBUSTÍVEL' && d.referenceDate?.startsWith('2026-12')) {
+        decDocIds.add(d.id);
+      }
+    }
+
+    const localFuel = loadLocalAbastecimentos();
+    const cleanedLocal = localFuel.filter((r) => !r.occurredDate.startsWith('2026-12'));
+    if (cleanedLocal.length !== localFuel.length) {
+      setLocalAbastecimentos(cleanedLocal);
+      saveLocalAbastecimentos(cleanedLocal);
+    }
+
+    const sentinelDoc = configToCloudDoc(
+      CLOUD_FUEL_DEC_CLEANUP_ID,
+      { cleanedAtIso: new Date().toISOString(), deletedCount: decDocIds.size },
+      'Limpeza automática de registros inexistentes de Dezembro/2026'
+    );
+
+    const ts = nowTimestamp();
+    if (decDocIds.size > 0) {
+      setLastUpdated(ts);
+    }
+    void batchSyncLegalizedDocsInFirestore(
+      legalizedDocsRef.current,
+      [sentinelDoc],
+      Array.from(decDocIds),
+      SHARED_WORKSPACE_ID,
+      ts
+    ).catch(captureAsyncError);
+  }, [legalizedSnapshotLoaded, cloudFuelDecCleanupDone, captureAsyncError]);
 
   const legalized111Docs = useMemo(
     () =>
@@ -724,7 +1314,18 @@ export default function App() {
           d.folder !== 'BLOQUEIO DOCUMENTAL' &&
           d.folder !== 'CONFORMIDADE DOCUMENTAL' &&
           d.folder !== 'PLANO FORA DO PADRÃO' &&
-          d.folder !== 'CHECKLIST ATIVOS'
+          d.folder !== 'CHECKLIST ATIVOS' &&
+          d.folder !== 'SOCORRO EM ROTA' &&
+          d.folder !== 'FOCO CLIENTE' &&
+          d.folder !== 'MANUTENÇÕES' &&
+          d.folder !== 'DEMANDAS DIÁRIAS' &&
+          d.folder !== 'HISTÓRICO DIÁRIO' &&
+          d.folder !== 'AGENDA EVENTOS' &&
+          d.folder !== 'NOTAS POSTADAS' &&
+          d.folder !== 'PLANO PREVENTIVO REVISÕES' &&
+          d.folder !== 'PLANO PREVENTIVO PALETEIRAS' &&
+          d.folder !== 'ABASTECIMENTO COMBUSTÍVEL' &&
+          d.folder !== 'WORKSPACE CONFIG'
       ),
     [legalizedDocs]
   );
@@ -1406,18 +2007,32 @@ export default function App() {
 
   const handleAddUser = (user: RegisteredUser) => {
     if (!guardWrite()) return;
-    setRegisteredUsers((prev) => [...prev, user]);
+    const nextUsers = [...registeredUsers, user];
+    setLocalRegisteredUsers(nextUsers);
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    void saveCloudRecord(
+      legalizedDocsRef.current,
+      configToCloudDoc(CLOUD_USERS_CONFIG_ID, nextUsers, 'Usuários cadastrados'),
+      ts
+    ).catch(captureAsyncError);
   };
 
   const handleDeleteUser = (matricula: string) => {
     if (!guardWrite()) return;
-    setRegisteredUsers((prev) =>
-      prev.filter(
-        (u) =>
-          u.isSystemDefault ||
-          u.matricula.trim().toUpperCase() !== matricula.trim().toUpperCase()
-      )
+    const nextUsers = registeredUsers.filter(
+      (u) =>
+        u.isSystemDefault ||
+        u.matricula.trim().toUpperCase() !== matricula.trim().toUpperCase()
     );
+    setLocalRegisteredUsers(nextUsers);
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    void saveCloudRecord(
+      legalizedDocsRef.current,
+      configToCloudDoc(CLOUD_USERS_CONFIG_ID, nextUsers, 'Usuários cadastrados'),
+      ts
+    ).catch(captureAsyncError);
   };
 
   const handleSwitchRole = (
@@ -1488,99 +2103,135 @@ export default function App() {
     }
   }, [agendaAlertsSummary.activeAlerts, isLoggedIn, agendaSoundEnabled]);
 
+  const saveAgendaPrefsToCloud = useCallback(
+    (nextPrefs: CloudAgendaPrefs) => {
+      const ts = nowTimestamp();
+      setLastUpdated(ts);
+      void saveCloudRecord(
+        legalizedDocsRef.current,
+        configToCloudDoc(CLOUD_AGENDA_PREFS_ID, nextPrefs, 'Preferências e histórico da Agenda'),
+        ts
+      ).catch(captureAsyncError);
+    },
+    [captureAsyncError]
+  );
+
+  const handleToggleAgendaSound = () => {
+    const nextSound = !agendaSoundEnabled;
+    setLocalAgendaSoundEnabled(nextSound);
+    saveAgendaPrefsToCloud({
+      soundEnabled: nextSound,
+      dismissedSigs: dismissedAgendaSigs,
+      completedLog: agendaCompletedLog,
+    });
+  };
+
+  const handleUpdateAgendaCompletedLog = (nextLog: Record<string, string>) => {
+    setLocalAgendaCompletedLog(nextLog);
+    saveAgendaPrefsToCloud({
+      soundEnabled: agendaSoundEnabled,
+      dismissedSigs: dismissedAgendaSigs,
+      completedLog: nextLog,
+    });
+  };
+
+  const handleDismissAgendaSigs = (sigs: string[]) => {
+    const nextSigs = Array.from(new Set([...dismissedAgendaSigs, ...sigs])).slice(-60);
+    setLocalDismissedAgendaSigs(nextSigs);
+    saveAgendaPrefsToCloud({
+      soundEnabled: agendaSoundEnabled,
+      dismissedSigs: nextSigs,
+      completedLog: agendaCompletedLog,
+    });
+  };
+
   const handleCreateAgendaEvento = async (draft: AgendaEventoDraft) => {
     if (!guardWrite()) return;
-    const optimisticId = `ag-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const id = `ag-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     const nowIso = new Date().toISOString();
-    const localRecord: AgendaEventoRecord = {
+    const record: AgendaEventoRecord = {
       ...draft,
-      id: optimisticId,
+      id,
       ownerId: SHARED_WORKSPACE_ID,
       createdAtIso: nowIso,
       updatedAtIso: nowIso,
     };
 
-    try {
-      const saved = await saveAgendaEventoInFirestore(draft, SHARED_WORKSPACE_ID);
-      setAgendaEventos((prev) => {
-        const exists = prev.some((e) => e.id === saved.id);
-        const next = exists ? prev : [...prev, saved];
-        next.sort((a, b) => `${a.data}T${a.hora}`.localeCompare(`${b.data}T${b.hora}`));
-        saveLocalAgendaEventos(next);
-        return next;
-      });
-    } catch (error) {
-      const msg = error instanceof Error ? error.message : String(error);
-      if (msg.toLowerCase().includes('permission')) {
-        setAgendaEventos((prev) => {
-          const next = [...prev, localRecord];
-          next.sort((a, b) => `${a.data}T${a.hora}`.localeCompare(`${b.data}T${b.hora}`));
-          saveLocalAgendaEventos(next);
-          return next;
-        });
-        setAgendaFirestoreNotice(
-          'Compromisso salvo localmente neste navegador (publique firestore.rules para sincronizar na nuvem).'
-        );
-        return;
-      }
-      throw error;
-    }
+    setLocalAgendaEventos((prev) => {
+      const next = [...prev, record].sort((a, b) =>
+        `${a.data}T${a.hora}`.localeCompare(`${b.data}T${b.hora}`)
+      );
+      saveLocalAgendaEventos(next);
+      return next;
+    });
+
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    await saveCloudRecord(legalizedDocsRef.current, agendaEventoToCloudDoc(record), ts);
   };
 
   const handleUpdateAgendaEvento = async (id: string, draft: AgendaEventoDraft) => {
     if (!guardWrite()) return;
-    setAgendaEventos((prev) => {
-      const next = prev.map((item) =>
-        item.id === id
-          ? { ...item, ...draft, updatedAtIso: new Date().toISOString() }
-          : item
-      );
-      next.sort((a, b) => `${a.data}T${a.hora}`.localeCompare(`${b.data}T${b.hora}`));
+    const existing = agendaEventos.find((e) => e.id === id);
+    const updated: AgendaEventoRecord = {
+      ...(existing ?? {
+        id,
+        ownerId: SHARED_WORKSPACE_ID,
+        createdAtIso: new Date().toISOString(),
+      }),
+      ...draft,
+      id,
+      ownerId: SHARED_WORKSPACE_ID,
+      updatedAtIso: new Date().toISOString(),
+    };
+
+    setLocalAgendaEventos((prev) => {
+      const next = prev
+        .map((item) => (item.id === id ? updated : item))
+        .sort((a, b) => `${a.data}T${a.hora}`.localeCompare(`${b.data}T${b.hora}`));
       saveLocalAgendaEventos(next);
       return next;
     });
 
-    try {
-      await updateAgendaEventoInFirestore(id, draft, SHARED_WORKSPACE_ID);
-    } catch (error) {
-      const msg = error instanceof Error ? error.message : String(error);
-      if (msg.toLowerCase().includes('permission')) {
-        setAgendaFirestoreNotice(
-          'Alteração salva localmente neste navegador (publique firestore.rules para sincronizar na nuvem).'
-        );
-        return;
-      }
-      throw error;
-    }
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    await saveCloudRecord(legalizedDocsRef.current, agendaEventoToCloudDoc(updated), ts);
   };
 
   const handleDeleteAgendaEvento = async (id: string) => {
     if (!guardWrite()) return;
-    setAgendaEventos((prev) => {
+    setLocalAgendaEventos((prev) => {
       const next = prev.filter((item) => item.id !== id);
       saveLocalAgendaEventos(next);
       return next;
     });
+    setRemoteAgendaCollection((prev) => prev.filter((item) => item.id !== id));
 
-    try {
-      await deleteAgendaEventoInFirestore(id);
-    } catch (error) {
-      const msg = error instanceof Error ? error.message : String(error);
-      if (msg.toLowerCase().includes('permission')) {
-        return;
-      }
-      throw error;
-    }
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    const cleanId = sanitizeFirestoreId(id);
+    const cloudId = cleanId.startsWith(AGENDA_EVENTOS_ID_PREFIX)
+      ? cleanId
+      : `${AGENDA_EVENTOS_ID_PREFIX}${cleanId}`.slice(0, 120);
+    await removeCloudRecord(legalizedDocsRef.current, cloudId, ts);
+    void deleteAgendaEventoInFirestore(id).catch(() => {
+      // Remoção na coleção legada é opcional
+    });
   };
 
   const handleCreateDailyDemand = (draft: AgendaDemandaDiariaDraft) => {
     if (!guardWrite()) return;
     const record = createDailyDemandRecord(draft);
-    setDailyDemands((prev) => {
+    setLocalDailyDemands((prev) => {
       const next = [...prev, record].sort((a, b) => a.hora.localeCompare(b.hora));
       saveLocalDailyDemands(next);
       return next;
     });
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    void saveCloudRecord(legalizedDocsRef.current, dailyDemandToCloudDoc(record), ts).catch(
+      captureAsyncError
+    );
   };
 
   const handleUpdateDailyDemand = (id: string, draft: AgendaDemandaDiariaDraft) => {
@@ -1588,35 +2239,43 @@ export default function App() {
     const nowIso = new Date().toISOString();
     const validHoraFim =
       draft.horaFim && draft.horaFim >= draft.hora ? draft.horaFim : draft.hora;
-    setDailyDemands((prev) => {
+    const existing = dailyDemands.find((d) => d.id === id);
+    if (!existing) return;
+    const updated: AgendaDemandaDiariaRecord = {
+      ...existing,
+      titulo: draft.titulo.trim() || existing.titulo,
+      descricao: draft.descricao.trim(),
+      hora: draft.hora,
+      horaFim: validHoraFim,
+      alertasAntesMinutos: draft.alertasAntesMinutos,
+      categoria: draft.categoria,
+      updatedAtIso: nowIso,
+    };
+
+    setLocalDailyDemands((prev) => {
       const next = prev
-        .map((item) =>
-          item.id === id
-            ? {
-                ...item,
-                titulo: draft.titulo.trim() || item.titulo,
-                descricao: draft.descricao.trim(),
-                hora: draft.hora,
-                horaFim: validHoraFim,
-                alertasAntesMinutos: draft.alertasAntesMinutos,
-                categoria: draft.categoria,
-                updatedAtIso: nowIso,
-              }
-            : item
-        )
+        .map((item) => (item.id === id ? updated : item))
         .sort((a, b) => a.hora.localeCompare(b.hora));
       saveLocalDailyDemands(next);
       return next;
     });
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    void saveCloudRecord(legalizedDocsRef.current, dailyDemandToCloudDoc(updated), ts).catch(
+      captureAsyncError
+    );
   };
 
   const handleDeleteDailyDemand = (id: string) => {
     if (!guardWrite()) return;
-    setDailyDemands((prev) => {
+    setLocalDailyDemands((prev) => {
       const next = prev.filter((item) => item.id !== id);
       saveLocalDailyDemands(next);
       return next;
     });
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    void removeCloudRecord(legalizedDocsRef.current, id, ts).catch(captureAsyncError);
   };
 
   const handleToggleDailyDemandToday = (demand: AgendaDemandaDiariaRecord) => {
@@ -1629,54 +2288,82 @@ export default function App() {
     const endDt = parseEventDateTime(todayIso, endTime);
     const withinInterval = endDt ? nowDate.getTime() <= endDt.getTime() : true;
 
-    setDailyDemands((prev) => {
-      const next = prev.map((item) => {
-        if (item.id !== demand.id) return item;
-        const completedDates = alreadyDoneToday
-          ? item.completedDates.filter((d) => d !== todayIso)
-          : Array.from(new Set([...item.completedDates, todayIso])).sort();
-        return {
-          ...item,
-          completedDates,
-          updatedAtIso: nowIso,
-        };
-      });
+    const updatedDemand: AgendaDemandaDiariaRecord = {
+      ...demand,
+      completedDates: alreadyDoneToday
+        ? demand.completedDates.filter((d) => d !== todayIso)
+        : Array.from(new Set([...demand.completedDates, todayIso])).sort(),
+      updatedAtIso: nowIso,
+    };
+
+    setLocalDailyDemands((prev) => {
+      const next = prev.map((item) => (item.id === demand.id ? updatedDemand : item));
       saveLocalDailyDemands(next);
       return next;
     });
 
     const historyEntryId = `${demand.id}:${todayIso}`;
-    setDailyHistory((prev) => {
-      const next = alreadyDoneToday
-        ? prev.filter((h) => h.id !== historyEntryId)
-        : [
-            {
-              id: historyEntryId,
-              demandId: demand.id,
-              titulo: demand.titulo,
-              descricao: demand.descricao,
-              categoria: demand.categoria,
-              horaProgramada: formatTimeRangeLabel(demand.hora, endTime),
-              horaInicioProgramada: demand.hora,
-              horaFimProgramada: endTime,
-              withinInterval,
-              dateIso: todayIso,
-              completedAtIso: nowIso,
-            },
-            ...prev.filter((h) => h.id !== historyEntryId),
-          ];
+    const historyEntry: AgendaDemandaConclusaoRecord | null = alreadyDoneToday
+      ? null
+      : {
+          id: historyEntryId,
+          demandId: demand.id,
+          titulo: demand.titulo,
+          descricao: demand.descricao,
+          categoria: demand.categoria,
+          horaProgramada: formatTimeRangeLabel(demand.hora, endTime),
+          horaInicioProgramada: demand.hora,
+          horaFimProgramada: endTime,
+          withinInterval,
+          dateIso: todayIso,
+          completedAtIso: nowIso,
+        };
+
+    setLocalDailyHistory((prev) => {
+      const next = historyEntry
+        ? [historyEntry, ...prev.filter((h) => h.id !== historyEntryId)]
+        : prev.filter((h) => h.id !== historyEntryId);
       saveLocalDailyHistory(next);
       return next;
     });
+
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    void saveCloudRecord(
+      legalizedDocsRef.current,
+      dailyDemandToCloudDoc(updatedDemand),
+      ts
+    ).catch(captureAsyncError);
+    if (historyEntry) {
+      void saveCloudRecord(
+        legalizedDocsRef.current,
+        dailyHistoryToCloudDoc(historyEntry),
+        ts,
+        true
+      ).catch(captureAsyncError);
+    } else {
+      void removeCloudRecord(
+        legalizedDocsRef.current,
+        dailyHistoryCloudId(historyEntryId),
+        ts
+      ).catch(captureAsyncError);
+    }
   };
 
   const handleDeleteDailyHistoryItem = (historyId: string) => {
     if (!guardWrite()) return;
-    setDailyHistory((prev) => {
+    setLocalDailyHistory((prev) => {
       const next = prev.filter((h) => h.id !== historyId);
       saveLocalDailyHistory(next);
       return next;
     });
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    void removeCloudRecord(
+      legalizedDocsRef.current,
+      dailyHistoryCloudId(historyId),
+      ts
+    ).catch(captureAsyncError);
   };
 
   const manutencoesPendingCount = useMemo(
@@ -1687,38 +2374,50 @@ export default function App() {
   const handleCreateManutencao = (draft: ManutencaoSolicitacaoDraft) => {
     if (!guardWrite()) return;
     const created = createManutencaoRecord(draft);
-    setManutencoes((prev) => {
+    setLocalManutencoes((prev) => {
       const next = [created, ...prev];
       saveLocalManutencoes(next);
       return next;
     });
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    void saveCloudRecord(legalizedDocsRef.current, manutencaoToCloudDoc(created), ts).catch(
+      captureAsyncError
+    );
   };
 
   const handleUpdateManutencao = (id: string, draft: ManutencaoSolicitacaoDraft) => {
     if (!guardWrite()) return;
     const nowIso = new Date().toISOString();
-    setManutencoes((prev) => {
-      const next = prev.map((item) =>
-        item.id === id
-          ? {
-              ...item,
-              ...draft,
-              updatedAtIso: nowIso,
-            }
-          : item
-      );
+    const existing = manutencoes.find((m) => m.id === id);
+    if (!existing) return;
+    const updated: ManutencaoSolicitacaoRecord = {
+      ...existing,
+      ...draft,
+      updatedAtIso: nowIso,
+    };
+    setLocalManutencoes((prev) => {
+      const next = prev.map((item) => (item.id === id ? updated : item));
       saveLocalManutencoes(next);
       return next;
     });
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    void saveCloudRecord(legalizedDocsRef.current, manutencaoToCloudDoc(updated), ts).catch(
+      captureAsyncError
+    );
   };
 
   const handleDeleteManutencao = (id: string) => {
     if (!guardWrite()) return;
-    setManutencoes((prev) => {
+    setLocalManutencoes((prev) => {
       const next = prev.filter((item) => item.id !== id);
       saveLocalManutencoes(next);
       return next;
     });
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    void removeCloudRecord(legalizedDocsRef.current, id, ts).catch(captureAsyncError);
   };
 
   const handleChangeManutencaoStatus = (
@@ -1727,143 +2426,531 @@ export default function App() {
   ) => {
     if (!guardWrite()) return;
     const nowIso = new Date().toISOString();
-    setManutencoes((prev) => {
-      const next = prev.map((item) =>
-        item.id === id
-          ? {
-              ...item,
-              status: nextStatus,
-              updatedAtIso: nowIso,
-              completedAtIso: nextStatus === 'Concluída' ? nowIso : undefined,
-            }
-          : item
-      );
+    const existing = manutencoes.find((m) => m.id === id);
+    if (!existing) return;
+    const updated: ManutencaoSolicitacaoRecord = {
+      ...existing,
+      status: nextStatus,
+      updatedAtIso: nowIso,
+      completedAtIso: nextStatus === 'Concluída' ? nowIso : undefined,
+    };
+    setLocalManutencoes((prev) => {
+      const next = prev.map((item) => (item.id === id ? updated : item));
       saveLocalManutencoes(next);
       return next;
     });
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    void saveCloudRecord(legalizedDocsRef.current, manutencaoToCloudDoc(updated), ts).catch(
+      captureAsyncError
+    );
   };
 
   const handleCreateSocorroRota = async (draft: SocorroEmRotaDraft) => {
     if (!guardWrite()) return;
-    const optimisticId = `soc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const id = `soc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     const nowIso = new Date().toISOString();
-    const localRecord: SocorroEmRotaRecord = {
+    const record: SocorroEmRotaRecord = {
       ...draft,
-      id: optimisticId,
+      id,
       ownerId: SHARED_WORKSPACE_ID,
       createdAtIso: nowIso,
       updatedAtIso: nowIso,
     };
 
-    try {
-      const saved = await saveSocorroRotaInFirestore(draft, SHARED_WORKSPACE_ID);
-      setSocorrosRota((prev) => {
-        const exists = prev.some((r) => r.id === saved.id);
-        const next = exists ? prev : [saved, ...prev];
-        next.sort((a, b) => b.occurredDate.localeCompare(a.occurredDate));
-        saveLocalSocorrosRota(next);
-        return next;
-      });
-    } catch (error) {
-      const msg = error instanceof Error ? error.message : String(error);
-      if (msg.toLowerCase().includes('permission')) {
-        setSocorrosRota((prev) => {
-          const next = [localRecord, ...prev];
-          next.sort((a, b) => b.occurredDate.localeCompare(a.occurredDate));
-          saveLocalSocorrosRota(next);
-          return next;
-        });
-        setSocorrosFirestoreNotice(
-          'Atendimento salvo localmente neste navegador (publique firestore.rules para sincronizar na nuvem).'
-        );
-        return;
-      }
-      throw error;
-    }
+    markSocorroUserEmptied(false);
+    setLocalSocorrosRota((prev) => {
+      const next = [record, ...prev].sort((a, b) =>
+        b.occurredDate.localeCompare(a.occurredDate)
+      );
+      saveLocalSocorrosRota(next);
+      return next;
+    });
+
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    await saveCloudRecord(legalizedDocsRef.current, socorroToCloudDoc(record), ts);
   };
 
   const handleUpdateSocorroRota = async (id: string, draft: SocorroEmRotaDraft) => {
     if (!guardWrite()) return;
-    setSocorrosRota((prev) => {
+    const existing = socorrosRota.find((s) => s.id === id);
+    const updated: SocorroEmRotaRecord = {
+      ...(existing ?? {
+        id,
+        ownerId: SHARED_WORKSPACE_ID,
+        createdAtIso: new Date().toISOString(),
+      }),
+      ...draft,
+      id,
+      ownerId: SHARED_WORKSPACE_ID,
+      updatedAtIso: new Date().toISOString(),
+    };
+
+    setLocalSocorrosRota((prev) => {
       const next = prev
-        .map((item) =>
-          item.id === id
-            ? { ...item, ...draft, updatedAtIso: new Date().toISOString() }
-            : item
-        )
+        .map((item) => (item.id === id ? updated : item))
         .sort((a, b) => b.occurredDate.localeCompare(a.occurredDate));
       saveLocalSocorrosRota(next);
       return next;
     });
 
-    try {
-      await updateSocorroRotaInFirestore(id, draft, SHARED_WORKSPACE_ID);
-    } catch (error) {
-      const msg = error instanceof Error ? error.message : String(error);
-      if (msg.toLowerCase().includes('permission')) {
-        setSocorrosFirestoreNotice(
-          'Alteração salva localmente neste navegador (publique firestore.rules para sincronizar na nuvem).'
-        );
-        return;
-      }
-      throw error;
-    }
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    await saveCloudRecord(legalizedDocsRef.current, socorroToCloudDoc(updated), ts);
   };
 
   const handleDeleteSocorroRota = async (id: string) => {
     if (!guardWrite()) return;
-    setSocorrosRota((prev) => {
+    const remainingCount = socorrosRota.filter((item) => item.id !== id).length;
+    if (remainingCount === 0) {
+      markSocorroUserEmptied(true);
+    }
+
+    setLocalSocorrosRota((prev) => {
       const next = prev.filter((item) => item.id !== id);
       saveLocalSocorrosRota(next);
       return next;
     });
+    setRemoteSocorrosCollection((prev) => prev.filter((item) => item.id !== id));
 
-    try {
-      await deleteSocorroRotaInFirestore(id);
-    } catch (error) {
-      const msg = error instanceof Error ? error.message : String(error);
-      if (msg.toLowerCase().includes('permission')) {
-        return;
-      }
-      throw error;
-    }
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    const cleanId = sanitizeFirestoreId(id);
+    const cloudId = cleanId.startsWith(SOCORRO_ROTA_ID_PREFIX)
+      ? cleanId
+      : `${SOCORRO_ROTA_ID_PREFIX}${cleanId}`.slice(0, 120);
+    await removeCloudRecord(legalizedDocsRef.current, cloudId, ts);
+    void deleteSocorroRotaInFirestore(id).catch(() => {
+      // Remoção na coleção legada é opcional
+    });
   };
 
   const handleCreateFocoCliente = (draft: FocoClienteDraft) => {
     if (!guardWrite()) return;
     const created = createFocoClienteRecord(draft);
-    setFocoClienteRecords((prev) => {
+    setLocalFocoCliente((prev) => {
       const next = [created, ...prev];
       saveLocalFocoClienteRecords(next);
       return next;
     });
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    void saveCloudRecord(legalizedDocsRef.current, focoClienteToCloudDoc(created), ts).catch(
+      captureAsyncError
+    );
   };
 
   const handleUpdateFocoCliente = (id: string, draft: FocoClienteDraft) => {
     if (!guardWrite()) return;
     const nowIso = new Date().toISOString();
-    setFocoClienteRecords((prev) => {
-      const next = prev.map((item) =>
-        item.id === id
-          ? {
-              ...item,
-              ...draft,
-              updatedAtIso: nowIso,
-            }
-          : item
-      );
+    const existing = focoClienteRecords.find((f) => f.id === id);
+    if (!existing) return;
+    const updated: FocoClienteRecord = {
+      ...existing,
+      ...draft,
+      updatedAtIso: nowIso,
+    };
+    setLocalFocoCliente((prev) => {
+      const next = prev.map((item) => (item.id === id ? updated : item));
       saveLocalFocoClienteRecords(next);
       return next;
     });
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    void saveCloudRecord(legalizedDocsRef.current, focoClienteToCloudDoc(updated), ts).catch(
+      captureAsyncError
+    );
   };
 
   const handleDeleteFocoCliente = (id: string) => {
     if (!guardWrite()) return;
-    setFocoClienteRecords((prev) => {
+    setLocalFocoCliente((prev) => {
       const next = prev.filter((item) => item.id !== id);
       saveLocalFocoClienteRecords(next);
       return next;
     });
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    void removeCloudRecord(legalizedDocsRef.current, id, ts).catch(captureAsyncError);
+  };
+
+  const handleCreateAbastecimento = async (draft: AbastecimentoDraft) => {
+    if (!guardWrite()) {
+      throw new Error('Modo Visita: somente leitura. Altere para usuário operador para salvar.');
+    }
+    const created = createAbastecimentoRecord(draft);
+    markCombustivelUserEmptied(false);
+    setLocalAbastecimentos((prev) => {
+      const next = [created, ...prev].sort((a, b) =>
+        b.occurredDate.localeCompare(a.occurredDate)
+      );
+      saveLocalAbastecimentos(next);
+      return next;
+    });
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    await saveCloudRecord(legalizedDocsRef.current, combustivelToCloudDoc(created), ts);
+  };
+
+  const handleUpdateAbastecimento = async (id: string, draft: AbastecimentoDraft) => {
+    if (!guardWrite()) {
+      throw new Error('Modo Visita: somente leitura. Altere para usuário operador para editar.');
+    }
+    const existing = abastecimentos.find((a) => a.id === id);
+    const updated: AbastecimentoRecord = {
+      ...(existing ?? {
+        id,
+        ownerId: SHARED_WORKSPACE_ID,
+        createdAtIso: new Date().toISOString(),
+      }),
+      ...draft,
+      id,
+      ownerId: SHARED_WORKSPACE_ID,
+      plate: draft.plate.trim().toUpperCase(),
+      updatedAtIso: new Date().toISOString(),
+    };
+    setLocalAbastecimentos((prev) => {
+      const next = prev
+        .map((item) => (item.id === id ? updated : item))
+        .sort((a, b) => b.occurredDate.localeCompare(a.occurredDate));
+      saveLocalAbastecimentos(next);
+      return next;
+    });
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    await saveCloudRecord(legalizedDocsRef.current, combustivelToCloudDoc(updated), ts);
+  };
+
+  const handleDeleteAbastecimento = async (id: string) => {
+    if (!guardWrite()) return;
+    const remainingCount = abastecimentos.filter((item) => item.id !== id).length;
+    if (remainingCount === 0) {
+      markCombustivelUserEmptied(true);
+    }
+    setLocalAbastecimentos((prev) => {
+      const next = prev.filter((item) => item.id !== id);
+      saveLocalAbastecimentos(next);
+      return next;
+    });
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    const cleanId = sanitizeFirestoreId(id);
+    const cloudId = cleanId.startsWith(COMBUSTIVEL_ID_PREFIX)
+      ? cleanId
+      : `${COMBUSTIVEL_ID_PREFIX}${cleanId}`.slice(0, 120);
+    await removeCloudRecord(legalizedDocsRef.current, cloudId, ts);
+  };
+
+  const handleImportAbastecimentos = async (
+    importedRecords: AbastecimentoRecord[],
+    mode: FuelImportMode,
+    onProgress?: (pct: number) => void
+  ) => {
+    if (!guardWrite()) {
+      throw new Error('Modo Visita: somente leitura. Altere para usuário operador para importar.');
+    }
+    if (importedRecords.length === 0) return;
+
+    markCombustivelUserEmptied(false);
+    const normalizedImported = importedRecords.map((rec) => ({
+      ...rec,
+      ownerId: SHARED_WORKSPACE_ID,
+      plate: rec.plate.trim().toUpperCase(),
+    }));
+
+    const toCloudId = (rawId: string) => {
+      const cleanId = sanitizeFirestoreId(rawId);
+      return cleanId.startsWith(COMBUSTIVEL_ID_PREFIX)
+        ? cleanId
+        : `${COMBUSTIVEL_ID_PREFIX}${cleanId}`.slice(0, 120);
+    };
+
+    let nextAll: AbastecimentoRecord[] = [];
+    let recordsToSave: AbastecimentoRecord[] = [];
+    let idsToDelete: string[] = [];
+
+    if (mode === 'replace') {
+      const existingFuelDocIds = new Set<string>();
+      for (const d of legalizedDocsRef.current) {
+        if (d.folder === 'ABASTECIMENTO COMBUSTÍVEL' || d.id.startsWith(COMBUSTIVEL_ID_PREFIX)) {
+          existingFuelDocIds.add(d.id);
+        }
+      }
+      for (const prevRec of abastecimentos) {
+        existingFuelDocIds.add(toCloudId(prevRec.id));
+      }
+
+      const incomingCloudIds = new Set(normalizedImported.map((rec) => toCloudId(rec.id)));
+      idsToDelete = Array.from(existingFuelDocIds).filter((id) => !incomingCloudIds.has(id));
+      recordsToSave = normalizedImported;
+      nextAll = [...normalizedImported].sort((a, b) =>
+        b.occurredDate.localeCompare(a.occurredDate)
+      );
+    } else if (mode === 'replace-months') {
+      const importedMonths = new Set(
+        normalizedImported.map((rec) => rec.occurredDate.slice(0, 7))
+      );
+      const incomingCloudIds = new Set(normalizedImported.map((rec) => toCloudId(rec.id)));
+      const deleteSet = new Set<string>();
+
+      for (const prevRec of abastecimentos) {
+        if (importedMonths.has(prevRec.occurredDate.slice(0, 7))) {
+          const cid = toCloudId(prevRec.id);
+          if (!incomingCloudIds.has(cid)) deleteSet.add(cid);
+        }
+      }
+      for (const cloudRec of parseCombustivelFromCloudDocs(legalizedDocsRef.current)) {
+        if (importedMonths.has(cloudRec.occurredDate.slice(0, 7))) {
+          const cid = toCloudId(cloudRec.id);
+          if (!incomingCloudIds.has(cid)) deleteSet.add(cid);
+        }
+      }
+      for (const d of legalizedDocsRef.current) {
+        if (
+          d.folder === 'ABASTECIMENTO COMBUSTÍVEL' &&
+          d.referenceDate &&
+          importedMonths.has(d.referenceDate.slice(0, 7)) &&
+          !incomingCloudIds.has(d.id)
+        ) {
+          deleteSet.add(d.id);
+        }
+      }
+
+      const keptOtherMonths = abastecimentos.filter(
+        (rec) => !importedMonths.has(rec.occurredDate.slice(0, 7))
+      );
+      idsToDelete = Array.from(deleteSet);
+      recordsToSave = normalizedImported;
+      nextAll = [...normalizedImported, ...keptOtherMonths].sort((a, b) =>
+        b.occurredDate.localeCompare(a.occurredDate)
+      );
+    } else {
+      const fingerprintOf = (r: AbastecimentoRecord) =>
+        `${r.plate.trim().toUpperCase()}|${r.occurredDate}|${(r.numeroDocumento ?? '').trim().toUpperCase()}|${r.litros.toFixed(2)}|${r.valorLiquido.toFixed(2)}|${r.kmAtual}|${r.driverName.trim().toUpperCase()}`;
+      const seen = new Set(abastecimentos.map(fingerprintOf));
+      const novel: AbastecimentoRecord[] = [];
+      for (const rec of normalizedImported) {
+        const fp = fingerprintOf(rec);
+        if (!seen.has(fp)) {
+          seen.add(fp);
+          novel.push(rec);
+        }
+      }
+      recordsToSave = novel;
+      nextAll = [...novel, ...abastecimentos].sort((a, b) =>
+        b.occurredDate.localeCompare(a.occurredDate)
+      );
+    }
+
+    setLocalAbastecimentos(nextAll);
+    saveLocalAbastecimentos(nextAll);
+
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    await batchSyncFuelCloudRecords(
+      legalizedDocsRef.current,
+      recordsToSave,
+      idsToDelete,
+      ts,
+      onProgress
+    );
+  };
+
+  const handleBulkDeleteAbastecimentos = async (ids: string[]) => {
+    if (!guardWrite()) {
+      throw new Error('Modo Visita: somente leitura. Altere para usuário operador para excluir.');
+    }
+    if (ids.length === 0) return;
+    const idSet = new Set(ids);
+    const remaining = abastecimentos.filter((item) => !idSet.has(item.id));
+    if (remaining.length === 0) {
+      markCombustivelUserEmptied(true);
+    }
+    setLocalAbastecimentos(remaining);
+    saveLocalAbastecimentos(remaining);
+
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    const cloudIdsToDelete = Array.from(
+      new Set(
+        ids.map((id) => {
+          const cleanId = sanitizeFirestoreId(id);
+          return cleanId.startsWith(COMBUSTIVEL_ID_PREFIX)
+            ? cleanId
+            : `${COMBUSTIVEL_ID_PREFIX}${cleanId}`.slice(0, 120);
+        })
+      )
+    );
+    await batchSyncFuelCloudRecords(legalizedDocsRef.current, [], cloudIdsToDelete, ts);
+  };
+
+  const handleCreateNotaPostada = (record: NotaPostadaRecord) => {
+    if (!guardWrite()) return;
+    setLocalNotasPostadas((prev) => [record, ...prev]);
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    void saveCloudRecord(legalizedDocsRef.current, notaPostadaToCloudDoc(record), ts).catch(
+      captureAsyncError
+    );
+  };
+
+  const handleToggleNotaPostadaPaid = (id: string) => {
+    if (!guardWrite()) return;
+    const existing = notasPostadas.find((n) => n.id === id);
+    if (!existing) return;
+    const updated: NotaPostadaRecord = { ...existing, pago: !existing.pago };
+    setLocalNotasPostadas((prev) => prev.map((item) => (item.id === id ? updated : item)));
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    void saveCloudRecord(legalizedDocsRef.current, notaPostadaToCloudDoc(updated), ts).catch(
+      captureAsyncError
+    );
+  };
+
+  const handleDeleteNotaPostada = (id: string) => {
+    if (!guardWrite()) return;
+    setLocalNotasPostadas((prev) => prev.filter((item) => item.id !== id));
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    void removeCloudRecord(legalizedDocsRef.current, id, ts).catch(captureAsyncError);
+  };
+
+  const handleSaveNotaAlias = useCallback(
+    (fullName: string, alias: string) => {
+      if (!fullName || !alias) return;
+      if (notasAliases[fullName] === alias) return;
+      const nextAliases = { ...notasAliases, [fullName]: alias };
+      setLocalNotasAliases(nextAliases);
+      const ts = nowTimestamp();
+      setLastUpdated(ts);
+      void saveCloudRecord(
+        legalizedDocsRef.current,
+        configToCloudDoc(
+          CLOUD_NOTAS_ALIASES_ID,
+          nextAliases,
+          'Apelidos de fornecedores (Notas Postadas)'
+        ),
+        ts,
+        true
+      ).catch(captureAsyncError);
+    },
+    [notasAliases, captureAsyncError]
+  );
+
+  const handleAddPreventiveRevision = (rev: PreventiveMaintenanceRecord) => {
+    if (!guardWrite()) return;
+    const cleanId = sanitizeFirestoreId(rev.id);
+    const normalizedId = cleanId.startsWith(PLANO_PREV_REVISOES_ID_PREFIX)
+      ? cleanId
+      : `${PLANO_PREV_REVISOES_ID_PREFIX}${cleanId}`.slice(0, 120);
+    const normalized: PreventiveMaintenanceRecord = { ...rev, id: normalizedId };
+    setLocalPreventiveRevisions((prev) => [normalized, ...prev]);
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    void saveCloudRecord(
+      legalizedDocsRef.current,
+      preventiveRevisionToCloudDoc(normalized),
+      ts
+    ).catch(captureAsyncError);
+  };
+
+  const handleDeletePreventiveRevision = (id: string) => {
+    if (!guardWrite()) return;
+    setLocalPreventiveRevisions((prev) => prev.filter((r) => r.id !== id));
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    const cleanId = sanitizeFirestoreId(id);
+    const cloudId = cleanId.startsWith(PLANO_PREV_REVISOES_ID_PREFIX)
+      ? cleanId
+      : `${PLANO_PREV_REVISOES_ID_PREFIX}${cleanId}`.slice(0, 120);
+    void removeCloudRecord(legalizedDocsRef.current, cloudId, ts).catch(captureAsyncError);
+  };
+
+  const handleAddPreventivePaleteira = (item: PreventivePaleteiraAsset) => {
+    if (!guardWrite()) return;
+    const cleanId = sanitizeFirestoreId(item.id);
+    const normalizedId = cleanId.startsWith(PLANO_PREV_PALETEIRAS_ID_PREFIX)
+      ? cleanId
+      : `${PLANO_PREV_PALETEIRAS_ID_PREFIX}${cleanId}`.slice(0, 120);
+    const normalized: PreventivePaleteiraAsset = { ...item, id: normalizedId };
+    setLocalPreventivePaleteiras((prev) => [...prev, normalized]);
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    void saveCloudRecord(legalizedDocsRef.current, paleteiraToCloudDoc(normalized), ts).catch(
+      captureAsyncError
+    );
+  };
+
+  const handleUpdatePreventivePaleteira = (item: PreventivePaleteiraAsset) => {
+    if (!guardWrite()) return;
+    const cleanId = sanitizeFirestoreId(item.id);
+    const normalizedId = cleanId.startsWith(PLANO_PREV_PALETEIRAS_ID_PREFIX)
+      ? cleanId
+      : `${PLANO_PREV_PALETEIRAS_ID_PREFIX}${cleanId}`.slice(0, 120);
+    const normalized: PreventivePaleteiraAsset = { ...item, id: normalizedId };
+    setLocalPreventivePaleteiras((prev) =>
+      prev.map((p) => (p.id === item.id || p.id === normalizedId ? normalized : p))
+    );
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    void saveCloudRecord(legalizedDocsRef.current, paleteiraToCloudDoc(normalized), ts).catch(
+      captureAsyncError
+    );
+  };
+
+  const handleSavePreventivePeriodicity = (cfg: PreventivePeriodicityConfig) => {
+    if (!guardWrite()) return;
+    setLocalPreventivePeriodicity(cfg);
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    void saveCloudRecord(
+      legalizedDocsRef.current,
+      configToCloudDoc(
+        CLOUD_PREV_PERIODICITY_ID,
+        cfg,
+        'Periodicidade Plano Preventivo 2.2.3.4.5'
+      ),
+      ts
+    ).catch(captureAsyncError);
+  };
+
+  const handleChangeCameraStatus = (vehicleId: string, nextStatus: 'online' | 'offline') => {
+    if (!guardWrite()) return;
+    const nextCfg: CloudCameraConfig = {
+      ...cameraConfig,
+      statusByVehicle: {
+        ...cameraConfig.statusByVehicle,
+        [vehicleId]: nextStatus,
+      },
+    };
+    setLocalCameraConfig(nextCfg);
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    void saveCloudRecord(
+      legalizedDocsRef.current,
+      configToCloudDoc(CLOUD_CAMERAS_CONFIG_ID, nextCfg, 'Câmeras da frota'),
+      ts
+    ).catch(captureAsyncError);
+  };
+
+  const handleChangeCameraCount = (vehicleId: string, nextCount: number) => {
+    if (!guardWrite()) return;
+    const nextCfg: CloudCameraConfig = {
+      ...cameraConfig,
+      countByVehicle: {
+        ...cameraConfig.countByVehicle,
+        [vehicleId]: nextCount,
+      },
+    };
+    setLocalCameraConfig(nextCfg);
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    void saveCloudRecord(
+      legalizedDocsRef.current,
+      configToCloudDoc(CLOUD_CAMERAS_CONFIG_ID, nextCfg, 'Câmeras da frota'),
+      ts
+    ).catch(captureAsyncError);
   };
 
   const handleLogout = () => {
@@ -1897,6 +2984,7 @@ export default function App() {
         onSelectSection={(sec) => {
           if (sec === 'bloco-1') setBloco1Group(null);
           if (sec === 'bloco-2') setBloco2Group(null);
+          if (sec === 'bloco-3') setBloco3Group(null);
           setActiveSection(sec);
         }}
         mobileOpen={mobileMenuOpen}
@@ -1984,7 +3072,7 @@ export default function App() {
                       const sigs = visibleAgendaBannerAlerts
                         .map((item) => item.evaluation.alertSignature)
                         .filter((s): s is string => Boolean(s));
-                      setDismissedAgendaSigs((prev) => Array.from(new Set([...prev, ...sigs])));
+                      handleDismissAgendaSigs(sigs);
                     }}
                     aria-label="Silenciar alertas atuais"
                     className="p-1.5 rounded-lg text-amber-800 hover:bg-amber-200/70 transition-colors cursor-pointer"
@@ -2095,6 +3183,14 @@ export default function App() {
                 />
               )}
 
+              {activeSection === 'bloco-3' && (
+                <Bloco3HubView
+                  onSelectSection={setActiveSection}
+                  activeGroup={bloco3Group}
+                  onSelectGroup={setBloco3Group}
+                />
+              )}
+
               {activeSection === 'plano-acao' && (
                 <PlanoAcaoView
                   planos={planosAcao}
@@ -2109,6 +3205,12 @@ export default function App() {
 
               {activeSection === 'notas-postadas' && (
                 <NotasPostadasView
+                  records={notasPostadas}
+                  aliases={notasAliases}
+                  onCreateRecord={handleCreateNotaPostada}
+                  onTogglePaidRecord={handleToggleNotaPostadaPaid}
+                  onDeleteRecord={handleDeleteNotaPostada}
+                  onSaveAlias={handleSaveNotaAlias}
                   readOnly={currentUserRole === 'visita'}
                   onReadOnlyBlocked={() => {
                     guardWrite();
@@ -2121,11 +3223,12 @@ export default function App() {
                   eventos={agendaEventos}
                   nowMs={agendaNowMs}
                   soundEnabled={agendaSoundEnabled}
-                  onToggleSound={() => setAgendaSoundEnabled((prev) => !prev)}
+                  onToggleSound={handleToggleAgendaSound}
                   onCreateEvento={handleCreateAgendaEvento}
                   onUpdateEvento={handleUpdateAgendaEvento}
                   onDeleteEvento={handleDeleteAgendaEvento}
-                  firestoreNotice={agendaFirestoreNotice}
+                  completedLog={agendaCompletedLog}
+                  onUpdateCompletedLog={handleUpdateAgendaCompletedLog}
                   readOnly={currentUserRole === 'visita'}
                   onReadOnlyBlocked={() => {
                     guardWrite();
@@ -2139,7 +3242,7 @@ export default function App() {
                   dailyHistory={dailyHistory}
                   nowMs={agendaNowMs}
                   soundEnabled={agendaSoundEnabled}
-                  onToggleSound={() => setAgendaSoundEnabled((prev) => !prev)}
+                  onToggleSound={handleToggleAgendaSound}
                   onCreateDailyDemand={handleCreateDailyDemand}
                   onUpdateDailyDemand={handleUpdateDailyDemand}
                   onDeleteDailyDemand={handleDeleteDailyDemand}
@@ -2378,6 +3481,14 @@ export default function App() {
                 <PlanoManutencaoDigitalView
                   vehicles={vehicles}
                   manutencoes={manutencoes}
+                  revisions={preventiveRevisions}
+                  paleteiras={preventivePaleteiras}
+                  periodicity={preventivePeriodicity}
+                  onAddRevision={handleAddPreventiveRevision}
+                  onDeleteRevision={handleDeletePreventiveRevision}
+                  onAddPaleteira={handleAddPreventivePaleteira}
+                  onUpdatePaleteira={handleUpdatePreventivePaleteira}
+                  onSavePeriodicity={handleSavePreventivePeriodicity}
                   readOnly={currentUserRole === 'visita'}
                   onReadOnlyBlocked={() => {
                     guardWrite();
@@ -2392,7 +3503,6 @@ export default function App() {
                   onCreateRecord={handleCreateSocorroRota}
                   onUpdateRecord={handleUpdateSocorroRota}
                   onDeleteRecord={handleDeleteSocorroRota}
-                  firestoreNotice={socorrosFirestoreNotice}
                   lastUpdated={lastUpdated}
                   readOnly={currentUserRole === 'visita'}
                   onReadOnlyBlocked={() => {
@@ -2408,6 +3518,23 @@ export default function App() {
                   onCreateRecord={handleCreateFocoCliente}
                   onUpdateRecord={handleUpdateFocoCliente}
                   onDeleteRecord={handleDeleteFocoCliente}
+                  readOnly={currentUserRole === 'visita'}
+                  onReadOnlyBlocked={() => {
+                    guardWrite();
+                  }}
+                />
+              )}
+
+              {activeSection === 'acompanhamento-combustivel' && (
+                <AcompanhamentoCombustivelView
+                  vehicles={vehicles}
+                  records={abastecimentos}
+                  onCreateRecord={handleCreateAbastecimento}
+                  onUpdateRecord={handleUpdateAbastecimento}
+                  onDeleteRecord={handleDeleteAbastecimento}
+                  onBulkDeleteRecords={handleBulkDeleteAbastecimentos}
+                  onImportRecords={handleImportAbastecimentos}
+                  lastUpdated={lastUpdated}
                   readOnly={currentUserRole === 'visita'}
                   onReadOnlyBlocked={() => {
                     guardWrite();
@@ -2531,6 +3658,10 @@ export default function App() {
                     setImportModalOpen(true);
                   }}
                   onLoadDefaultFleet={handleLoadDefaultFleet}
+                  cameraStatusByVehicle={cameraConfig.statusByVehicle}
+                  cameraCountByVehicle={cameraConfig.countByVehicle}
+                  onChangeCameraStatus={handleChangeCameraStatus}
+                  onChangeCameraCount={handleChangeCameraCount}
                   readOnly={currentUserRole === 'visita'}
                   onReadOnlyBlocked={() => {
                     guardWrite();

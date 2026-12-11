@@ -21,6 +21,83 @@ import { sanitizeFirestoreId } from '../utils/fleetSpreadsheet';
 import { getLocalIsoDate } from '../utils/agendaAlerts';
 
 export const SOCORRO_ROTA_LOCAL_STORAGE_KEY = 'pb_socorros_rota_v1';
+export const SOCORRO_SEEDED_STORAGE_KEY = 'pb_socorros_rota_seeded_v1';
+export const SOCORRO_EMPTIED_STORAGE_KEY = 'pb_socorros_rota_emptied_v1';
+
+export const DEFAULT_SOCORROS_ROTA: SocorroEmRotaRecord[] = [
+  {
+    id: 'soc-real-1',
+    ownerId: SHARED_WORKSPACE_ID,
+    vehicleId: 'veh-1',
+    plate: 'OXO0532',
+    fleetNumber: '1',
+    vehicleModel: 'VOLKSWAGEN VW/13.160 DRC 6X2',
+    region: 'Distribuição',
+    driverName: 'João Silva',
+    occurredDate: '2026-12-03',
+    categoria: 'Elétrica',
+    defeito: 'Alternador / Partida',
+    causaRaiz: 'Regulador de voltagem do alternador e carga baixa (Auto Elétrica Nordeste)',
+    chegadaMinutos: 40,
+    atendimentoMinutos: 35,
+    custoTotal: 520,
+    distanciaKm: 26,
+    volumeDevolvidoHl: 12,
+    clientesNaoAtendidos: 2,
+    observacoes:
+      'Falha de partida após entrega em Bananeiras. Realizado socorro elétrico com bateria auxiliar e troca do regulador; 2 PDVs reprogramados.',
+    createdAtIso: '2026-12-03T14:20:00.000Z',
+    updatedAtIso: '2026-12-03T15:35:00.000Z',
+  },
+  {
+    id: 'soc-real-2',
+    ownerId: SHARED_WORKSPACE_ID,
+    vehicleId: 'veh-4',
+    plate: 'NPR2601',
+    fleetNumber: '7',
+    vehicleModel: 'VOLKSWAGEN VW/17.250 CNC',
+    region: 'Distribuição',
+    driverName: 'Marcos Oliveira',
+    occurredDate: '2026-11-18',
+    categoria: 'Mecânica',
+    defeito: 'Vazamento de Ar / Freios',
+    causaRaiz: 'Mangueira pneumática da cuíca traseira rompida em rota (Rodoparaiba)',
+    chegadaMinutos: 52,
+    atendimentoMinutos: 43,
+    custoTotal: 680,
+    distanciaKm: 38,
+    volumeDevolvidoHl: 0,
+    clientesNaoAtendidos: 0,
+    observacoes:
+      'Atendimento emergencial na saída para Guarabira (PB-073). Substituição da mangueira e engate rápido; rota concluída sem devoluções.',
+    createdAtIso: '2026-11-18T10:15:00.000Z',
+    updatedAtIso: '2026-11-18T11:50:00.000Z',
+  },
+  {
+    id: 'soc-real-3',
+    ownerId: SHARED_WORKSPACE_ID,
+    vehicleId: 'veh-17',
+    plate: 'RLU3F59',
+    fleetNumber: '45',
+    vehicleModel: 'SCANIA/R450 A6X2',
+    region: 'Puxada',
+    driverName: 'Carlos Souza',
+    occurredDate: '2026-10-24',
+    categoria: 'Mecânica',
+    defeito: 'Sistema de Arrefecimento',
+    causaRaiz: 'Mangote inferior do radiador e abraçadeira rompidos (Mult Diesel)',
+    chegadaMinutos: 65,
+    atendimentoMinutos: 45,
+    custoTotal: 940,
+    distanciaKm: 54,
+    volumeDevolvidoHl: 0,
+    clientesNaoAtendidos: 0,
+    observacoes:
+      'Socorro prestado na BR-230 próximo a Campina Grande durante rota de puxada. Troca de mangote e reposição de fluido de arrefecimento.',
+    createdAtIso: '2026-10-24T16:10:00.000Z',
+    updatedAtIso: '2026-10-24T18:00:00.000Z',
+  },
+];
 
 export const SOCORRO_CATEGORIAS: SocorroCategoria[] = [
   'Mecânica',
@@ -93,51 +170,82 @@ export function formatCurrencyBrl(value: number): string {
   });
 }
 
-export function loadLocalSocorrosRota(): SocorroEmRotaRecord[] {
-  if (typeof window === 'undefined') return [];
+export function isSocorroUserEmptied(): boolean {
+  if (typeof window === 'undefined') return false;
   try {
-    const raw = window.localStorage.getItem(SOCORRO_ROTA_LOCAL_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .map((item): SocorroEmRotaRecord | null => {
-        if (!item || typeof item !== 'object') return null;
-        const row = item as Record<string, unknown>;
-        const id = String(row.id ?? '');
-        if (!id) return null;
-        return {
-          id,
-          ownerId: String(row.ownerId ?? SHARED_WORKSPACE_ID),
-          vehicleId: String(row.vehicleId ?? ''),
-          plate: String(row.plate ?? '').toUpperCase(),
-          fleetNumber: String(row.fleetNumber ?? ''),
-          vehicleModel: String(row.vehicleModel ?? ''),
-          region: String(row.region ?? 'Distribuição'),
-          driverName: String(row.driverName ?? ''),
-          occurredDate:
-            typeof row.occurredDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(row.occurredDate)
-              ? row.occurredDate
-              : getLocalIsoDate(),
-          categoria: VALID_CATEGORIAS.has(row.categoria as SocorroCategoria)
-            ? (row.categoria as SocorroCategoria)
-            : 'Mecânica',
-          defeito: String(row.defeito ?? ''),
-          causaRaiz: String(row.causaRaiz ?? ''),
-          chegadaMinutos: clampNonNegNumber(row.chegadaMinutos, 10000, true),
-          atendimentoMinutos: clampNonNegNumber(row.atendimentoMinutos, 10000, true),
-          custoTotal: clampNonNegNumber(row.custoTotal, 10000000),
-          distanciaKm: clampNonNegNumber(row.distanciaKm, 100000),
-          volumeDevolvidoHl: clampNonNegNumber(row.volumeDevolvidoHl, 100000),
-          clientesNaoAtendidos: clampNonNegNumber(row.clientesNaoAtendidos, 10000, true),
-          observacoes: String(row.observacoes ?? ''),
-          createdAtIso: typeof row.createdAtIso === 'string' ? row.createdAtIso : undefined,
-          updatedAtIso: typeof row.updatedAtIso === 'string' ? row.updatedAtIso : undefined,
-        };
-      })
-      .filter((r): r is SocorroEmRotaRecord => Boolean(r));
+    return window.localStorage.getItem(SOCORRO_EMPTIED_STORAGE_KEY) === '1';
   } catch {
-    return [];
+    return false;
+  }
+}
+
+export function markSocorroUserEmptied(emptied: boolean): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (emptied) {
+      window.localStorage.setItem(SOCORRO_EMPTIED_STORAGE_KEY, '1');
+    } else {
+      window.localStorage.removeItem(SOCORRO_EMPTIED_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function loadLocalSocorrosRota(): SocorroEmRotaRecord[] {
+  if (typeof window === 'undefined') return DEFAULT_SOCORROS_ROTA;
+  try {
+    const seeded = window.localStorage.getItem(SOCORRO_SEEDED_STORAGE_KEY) === '1';
+    const raw = window.localStorage.getItem(SOCORRO_ROTA_LOCAL_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    const list = Array.isArray(parsed)
+      ? parsed
+          .map((item): SocorroEmRotaRecord | null => {
+            if (!item || typeof item !== 'object') return null;
+            const row = item as Record<string, unknown>;
+            const id = String(row.id ?? '');
+            if (!id) return null;
+            return {
+              id,
+              ownerId: String(row.ownerId ?? SHARED_WORKSPACE_ID),
+              vehicleId: String(row.vehicleId ?? ''),
+              plate: String(row.plate ?? '').toUpperCase(),
+              fleetNumber: String(row.fleetNumber ?? ''),
+              vehicleModel: String(row.vehicleModel ?? ''),
+              region: String(row.region ?? 'Distribuição'),
+              driverName: String(row.driverName ?? ''),
+              occurredDate:
+                typeof row.occurredDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(row.occurredDate)
+                  ? row.occurredDate
+                  : getLocalIsoDate(),
+              categoria: VALID_CATEGORIAS.has(row.categoria as SocorroCategoria)
+                ? (row.categoria as SocorroCategoria)
+                : 'Mecânica',
+              defeito: String(row.defeito ?? ''),
+              causaRaiz: String(row.causaRaiz ?? ''),
+              chegadaMinutos: clampNonNegNumber(row.chegadaMinutos, 10000, true),
+              atendimentoMinutos: clampNonNegNumber(row.atendimentoMinutos, 10000, true),
+              custoTotal: clampNonNegNumber(row.custoTotal, 10000000),
+              distanciaKm: clampNonNegNumber(row.distanciaKm, 100000),
+              volumeDevolvidoHl: clampNonNegNumber(row.volumeDevolvidoHl, 100000),
+              clientesNaoAtendidos: clampNonNegNumber(row.clientesNaoAtendidos, 10000, true),
+              observacoes: String(row.observacoes ?? ''),
+              createdAtIso: typeof row.createdAtIso === 'string' ? row.createdAtIso : undefined,
+              updatedAtIso: typeof row.updatedAtIso === 'string' ? row.updatedAtIso : undefined,
+            };
+          })
+          .filter((r): r is SocorroEmRotaRecord => Boolean(r))
+      : [];
+
+    if (!seeded && list.length === 0 && !isSocorroUserEmptied()) {
+      window.localStorage.setItem(SOCORRO_SEEDED_STORAGE_KEY, '1');
+      saveLocalSocorrosRota(DEFAULT_SOCORROS_ROTA);
+      return DEFAULT_SOCORROS_ROTA;
+    }
+
+    return list;
+  } catch {
+    return DEFAULT_SOCORROS_ROTA;
   }
 }
 
@@ -145,6 +253,7 @@ export function saveLocalSocorrosRota(list: SocorroEmRotaRecord[]): void {
   if (typeof window === 'undefined') return;
   try {
     window.localStorage.setItem(SOCORRO_ROTA_LOCAL_STORAGE_KEY, JSON.stringify(list));
+    window.localStorage.setItem(SOCORRO_SEEDED_STORAGE_KEY, '1');
   } catch {
     // Ignore storage quota errors
   }
@@ -272,6 +381,16 @@ export async function updateSocorroRotaInFirestore(
     const { id: _id, ownerId: _ownerId, createdAt: _createdAt, ...updatable } = full;
     await updateDoc(doc(db, 'socorros_rota', safeId), updatable);
   } catch (error) {
+    const msg = error instanceof Error ? error.message.toLowerCase() : String(error).toLowerCase();
+    if (msg.includes('not-found') || msg.includes('no document to update')) {
+      try {
+        const createPayload = sanitizeSocorroRotaForFirestore(safeId, draft, ownerId);
+        await setDoc(doc(db, 'socorros_rota', safeId), createPayload);
+        return;
+      } catch (createErr) {
+        handleFirestoreError(createErr, OperationType.CREATE, path);
+      }
+    }
     handleFirestoreError(error, OperationType.UPDATE, path);
   }
 }

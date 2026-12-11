@@ -274,6 +274,17 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
       'CONFORMIDADE DOCUMENTAL': 0,
       'PLANO FORA DO PADRÃO': 0,
       'CHECKLIST ATIVOS': 0,
+      'SOCORRO EM ROTA': 0,
+      'FOCO CLIENTE': 0,
+      'MANUTENÇÕES': 0,
+      'DEMANDAS DIÁRIAS': 0,
+      'HISTÓRICO DIÁRIO': 0,
+      'AGENDA EVENTOS': 0,
+      'NOTAS POSTADAS': 0,
+      'PLANO PREVENTIVO REVISÕES': 0,
+      'PLANO PREVENTIVO PALETEIRAS': 0,
+      'ABASTECIMENTO COMBUSTÍVEL': 0,
+      'WORKSPACE CONFIG': 0,
     };
     for (const r of records) {
       if (counts[r.folder] !== undefined) {
