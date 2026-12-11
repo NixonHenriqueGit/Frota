@@ -9,13 +9,13 @@ import {
 
 interface Bloco2HubViewProps {
   onSelectSection: (section: NavSection) => void;
-  activeGroup: '2.1' | '2.2' | '2.3' | '2.4' | null;
-  onSelectGroup: (group: '2.1' | '2.2' | '2.3' | '2.4' | null) => void;
+  activeGroup: '2.1' | '2.2' | '2.3' | '2.4' | '2.5' | null;
+  onSelectGroup: (group: '2.1' | '2.2' | '2.3' | '2.4' | '2.5' | null) => void;
 }
 
 interface Bloco2ModuleCardConfig {
   id: NavSection;
-  group: '2.1' | '2.2' | '2.3' | '2.4' | null;
+  group: '2.1' | '2.2' | '2.3' | '2.4' | '2.5' | null;
   kicker: string;
   title: string;
   subtitle: string;
@@ -25,7 +25,7 @@ interface Bloco2ModuleCardConfig {
 
 interface Bloco2RootCardConfig {
   id: string;
-  group: '2.1' | '2.2' | '2.3' | '2.4' | null;
+  group: '2.1' | '2.2' | '2.3' | '2.4' | '2.5' | null;
   section?: NavSection;
   kicker: string;
   title: string;
@@ -49,6 +49,10 @@ const GROUP_2_3_SUBTITLE =
 const GROUP_2_4_TITLE = '2.4 — POLÍTICA DE PEÇAS E INVENTÁRIO';
 const GROUP_2_4_SUBTITLE =
   'Política de peças e reposições, política de inventário e acompanhamento do IC (IV) na Revenda Pau Brasil';
+
+const GROUP_2_5_TITLE = '2.5 — FOCO NO CLIENTE';
+const GROUP_2_5_SUBTITLE =
+  'Gestão de foco no cliente, pesquisas de satisfação e atendimento de qualidade da frota';
 
 export const Bloco2HubView: React.FC<Bloco2HubViewProps> = ({
   onSelectSection,
@@ -97,6 +101,22 @@ export const Bloco2HubView: React.FC<Bloco2HubViewProps> = ({
     []
   );
 
+  const modules25: Bloco2ModuleCardConfig[] = useMemo(
+    () => [
+      {
+        id: 'foco-cliente',
+        group: '2.5',
+        kicker: '2.5 · FOCO NO CLIENTE',
+        title: 'GESTÃO DE FOCO NO CLIENTE E QUALIDADE',
+        subtitle:
+          'Painel de controle de satisfação, pontualidade de entregas, avaliações de clientes e feedback da frota',
+        countLabel: 'Painel',
+        statusLabel: 'Ativo',
+      },
+    ],
+    []
+  );
+
   const modules22: Bloco2ModuleCardConfig[] = useMemo(
     () => [
       {
@@ -122,11 +142,25 @@ export const Bloco2HubView: React.FC<Bloco2HubViewProps> = ({
     []
   );
 
-  const modules23: Bloco2ModuleCardConfig[] = useMemo(() => [], []);
+  const modules23: Bloco2ModuleCardConfig[] = useMemo(
+    () => [
+      {
+        id: 'acompanhamento-socorro-rota',
+        group: '2.3',
+        kicker: '2.3 · SOCORRO EM ROTA',
+        title: 'ACOMPANHAMENTO SOCORRO EM ROTA',
+        subtitle:
+          'Painel completo de atendimentos em rota, tempos de chegada, meta de 2h, custos, categorias e defeitos',
+        countLabel: 'Painel',
+        statusLabel: 'Ativo',
+      },
+    ],
+    []
+  );
 
   const allModules = useMemo(
-    () => [...modules21, ...modules22, ...modules23, ...modules24],
-    [modules21, modules22, modules23, modules24]
+    () => [...modules21, ...modules22, ...modules23, ...modules24, ...modules25],
+    [modules21, modules22, modules23, modules24, modules25]
   );
   const query = search.trim().toLowerCase();
 
@@ -139,7 +173,9 @@ export const Bloco2HubView: React.FC<Bloco2HubViewProps> = ({
           ? modules23
           : activeGroup === '2.4'
             ? modules24
-            : allModules;
+            : activeGroup === '2.5'
+              ? modules25
+              : allModules;
 
   const filteredModules = useMemo(() => {
     if (!query) return currentGroupModules;
@@ -154,6 +190,9 @@ export const Bloco2HubView: React.FC<Bloco2HubViewProps> = ({
     }
     if (activeGroup === '2.4' && GROUP_2_4_TITLE.toLowerCase().includes(query)) {
       return modules24;
+    }
+    if (activeGroup === '2.5' && GROUP_2_5_TITLE.toLowerCase().includes(query)) {
+      return modules25;
     }
     return currentGroupModules.filter(
       (m) =>
@@ -173,10 +212,20 @@ export const Bloco2HubView: React.FC<Bloco2HubViewProps> = ({
             'plano'.includes(query) ||
             'preventiva'.includes(query) ||
             'digital'.includes(query))) ||
+        (m.id === 'acompanhamento-socorro-rota' &&
+          ('2.3'.includes(query) ||
+            'socorro'.includes(query) ||
+            'rota'.includes(query) ||
+            'acompanhamento'.includes(query))) ||
         (m.id === 'politica-inventario' && '2.4.2'.includes(query)) ||
-        (m.id === 'ic-iv-pecas' && '2.4.6'.includes(query))
+        (m.id === 'ic-iv-pecas' && '2.4.6'.includes(query)) ||
+        (m.id === 'foco-cliente' &&
+          ('2.5'.includes(query) ||
+            'foco'.includes(query) ||
+            'cliente'.includes(query) ||
+            'qualidade'.includes(query)))
     );
-  }, [currentGroupModules, activeGroup, modules21, modules22, modules23, modules24, query]);
+  }, [currentGroupModules, activeGroup, modules21, modules22, modules23, modules24, modules25, query]);
 
   const rootGroupCards: Bloco2RootCardConfig[] = useMemo(
     () => [
@@ -216,8 +265,17 @@ export const Bloco2HubView: React.FC<Bloco2HubViewProps> = ({
         countLabel: `${String(modules24.length).padStart(2, '0')} mód.`,
         statusLabel: 'Módulo ativo',
       },
+      {
+        id: '2.5',
+        group: '2.5',
+        kicker: 'BLOCO 2 · PARTE 2.5',
+        title: GROUP_2_5_TITLE,
+        subtitle: GROUP_2_5_SUBTITLE,
+        countLabel: `${String(modules25.length).padStart(2, '0')} mód.`,
+        statusLabel: 'Módulo ativo',
+      },
     ],
-    [modules21.length, modules22.length, modules23.length, modules24.length]
+    [modules21.length, modules22.length, modules23.length, modules24.length, modules25.length]
   );
 
   const matchingRootGroups = useMemo(() => {
@@ -243,7 +301,9 @@ export const Bloco2HubView: React.FC<Bloco2HubViewProps> = ({
           ? GROUP_2_3_TITLE
           : activeGroup === '2.4'
             ? GROUP_2_4_TITLE
-            : 'BLOCO 2 — CONFIABILIDADE DA FROTA';
+            : activeGroup === '2.5'
+              ? GROUP_2_5_TITLE
+              : 'BLOCO 2 — CONFIABILIDADE DA FROTA';
 
   const heroSubtitle =
     activeGroup === '2.1'
@@ -254,7 +314,9 @@ export const Bloco2HubView: React.FC<Bloco2HubViewProps> = ({
           ? 'Selecione um módulo abaixo para acessar os controles e atendimentos de socorro em rota.'
           : activeGroup === '2.4'
             ? 'Selecione um módulo abaixo para acessar a política de peças, reposições e inventário da frota.'
-            : 'Selecione uma aba ou categoria abaixo para abrir os módulos do Bloco 2.';
+            : activeGroup === '2.5'
+              ? 'Selecione um módulo abaixo para acessar a gestão de foco no cliente e avaliações de atendimento.'
+              : 'Selecione uma aba ou categoria abaixo para abrir os módulos do Bloco 2.';
 
   const heroPlaceholder =
     activeGroup === '2.1'
@@ -265,7 +327,9 @@ export const Bloco2HubView: React.FC<Bloco2HubViewProps> = ({
           ? 'Filtrar em 2.3...'
           : activeGroup === '2.4'
             ? 'Filtrar em 2.4...'
-            : 'Filtrar no Bloco 2...';
+            : activeGroup === '2.5'
+              ? 'Filtrar em 2.5...'
+              : 'Filtrar no Bloco 2...';
 
   return (
     <div className="flex-1 flex flex-col gap-4 py-1">
@@ -332,141 +396,94 @@ export const Bloco2HubView: React.FC<Bloco2HubViewProps> = ({
             </div>
           </div>
 
-          <div className="relative w-full lg:w-[19rem] shrink-0">
-            <Search
-              aria-hidden="true"
-              className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-            />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={heroPlaceholder}
-              aria-label="Filtrar módulos no Bloco 2"
-              className="w-full h-10 pl-10 pr-9 rounded-xl bg-white text-[0.84rem] font-medium text-[#012499] placeholder:text-slate-400 border border-white/80 shadow-[0_4px_14px_rgba(0,12,48,0.18)] focus:outline-none focus:ring-2 focus:ring-[#38BDF8] transition-all"
-            />
-            {search && (
-              <button
-                type="button"
-                onClick={() => setSearch('')}
-                aria-label="Limpar busca"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer transition-colors"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
+          <div className="flex items-center gap-2.5 shrink-0 w-full lg:w-auto">
+            <div className="relative flex-1 lg:w-72">
+              <Search className="w-4 h-4 text-white/60 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={heroPlaceholder}
+                className="w-full rounded-xl border border-white/20 bg-white/10 pl-9 pr-3 py-2 text-xs text-white placeholder:text-blue-100/70 focus:bg-white focus:text-slate-900 focus:outline-none transition-all shadow-inner"
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch('')}
+                  aria-label="Limpar busca"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-white/70 hover:text-white"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </section>
 
+      {/* Main Content Area: Root Group Cards or Module Cards */}
       {showRootGroups ? (
-        <section aria-label="Categorias do Bloco 2">
-          <div className={PLATFORM_MAIN_CARD_GRID_CLASS}>
-            {matchingRootGroups.map((group) => (
+        <div className={PLATFORM_MAIN_CARD_GRID_CLASS}>
+          {rootGroupCards.map((groupCard) => {
+            const count =
+              groupCard.group === '2.1'
+                ? modules21.length
+                : groupCard.group === '2.2'
+                  ? modules22.length
+                  : groupCard.group === '2.3'
+                    ? modules23.length
+                    : groupCard.group === '2.4'
+                      ? modules24.length
+                      : modules25.length;
+
+            return (
               <PlatformCard
-                key={group.id}
-                size="lg"
-                kicker={group.kicker}
-                countLabel={group.countLabel}
-                title={group.title}
-                subtitle={group.subtitle}
-                statusLabel={group.statusLabel}
+                key={groupCard.id}
+                kicker={groupCard.kicker}
+                title={groupCard.title}
+                subtitle={groupCard.subtitle}
+                countLabel={`${String(count).padStart(2, '0')} mód.`}
+                statusLabel={groupCard.statusLabel}
                 onClick={() => {
-                  if (group.section) {
-                    onSelectGroup(null);
-                    onSelectSection(group.section);
-                  } else {
-                    onSelectGroup(group.group);
-                  }
+                  onSelectGroup(groupCard.group);
+                  setSearch('');
                 }}
               />
-            ))}
-          </div>
-        </section>
-      ) : filteredModules.length === 0 ? (
-        <div className="rounded-xl bg-white border border-slate-200/90 p-10 text-center shadow-[0_2px_10px_rgba(2,49,204,0.04)]">
-          {query ? (
-            <>
-              <p className="text-sm font-semibold text-[#012499]">
-                Nenhum módulo encontrado para &ldquo;{search}&rdquo;.
-              </p>
-              <p className="text-xs text-slate-500 mt-1">
-                Tente buscar pela parte (2.1, 2.2, 2.3, 2.4), pelo item (2.1.2.3) ou pelo nome do módulo.
+            );
+          })}
+        </div>
+      ) : (
+        <div className={PLATFORM_CARD_GRID_CLASS}>
+          {filteredModules.map((mod) => (
+            <PlatformCard
+              key={mod.id}
+              kicker={mod.kicker}
+              title={mod.title}
+              subtitle={mod.subtitle}
+              countLabel={mod.countLabel}
+              statusLabel={mod.statusLabel}
+              onClick={() => onSelectSection(mod.id)}
+            />
+          ))}
+          {filteredModules.length === 0 && (
+            <div className="col-span-full py-16 rounded-2xl bg-white border border-slate-200/90 text-center shadow-xs">
+              <FolderOpen className="w-10 h-10 text-slate-400 mx-auto mb-2" />
+              <h3 className="font-display text-sm font-bold text-slate-800">
+                Nenhum módulo encontrado
+              </h3>
+              <p className="text-xs text-slate-600 mt-1">
+                Nenhum módulo corresponde à busca &quot;{search}&quot;.
               </p>
               <button
                 type="button"
                 onClick={() => setSearch('')}
-                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0231cc] text-white text-xs font-semibold hover:bg-[#1445EB] transition-colors cursor-pointer"
+                className="mt-3 px-3.5 py-1.5 rounded-lg bg-[#0231cc] text-white text-xs font-semibold hover:bg-[#012499] transition-colors cursor-pointer"
               >
-                Limpar filtro
-              </button>
-            </>
-          ) : (
-            <>
-              <p className="text-sm font-semibold text-[#012499]">
-                {heroTitle} — Em preparação
-              </p>
-              <p className="text-xs text-slate-500 mt-1">
-                Nenhum submódulo adicionado ainda nesta pasta.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  onSelectGroup(null);
-                  setSearch('');
-                }}
-                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0231cc] text-white text-xs font-semibold hover:bg-[#1445EB] transition-colors cursor-pointer"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Voltar ao Bloco 2</span>
-              </button>
-            </>
-          )}
-        </div>
-      ) : (
-        <section aria-label={heroTitle} className="space-y-4">
-          {activeGroup === '2.2' && (
-            <div className="rounded-xl bg-[#EEF4FC] border border-[#CFE0F5] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <div className="flex items-start sm:items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-white border border-[#CFE0F5] text-[#0231cc] flex items-center justify-center shrink-0">
-                  <FolderOpen className="w-5 h-5" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#2455F5]">
-                    Informação de Pasta — Pasta P
-                  </div>
-                  <p className="text-sm font-bold text-[#012499] leading-snug">
-                    Os documentos deste item estão na Pasta P.
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => onSelectSection('pasta-p-preventiva')}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-blue-50 border border-[#CFE0F5] text-xs font-bold text-[#0231cc] transition-colors cursor-pointer shrink-0 self-start sm:self-auto"
-              >
-                <FolderOpen className="w-3.5 h-3.5" />
-                <span>Ver Pasta P</span>
+                Limpar busca
               </button>
             </div>
           )}
-          <div className={PLATFORM_CARD_GRID_CLASS}>
-            {filteredModules.map((mod) => (
-              <PlatformCard
-                key={mod.id}
-                kicker={mod.kicker}
-                countLabel={mod.countLabel}
-                title={mod.title}
-                subtitle={mod.subtitle}
-                statusLabel={mod.statusLabel}
-                onClick={() => {
-                  onSelectGroup(mod.group);
-                  onSelectSection(mod.id);
-                }}
-              />
-            ))}
-          </div>
-        </section>
+        </div>
       )}
     </div>
   );

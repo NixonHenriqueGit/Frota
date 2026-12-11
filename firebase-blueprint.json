@@ -717,6 +717,65 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "SocorroRota": {
+      "title": "SocorroRota",
+      "description": "Registro de atendimento de socorro em rota da frota (tempos, categoria, defeito, causa raiz, custo, distância e impacto ao cliente).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "vehicleId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "plate": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "fleetNumber": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "vehicleModel": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "region": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "driverName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "occurredDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "categoria": {
+          "type": "string",
+          "enum": ["Mecânica", "Elétrica", "Pneus", "Outros"]
+        },
+        "defeito": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "causaRaiz": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "chegadaMinutos": { "type": "number" },
+        "atendimentoMinutos": { "type": "number" },
+        "custoTotal": { "type": "number" },
+        "distanciaKm": { "type": "number" },
+        "volumeDevolvidoHl": { "type": "number" },
+        "clientesNaoAtendidos": { "type": "number" },
+        "observacoes": { "type": "string", "minLength": 0, "maxLength": 1200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "vehicleId",
+        "plate",
+        "fleetNumber",
+        "vehicleModel",
+        "region",
+        "driverName",
+        "occurredDate",
+        "categoria",
+        "defeito",
+        "causaRaiz",
+        "chegadaMinutos",
+        "atendimentoMinutos",
+        "custoTotal",
+        "distanciaKm",
+        "volumeDevolvidoHl",
+        "clientesNaoAtendidos",
+        "observacoes",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -763,6 +822,10 @@
     "/agenda_eventos/{eventoId}": {
       "schema": { "$ref": "#/entities/AgendaEvento" },
       "description": "Compromissos da agenda com data, hora e alertas antecipados."
+    },
+    "/socorros_rota/{socorroId}": {
+      "schema": { "$ref": "#/entities/SocorroRota" },
+      "description": "Registros de acompanhamento de socorro em rota da frota."
     }
   }
 }

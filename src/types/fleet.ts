@@ -418,11 +418,13 @@ export type NavSection =
   | 'pasta-p-preventiva'
   | 'plano-manutencao-preventiva-digital'
   | 'padrao-socorro-rota'
+  | 'acompanhamento-socorro-rota'
   | 'manutencoes-sistema-frota'
   | 'conformidade-documental'
   | 'plano-acao-fora-padrao'
   | 'checklist-atualizado-ativos'
-  | 'descarte-oleo-pneu';
+  | 'descarte-oleo-pneu'
+  | 'foco-cliente';
 
 export type ManagementToolType =
   | 'PDCA'
@@ -877,6 +879,35 @@ export interface PreventivePeriodicityConfig {
   groups: Record<PreventiveGroupKey, PreventiveGroupCycleRule>;
 }
 
+export type SocorroCategoria = 'Mecânica' | 'Elétrica' | 'Pneus' | 'Outros';
+
+export interface SocorroEmRotaDraft {
+  vehicleId: string;
+  plate: string;
+  fleetNumber: string;
+  vehicleModel: string;
+  region: string;
+  driverName: string;
+  occurredDate: string; // YYYY-MM-DD
+  categoria: SocorroCategoria;
+  defeito: string;
+  causaRaiz: string;
+  chegadaMinutos: number;
+  atendimentoMinutos: number;
+  custoTotal: number;
+  distanciaKm: number;
+  volumeDevolvidoHl: number;
+  clientesNaoAtendidos: number;
+  observacoes: string;
+}
+
+export interface SocorroEmRotaRecord extends SocorroEmRotaDraft {
+  id: string;
+  ownerId?: string;
+  createdAtIso?: string;
+  updatedAtIso?: string;
+}
+
 export interface DashboardFilters {
   period: '12m' | '6m' | '30d' | 'all';
   company: 'Todas' | Company;
@@ -884,4 +915,25 @@ export interface DashboardFilters {
   category: 'Todos' | VehicleCategory;
   status: 'Todos' | VehicleStatus;
   search: string;
+}
+
+export type FocoClienteSatisfaction = 'Excelente' | 'Bom' | 'Regular' | 'Insatisfeito';
+
+export interface FocoClienteDraft {
+  plate: string;
+  fleetNumber: string;
+  vehicleModel: string;
+  clientName: string;
+  region: string;
+  deliveryDate: string; // YYYY-MM-DD
+  satisfaction: FocoClienteSatisfaction;
+  onTime: boolean;
+  notes: string;
+  responsible: string;
+}
+
+export interface FocoClienteRecord extends FocoClienteDraft {
+  id: string;
+  createdAtIso: string;
+  updatedAtIso: string;
 }

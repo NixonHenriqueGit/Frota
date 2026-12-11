@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowRight,
+  BarChart3,
   Calendar,
   CheckCircle2,
-  ClipboardCheck,
   Cog,
   Download,
   Filter,
@@ -16,11 +17,13 @@ import {
   Search,
   Settings2,
   Trash2,
+  Trophy,
   Truck,
   Wrench,
   X,
 } from 'lucide-react';
 import {
+  ManutencaoSolicitacaoRecord,
   PreventiveAssetStatus,
   PreventiveCriterionSource,
   PreventiveGroupKey,
@@ -49,6 +52,7 @@ import { getLocalIsoDate } from '../utils/agendaAlerts';
 
 interface PlanoManutencaoDigitalViewProps {
   vehicles: Vehicle[];
+  manutencoes?: ManutencaoSolicitacaoRecord[];
   readOnly?: boolean;
   onReadOnlyBlocked?: () => void;
 }
@@ -102,6 +106,7 @@ function formatBrDate(iso?: string): string {
 
 export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProps> = ({
   vehicles,
+  manutencoes = [],
   readOnly = false,
   onReadOnlyBlocked,
 }) => {
@@ -119,12 +124,13 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
   const [groupFilter, setGroupFilter] = useState<'Todos' | PreventiveGroupKey>('Todos');
   const [dueFilter, setDueFilter] = useState<'Todos' | PreventiveAssetStatus>('Todos');
   const [sourceFilter, setSourceFilter] = useState<'Todos' | PreventiveCriterionSource>('Todos');
-  const [assetSearch, setAssetSearch] = useState('');
   const [showFiltersPanel, setShowFiltersPanel] = useState(false);
 
   // Modals
   const [revisionModalOpen, setRevisionModalOpen] = useState(false);
   const [historyModalOpen, setHistoryModalOpen] = useState(false);
+  const [assetsDetailsModalOpen, setAssetsDetailsModalOpen] = useState(false);
+  const [detailsSearch, setDetailsSearch] = useState('');
   const [paleteiraModalOpen, setPaleteiraModalOpen] = useState(false);
   const [periodicityModalOpen, setPeriodicityModalOpen] = useState(false);
   const [selectedCycleGroupTab, setSelectedCycleGroupTab] =
@@ -274,16 +280,6 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
     return revisions.filter((r) => r.revisionDate >= cutoffIso);
   }, [revisions, periodFilter]);
 
-  const serviceCounts = useMemo(() => {
-    const map = new Map<string, number>();
-    filteredRevisionsByPeriod.forEach((rev) => {
-      rev.services.forEach((svc) => {
-        map.set(svc, (map.get(svc) ?? 0) + 1);
-      });
-    });
-    return map;
-  }, [filteredRevisionsByPeriod]);
-
   const attentionSummary = useMemo(() => {
     const vehiclesGroup = unifiedAssets.filter(
       (a) => a.group === 'Distribuição' || a.group === 'Puxada'
@@ -296,26 +292,113 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
       const overdue = list.filter((x) => x.dueStatus === 'Vencido').length;
       const soon = list.filter((x) => x.dueStatus === 'Próximo').length;
       const ok = list.filter((x) => x.dueStatus === 'Em dia').length;
-      const compliancePct = total > 0 ? Math.round(((ok + soon * 0.5) / total) * 100) : 100;
+      const compliancePct = total > 0 ? Math.round((ok / total) * 100) : 0;
       return { total, overdue, soon, ok, compliancePct };
     };
 
-    const allAttention = unifiedAssets.filter(
-      (a) => a.dueStatus === 'Vencido' || a.dueStatus === 'Próximo'
-    ).length;
+    const total = unifiedAssets.length;
+    const okCount = unifiedAssets.filter((a) => a.dueStatus === 'Em dia').length;
+    const overdueCount = unifiedAssets.filter((a) => a.dueStatus === 'Vencido').length;
+    const soonCount = unifiedAssets.filter((a) => a.dueStatus === 'Próximo').length;
+    const emDiaPct = total > 0 ? Math.round((okCount / total) * 100) : 0;
 
     return {
-      totalAttention: allAttention,
-      overdueCount: unifiedAssets.filter((a) => a.dueStatus === 'Vencido').length,
-      soonCount: unifiedAssets.filter((a) => a.dueStatus === 'Próximo').length,
+      totalAttention: overdueCount + soonCount,
+      okCount,
+      overdueCount,
+      soonCount,
+      emDiaPct,
       veiculos: summarize(vehiclesGroup),
       empilhadeiras: summarize(forkliftsGroup),
       paleteiras: summarize(paleteirasGroup),
     };
   }, [unifiedAssets]);
 
+  const operationalStats = useMemo(() => {
+    const inExecutionPlates = new Set(
+      manutencoes
+        .filter((m) => m.status === 'Em Execução')
+        .map((m) => m.plate.trim().toUpperCase())
+        .filter(Boolean)
+    );
+    const total = unifiedAssets.length;
+    const unavailable = unifiedAssets.filter(
+      (a) =>
+        a.operationalStatus === 'Parado' ||
+        inExecutionPlates.has(a.plate.trim().toUpperCase())
+    ).length;
+    const activeCount = Math.max(0, total - unavailable);
+    const availabilityPct = total > 0 ? Math.round((activeCount / total) * 100) : 100;
+
+    const correctiveList = manutencoes.filter((m) => m.tipo !== 'Preventiva');
+    const correctiveOpen = correctiveList.filter((m) => m.status !== 'Concluída').length;
+    const correctiveCompleted = correctiveList.filter((m) => m.status === 'Concluída').length;
+
+    return {
+      total,
+      activeCount,
+      unavailable,
+      availabilityPct,
+      correctiveTotal: correctiveList.length,
+      correctiveOpen,
+      correctiveCompleted,
+    };
+  }, [unifiedAssets, manutencoes]);
+
+  const weeklyPerformance = useMemo(() => {
+    const labels = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+    const distAssets = unifiedAssets.filter((a) => a.group === 'Distribuição');
+    const puxadaAssets = unifiedAssets.filter((a) => a.group === 'Puxada');
+
+    const distStopped = distAssets.filter((a) => a.operationalStatus === 'Parado').length;
+    const puxadaStopped = puxadaAssets.filter((a) => a.operationalStatus === 'Parado').length;
+
+    const distPlateSet = new Set(distAssets.map((a) => a.plate.trim().toUpperCase()));
+    const puxadaPlateSet = new Set(puxadaAssets.map((a) => a.plate.trim().toUpperCase()));
+
+    const distMaintByDay = [0, 0, 0, 0, 0, 0, 0];
+    const puxadaMaintByDay = [0, 0, 0, 0, 0, 0, 0];
+
+    manutencoes.forEach((m) => {
+      if (m.status === 'Concluída') return;
+      const dt = new Date(m.createdAtIso || m.dataPrevista);
+      if (Number.isNaN(dt.getTime())) return;
+      const jsDay = dt.getDay(); // 0=Dom..6=Sab
+      const idx = jsDay === 0 ? 6 : jsDay - 1;
+      const plate = m.plate.trim().toUpperCase();
+      if (distPlateSet.has(plate)) {
+        distMaintByDay[idx] += 1;
+      } else if (puxadaPlateSet.has(plate)) {
+        puxadaMaintByDay[idx] += 1;
+      }
+    });
+
+    const points = labels.map((label, idx) => ({
+      label,
+      distribuicao: Math.max(0, distAssets.length - distStopped - distMaintByDay[idx]),
+      puxada: Math.max(0, puxadaAssets.length - puxadaStopped - puxadaMaintByDay[idx]),
+    }));
+
+    const maxVal = Math.max(
+      10,
+      ...points.map((p) => Math.max(p.distribuicao, p.puxada))
+    );
+    const yMax = Math.ceil((maxVal + 4) / 10) * 10;
+
+    return { points, yMax };
+  }, [unifiedAssets, manutencoes]);
+
+  const topFiveAssets = useMemo(() => {
+    return [...unifiedAssets]
+      .sort((a, b) => {
+        if (b.currentMeter !== a.currentMeter) return b.currentMeter - a.currentMeter;
+        return a.plate.localeCompare(b.plate, 'pt-BR');
+      })
+      .slice(0, 5);
+  }, [unifiedAssets]);
+
   const filteredAssets = useMemo(() => {
-    const q = assetSearch.trim().toLowerCase();
+    const q = detailsSearch.trim().toLowerCase();
     return unifiedAssets.filter((a) => {
       if (groupFilter !== 'Todos' && a.group !== groupFilter) return false;
       if (dueFilter !== 'Todos' && a.dueStatus !== dueFilter) return false;
@@ -323,14 +406,13 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
       if (!q) return true;
       return (
         a.plate.toLowerCase().includes(q) ||
-        a.group.toLowerCase().includes(q) ||
-        a.assetType.toLowerCase().includes(q) ||
-        a.model.toLowerCase().includes(q) ||
         a.fleetNumber.toLowerCase().includes(q) ||
-        a.strictestSource.toLowerCase().includes(q)
+        a.model.toLowerCase().includes(q) ||
+        a.group.toLowerCase().includes(q) ||
+        a.assetType.toLowerCase().includes(q)
       );
     });
-  }, [unifiedAssets, groupFilter, dueFilter, sourceFilter, assetSearch]);
+  }, [unifiedAssets, groupFilter, dueFilter, sourceFilter, detailsSearch]);
 
   const filteredHistory = useMemo(() => {
     return [...filteredRevisionsByPeriod]
@@ -662,14 +744,29 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
             </button>
 
             {!readOnly ? (
-              <button
-                type="button"
-                onClick={() => openRevisionModal()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[38px] rounded-xl bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#2455F5] hover:brightness-110 text-white text-xs font-bold shadow-xs transition-all cursor-pointer whitespace-nowrap"
-              >
-                <Plus className="w-4 h-4 shrink-0" />
-                <span>Registrar Revisão</span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPltError(null);
+                    setPaleteiraModalOpen(true);
+                  }}
+                  title="Cadastrar Paleteira"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-[#012499] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Plus className="w-3.5 h-3.5 shrink-0" />
+                  <span>Paleteira</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => openRevisionModal()}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[38px] rounded-xl bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#2455F5] hover:brightness-110 text-white text-xs font-bold shadow-xs transition-all cursor-pointer whitespace-nowrap"
+                >
+                  <Plus className="w-4 h-4 shrink-0" />
+                  <span>Registrar Revisão</span>
+                </button>
+              </>
             ) : (
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-800">
                 <Lock className="w-3.5 h-3.5" />
@@ -747,15 +844,13 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
 
             {(groupFilter !== 'Todos' ||
               dueFilter !== 'Todos' ||
-              sourceFilter !== 'Todos' ||
-              assetSearch) && (
+              sourceFilter !== 'Todos') && (
               <button
                 type="button"
                 onClick={() => {
                   setGroupFilter('Todos');
                   setDueFilter('Todos');
                   setSourceFilter('Todos');
-                  setAssetSearch('');
                 }}
                 className="text-xs font-semibold text-[#0231cc] hover:underline cursor-pointer"
               >
@@ -800,11 +895,17 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
               <Truck className="w-5 h-5 text-white" />
             </div>
             <div className="text-right">
-              <div className="font-display text-2xl sm:text-3xl font-extrabold font-mono-tabular leading-none">
+              <div className="font-display text-2xl sm:text-3xl font-extrabold tabular-nums leading-none">
                 {groupCounts.total}
               </div>
               <div className="text-xs text-blue-100 mt-1">Ativos Cadastrados</div>
             </div>
+          </div>
+          <div className="mt-2.5 flex items-center justify-between text-[11px] text-blue-100/90 tabular-nums">
+            <span>Em operação</span>
+            <span className="font-bold text-emerald-300">
+              {operationalStats.activeCount}/{operationalStats.total} ativos
+            </span>
           </div>
         </button>
 
@@ -812,12 +913,14 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
           [
             { key: 'Distribuição', label: 'Distribuição', icon: Truck },
             { key: 'Puxada', label: 'Puxada', icon: Truck },
-            { key: 'Empilhadeiras', label: 'Empilhadeiras', icon: Package },
+            { key: 'Empilhadeiras', label: 'Empilhadeiras', icon: Wrench },
             { key: 'Paleteiras', label: 'Paleteiras', icon: Cog },
           ] as const
         ).map((card) => {
           const count = groupCounts[card.key];
-          const pct = groupCounts.total > 0 ? Math.max(6, Math.round((count / groupCounts.total) * 100)) : 0;
+          const sharePct =
+            groupCounts.total > 0 ? Math.round((count / groupCounts.total) * 100) : 0;
+          const barPct = Math.max(6, sharePct);
           const colors = GROUP_COLORS[card.key];
           const isActive = groupFilter === card.key;
           const Icon = card.icon;
@@ -831,21 +934,26 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
                 isActive ? 'border-[#0231cc] ring-2 ring-[#2455F5]/20' : 'border-slate-200 hover:border-slate-300'
               }`}
             >
-              <div className="flex items-center gap-3">
-                <div className={`w-10 h-10 rounded-lg ${colors.bg} ${colors.text} flex items-center justify-center shrink-0`}>
-                  <Icon className="w-5 h-5" />
-                </div>
-                <div>
-                  <div className="font-display text-2xl font-extrabold text-slate-900 font-mono-tabular leading-none">
-                    {count}
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-3">
+                  <div className={`w-10 h-10 rounded-lg ${colors.bg} ${colors.text} flex items-center justify-center shrink-0`}>
+                    <Icon className="w-5 h-5" />
                   </div>
-                  <div className="text-xs font-medium text-slate-600 mt-1">{card.label}</div>
+                  <div>
+                    <div className="font-display text-2xl font-extrabold text-slate-900 tabular-nums leading-none">
+                      {count}
+                    </div>
+                    <div className="text-xs font-medium text-slate-600 mt-1">{card.label}</div>
+                  </div>
                 </div>
+                <span className={`text-[11px] font-bold tabular-nums ${colors.text}`}>
+                  {sharePct}%
+                </span>
               </div>
               <div className="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
                 <div
                   className={`h-full rounded-full ${colors.bar}`}
-                  style={{ width: `${pct}%` }}
+                  style={{ width: `${barPct}%` }}
                 />
               </div>
             </button>
@@ -853,15 +961,24 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
         })}
       </section>
 
-      {/* Middle 3 Cards: Distribuição da Frota | Ciclo do Plano (Mais Rigoroso) | Atenção e Próximas Revisões */}
+      {/* Middle 3 Cards: Distribuição da Frota | Ciclo do Plano (Mais Rigoroso) | Situação da Frota */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         {/* Card 1: Distribuição da Frota */}
         <section className="lg:col-span-4 rounded-xl bg-white border border-slate-200 p-4 sm:p-5 flex flex-col justify-between">
-          <div className="flex items-center gap-2 mb-3">
-            <Truck className="w-4 h-4 text-[#0231cc] shrink-0" />
-            <h3 className="font-display text-sm font-bold text-slate-900">
-              Distribuição da Frota
-            </h3>
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <div className="flex items-center gap-2">
+              <Truck className="w-4 h-4 text-[#0231cc] shrink-0" />
+              <h3 className="font-display text-sm font-bold text-slate-900">
+                Distribuição da Frota
+              </h3>
+            </div>
+            <button
+              type="button"
+              onClick={() => setAssetsDetailsModalOpen(true)}
+              className="text-xs font-semibold text-[#0231cc] hover:underline cursor-pointer whitespace-nowrap"
+            >
+              Ver detalhes →
+            </button>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center gap-5 my-auto">
@@ -894,7 +1011,7 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
                 ))}
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                <span className="font-display text-2xl font-extrabold text-slate-900 font-mono-tabular leading-none">
+                <span className="font-display text-2xl font-extrabold text-slate-900 tabular-nums leading-none">
                   {groupCounts.total}
                 </span>
                 <span className="text-xs font-medium text-slate-500 mt-0.5">Ativos</span>
@@ -920,7 +1037,7 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
                     />
                     <span className="truncate">{seg.key}</span>
                   </span>
-                  <span className="font-mono-tabular font-semibold text-slate-900 shrink-0">
+                  <span className="tabular-nums font-semibold text-slate-900 shrink-0">
                     {seg.count} ({seg.pct}%)
                   </span>
                 </button>
@@ -987,7 +1104,7 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
                     <Icon className={`w-4 h-4 ${item.iconColor} shrink-0 mt-0.5`} />
                     <div className="min-w-0">
                       <div className="text-xs font-semibold text-slate-800">{item.key}</div>
-                      <div className="text-xs font-extrabold text-slate-900 font-mono-tabular leading-tight mt-0.5">
+                      <div className="text-xs font-extrabold text-slate-900 tabular-nums leading-tight mt-0.5">
                         {sum.headline}
                       </div>
                       <div className="text-[10px] font-medium text-slate-500 mt-0.5 leading-snug">
@@ -1008,19 +1125,22 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
           </div>
         </section>
 
-        {/* Card 3: Atenção e Próximas Revisões */}
+        {/* Card 3: Situação da Frota */}
         <section className="lg:col-span-4 rounded-xl bg-white border border-slate-200 p-4 sm:p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2 mb-3">
             <div className="flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
               <h3 className="font-display text-sm font-bold text-slate-900">
-                Atenção e Próximas Revisões
+                Situação da Frota
               </h3>
             </div>
             {attentionSummary.overdueCount > 0 && (
               <button
                 type="button"
-                onClick={() => setDueFilter('Vencido')}
+                onClick={() => {
+                  setDueFilter('Vencido');
+                  setAssetsDetailsModalOpen(true);
+                }}
                 className="text-[11px] font-bold text-rose-700 hover:underline cursor-pointer"
               >
                 {attentionSummary.overdueCount} vencido(s)
@@ -1031,27 +1151,58 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
           <div className="flex items-center gap-4 my-auto">
             <button
               type="button"
-              onClick={() =>
-                setDueFilter((prev) => (prev === 'Próximo' ? 'Todos' : 'Próximo'))
-              }
+              onClick={() => setAssetsDetailsModalOpen(true)}
               className="flex flex-col items-center text-center shrink-0 group cursor-pointer"
             >
-              <div
-                className={`w-24 h-24 rounded-full border-4 flex flex-col items-center justify-center transition-colors ${
-                  attentionSummary.overdueCount > 0
-                    ? 'bg-rose-50 border-rose-200 text-rose-700'
-                    : attentionSummary.soonCount > 0
-                      ? 'bg-amber-50 border-amber-200 text-amber-700'
-                      : 'bg-slate-100 border-slate-200 text-slate-700'
-                }`}
-              >
-                <span className="font-display text-2xl font-extrabold font-mono-tabular leading-none">
-                  {attentionSummary.totalAttention}
-                </span>
-                <span className="text-[10px] font-semibold mt-0.5">p/ atenção</span>
+              <div className="relative w-24 h-24 flex items-center justify-center">
+                <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90" aria-hidden="true">
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="40"
+                    fill="none"
+                    stroke="#E2E8F0"
+                    strokeWidth="10"
+                  />
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="40"
+                    fill="none"
+                    stroke={
+                      attentionSummary.emDiaPct >= 75
+                        ? '#16A34A'
+                        : attentionSummary.emDiaPct > 0
+                          ? '#D97706'
+                          : '#0231cc'
+                    }
+                    strokeWidth="10"
+                    strokeLinecap="round"
+                    strokeDasharray={`${(attentionSummary.emDiaPct / 100) * (2 * Math.PI * 40)} ${2 * Math.PI * 40}`}
+                  />
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <span className="font-display text-xl font-extrabold text-slate-900 tabular-nums leading-none">
+                    {attentionSummary.emDiaPct}%
+                  </span>
+                  <span className="text-[10px] font-semibold text-slate-600 mt-0.5">
+                    Em dia
+                  </span>
+                </div>
               </div>
-              <span className="text-xs font-bold text-slate-800 mt-2 group-hover:text-[#0231cc]">
-                Acompanhar vencimentos
+              <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700 group-hover:text-[#0231cc] max-w-[126px] leading-tight">
+                <CheckCircle2
+                  className={`w-3.5 h-3.5 shrink-0 ${
+                    attentionSummary.overdueCount === 0 && attentionSummary.totalAttention === 0
+                      ? 'text-emerald-600'
+                      : 'text-amber-600'
+                  }`}
+                />
+                <span>
+                  {attentionSummary.totalAttention === 0
+                    ? 'Acompanhamento em conformidade'
+                    : `${attentionSummary.totalAttention} p/ acompanhamento`}
+                </span>
               </span>
             </button>
 
@@ -1059,7 +1210,7 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
               <div>
                 <div className="flex items-center justify-between text-xs mb-1">
                   <span className="font-semibold text-slate-800">Veículos</span>
-                  <span className="font-mono-tabular text-slate-500">
+                  <span className="tabular-nums text-slate-500">
                     {attentionSummary.veiculos.ok}/{attentionSummary.veiculos.total} em dia
                   </span>
                 </div>
@@ -1074,7 +1225,7 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
               <div>
                 <div className="flex items-center justify-between text-xs mb-1">
                   <span className="font-semibold text-slate-800">Empilhadeiras</span>
-                  <span className="font-mono-tabular text-slate-500">
+                  <span className="tabular-nums text-slate-500">
                     {attentionSummary.empilhadeiras.ok}/{attentionSummary.empilhadeiras.total} em dia
                   </span>
                 </div>
@@ -1089,7 +1240,7 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
               <div>
                 <div className="flex items-center justify-between text-xs mb-1">
                   <span className="font-semibold text-slate-800">Paleteiras</span>
-                  <span className="font-mono-tabular text-slate-500">
+                  <span className="tabular-nums text-slate-500">
                     {attentionSummary.paleteiras.ok}/{attentionSummary.paleteiras.total} em dia
                   </span>
                 </div>
@@ -1105,180 +1256,186 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
         </section>
       </div>
 
-      {/* Bottom Two-Column Section: Ativos da Frota (Left) | Serviços Realizados (Right) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        {/* Left: Ativos da Frota Table */}
+      {/* Bottom 3 Cards: Desempenho da Frota | Manutenções e Paradas | Top 5 Veículos / Equipamentos */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        {/* Bottom Card 1: Desempenho da Frota */}
         <section
-          aria-labelledby="ativos-frota-preventiva-heading"
-          className="lg:col-span-6 rounded-xl bg-white border border-slate-200 overflow-hidden"
+          aria-labelledby="desempenho-frota-heading"
+          className="lg:col-span-4 rounded-xl bg-white border border-slate-200 p-4 sm:p-5 flex flex-col justify-between"
         >
-          <div className="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center justify-between gap-2 mb-2">
             <div className="flex items-center gap-2">
-              <Truck className="w-4 h-4 text-[#0231cc] shrink-0" />
-              <div>
-                <h3
-                  id="ativos-frota-preventiva-heading"
-                  className="font-display text-sm font-bold text-slate-900"
-                >
-                  Ativos da Frota
-                </h3>
-                <p className="text-[11px] text-slate-500 font-mono-tabular">
-                  {filteredAssets.length} de {unifiedAssets.length} ativo(s)
-                </p>
-              </div>
+              <BarChart3 className="w-4 h-4 text-[#0231cc] shrink-0" />
+              <h3
+                id="desempenho-frota-heading"
+                className="font-display text-sm font-bold text-slate-900"
+              >
+                Desempenho da Frota
+              </h3>
             </div>
-
-            <div className="flex flex-wrap items-center gap-2 flex-1 justify-end">
-              <div className="relative min-w-[160px] flex-1 max-w-[230px]">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="text"
-                  value={assetSearch}
-                  onChange={(e) => setAssetSearch(e.target.value)}
-                  placeholder="Pesquisar placa ou critério..."
-                  aria-label="Pesquisar placa em Ativos da Frota"
-                  className="w-full h-8 pl-8 pr-2.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30 focus:border-[#2455F5]"
-                />
-              </div>
-
-              {!readOnly && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPltError(null);
-                    setPaleteiraModalOpen(true);
-                  }}
-                  title="Cadastrar Paleteira"
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[32px] rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-[#012499] cursor-pointer whitespace-nowrap"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Paleteira</span>
-                </button>
-              )}
+            <div className="flex items-center gap-3 text-[11px] font-semibold text-slate-600">
+              <span className="inline-flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-[#0231cc]" />
+                <span>Distribuição</span>
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-emerald-600" />
+                <span>Puxada</span>
+              </span>
             </div>
           </div>
 
-          {filteredAssets.length === 0 ? (
-            <div className="p-8 text-center text-xs text-slate-500">
-              Nenhum ativo encontrado para os filtros aplicados.
-            </div>
-          ) : (
-            <div className="max-h-[430px] overflow-auto">
-              <table className="w-full text-left border-collapse">
-                <thead className="sticky top-0 z-10 bg-[#012499] text-white text-[11px] font-semibold">
-                  <tr>
-                    <th className="px-3 py-2.5">Placa</th>
-                    <th className="px-3 py-2.5">Categoria</th>
-                    <th className="px-3 py-2.5">Próx. Revisão</th>
-                    <th className="px-3 py-2.5">Mais Rigoroso</th>
-                    <th className="px-3 py-2.5">Status</th>
-                    <th className="px-3 py-2.5 text-right">Ação</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 text-xs">
-                  {filteredAssets.map((asset) => {
-                    const statusColor =
-                      asset.dueStatus === 'Em dia'
-                        ? 'text-emerald-700'
-                        : asset.dueStatus === 'Próximo'
-                          ? 'text-amber-700'
-                          : 'text-rose-700';
+          <div className="my-auto pt-1">
+            {(() => {
+              const svgW = 360;
+              const svgH = 165;
+              const padL = 26;
+              const padR = 14;
+              const padT = 18;
+              const padB = 24;
+              const chartW = svgW - padL - padR;
+              const chartH = svgH - padT - padB;
+              const yMax = weeklyPerformance.yMax;
+              const pts = weeklyPerformance.points;
 
+              const toX = (i: number) =>
+                padL + (pts.length > 1 ? (i / (pts.length - 1)) * chartW : chartW / 2);
+              const toY = (v: number) =>
+                padT + chartH - (yMax > 0 ? (v / yMax) * chartH : 0);
+
+              const distLine = pts.map((p, i) => `${toX(i)},${toY(p.distribuicao)}`).join(' ');
+              const puxadaLine = pts.map((p, i) => `${toX(i)},${toY(p.puxada)}`).join(' ');
+              const distArea = `${padL},${padT + chartH} ${distLine} ${toX(pts.length - 1)},${padT + chartH}`;
+              const yTicks = [0, Math.round(yMax / 3), Math.round((yMax * 2) / 3), yMax];
+
+              return (
+                <svg
+                  viewBox={`0 0 ${svgW} ${svgH}`}
+                  className="w-full h-44 overflow-visible"
+                  role="img"
+                  aria-label="Gráfico semanal de disponibilidade da frota de Distribuição e Puxada"
+                >
+                  <defs>
+                    <linearGradient id="distAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#0231cc" stopOpacity="0.22" />
+                      <stop offset="100%" stopColor="#0231cc" stopOpacity="0.02" />
+                    </linearGradient>
+                  </defs>
+
+                  {yTicks.map((t) => {
+                    const y = toY(t);
                     return (
-                      <tr key={asset.id} className="hover:bg-slate-50/90 transition-colors">
-                        <td className="px-3 py-2.5 whitespace-nowrap">
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-bold font-mono-tabular text-[#012499]">
-                              {asset.plate}
-                            </span>
-                            {asset.fleetNumber &&
-                              asset.fleetNumber !== 'N/A' &&
-                              asset.fleetNumber !== '-' && (
-                                <span className="text-[10px] font-semibold text-slate-600">
-                                  · Frota {asset.fleetNumber}
-                                </span>
-                              )}
-                          </div>
-                          <div
-                            className="text-[10px] text-slate-500 max-w-[210px] truncate"
-                            title={
-                              asset.model && asset.model !== 'Não informado'
-                                ? `${asset.assetType} · ${asset.model}`
-                                : asset.assetType
-                            }
-                          >
-                            {asset.assetType}
-                            {asset.model && asset.model !== 'Não informado'
-                              ? ` · ${asset.model}`
-                              : ''}
-                          </div>
-                        </td>
-                        <td className="px-3 py-2.5 text-slate-700 whitespace-nowrap">
-                          {asset.group}
-                        </td>
-                        <td className="px-3 py-2.5 font-mono-tabular text-slate-700 whitespace-nowrap">
-                          {asset.nextDueLabel}
-                        </td>
-                        <td className="px-3 py-2.5 whitespace-nowrap">
-                          <div className={`font-bold ${SOURCE_STYLE[asset.strictestSource]}`}>
-                            {asset.strictestSource}
-                          </div>
-                          <div className="text-[10px] text-slate-500 font-mono-tabular">
-                            {asset.strictestRuleText}
-                          </div>
-                        </td>
-                        <td className={`px-3 py-2.5 font-semibold whitespace-nowrap ${statusColor}`}>
-                          {asset.dueStatus}
-                        </td>
-                        <td className="px-3 py-2.5 text-right whitespace-nowrap">
-                          <div className="inline-flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setHistoryAssetFilter(asset.id);
-                                setHistoryModalOpen(true);
-                              }}
-                              title="Ver critérios e histórico de revisões"
-                              className="p-1.5 rounded-md border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 cursor-pointer"
-                            >
-                              <History className="w-3.5 h-3.5" />
-                            </button>
-                            {!readOnly && (
-                              <button
-                                type="button"
-                                onClick={() => openRevisionModal(asset)}
-                                className="px-2.5 py-1 rounded-md bg-[#EEF4FC] hover:bg-[#DFEBFB] text-[#0231cc] font-semibold text-[11px] cursor-pointer"
-                              >
-                                Revisar
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
+                      <g key={t}>
+                        <line
+                          x1={padL}
+                          y1={y}
+                          x2={svgW - padR}
+                          y2={y}
+                          stroke="#E2E8F0"
+                          strokeWidth="1"
+                        />
+                        <text
+                          x={padL - 6}
+                          y={y + 3}
+                          textAnchor="end"
+                          className="fill-slate-400 text-[9px] tabular-nums"
+                        >
+                          {t}
+                        </text>
+                      </g>
                     );
                   })}
-                </tbody>
-              </table>
-            </div>
-          )}
+
+                  <polygon points={distArea} fill="url(#distAreaGrad)" />
+                  <polyline
+                    fill="none"
+                    stroke="#0231cc"
+                    strokeWidth="2.2"
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                    points={distLine}
+                  />
+                  <polyline
+                    fill="none"
+                    stroke="#16A34A"
+                    strokeWidth="2.2"
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                    points={puxadaLine}
+                  />
+
+                  {pts.map((p, i) => {
+                    const x = toX(i);
+                    const yDist = toY(p.distribuicao);
+                    const yPux = toY(p.puxada);
+                    return (
+                      <g key={p.label}>
+                        <circle
+                          cx={x}
+                          cy={yDist}
+                          r="3.2"
+                          fill="#0231cc"
+                          stroke="#ffffff"
+                          strokeWidth="1.5"
+                        />
+                        <text
+                          x={x}
+                          y={yDist - 7}
+                          textAnchor="middle"
+                          className="fill-slate-700 text-[9px] font-bold tabular-nums"
+                        >
+                          {p.distribuicao}
+                        </text>
+
+                        <circle
+                          cx={x}
+                          cy={yPux}
+                          r="3.2"
+                          fill="#16A34A"
+                          stroke="#ffffff"
+                          strokeWidth="1.5"
+                        />
+                        <text
+                          x={x}
+                          y={yPux - 7}
+                          textAnchor="middle"
+                          className="fill-slate-700 text-[9px] font-bold tabular-nums"
+                        >
+                          {p.puxada}
+                        </text>
+
+                        <text
+                          x={x}
+                          y={svgH - 6}
+                          textAnchor="middle"
+                          className="fill-slate-500 text-[10px] font-medium"
+                        >
+                          {p.label}
+                        </text>
+                      </g>
+                    );
+                  })}
+                </svg>
+              );
+            })()}
+          </div>
         </section>
 
-        {/* Right: Serviços Realizados */}
+        {/* Bottom Card 2: Manutenções e Paradas */}
         <section
-          aria-labelledby="servicos-realizados-heading"
-          className="lg:col-span-6 rounded-xl bg-white border border-slate-200 p-4 sm:p-5 space-y-3.5"
+          aria-labelledby="manutencoes-paradas-heading"
+          className="lg:col-span-4 rounded-xl bg-white border border-slate-200 p-4 sm:p-5 flex flex-col justify-between"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 mb-3">
             <div className="flex items-center gap-2">
               <Wrench className="w-4 h-4 text-[#0231cc] shrink-0" />
               <h3
-                id="servicos-realizados-heading"
+                id="manutencoes-paradas-heading"
                 className="font-display text-sm font-bold text-slate-900"
               >
-                Serviços Realizados
+                Manutenções e Paradas
               </h3>
             </div>
-
             <button
               type="button"
               onClick={() => {
@@ -1287,32 +1444,169 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
               }}
               className="text-xs font-semibold text-[#0231cc] hover:underline cursor-pointer whitespace-nowrap"
             >
-              Ver todos os serviços ({filteredRevisionsByPeriod.length}) →
+              Ver todas →
             </button>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">
-            {PREVENTIVE_STANDARD_SERVICES.map((svc) => {
-              const count = serviceCounts.get(svc) ?? 0;
-              return (
-                <button
-                  key={svc}
-                  type="button"
-                  onClick={() => openRevisionModal(undefined, svc)}
-                  className="rounded-xl border border-slate-200 bg-slate-50/75 hover:bg-[#EEF4FC] hover:border-[#2455F5]/40 p-3 text-center flex flex-col items-center justify-between gap-2 min-h-[104px] transition-colors cursor-pointer group"
-                >
-                  <div className="w-8 h-8 rounded-lg bg-white border border-slate-200 text-[#012499] group-hover:text-[#0231cc] flex items-center justify-center shrink-0">
-                    <ClipboardCheck className="w-4 h-4" />
+          <div className="flex items-center gap-4 my-auto">
+            <div className="relative w-24 h-24 shrink-0 flex items-center justify-center">
+              <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90" aria-hidden="true">
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="40"
+                  fill="none"
+                  stroke="#E2E8F0"
+                  strokeWidth="10"
+                />
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="40"
+                  fill="none"
+                  stroke={operationalStats.availabilityPct >= 80 ? '#16A34A' : '#D97706'}
+                  strokeWidth="10"
+                  strokeLinecap="round"
+                  strokeDasharray={`${(operationalStats.availabilityPct / 100) * (2 * Math.PI * 40)} ${2 * Math.PI * 40}`}
+                />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span className="font-display text-xl font-extrabold text-slate-900 tabular-nums leading-none">
+                  {operationalStats.availabilityPct}%
+                </span>
+                <span className="text-[9px] font-semibold text-slate-500 mt-0.5">
+                  Disponibilidade
+                </span>
+              </div>
+            </div>
+
+            <div className="flex-1 min-w-0 divide-y divide-slate-200 border-l border-slate-200 pl-3.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setHistoryAssetFilter('Todos');
+                  setHistoryModalOpen(true);
+                }}
+                className="w-full pb-2.5 flex items-center justify-between gap-2 text-left hover:opacity-85 cursor-pointer"
+              >
+                <div className="flex items-start gap-2 min-w-0">
+                  <Wrench className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-slate-700 truncate">
+                      Manutenções Preventivas
+                    </div>
+                    <div className="text-sm font-extrabold text-slate-900 tabular-nums">
+                      {filteredRevisionsByPeriod.length}{' '}
+                      {filteredRevisionsByPeriod.length === 1 ? 'realizada' : 'realizadas'}
+                    </div>
                   </div>
-                  <div className="text-[11px] font-semibold text-slate-800 leading-tight line-clamp-3">
-                    {svc}
+                </div>
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setAssetsDetailsModalOpen(true)}
+                className="w-full pt-2.5 flex items-center justify-between gap-2 text-left hover:opacity-85 cursor-pointer"
+              >
+                <div className="flex items-start gap-2 min-w-0">
+                  <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-slate-700 truncate">
+                      Manutenções Corretivas
+                    </div>
+                    <div className="text-sm font-extrabold text-slate-900 tabular-nums">
+                      {operationalStats.correctiveTotal}{' '}
+                      {operationalStats.correctiveTotal === 1 ? 'registrada' : 'registradas'}
+                    </div>
+                    {operationalStats.correctiveTotal > 0 && (
+                      <div className="text-[10px] text-slate-500 tabular-nums">
+                        {operationalStats.correctiveOpen} aberta(s) ·{' '}
+                        {operationalStats.correctiveCompleted} concluída(s)
+                      </div>
+                    )}
                   </div>
-                  <div className="text-[10px] font-mono-tabular text-slate-500">
-                    {count} {count === 1 ? 'registro' : 'registros'}
-                  </div>
-                </button>
-              );
-            })}
+                </div>
+                <ArrowRight className="w-4 h-4 text-amber-500 shrink-0" />
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* Bottom Card 3: Top 5 Veículos / Equipamentos */}
+        <section
+          aria-labelledby="top-5-ativos-heading"
+          className="lg:col-span-4 rounded-xl bg-white border border-slate-200 p-4 sm:p-5 flex flex-col justify-between"
+        >
+          <div className="flex items-center justify-between gap-2 mb-2.5">
+            <div className="flex items-center gap-2">
+              <Trophy className="w-4 h-4 text-amber-500 shrink-0" />
+              <h3
+                id="top-5-ativos-heading"
+                className="font-display text-sm font-bold text-slate-900"
+              >
+                Top 5 Veículos / Equipamentos
+              </h3>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto my-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200 text-[11px] font-semibold text-slate-500">
+                  <th className="py-1.5 pr-2">Equipamento</th>
+                  <th className="py-1.5 px-2 text-right whitespace-nowrap">Km/Horas</th>
+                  <th className="py-1.5 pl-2 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-xs">
+                {topFiveAssets.map((asset, index) => {
+                  const statusBadge =
+                    asset.dueStatus === 'Em dia'
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      : asset.dueStatus === 'Próximo'
+                        ? 'bg-amber-50 text-amber-700 border-amber-200'
+                        : 'bg-rose-50 text-rose-700 border-rose-200';
+                  const statusLabel =
+                    asset.dueStatus === 'Próximo' ? 'Atenção' : asset.dueStatus;
+                  const shortModel =
+                    asset.model && asset.model !== 'Não informado'
+                      ? asset.model.replace(/^VOLKSWAGEN\s+/i, 'VW ').replace(/^CHEVROLET\s+/i, '')
+                      : asset.assetType;
+
+                  return (
+                    <tr
+                      key={asset.id}
+                      onClick={() => openRevisionModal(asset)}
+                      className="hover:bg-slate-50 cursor-pointer transition-colors"
+                    >
+                      <td className="py-2 pr-2 max-w-[170px]">
+                        <div className="flex items-center gap-1.5 truncate">
+                          <span className="tabular-nums text-slate-400 font-semibold shrink-0">
+                            {index + 1}.
+                          </span>
+                          <span className="font-semibold text-slate-800 truncate" title={`${shortModel} - ${asset.plate}`}>
+                            {shortModel} · <span className="text-[#012499] tabular-nums">{asset.plate}</span>
+                          </span>
+                        </div>
+                      </td>
+                      <td className="py-2 px-2 text-right tabular-nums font-medium text-slate-700 whitespace-nowrap">
+                        {asset.currentMeter > 0
+                          ? `${asset.currentMeter.toLocaleString('pt-BR')} ${asset.meterUnit}`
+                          : '—'}
+                      </td>
+                      <td className="py-2 pl-2 text-right whitespace-nowrap">
+                        <span
+                          className={`inline-block px-2 py-0.5 rounded-md border text-[10px] font-bold ${statusBadge}`}
+                        >
+                          {statusLabel}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         </section>
       </div>
@@ -1396,7 +1690,7 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
                     type="date"
                     value={formDate}
                     onChange={(e) => setFormDate(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-xs font-mono-tabular text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30 focus:border-[#2455F5]"
+                    className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-xs tabular-nums text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30 focus:border-[#2455F5]"
                   />
                 </div>
               </div>
@@ -1408,7 +1702,7 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
                       Critério mais rigoroso ativo: {selectedFormAsset.strictestSource} (
                       {selectedFormAsset.strictestRuleText})
                     </span>
-                    <span className="font-mono-tabular font-semibold text-slate-700">
+                    <span className="tabular-nums font-semibold text-slate-700">
                       Venc.: {selectedFormAsset.nextDueLabel}
                     </span>
                   </div>
@@ -1442,7 +1736,7 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
                     placeholder={
                       selectedFormAsset?.group === 'Empilhadeiras' ? 'Ex.: 2500' : 'Ex.: 145000'
                     }
-                    className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-xs font-mono-tabular text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30 focus:border-[#2455F5]"
+                    className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-xs tabular-nums text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30 focus:border-[#2455F5]"
                   />
                 </div>
 
@@ -1639,7 +1933,7 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
                       }`}
                     >
                       <span>{cand.ruleLabel}</span>
-                      <span className="font-mono-tabular">
+                      <span className="tabular-nums">
                         {cand.dueLabel} · {cand.dueStatus}
                       </span>
                     </div>
@@ -1664,19 +1958,19 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
                   <div key={rev.id} className="p-4 sm:px-5 flex items-start justify-between gap-3">
                     <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="font-bold text-[#012499] font-mono-tabular text-sm">
+                        <span className="font-bold text-[#012499] tabular-nums text-sm">
                           {rev.plate}
                         </span>
                         <span className="text-slate-300">·</span>
                         <span className="font-medium text-slate-700">{rev.group}</span>
                         <span className="text-slate-300">·</span>
-                        <span className="font-mono-tabular text-slate-600">
+                        <span className="tabular-nums text-slate-600">
                           {formatBrDate(rev.revisionDate)}
                         </span>
                         {rev.meterReading > 0 && rev.meterUnit !== 'meses' && (
                           <>
                             <span className="text-slate-300">·</span>
-                            <span className="font-mono-tabular text-slate-600">
+                            <span className="tabular-nums text-slate-600">
                               {rev.meterReading.toLocaleString('pt-BR')} {rev.meterUnit}
                             </span>
                           </>
@@ -1758,7 +2052,7 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
                   value={pltCode}
                   onChange={(e) => setPltCode(e.target.value)}
                   placeholder="Ex.: PLT003"
-                  className="w-full h-10 px-3 rounded-lg border border-slate-300 text-slate-900 font-mono-tabular uppercase"
+                  className="w-full h-10 px-3 rounded-lg border border-slate-300 text-slate-900 tabular-nums uppercase"
                 />
               </div>
               <div>
@@ -1795,7 +2089,7 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
                     type="date"
                     value={pltLastDate}
                     onChange={(e) => setPltLastDate(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-slate-300 text-slate-900 font-mono-tabular"
+                    className="w-full h-10 px-3 rounded-lg border border-slate-300 text-slate-900 tabular-nums"
                   />
                 </div>
               </div>
@@ -1891,7 +2185,7 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
                         Math.max(0, Number(e.target.value) || 0)
                       )
                     }
-                    className="w-full h-9 px-3 rounded-lg border border-slate-300 font-mono-tabular text-slate-900"
+                    className="w-full h-9 px-3 rounded-lg border border-slate-300 tabular-nums text-slate-900"
                   />
                 </div>
 
@@ -1912,7 +2206,7 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
                         Math.max(0, Number(e.target.value) || 0)
                       )
                     }
-                    className="w-full h-9 px-3 rounded-lg border border-slate-300 font-mono-tabular text-slate-900"
+                    className="w-full h-9 px-3 rounded-lg border border-slate-300 tabular-nums text-slate-900"
                   />
                 </div>
 
@@ -1932,7 +2226,7 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
                         Math.max(0, Number(e.target.value) || 0)
                       )
                     }
-                    className="w-full h-9 px-3 rounded-lg border border-slate-300 font-mono-tabular text-slate-900"
+                    className="w-full h-9 px-3 rounded-lg border border-slate-300 tabular-nums text-slate-900"
                   />
                 </div>
               </div>
@@ -1959,7 +2253,7 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
                           Math.max(0, Number(e.target.value) || 0)
                         )
                       }
-                      className="w-full h-9 px-3 rounded-lg border border-slate-300 font-mono-tabular text-slate-900"
+                      className="w-full h-9 px-3 rounded-lg border border-slate-300 tabular-nums text-slate-900"
                     />
                   </div>
                   <div>
@@ -1978,7 +2272,7 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
                           Math.max(0, Number(e.target.value) || 0)
                         )
                       }
-                      className="w-full h-9 px-3 rounded-lg border border-slate-300 font-mono-tabular text-slate-900"
+                      className="w-full h-9 px-3 rounded-lg border border-slate-300 tabular-nums text-slate-900"
                     />
                   </div>
                   <div>
@@ -1996,7 +2290,7 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
                           Math.max(0, Number(e.target.value) || 0)
                         )
                       }
-                      className="w-full h-9 px-3 rounded-lg border border-slate-300 font-mono-tabular text-slate-900"
+                      className="w-full h-9 px-3 rounded-lg border border-slate-300 tabular-nums text-slate-900"
                     />
                   </div>
                 </div>
@@ -2041,7 +2335,7 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
                           Math.max(0, Number(e.target.value) || 0)
                         )
                       }
-                      className="w-full h-9 px-3 rounded-lg border border-slate-300 font-mono-tabular text-slate-900"
+                      className="w-full h-9 px-3 rounded-lg border border-slate-300 tabular-nums text-slate-900"
                     />
                   </div>
                   <div>
@@ -2060,7 +2354,7 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
                           Math.max(0, Number(e.target.value) || 0)
                         )
                       }
-                      className="w-full h-9 px-3 rounded-lg border border-slate-300 font-mono-tabular text-slate-900"
+                      className="w-full h-9 px-3 rounded-lg border border-slate-300 tabular-nums text-slate-900"
                     />
                   </div>
                   <div>
@@ -2078,7 +2372,7 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
                           Math.max(0, Number(e.target.value) || 0)
                         )
                       }
-                      className="w-full h-9 px-3 rounded-lg border border-slate-300 font-mono-tabular text-slate-900"
+                      className="w-full h-9 px-3 rounded-lg border border-slate-300 tabular-nums text-slate-900"
                     />
                   </div>
                 </div>
@@ -2090,7 +2384,7 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
                   <div className="text-[11px] font-bold uppercase tracking-wider text-[#2455F5]">
                     Resultado Mais Rigoroso ({selectedCycleGroupTab})
                   </div>
-                  <div className="text-sm font-extrabold text-[#012499] font-mono-tabular">
+                  <div className="text-sm font-extrabold text-[#012499] tabular-nums">
                     {activeDraftSummary.headline}
                   </div>
                 </div>
@@ -2127,6 +2421,160 @@ export const PlanoManutencaoDigitalView: React.FC<PlanoManutencaoDigitalViewProp
                 </div>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Detalhamento dos Ativos da Frota (Ver detalhes ->) */}
+      {assetsDetailsModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Detalhamento dos Ativos da Frota"
+          className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-[2px] flex items-center justify-center p-4"
+          onClick={() => setAssetsDetailsModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-5xl rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden max-h-[88vh] flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-3.5 bg-[#F8FAFD] border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="font-display text-sm sm:text-base font-bold text-[#012499]">
+                  Detalhamento dos Ativos da Frota
+                </h3>
+                <p className="text-xs text-slate-500 tabular-nums">
+                  {filteredAssets.length} de {unifiedAssets.length} ativo(s) · Ciclo baseado no critério mais rigoroso
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="relative w-56">
+                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={detailsSearch}
+                    onChange={(e) => setDetailsSearch(e.target.value)}
+                    placeholder="Buscar placa, frota ou modelo..."
+                    className="w-full h-8 pl-8 pr-2.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30 focus:border-[#2455F5]"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setAssetsDetailsModalOpen(false)}
+                  aria-label="Fechar detalhes dos ativos"
+                  className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-auto">
+              {filteredAssets.length === 0 ? (
+                <div className="p-10 text-center text-xs text-slate-500">
+                  Nenhum ativo encontrado para os filtros aplicados.
+                </div>
+              ) : (
+                <table className="w-full text-left border-collapse">
+                  <thead className="sticky top-0 z-10 bg-[#012499] text-white text-[11px] font-semibold">
+                    <tr>
+                      <th className="px-3.5 py-2.5">Placa / Frota</th>
+                      <th className="px-3.5 py-2.5">Categoria</th>
+                      <th className="px-3.5 py-2.5 text-right">Medidor</th>
+                      <th className="px-3.5 py-2.5">Próx. Revisão</th>
+                      <th className="px-3.5 py-2.5">Mais Rigoroso</th>
+                      <th className="px-3.5 py-2.5">Status</th>
+                      <th className="px-3.5 py-2.5 text-right">Ação</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-xs">
+                    {filteredAssets.map((asset) => {
+                      const statusColor =
+                        asset.dueStatus === 'Em dia'
+                          ? 'text-emerald-700'
+                          : asset.dueStatus === 'Próximo'
+                            ? 'text-amber-700'
+                            : 'text-rose-700';
+
+                      return (
+                        <tr key={asset.id} className="hover:bg-slate-50/90 transition-colors">
+                          <td className="px-3.5 py-2.5 whitespace-nowrap">
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-bold tabular-nums text-[#012499]">
+                                {asset.plate}
+                              </span>
+                              {asset.fleetNumber &&
+                                asset.fleetNumber !== 'N/A' &&
+                                asset.fleetNumber !== '-' && (
+                                  <span className="text-[10px] font-semibold text-slate-600">
+                                    · Frota {asset.fleetNumber}
+                                  </span>
+                                )}
+                            </div>
+                            <div className="text-[10px] text-slate-500 max-w-[230px] truncate">
+                              {asset.assetType}
+                              {asset.model && asset.model !== 'Não informado'
+                                ? ` · ${asset.model}`
+                                : ''}
+                            </div>
+                          </td>
+                          <td className="px-3.5 py-2.5 text-slate-700 whitespace-nowrap">
+                            {asset.group}
+                          </td>
+                          <td className="px-3.5 py-2.5 text-right tabular-nums text-slate-700 whitespace-nowrap">
+                            {asset.currentMeter > 0
+                              ? `${asset.currentMeter.toLocaleString('pt-BR')} ${asset.meterUnit}`
+                              : '—'}
+                          </td>
+                          <td className="px-3.5 py-2.5 tabular-nums text-slate-700 whitespace-nowrap">
+                            {asset.nextDueLabel}
+                          </td>
+                          <td className="px-3.5 py-2.5 whitespace-nowrap">
+                            <div className={`font-bold ${SOURCE_STYLE[asset.strictestSource]}`}>
+                              {asset.strictestSource}
+                            </div>
+                            <div className="text-[10px] text-slate-500 tabular-nums">
+                              {asset.strictestRuleText}
+                            </div>
+                          </td>
+                          <td className={`px-3.5 py-2.5 font-semibold whitespace-nowrap ${statusColor}`}>
+                            {asset.dueStatus}
+                          </td>
+                          <td className="px-3.5 py-2.5 text-right whitespace-nowrap">
+                            <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setAssetsDetailsModalOpen(false);
+                                  setHistoryAssetFilter(asset.id);
+                                  setHistoryModalOpen(true);
+                                }}
+                                title="Ver histórico de revisões"
+                                className="p-1.5 rounded-md border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 cursor-pointer"
+                              >
+                                <History className="w-3.5 h-3.5" />
+                              </button>
+                              {!readOnly && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setAssetsDetailsModalOpen(false);
+                                    openRevisionModal(asset);
+                                  }}
+                                  className="px-2.5 py-1 rounded-md bg-[#EEF4FC] hover:bg-[#DFEBFB] text-[#0231cc] font-semibold text-[11px] cursor-pointer"
+                                >
+                                  Revisar
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              )}
+            </div>
           </div>
         </div>
       )}

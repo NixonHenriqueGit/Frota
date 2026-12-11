@@ -326,6 +326,37 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidSocorroRota(data) {
+      return hasExactKeys(data, [
+          'id', 'ownerId', 'vehicleId', 'plate', 'fleetNumber', 'vehicleModel',
+          'region', 'driverName', 'occurredDate', 'categoria', 'defeito',
+          'causaRaiz', 'chegadaMinutos', 'atendimentoMinutos', 'custoTotal',
+          'distanciaKm', 'volumeDevolvidoHl', 'clientesNaoAtendidos',
+          'observacoes', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.ownerId) &&
+        isValidId(data.vehicleId) &&
+        data.plate is string && data.plate.size() >= 1 && data.plate.size() <= 20 &&
+        data.fleetNumber is string && data.fleetNumber.size() <= 40 &&
+        data.vehicleModel is string && data.vehicleModel.size() <= 160 &&
+        data.region is string && data.region.size() >= 1 && data.region.size() <= 80 &&
+        data.driverName is string && data.driverName.size() >= 1 && data.driverName.size() <= 120 &&
+        data.occurredDate is string && data.occurredDate.size() == 10 && data.occurredDate.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.categoria in ['Mecânica', 'Elétrica', 'Pneus', 'Outros'] &&
+        data.defeito is string && data.defeito.size() >= 1 && data.defeito.size() <= 200 &&
+        data.causaRaiz is string && data.causaRaiz.size() >= 1 && data.causaRaiz.size() <= 200 &&
+        data.chegadaMinutos is number && data.chegadaMinutos >= 0 && data.chegadaMinutos <= 10000 &&
+        data.atendimentoMinutos is number && data.atendimentoMinutos >= 0 && data.atendimentoMinutos <= 10000 &&
+        data.custoTotal is number && data.custoTotal >= 0 && data.custoTotal <= 10000000 &&
+        data.distanciaKm is number && data.distanciaKm >= 0 && data.distanciaKm <= 100000 &&
+        data.volumeDevolvidoHl is number && data.volumeDevolvidoHl >= 0 && data.volumeDevolvidoHl <= 100000 &&
+        data.clientesNaoAtendidos is number && data.clientesNaoAtendidos >= 0 && data.clientesNaoAtendidos <= 10000 &&
+        data.observacoes is string && data.observacoes.size() <= 1200 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
     // --- Collection Rules ---
 
     // PII & RBAC collections remain closed when login is disabled
@@ -564,6 +595,30 @@ service cloud.firestore {
           'categoria', 'concluido', 'updatedAt'
         ]);
       allow delete: if isValidId(eventoId) && existing().ownerId == 'pau-brasil-brejo';
+    }
+
+    match /socorros_rota/{socorroId} {
+      allow get: if isValidId(socorroId);
+      allow list: if existing().ownerId == 'pau-brasil-brejo';
+      allow create: if isValidId(socorroId) &&
+        isValidSocorroRota(incoming()) &&
+        incoming().ownerId == 'pau-brasil-brejo' &&
+        incoming().id == socorroId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(socorroId) &&
+        isValidSocorroRota(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'vehicleId', 'plate', 'fleetNumber', 'vehicleModel', 'region',
+          'driverName', 'occurredDate', 'categoria', 'defeito', 'causaRaiz',
+          'chegadaMinutos', 'atendimentoMinutos', 'custoTotal', 'distanciaKm',
+          'volumeDevolvidoHl', 'clientesNaoAtendidos', 'observacoes', 'updatedAt'
+        ]);
+      allow delete: if isValidId(socorroId) && existing().ownerId == 'pau-brasil-brejo';
     }
   }
 }

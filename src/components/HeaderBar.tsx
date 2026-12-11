@@ -201,6 +201,16 @@ const SECTION_HEADERS: Record<NavSection, { context: string; subtitle: string }>
     subtitle:
       'Bloco 2 · 2.2.3.4.5 — Ciclo baseado em KM, horas, legislação, fabricante ou histórico (o mais rigoroso)',
   },
+  'acompanhamento-socorro-rota': {
+    context: 'Frota Pau Brasil – Brejo',
+    subtitle:
+      'Acompanhamento e análise dos atendimentos em rota, tempos de resposta, metas de 2h, custos e defeitos',
+  },
+  'foco-cliente': {
+    context: 'Frota Pau Brasil – Brejo',
+    subtitle:
+      'Bloco 2 · 2.5 — Foco no Cliente: Gestão de satisfação, pontualidade de entregas e feedback dos clientes',
+  },
 };
 
 const SUB_TABS: {
@@ -228,7 +238,8 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
     activeSection !== 'notas-postadas' &&
     activeSection !== 'agenda' &&
     activeSection !== 'demandas-diarias' &&
-    activeSection !== 'manutencoes';
+    activeSection !== 'manutencoes' &&
+    activeSection !== 'acompanhamento-socorro-rota';
   const isBloco2Submodule =
     activeSection === 'politica-pecas' ||
     activeSection === 'politica-inventario' ||
@@ -238,7 +249,9 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
     activeSection === 'padrao-socorro-rota' ||
     activeSection === 'manutencoes-sistema-frota' ||
     activeSection === 'pasta-p-preventiva' ||
-    activeSection === 'plano-manutencao-preventiva-digital';
+    activeSection === 'plano-manutencao-preventiva-digital' ||
+    activeSection === 'acompanhamento-socorro-rota' ||
+    activeSection === 'foco-cliente';
 
   return (
     <header className="sticky top-0 z-30 bg-gradient-to-b from-white via-white to-[#F7FAFE] border-b border-slate-200/90 shadow-[0_2px_12px_rgba(2,49,204,0.05)] px-4 sm:px-5 pt-2.5 pb-2 no-print">
@@ -289,6 +302,8 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                             ? 'Demandas Diárias · Rotina e Intervalos'
                             : activeSection === 'manutencoes'
                               ? 'Manutenções · Solicitações da Frota'
+                              : activeSection === 'acompanhamento-socorro-rota'
+                                ? 'Acompanhamento Socorro em Rota'
                       : activeSection === 'documentos-legalizados'
                         ? '1.1 · Item 1 — Documentos Legalizados'
                         : activeSection === 'processo-garantia'
@@ -395,6 +410,8 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
         activeSection !== 'manutencoes-sistema-frota' &&
         activeSection !== 'pasta-p-preventiva' &&
         activeSection !== 'plano-manutencao-preventiva-digital' &&
+        activeSection !== 'acompanhamento-socorro-rota' &&
+        activeSection !== 'foco-cliente' &&
         activeSection !== 'conformidade-documental' &&
         activeSection !== 'plano-acao-fora-padrao' &&
         activeSection !== 'descarte-oleo-pneu' && (

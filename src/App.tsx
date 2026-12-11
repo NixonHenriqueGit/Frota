@@ -16,12 +16,16 @@ import {
   ComplianceCheckRecord,
   DashboardFilters,
   DocumentStatus,
+  FocoClienteDraft,
+  FocoClienteRecord,
   LegalizedDocumentRecord,
   ManutencaoSolicitacaoDraft,
   ManutencaoSolicitacaoRecord,
   ManutencaoSolicitacaoStatus,
   NavSection,
   PlanoAcaoRecord,
+  SocorroEmRotaDraft,
+  SocorroEmRotaRecord,
   Vehicle,
   VehicleDocumentRecord,
 } from './types/fleet';
@@ -132,6 +136,21 @@ import { DtoView } from './components/DtoView';
 import { ManutencoesSistemaFrotaView } from './components/ManutencoesSistemaFrotaView';
 import { PastaPPreventivaView } from './components/PastaPPreventivaView';
 import { PlanoManutencaoDigitalView } from './components/PlanoManutencaoDigitalView';
+import { SocorroEmRotaView } from './components/SocorroEmRotaView';
+import { FocoClienteView } from './components/FocoClienteView';
+import {
+  deleteSocorroRotaInFirestore,
+  loadLocalSocorrosRota,
+  mapDocToSocorroRota,
+  saveLocalSocorrosRota,
+  saveSocorroRotaInFirestore,
+  updateSocorroRotaInFirestore,
+} from './services/socorroRotaFirestore';
+import {
+  createFocoClienteRecord,
+  loadLocalFocoClienteRecords,
+  saveLocalFocoClienteRecords,
+} from './services/focoClienteStorage';
 import { DocumentConformityView } from './components/DocumentConformityView';
 import { OutOfStandardActionPlanView } from './components/OutOfStandardActionPlanView';
 import { UpdatedAssetChecklistView } from './components/UpdatedAssetChecklistView';
@@ -214,7 +233,7 @@ export default function App() {
 
   const [activeSection, setActiveSection] = useState<NavSection>('bloco-1');
   const [bloco1Group, setBloco1Group] = useState<'1.1' | '1.2' | '1.3' | '1.4' | null>(null);
-  const [bloco2Group, setBloco2Group] = useState<'2.1' | '2.2' | '2.3' | '2.4' | null>(null);
+  const [bloco2Group, setBloco2Group] = useState<'2.1' | '2.2' | '2.3' | '2.4' | '2.5' | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>('');
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -257,6 +276,13 @@ export default function App() {
   const [manutencoes, setManutencoes] = useState<ManutencaoSolicitacaoRecord[]>(() =>
     loadLocalManutencoes()
   );
+  const [socorrosRota, setSocorrosRota] = useState<SocorroEmRotaRecord[]>(() =>
+    loadLocalSocorrosRota()
+  );
+  const [focoClienteRecords, setFocoClienteRecords] = useState<FocoClienteRecord[]>(() =>
+    loadLocalFocoClienteRecords()
+  );
+  const [socorrosFirestoreNotice, setSocorrosFirestoreNotice] = useState<string | null>(null);
   const [agendaFirestoreNotice, setAgendaFirestoreNotice] = useState<string | null>(null);
   const [agendaNowMs, setAgendaNowMs] = useState<number>(() => Date.now());
   const [agendaSoundEnabled, setAgendaSoundEnabled] = useState<boolean>(() => {
@@ -628,6 +654,33 @@ export default function App() {
       }
     );
 
+    const unsubSocorrosRota = onSnapshot(
+      buildCollectionQuery('socorros_rota'),
+      (snapshot) => {
+        if (!active) return;
+        const list = snapshot.docs.map((d) =>
+          mapDocToSocorroRota(d.data() as Record<string, unknown>)
+        );
+        list.sort((a, b) => b.occurredDate.localeCompare(a.occurredDate));
+        setSocorrosRota(list);
+        saveLocalSocorrosRota(list);
+        setSocorrosFirestoreNotice(null);
+      },
+      (error) => {
+        if (!active) return;
+        const msg = error instanceof Error ? error.message : String(error);
+        if (msg.toLowerCase().includes('permission')) {
+          setSocorrosFirestoreNotice(
+            'Registros de socorro em rota salvos localmente neste navegador (publique as regras atualizadas de firestore.rules para sincronizar na nuvem).'
+          );
+        } else {
+          setSocorrosFirestoreNotice(
+            `Sincronização em nuvem temporariamente indisponível (${msg}). Os atendimentos continuam salvos localmente.`
+          );
+        }
+      }
+    );
+
     return () => {
       active = false;
       window.clearTimeout(hardFallbackTimeoutId);
@@ -643,6 +696,7 @@ export default function App() {
       unsubMeta();
       unsubPlanosAcao();
       unsubAgendaEventos();
+      unsubSocorrosRota();
     };
   }, [captureAsyncError]);
 
@@ -1689,6 +1743,129 @@ export default function App() {
     });
   };
 
+  const handleCreateSocorroRota = async (draft: SocorroEmRotaDraft) => {
+    if (!guardWrite()) return;
+    const optimisticId = `soc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const nowIso = new Date().toISOString();
+    const localRecord: SocorroEmRotaRecord = {
+      ...draft,
+      id: optimisticId,
+      ownerId: SHARED_WORKSPACE_ID,
+      createdAtIso: nowIso,
+      updatedAtIso: nowIso,
+    };
+
+    try {
+      const saved = await saveSocorroRotaInFirestore(draft, SHARED_WORKSPACE_ID);
+      setSocorrosRota((prev) => {
+        const exists = prev.some((r) => r.id === saved.id);
+        const next = exists ? prev : [saved, ...prev];
+        next.sort((a, b) => b.occurredDate.localeCompare(a.occurredDate));
+        saveLocalSocorrosRota(next);
+        return next;
+      });
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : String(error);
+      if (msg.toLowerCase().includes('permission')) {
+        setSocorrosRota((prev) => {
+          const next = [localRecord, ...prev];
+          next.sort((a, b) => b.occurredDate.localeCompare(a.occurredDate));
+          saveLocalSocorrosRota(next);
+          return next;
+        });
+        setSocorrosFirestoreNotice(
+          'Atendimento salvo localmente neste navegador (publique firestore.rules para sincronizar na nuvem).'
+        );
+        return;
+      }
+      throw error;
+    }
+  };
+
+  const handleUpdateSocorroRota = async (id: string, draft: SocorroEmRotaDraft) => {
+    if (!guardWrite()) return;
+    setSocorrosRota((prev) => {
+      const next = prev
+        .map((item) =>
+          item.id === id
+            ? { ...item, ...draft, updatedAtIso: new Date().toISOString() }
+            : item
+        )
+        .sort((a, b) => b.occurredDate.localeCompare(a.occurredDate));
+      saveLocalSocorrosRota(next);
+      return next;
+    });
+
+    try {
+      await updateSocorroRotaInFirestore(id, draft, SHARED_WORKSPACE_ID);
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : String(error);
+      if (msg.toLowerCase().includes('permission')) {
+        setSocorrosFirestoreNotice(
+          'Alteração salva localmente neste navegador (publique firestore.rules para sincronizar na nuvem).'
+        );
+        return;
+      }
+      throw error;
+    }
+  };
+
+  const handleDeleteSocorroRota = async (id: string) => {
+    if (!guardWrite()) return;
+    setSocorrosRota((prev) => {
+      const next = prev.filter((item) => item.id !== id);
+      saveLocalSocorrosRota(next);
+      return next;
+    });
+
+    try {
+      await deleteSocorroRotaInFirestore(id);
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : String(error);
+      if (msg.toLowerCase().includes('permission')) {
+        return;
+      }
+      throw error;
+    }
+  };
+
+  const handleCreateFocoCliente = (draft: FocoClienteDraft) => {
+    if (!guardWrite()) return;
+    const created = createFocoClienteRecord(draft);
+    setFocoClienteRecords((prev) => {
+      const next = [created, ...prev];
+      saveLocalFocoClienteRecords(next);
+      return next;
+    });
+  };
+
+  const handleUpdateFocoCliente = (id: string, draft: FocoClienteDraft) => {
+    if (!guardWrite()) return;
+    const nowIso = new Date().toISOString();
+    setFocoClienteRecords((prev) => {
+      const next = prev.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              ...draft,
+              updatedAtIso: nowIso,
+            }
+          : item
+      );
+      saveLocalFocoClienteRecords(next);
+      return next;
+    });
+  };
+
+  const handleDeleteFocoCliente = (id: string) => {
+    if (!guardWrite()) return;
+    setFocoClienteRecords((prev) => {
+      const next = prev.filter((item) => item.id !== id);
+      saveLocalFocoClienteRecords(next);
+      return next;
+    });
+  };
+
   const handleLogout = () => {
     setSettingsModalOpen(false);
     setModalOpen(false);
@@ -2200,6 +2377,37 @@ export default function App() {
               {activeSection === 'plano-manutencao-preventiva-digital' && (
                 <PlanoManutencaoDigitalView
                   vehicles={vehicles}
+                  manutencoes={manutencoes}
+                  readOnly={currentUserRole === 'visita'}
+                  onReadOnlyBlocked={() => {
+                    guardWrite();
+                  }}
+                />
+              )}
+
+              {activeSection === 'acompanhamento-socorro-rota' && (
+                <SocorroEmRotaView
+                  vehicles={vehicles}
+                  records={socorrosRota}
+                  onCreateRecord={handleCreateSocorroRota}
+                  onUpdateRecord={handleUpdateSocorroRota}
+                  onDeleteRecord={handleDeleteSocorroRota}
+                  firestoreNotice={socorrosFirestoreNotice}
+                  lastUpdated={lastUpdated}
+                  readOnly={currentUserRole === 'visita'}
+                  onReadOnlyBlocked={() => {
+                    guardWrite();
+                  }}
+                />
+              )}
+
+              {activeSection === 'foco-cliente' && (
+                <FocoClienteView
+                  vehicles={vehicles}
+                  records={focoClienteRecords}
+                  onCreateRecord={handleCreateFocoCliente}
+                  onUpdateRecord={handleUpdateFocoCliente}
+                  onDeleteRecord={handleDeleteFocoCliente}
                   readOnly={currentUserRole === 'visita'}
                   onReadOnlyBlocked={() => {
                     guardWrite();
