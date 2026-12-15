@@ -3421,8 +3421,6 @@ export default function App() {
               {activeSection === 'bloco-4' && (
                 <Bloco4HubView
                   onSelectSection={setActiveSection}
-                  activeGroup={bloco4Group}
-                  onSelectGroup={setBloco4Group}
                 />
               )}
 
