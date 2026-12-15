@@ -30,6 +30,10 @@ const SECTION_HEADERS: Record<NavSection, { context: string; subtitle: string }>
     context: 'Frota Pau Brasil – Brejo',
     subtitle: 'Central de módulos do Bloco 3: gerenciamento da frota',
   },
+  'bloco-4': {
+    context: 'Frota Pau Brasil – Brejo',
+    subtitle: 'Central de módulos do Bloco 4: gestão avançada e governança',
+  },
   'plano-acao': {
     context: 'Frota Pau Brasil – Brejo',
     subtitle:
@@ -254,6 +258,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
     activeSection !== 'bloco-1' &&
     activeSection !== 'bloco-2' &&
     activeSection !== 'bloco-3' &&
+    activeSection !== 'bloco-4' &&
     activeSection !== 'plano-acao' &&
     activeSection !== 'notas-postadas' &&
     activeSection !== 'agenda' &&
