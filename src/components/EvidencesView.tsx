@@ -1,29 +1,45 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   CheckCircle2,
   FileCheck2,
   Search,
   Upload,
+  X,
   XCircle,
 } from 'lucide-react';
+import { MAX_LEGALIZED_FILE_BYTES } from '../services/fleetFirestore';
 import { VehicleEvidenceRecord } from '../types/fleet';
 import { EvidenceStatusBadge } from './StatusBadges';
+
+export interface EvidenceUploadedFilePayload {
+  fileName: string;
+  fileType: string;
+  fileSize: number;
+  fileDataUrl: string;
+}
 
 interface EvidencesViewProps {
   evidences: VehicleEvidenceRecord[];
   onToggleEvidenceField: (
     vehicleId: string,
     field: 'crlv' | 'cnt' | 'antt',
-    fileName?: string
+    fileName?: string,
+    filePayload?: EvidenceUploadedFilePayload
   ) => void;
+  readOnly?: boolean;
+  onReadOnlyBlocked?: () => void;
 }
 
 export const EvidencesView: React.FC<EvidencesViewProps> = ({
   evidences,
   onToggleEvidenceField,
+  readOnly = false,
+  onReadOnlyBlocked,
 }) => {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'Todos' | 'Anexado' | 'Pendente'>('Todos');
+  const [uploadNotice, setUploadNotice] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [pendingUploadTarget, setPendingUploadTarget] = useState<{
     vehicleId: string;
@@ -57,6 +73,11 @@ export const EvidencesView: React.FC<EvidencesViewProps> = ({
   }, [evidences, search, statusFilter]);
 
   const triggerFileUpload = (vehicleId: string, field: 'crlv' | 'cnt' | 'antt') => {
+    if (readOnly) {
+      onReadOnlyBlocked?.();
+      return;
+    }
+    setUploadNotice(null);
     setPendingUploadTarget({ vehicleId, field });
     fileInputRef.current?.click();
   };
@@ -70,17 +91,55 @@ export const EvidencesView: React.FC<EvidencesViewProps> = ({
         className="hidden"
         onChange={(e) => {
           const file = e.target.files?.[0];
-          if (file && pendingUploadTarget) {
-            onToggleEvidenceField(
-              pendingUploadTarget.vehicleId,
-              pendingUploadTarget.field,
-              file.name
-            );
-          }
+          const target = pendingUploadTarget;
           e.target.value = '';
           setPendingUploadTarget(null);
+          if (!file || !target) return;
+          if (readOnly) {
+            onReadOnlyBlocked?.();
+            return;
+          }
+          if (file.size > MAX_LEGALIZED_FILE_BYTES) {
+            setUploadNotice(`O arquivo "${file.name}" excede o limite de 15 MB para armazenamento.`);
+            return;
+          }
+          const reader = new FileReader();
+          reader.onerror = () => {
+            setUploadNotice(`Não foi possível ler o arquivo "${file.name}".`);
+          };
+          reader.onload = () => {
+            const dataUrl = typeof reader.result === 'string' ? reader.result : '';
+            if (!dataUrl) {
+              setUploadNotice(`Arquivo "${file.name}" vazio ou inválido.`);
+              return;
+            }
+            onToggleEvidenceField(target.vehicleId, target.field, file.name, {
+              fileName: file.name,
+              fileType: file.type || 'application/octet-stream',
+              fileSize: file.size,
+              fileDataUrl: dataUrl,
+            });
+            setUploadNotice(`Arquivo "${file.name}" salvo no banco de dados e vinculado à frota.`);
+          };
+          reader.readAsDataURL(file);
         }}
       />
+
+      {uploadNotice && (
+        <div className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-xs font-semibold text-[#012499] flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 text-[#0231cc] shrink-0" />
+            <span>{uploadNotice}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setUploadNotice(null)}
+            className="text-[#0231cc] hover:text-[#012499] cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
@@ -214,7 +273,13 @@ export const EvidencesView: React.FC<EvidencesViewProps> = ({
                             <div className="inline-flex items-center gap-1.5">
                               <button
                                 type="button"
-                                onClick={() => onToggleEvidenceField(ev.vehicleId, field)}
+                                onClick={() => {
+                                  if (readOnly) {
+                                    onReadOnlyBlocked?.();
+                                    return;
+                                  }
+                                  onToggleEvidenceField(ev.vehicleId, field);
+                                }}
                                 title={fileLabel ? `Anexo: ${fileLabel}` : 'Alternar status'}
                                 className="p-1 rounded hover:bg-slate-100 cursor-pointer"
                               >

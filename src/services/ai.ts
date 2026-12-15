@@ -115,15 +115,152 @@ function validatePlanoAcaoJson(
  * Utiliza a rota de servidor (/api/plano-acao/gerar) para manter a GEMINI_API_KEY
  * protegida no backend; pode ser redirecionada facilmente para uma Cloud Function.
  */
-function resolvePlanoAcaoEndpoint(): string {
+function resolveApiEndpoint(apiPath: string): string {
   const rawBase =
     typeof import.meta !== 'undefined' &&
     import.meta.env &&
     typeof import.meta.env.VITE_AI_API_URL === 'string'
       ? import.meta.env.VITE_AI_API_URL.trim()
       : '';
-  if (!rawBase) return '/api/plano-acao/gerar';
-  return `${rawBase.replace(/\/+$/, '')}/api/plano-acao/gerar`;
+  const normalizedPath = apiPath.startsWith('/') ? apiPath : `/${apiPath}`;
+  if (!rawBase) return normalizedPath;
+  return `${rawBase.replace(/\/+$/, '')}${normalizedPath}`;
+}
+
+function resolvePlanoAcaoEndpoint(): string {
+  return resolveApiEndpoint('/api/plano-acao/gerar');
+}
+
+export interface ExtractedNotaPdfResult {
+  documentoTipo: 'nota' | 'boleto' | 'ambos' | 'desconhecido';
+  tipoNota: 'NFC' | 'NFS' | '';
+  numero: string;
+  emissao: string;
+  fornecedor: string;
+  valor: string;
+  vencimento: string;
+  observacao: string;
+}
+
+function fileToBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const res = typeof reader.result === 'string' ? reader.result : '';
+      const commaIdx = res.indexOf(',');
+      resolve(commaIdx >= 0 ? res.slice(commaIdx + 1) : res);
+    };
+    reader.onerror = () => reject(new Error('Não foi possível ler o arquivo PDF selecionado.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+export async function extrairNotaPdfComIA(
+  file: File,
+  extractedText?: string
+): Promise<ExtractedNotaPdfResult> {
+  if (file.size > 10 * 1024 * 1024) {
+    throw new Error('O PDF excede o limite de 10 MB para leitura automática.');
+  }
+
+  const pdfBase64 = await fileToBase64(file);
+  if (!pdfBase64) {
+    throw new Error('Arquivo PDF vazio ou ilegível.');
+  }
+
+  const endpoint = resolveApiEndpoint('/api/notas-postadas/extrair');
+  const payload = JSON.stringify({
+    fileName: file.name,
+    pdfBase64,
+    extractedText: extractedText ?? '',
+  });
+
+  const maxAttempts = 2;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 45000);
+
+    let response: Response;
+    try {
+      response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: payload,
+        signal: controller.signal,
+      });
+    } catch (err) {
+      window.clearTimeout(timeoutId);
+      if (attempt < maxAttempts) {
+        await new Promise((resolve) => setTimeout(resolve, 900));
+        continue;
+      }
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        throw new Error('A leitura inteligente do PDF demorou mais que o esperado.');
+      }
+      throw new Error('Não foi possível conectar ao servidor para leitura inteligente do PDF.');
+    } finally {
+      window.clearTimeout(timeoutId);
+    }
+
+    const rawBody = await response.text();
+    let data: { extracted?: Record<string, unknown>; error?: string } | null = null;
+    try {
+      data = rawBody
+        ? (JSON.parse(rawBody) as { extracted?: Record<string, unknown>; error?: string })
+        : null;
+    } catch {
+      if (response.status === 405) {
+        throw new Error('HTTP_405_STATIC_PREVIEW');
+      }
+      const isTransientGateway =
+        response.status === 502 ||
+        response.status === 503 ||
+        response.status === 504 ||
+        rawBody.trim().startsWith('<');
+      if (attempt < maxAttempts && isTransientGateway) {
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        continue;
+      }
+      throw new Error(`Erro HTTP ${response.status} ao ler PDF no servidor.`);
+    }
+
+    if (!response.ok) {
+      if (response.status === 405) {
+        throw new Error('HTTP_405_STATIC_PREVIEW');
+      }
+      const shouldRetry =
+        attempt < maxAttempts &&
+        (response.status === 502 || response.status === 503 || response.status === 504);
+      if (shouldRetry) {
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        continue;
+      }
+      throw new Error(data?.error || `Falha na leitura inteligente do PDF (HTTP ${response.status}).`);
+    }
+
+    const ext = data?.extracted ?? {};
+    const docTipoRaw = typeof ext.documentoTipo === 'string' ? ext.documentoTipo : '';
+    const tipoNotaRaw = typeof ext.tipoNota === 'string' ? ext.tipoNota : '';
+
+    return {
+      documentoTipo:
+        docTipoRaw === 'nota' || docTipoRaw === 'boleto' || docTipoRaw === 'ambos'
+          ? docTipoRaw
+          : 'desconhecido',
+      tipoNota: tipoNotaRaw === 'NFC' || tipoNotaRaw === 'NFS' ? tipoNotaRaw : '',
+      numero: typeof ext.numero === 'string' ? ext.numero : '',
+      emissao: typeof ext.emissao === 'string' ? ext.emissao : '',
+      fornecedor: typeof ext.fornecedor === 'string' ? ext.fornecedor : '',
+      valor: typeof ext.valor === 'string' ? ext.valor : '',
+      vencimento: typeof ext.vencimento === 'string' ? ext.vencimento : '',
+      observacao: typeof ext.observacao === 'string' ? ext.observacao : '',
+    };
+  }
+
+  throw new Error('Não foi possível concluir a leitura do PDF.');
 }
 
 export async function gerarPlanoAcaoComIA(

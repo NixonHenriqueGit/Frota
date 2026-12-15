@@ -87,6 +87,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   onReadOnlyBlocked,
 }) => {
   const [photoPreviewOpen, setPhotoPreviewOpen] = useState(false);
+  const [photoUploadError, setPhotoUploadError] = useState<string | null>(null);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
   const [selectedTypeFilter, setSelectedTypeFilter] = useState<string>('Todos');
   const [selectedManufacturerFilter, setSelectedManufacturerFilter] = useState<string>('Todos');
@@ -189,11 +190,21 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       return;
     }
     if (!onUpdateVehiclePhoto) return;
+    setPhotoUploadError(null);
     const reader = new FileReader();
+    reader.onerror = () => {
+      setPhotoUploadError('Não foi possível ler este arquivo de imagem. Tente JPG ou PNG.');
+    };
     reader.onload = () => {
       const result = typeof reader.result === 'string' ? reader.result : '';
-      if (!result) return;
+      if (!result) {
+        setPhotoUploadError('Arquivo de imagem vazio ou inválido.');
+        return;
+      }
       const img = new Image();
+      img.onerror = () => {
+        setPhotoUploadError('Não foi possível processar esta imagem. Tente JPG ou PNG.');
+      };
       img.onload = () => {
         const maxW = 900;
         const scale = img.width > maxW ? maxW / img.width : 1;
@@ -202,7 +213,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         canvas.height = Math.max(1, Math.round(img.height * scale));
         const ctx = canvas.getContext('2d');
         if (!ctx) {
-          onUpdateVehiclePhoto(vehicleId, result.slice(0, 420000));
+          if (result.length <= 420000) {
+            onUpdateVehiclePhoto(vehicleId, result);
+          } else {
+            setPhotoUploadError('Não foi possível comprimir esta imagem para o limite do banco.');
+          }
           return;
         }
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
@@ -210,6 +225,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         for (const q of [0.7, 0.56, 0.42]) {
           if (compressed.length <= 420000) break;
           compressed = canvas.toDataURL('image/jpeg', q);
+        }
+        if (compressed.length > 420000) {
+          setPhotoUploadError('Imagem muito grande mesmo após compressão. Tente outra foto.');
+          return;
         }
         onUpdateVehiclePhoto(vehicleId, compressed);
       };
@@ -1009,6 +1028,18 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       </div>
                     );
                   })()}
+                  {photoUploadError && (
+                    <div className="mt-2 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-[11px] font-semibold text-red-700 flex items-center justify-between gap-2">
+                      <span>{photoUploadError}</span>
+                      <button
+                        type="button"
+                        onClick={() => setPhotoUploadError(null)}
+                        className="text-red-500 hover:text-red-700 cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 {/* Details Grid & Checklist Progress */}

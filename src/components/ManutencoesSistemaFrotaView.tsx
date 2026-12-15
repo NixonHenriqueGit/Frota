@@ -46,6 +46,7 @@ import {
   TipoManutencaoPlano,
   Vehicle,
 } from '../types/fleet';
+import type { CloudManutencaoCorretivaImport } from '../services/workspaceCloudSync';
 import { FormularioPlano } from './planoAcao/FormularioPlano';
 import { CardPlano } from './planoAcao/CardPlano';
 import { Filtros } from './planoAcao/Filtros';
@@ -413,6 +414,9 @@ function applyFilters(
 interface ManutencoesSistemaFrotaViewProps {
   planos?: PlanoAcaoRecord[];
   vehicles?: Vehicle[];
+  persistedImport?: CloudManutencaoCorretivaImport | null;
+  onSaveImportedSheet?: (fileName: string, records: InteractiveOsRecord[]) => Promise<void>;
+  onClearImportedSheet?: () => Promise<void>;
   firestoreError?: string | null;
   readOnly?: boolean;
   onReadOnlyBlocked?: () => void;
@@ -421,16 +425,33 @@ interface ManutencoesSistemaFrotaViewProps {
 export const ManutencoesSistemaFrotaView: React.FC<ManutencoesSistemaFrotaViewProps> = ({
   planos = [],
   vehicles = [],
+  persistedImport = null,
+  onSaveImportedSheet,
+  onClearImportedSheet,
   firestoreError = null,
   readOnly = false,
   onReadOnlyBlocked,
 }) => {
-  const [importedRecords, setImportedRecords] = useState<InteractiveOsRecord[] | null>(null);
-  const [importedFileName, setImportedFileName] = useState<string | null>(null);
+  const [importedRecords, setImportedRecords] = useState<InteractiveOsRecord[] | null>(
+    () => (persistedImport?.records?.length ? persistedImport.records : null)
+  );
+  const [importedFileName, setImportedFileName] = useState<string | null>(
+    () => (persistedImport?.records?.length ? persistedImport.fileName || 'Planilha importada' : null)
+  );
   const [importing, setImporting] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
   const [filters, setFilters] = useState<FilterState>(EMPTY_FILTERS);
   const [activeViewTab, setActiveViewTab] = useState<'dashboard' | 'planos'>('dashboard');
+
+  useEffect(() => {
+    if (persistedImport && Array.isArray(persistedImport.records) && persistedImport.records.length > 0) {
+      setImportedRecords(persistedImport.records);
+      setImportedFileName(persistedImport.fileName || 'Planilha importada');
+    } else if (persistedImport === null) {
+      setImportedRecords(null);
+      setImportedFileName(null);
+    }
+  }, [persistedImport]);
 
   // Estado da aba Plano de Ações (padrão Gerador de Ações · RPS Frota)
   const [planVeiculo, setPlanVeiculo] = useState('');
@@ -1265,6 +1286,9 @@ export const ManutencoesSistemaFrotaView: React.FC<ManutencoesSistemaFrotaViewPr
       }
 
       const parsedOs = parseSpreadsheetToOsRecords(rawRows);
+      if (onSaveImportedSheet) {
+        await onSaveImportedSheet(file.name, parsedOs);
+      }
       setImportedRecords(parsedOs);
       setImportedFileName(file.name);
       setFilters(EMPTY_FILTERS);
@@ -1272,7 +1296,7 @@ export const ManutencoesSistemaFrotaView: React.FC<ManutencoesSistemaFrotaViewPr
       setImportError(
         err instanceof Error
           ? err.message
-          : 'Não foi possível ler a planilha. Verifique o formato (.xlsx, .xls ou .csv).'
+          : 'Não foi possível ler ou gravar a planilha no banco de dados. Verifique o formato (.xlsx, .xls ou .csv).'
       );
     } finally {
       setImporting(false);
@@ -1370,13 +1394,32 @@ export const ManutencoesSistemaFrotaView: React.FC<ManutencoesSistemaFrotaViewPr
             {importedRecords && (
               <button
                 type="button"
-                onClick={() => {
-                  setImportedRecords(null);
-                  setImportedFileName(null);
+                disabled={importing}
+                onClick={async () => {
+                  if (readOnly) {
+                    onReadOnlyBlocked?.();
+                    return;
+                  }
+                  setImporting(true);
                   setImportError(null);
-                  setFilters(EMPTY_FILTERS);
+                  try {
+                    if (onClearImportedSheet) {
+                      await onClearImportedSheet();
+                    }
+                    setImportedRecords(null);
+                    setImportedFileName(null);
+                    setFilters(EMPTY_FILTERS);
+                  } catch (err) {
+                    setImportError(
+                      err instanceof Error
+                        ? err.message
+                        : 'Não foi possível restaurar os dados padrão no banco de dados.'
+                    );
+                  } finally {
+                    setImporting(false);
+                  }
                 }}
-                className="h-9 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                className="h-9 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
               >
                 <RotateCcw className="w-3.5 h-3.5 text-[#2455F5]" />
                 <span>Jan–Ago/2026</span>

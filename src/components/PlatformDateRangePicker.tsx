@@ -354,6 +354,26 @@ export const PlatformDateRangePicker: React.FC<PlatformDateRangePickerProps> = (
               );
             })}
           </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              const monthStart = new Date(viewYear, viewMonth, 1);
+              const monthEnd = new Date(viewYear, viewMonth + 1, 0, 23, 59, 59);
+              const monthTitle =
+                MONTH_NAMES[viewMonth].charAt(0) + MONTH_NAMES[viewMonth].slice(1).toLowerCase();
+              onChange({
+                preset: 'custom',
+                startDate: monthStart,
+                endDate: monthEnd,
+                label: `${monthTitle}/${viewYear}`,
+              });
+              onClose();
+            }}
+            className="mt-2.5 w-full py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#012499] text-[11px] font-bold transition-colors cursor-pointer"
+          >
+            Filtrar mês inteiro ({MONTH_NAMES[viewMonth].charAt(0) + MONTH_NAMES[viewMonth].slice(1).toLowerCase()} {viewYear})
+          </button>
         </div>
 
         {/* Footer */}

@@ -7,6 +7,7 @@ import {
   Layers,
   LayoutGrid,
   LogOut,
+  Package,
   Receipt,
   Repeat,
   Settings,
@@ -27,6 +28,7 @@ interface SidebarProps {
   agendaAlertCount?: { active: number; overdue: number };
   dailyAlertCount?: { pendingToday: number; urgent: number };
   manutencoesPendingCount?: number;
+  inventarioCount?: number;
 }
 
 const MARK_VIEWBOX = '10.2 21.7 209.0 250.7';
@@ -82,6 +84,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   agendaAlertCount,
   dailyAlertCount,
   manutencoesPendingCount = 0,
+  inventarioCount = 0,
 }) => {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -604,6 +607,56 @@ export const Sidebar: React.FC<SidebarProps> = ({
               manutencoesPendingCount > 0 && (
                 <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-amber-400" />
               )
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleSelect('inventario')}
+            aria-current={activeSection === 'inventario' ? 'page' : undefined}
+            title={
+              inventarioCount > 0
+                ? `Invetário (${inventarioCount} item(ns) no estoque)`
+                : 'Invetário'
+            }
+            className={`group relative w-full flex items-center ${
+              collapsed ? 'justify-center px-2 py-3' : 'justify-between px-3.5 py-2.5'
+            } gap-3 rounded-xl text-left transition-all duration-150 cursor-pointer border ${
+              activeSection === 'inventario'
+                ? 'bg-gradient-to-r from-white/18 via-white/14 to-white/10 border-white/25 text-white shadow-[0_8px_20px_rgba(0,12,52,0.28)]'
+                : 'bg-white/[0.04] hover:bg-white/[0.09] border-transparent hover:border-white/12 text-blue-100/80 hover:text-white'
+            }`}
+          >
+            <span className="flex items-center gap-3 min-w-0">
+              <Package
+                className={`w-[18px] h-[18px] shrink-0 transition-colors ${
+                  activeSection === 'inventario'
+                    ? 'text-[#7DD3FC]'
+                    : 'text-blue-200/70 group-hover:text-white'
+                }`}
+              />
+              {!collapsed && (
+                <span className="font-display text-[0.84rem] font-bold tracking-[0.08em] leading-none truncate">
+                  INVETÁRIO
+                </span>
+              )}
+            </span>
+
+            {!collapsed && (
+              <span className="flex items-center gap-1.5 shrink-0">
+                {inventarioCount > 0 && (
+                  <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-md text-[10px] font-bold font-mono-tabular bg-white/20 text-white">
+                    {inventarioCount}
+                  </span>
+                )}
+                <ChevronRight
+                  className={`w-4 h-4 shrink-0 transition-all ${
+                    activeSection === 'inventario'
+                      ? 'text-white opacity-95 translate-x-0.5'
+                      : 'text-blue-200/45 group-hover:text-white/90 group-hover:translate-x-0.5'
+                  }`}
+                />
+              </span>
             )}
           </button>
 

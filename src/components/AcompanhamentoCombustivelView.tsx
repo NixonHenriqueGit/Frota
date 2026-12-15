@@ -16,6 +16,7 @@ import {
   PiggyBank,
   Plus,
   Search,
+  Sparkles,
   Trash2,
   Trophy,
   Truck,
@@ -44,6 +45,7 @@ import {
 import { getLocalIsoDate } from '../utils/agendaAlerts';
 import { COMBUSTIVEL_REPORT_HEADERS } from '../utils/combustivelSpreadsheet';
 import { PlatformDateRangePicker, DateRangeValue } from './PlatformDateRangePicker';
+import { CombustivelMelhoriasPanel } from './CombustivelMelhoriasPanel';
 import { downloadCSV } from '../utils/formatters';
 import { FuelImportMode, ImportCombustivelModal } from './ImportCombustivelModal';
 
@@ -185,6 +187,7 @@ export const AcompanhamentoCombustivelView: React.FC<AcompanhamentoCombustivelVi
   readOnly = false,
   onReadOnlyBlocked,
 }) => {
+  const [activeDashboardTab, setActiveDashboardTab] = useState<'painel' | 'melhorias'>('painel');
   const [dateRangeValue, setDateRangeValue] = useState<DateRangeValue>({
     preset: 'all',
     label: 'Todo o histórico',
@@ -413,9 +416,6 @@ export const AcompanhamentoCombustivelView: React.FC<AcompanhamentoCombustivelVi
 
   // Monthly aggregates for Evolução dos Custos & Média de Consumo (km/l)
   const monthlySeries = useMemo(() => {
-    const source = baseFilteredRecords.filter((r) =>
-      selectedAnomalyFilter ? r.anomalias.includes(selectedAnomalyFilter) : true
-    );
     const byMonth = new Map<
       string,
       {
@@ -430,7 +430,7 @@ export const AcompanhamentoCombustivelView: React.FC<AcompanhamentoCombustivelVi
       }
     >();
 
-    for (const r of source) {
+    for (const r of activeRecords) {
       const monthKey = r.occurredDate.slice(0, 7);
       const mMatch = /^(\d{4})-(\d{2})$/.exec(monthKey);
       if (!mMatch) continue;
@@ -474,7 +474,7 @@ export const AcompanhamentoCombustivelView: React.FC<AcompanhamentoCombustivelVi
           m.litrosConsumo > 0 ? Math.round((m.idealWeighted / m.litrosConsumo) * 10) / 10 : 10,
       };
     });
-  }, [baseFilteredRecords, selectedAnomalyFilter, periodFilter]);
+  }, [activeRecords, periodFilter]);
 
   // Top 5 Vehicles by Cost
   const vehicleCostRanking = useMemo(() => {
@@ -628,12 +628,14 @@ export const AcompanhamentoCombustivelView: React.FC<AcompanhamentoCombustivelVi
   }, [activeRecords, tableSearch]);
 
   const hasActiveDrillFilter =
+    dateRangeValue.preset !== 'all' ||
     Boolean(selectedMonthKey) ||
     Boolean(selectedAnomalyFilter) ||
     unidadeFilter !== 'Todas' ||
     vehicleFilter !== 'Todos';
 
   const clearAllFilters = () => {
+    setDateRangeValue({ preset: 'all', label: 'Todo o histórico' });
     setUnidadeFilter('Todas');
     setVehicleFilter('Todos');
     setSelectedMonthKey(null);
@@ -897,6 +899,33 @@ export const AcompanhamentoCombustivelView: React.FC<AcompanhamentoCombustivelVi
               Acompanhamento de Combustível
             </h2>
           </div>
+
+          <div className="inline-flex items-center gap-1 rounded-xl bg-slate-100 p-1 border border-slate-200 shrink-0 ml-1">
+            <button
+              type="button"
+              onClick={() => setActiveDashboardTab('painel')}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                activeDashboardTab === 'painel'
+                  ? 'bg-[#012499] text-white shadow-xs'
+                  : 'text-slate-700 hover:bg-white/70'
+              }`}
+            >
+              <BarChart3 className="w-3.5 h-3.5" />
+              <span>Dashboard Geral</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveDashboardTab('melhorias')}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                activeDashboardTab === 'melhorias'
+                  ? 'bg-emerald-600 text-white shadow-xs'
+                  : 'text-slate-700 hover:bg-white/70'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Melhorias (Mês a Mês)</span>
+            </button>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 shrink-0">
@@ -1100,6 +1129,16 @@ export const AcompanhamentoCombustivelView: React.FC<AcompanhamentoCombustivelVi
         </div>
       )}
 
+      {activeDashboardTab === 'melhorias' ? (
+        <CombustivelMelhoriasPanel
+          records={activeRecords}
+          allRecords={records}
+          vehicles={vehicles}
+          unidadeFilter={unidadeFilter}
+          vehicleFilter={vehicleFilter}
+        />
+      ) : (
+        <>
       {/* Row 1: 5 KPI Cards */}
       <section
         aria-label="Indicadores Principais de Combustível"
@@ -1635,8 +1674,8 @@ export const AcompanhamentoCombustivelView: React.FC<AcompanhamentoCombustivelVi
         </div>
       </section>
 
-      {/* Row 3: 3 Bottom Cards */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+      {/* Row 3: 2 Bottom Cards */}
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
         {/* Bottom 1: Despesa por Unidade de Negócio */}
         <div className="rounded-xl bg-white border border-slate-200/90 p-3 shadow-[0_2px_8px_rgba(15,23,42,0.03)] flex flex-col justify-between">
           <div className="flex items-center gap-2 mb-1.5">
@@ -1728,49 +1767,7 @@ export const AcompanhamentoCombustivelView: React.FC<AcompanhamentoCombustivelVi
           </div>
         </div>
 
-        {/* Bottom 3: Principais Anomalias */}
-        <div className="rounded-xl bg-white border border-slate-200/90 p-3 shadow-[0_2px_8px_rgba(15,23,42,0.03)] flex flex-col justify-between">
-          <div className="flex items-center justify-between gap-2 mb-1">
-            <div className="flex items-center gap-2 min-w-0">
-              <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
-              <h3 className="font-display text-[13px] font-extrabold text-[#012499] truncate">
-                Principais Anomalias
-              </h3>
-            </div>
-            <span className="text-[10.5px] font-semibold text-slate-500">Clique p/ filtrar</span>
-          </div>
-
-          <div className="divide-y divide-slate-100 my-auto">
-            {anomalySummary.map((item) => {
-              const isSelected = selectedAnomalyFilter === item.tipo;
-              return (
-                <button
-                  key={item.tipo}
-                  type="button"
-                  onClick={() =>
-                    setSelectedAnomalyFilter((prev) =>
-                      prev === item.tipo ? null : item.tipo
-                    )
-                  }
-                  className={`w-full py-1 px-1.5 flex items-center justify-between gap-2 text-left rounded-md transition-colors cursor-pointer ${
-                    isSelected ? 'bg-rose-50 ring-1 ring-rose-200' : 'hover:bg-slate-50'
-                  }`}
-                >
-                  <span className="text-[11.5px] font-medium text-slate-700 truncate">
-                    {item.tipo}
-                  </span>
-                  <span
-                    className={`font-mono-tabular text-[11.5px] font-extrabold shrink-0 ${item.countClass}`}
-                  >
-                    {item.count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Bottom 4: Ranking de Motoristas por Eficiência */}
+        {/* Bottom 2: Ranking de Motoristas por Eficiência */}
         <div className="rounded-xl bg-white border border-slate-200/90 p-3 shadow-[0_2px_8px_rgba(15,23,42,0.03)] flex flex-col justify-between">
           <div className="flex items-center gap-2 mb-1">
             <Users className="w-4 h-4 text-[#012499] shrink-0" />
@@ -1805,6 +1802,8 @@ export const AcompanhamentoCombustivelView: React.FC<AcompanhamentoCombustivelVi
           </div>
         </div>
       </section>
+        </>
+      )}
 
       {/* Create / Edit Modal */}
       {modalOpen && (

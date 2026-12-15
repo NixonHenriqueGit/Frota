@@ -69,6 +69,8 @@ interface IcIvPecasViewProps {
   vehicles: Vehicle[];
   onAddRecords: (items: LegalizedDocumentRecord[]) => void;
   onUpdateRecord: (id: string, patch: Partial<LegalizedDocumentRecord>) => void;
+  readOnly?: boolean;
+  onReadOnlyBlocked?: () => void;
 }
 
 const IC_IV_STATE_DOC_ID = 'ic4-workspace-state';
@@ -84,12 +86,14 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
   vehicles,
   onAddRecords,
   onUpdateRecord,
+  readOnly = false,
+  onReadOnlyBlocked,
 }) => {
   const [state, setState] = useState<IcIvState>(() => loadInitialLocalState());
   const [activeTab, setActiveTab] = useState<IcIvTabId>('painel');
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
-  const hydratedFromRemoteRef = useRef(false);
+  const lastSyncedJsonRef = useRef<string | null>(null);
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -105,17 +109,17 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
     };
   }, []);
 
-  // Hydrate from Firestore once records arrive (remote shared workspace wins over fresh default)
+  // Hydrate and stay in sync with remote Firestore snapshots
   useEffect(() => {
     const remoteDoc = records.find((r) => r.id === IC_IV_STATE_DOC_ID) ?? records[0];
     if (!remoteDoc?.fileDataUrl) return;
-    if (hydratedFromRemoteRef.current) return;
+    if (remoteDoc.fileDataUrl === lastSyncedJsonRef.current) return;
     const remoteParsed = parseIcIvStateSafe(remoteDoc.fileDataUrl);
     if (remoteParsed) {
-      hydratedFromRemoteRef.current = true;
+      lastSyncedJsonRef.current = remoteDoc.fileDataUrl;
       setState(remoteParsed);
       try {
-        window.localStorage.setItem(IC_IV_STORAGE_KEY, JSON.stringify(remoteParsed));
+        window.localStorage.setItem(IC_IV_STORAGE_KEY, remoteDoc.fileDataUrl);
       } catch {
         // Ignore quota errors
       }
@@ -123,10 +127,14 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
   }, [records]);
 
   const persistState = useCallback(
-    (next: IcIvState) => {
-      hydratedFromRemoteRef.current = true;
-      setState(next);
+    (next: IcIvState): boolean => {
+      if (readOnly) {
+        onReadOnlyBlocked?.();
+        return false;
+      }
       const serialized = JSON.stringify(next);
+      lastSyncedJsonRef.current = serialized;
+      setState(next);
       try {
         window.localStorage.setItem(IC_IV_STORAGE_KEY, serialized);
       } catch {
@@ -162,8 +170,9 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
           },
         ]);
       }
+      return true;
     },
-    [onAddRecords, onUpdateRecord, records]
+    [onAddRecords, onReadOnlyBlocked, onUpdateRecord, readOnly, records]
   );
 
   // Derived aggregations
@@ -316,7 +325,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
       ),
     };
 
-    persistState(nextState);
+    if (!persistState(nextState)) return;
     setQuoteError(null);
     setCotProduto('');
     setCotPlaca('');
@@ -343,13 +352,16 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
   const gestranInputRef = useRef<HTMLInputElement | null>(null);
 
   const handleGestranFile = async (file: File) => {
+    if (readOnly) {
+      onReadOnlyBlocked?.();
+      return;
+    }
     try {
       const buffer = await file.arrayBuffer();
       const { nextState, summary } = importGestranArrayBuffer(buffer, state);
       setImportSummary(summary);
-      if (nextState) {
-        persistState(nextState);
-        showToast('Planilha GESTRAN processada com sucesso.');
+      if (nextState && persistState(nextState)) {
+        showToast('Planilha GESTRAN processada e salva no banco de dados.');
       }
     } catch (err) {
       setImportSummary({
@@ -373,8 +385,9 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
         `Item "${descNorm}" classificado manualmente como ${tipo}.`
       ),
     };
-    persistState(nextState);
-    showToast(`Classificação salva (${tipo}).`);
+    if (persistState(nextState)) {
+      showToast(`Classificação salva (${tipo}).`);
+    }
   };
 
   // Tab 07 · Backup
@@ -438,7 +451,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
         `Backup "${pendingRestoreBackup.fileName}" restaurado (${pendingRestoreBackup.data.rows.length} lançamentos).`
       ),
     };
-    persistState(restored);
+    if (!persistState(restored)) return;
     setPendingRestoreBackup(null);
     setBackupError(null);
     showToast('Backup restaurado com sucesso.');
@@ -446,7 +459,7 @@ export const IcIvPecasView: React.FC<IcIvPecasViewProps> = ({
 
   const confirmResetToOriginal = () => {
     const fresh = buildDefaultIcIvState();
-    persistState(fresh);
+    if (!persistState(fresh)) return;
     setConfirmResetOpen(false);
     setImportSummary(null);
     showToast('Base restaurada ao padrão original GESTRAN.');

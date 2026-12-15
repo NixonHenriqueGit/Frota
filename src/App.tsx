@@ -16,11 +16,15 @@ import {
   AgendaEventoRecord,
   ChecklistKey,
   ComplianceCheckRecord,
+  CrlvSubfolderName,
   DashboardFilters,
   DocumentStatus,
   FocoClienteDraft,
   FocoClienteRecord,
+  InventarioItemDraft,
+  InventarioItemRecord,
   LegalizedDocumentRecord,
+  LegalizedFolderName,
   ManutencaoSolicitacaoDraft,
   ManutencaoSolicitacaoRecord,
   ManutencaoSolicitacaoStatus,
@@ -45,9 +49,14 @@ import {
   AGENDA_EVENTOS_ID_PREFIX,
   COMBUSTIVEL_ID_PREFIX,
   ComplianceCheckFirestoreDoc,
+  DEMANDAS_DIARIAS_ID_PREFIX,
   DocumentFirestoreDoc,
   EvidenceFirestoreDoc,
+  FOCO_CLIENTE_ID_PREFIX,
+  INVENTARIO_ID_PREFIX,
   LegalizedDocFirestoreDoc,
+  MANUTENCOES_ID_PREFIX,
+  NOTAS_POSTADAS_ID_PREFIX,
   PLANO_PREV_PALETEIRAS_ID_PREFIX,
   PLANO_PREV_REVISOES_ID_PREFIX,
   SOCORRO_ROTA_ID_PREFIX,
@@ -84,7 +93,7 @@ import { HeaderBar } from './components/HeaderBar';
 import { OverviewView } from './components/OverviewView';
 import { FleetRegistryView } from './components/FleetRegistryView';
 import { DocumentsView } from './components/DocumentsView';
-import { EvidencesView } from './components/EvidencesView';
+import { EvidenceUploadedFilePayload, EvidencesView } from './components/EvidencesView';
 import { ChecklistsView } from './components/ChecklistsView';
 import { LegalizedDocumentsView } from './components/LegalizedDocumentsView';
 import { ProcessGuaranteeView } from './components/ProcessGuaranteeView';
@@ -97,6 +106,7 @@ import { NotasPostadasView } from './components/NotasPostadasView';
 import { AgendaView } from './components/AgendaView';
 import { DailyDemandsView } from './components/DailyDemandsView';
 import { ManutencoesView } from './components/ManutencoesView';
+import { InventarioView } from './components/InventarioView';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import {
   NOTAS_POSTADAS_STORAGE_KEY,
@@ -133,6 +143,11 @@ import {
   loadLocalManutencoes,
   saveLocalManutencoes,
 } from './services/manutencoesStorage';
+import {
+  createInventarioItemRecord,
+  loadLocalInventario,
+  saveLocalInventario,
+} from './services/inventarioStorage';
 import { mapDocToPlanoAcao } from './services/planosAcaoFirestore';
 import { ComplianceCheckView } from './components/ComplianceCheckView';
 import { EquipmentStandardsView } from './components/EquipmentStandardsView';
@@ -181,17 +196,20 @@ import {
   savePreventivePaleteiras,
   savePreventiveRevisions,
 } from './services/preventiveMaintenanceStorage';
+import type { InteractiveOsRecord } from './data/manutencaoCorretivaBaseline';
 import {
   CLOUD_AGENDA_PREFS_ID,
   CLOUD_CAMERAS_CONFIG_ID,
   CLOUD_FUEL_DEC_CLEANUP_ID,
   CLOUD_FUEL_SEED_SENTINEL_ID,
+  CLOUD_MANUTENCAO_CORRETIVA_IMPORT_ID,
   CLOUD_NOTAS_ALIASES_ID,
   CLOUD_PREV_PERIODICITY_ID,
   CLOUD_SEED_SENTINEL_ID,
   CLOUD_USERS_CONFIG_ID,
   CloudAgendaPrefs,
   CloudCameraConfig,
+  CloudManutencaoCorretivaImport,
   CloudUserRecord,
   agendaEventoToCloudDoc,
   batchSaveCloudRecords,
@@ -202,6 +220,7 @@ import {
   dailyHistoryCloudId,
   dailyHistoryToCloudDoc,
   focoClienteToCloudDoc,
+  inventarioToCloudDoc,
   manutencaoToCloudDoc,
   notaPostadaToCloudDoc,
   paleteiraToCloudDoc,
@@ -211,6 +230,7 @@ import {
   parseDailyDemandsFromCloudDocs,
   parseDailyHistoryFromCloudDocs,
   parseFocoClienteFromCloudDocs,
+  parseInventarioFromCloudDocs,
   parseManutencoesFromCloudDocs,
   parseNotasPostadasFromCloudDocs,
   parsePaleteirasFromCloudDocs,
@@ -406,6 +426,9 @@ export default function App() {
   const [localManutencoes, setLocalManutencoes] = useState<ManutencaoSolicitacaoRecord[]>(() =>
     loadLocalManutencoes()
   );
+  const [localInventario, setLocalInventario] = useState<InventarioItemRecord[]>(() =>
+    loadLocalInventario()
+  );
   const [localSocorrosRota, setLocalSocorrosRota] = useState<SocorroEmRotaRecord[]>(() =>
     loadLocalSocorrosRota()
   );
@@ -475,6 +498,16 @@ export default function App() {
     legalizedDocsRef.current = legalizedDocs;
   }, [legalizedDocs]);
 
+  useEffect(() => {
+    try {
+      localStorage.removeItem('pb_platform_theme_v1');
+    } catch {
+      // ignore storage errors
+    }
+    document.documentElement.classList.remove('dark');
+    document.documentElement.style.colorScheme = 'light';
+  }, []);
+
   const cloudSentinelReady = useMemo(
     () => legalizedDocs.some((d) => d.id === CLOUD_SEED_SENTINEL_ID),
     [legalizedDocs]
@@ -504,6 +537,10 @@ export default function App() {
   );
   const cloudManutencoes = useMemo(
     () => parseManutencoesFromCloudDocs(legalizedDocs),
+    [legalizedDocs]
+  );
+  const cloudInventario = useMemo(
+    () => parseInventarioFromCloudDocs(legalizedDocs),
     [legalizedDocs]
   );
   const cloudDailyDemands = useMemo(
@@ -554,6 +591,14 @@ export default function App() {
     () => parseConfigFromCloudDocs<Record<string, string>>(legalizedDocs, CLOUD_NOTAS_ALIASES_ID),
     [legalizedDocs]
   );
+  const cloudManutencaoCorretivaImport = useMemo(
+    () =>
+      parseConfigFromCloudDocs<CloudManutencaoCorretivaImport>(
+        legalizedDocs,
+        CLOUD_MANUTENCAO_CORRETIVA_IMPORT_ID
+      ),
+    [legalizedDocs]
+  );
 
   const registeredUsers: RegisteredUser[] = useMemo(() => {
     if (!cloudUsersConfig || !Array.isArray(cloudUsersConfig)) {
@@ -600,6 +645,10 @@ export default function App() {
   const manutencoes = useMemo(
     () => (cloudSentinelReady ? cloudManutencoes : localManutencoes),
     [cloudSentinelReady, cloudManutencoes, localManutencoes]
+  );
+  const inventarioItems = useMemo(
+    () => (cloudSentinelReady ? cloudInventario : localInventario),
+    [cloudSentinelReady, cloudInventario, localInventario]
   );
 
   const dailyDemands = useMemo(
@@ -702,6 +751,10 @@ export default function App() {
   useEffect(() => {
     saveLocalManutencoes(manutencoes);
   }, [manutencoes]);
+
+  useEffect(() => {
+    saveLocalInventario(inventarioItems);
+  }, [inventarioItems]);
 
   useEffect(() => {
     saveLocalDailyDemands(dailyDemands);
@@ -1125,6 +1178,9 @@ export default function App() {
     for (const m of loadLocalManutencoes()) {
       queueDoc(manutencaoToCloudDoc(m));
     }
+    for (const inv of loadLocalInventario()) {
+      queueDoc(inventarioToCloudDoc(inv));
+    }
     for (const dd of loadLocalDailyDemands()) {
       queueDoc(dailyDemandToCloudDoc(dd));
     }
@@ -1325,6 +1381,7 @@ export default function App() {
           d.folder !== 'PLANO PREVENTIVO REVISÕES' &&
           d.folder !== 'PLANO PREVENTIVO PALETEIRAS' &&
           d.folder !== 'ABASTECIMENTO COMBUSTÍVEL' &&
+          d.folder !== 'INVENTÁRIO' &&
           d.folder !== 'WORKSPACE CONFIG'
       ),
     [legalizedDocs]
@@ -1863,7 +1920,8 @@ export default function App() {
   const handleToggleEvidenceField = (
     vehicleId: string,
     field: 'crlv' | 'cnt' | 'antt',
-    fileName?: string
+    fileName?: string,
+    filePayload?: EvidenceUploadedFilePayload
   ) => {
     if (!guardWrite()) return;
     const target = evidences.find((e) => e.vehicleId === vehicleId);
@@ -1874,6 +1932,40 @@ export default function App() {
     void toggleEvidenceFieldInFirestore(target, field, fileName, SHARED_WORKSPACE_ID, ts).catch(
       captureAsyncError
     );
+
+    if (filePayload?.fileDataUrl) {
+      const folder: LegalizedFolderName =
+        field === 'crlv' ? 'CRLV' : field === 'cnt' ? 'CRONOTACÓGRAFOS' : 'ANTT';
+      const vehicle = rawVehicles.find((v) => v.id === vehicleId);
+      const subfolder: CrlvSubfolderName | '' =
+        folder === 'CRLV'
+          ? vehicle?.sector === 'Puxada' ||
+            vehicle?.category === 'Carga Semi-Reboque' ||
+            vehicle?.category === 'Tração Caminhão Trator'
+            ? 'PUXADA'
+            : vehicle?.category === 'Frota Leve'
+              ? 'FROTA LEVE'
+              : 'ENTREGA'
+          : '';
+      const prefix = folder === 'CRLV' ? 'crlv-' : folder === 'CRONOTACÓGRAFOS' ? 'cnt-' : 'antt-';
+      const legalRecord: LegalizedDocumentRecord = {
+        id: `${prefix}ev-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        folder,
+        subfolder,
+        fileName: filePayload.fileName,
+        fileType: filePayload.fileType,
+        fileSize: filePayload.fileSize,
+        plate: target.plate,
+        expiryDate: '',
+        referenceDate: new Date().toLocaleDateString('pt-BR'),
+        notes: 'Anexado via Matriz de Evidências',
+        uploadedAt: ts,
+        fileDataUrl: filePayload.fileDataUrl,
+      };
+      void addLegalizedDocInFirestore(legalRecord, SHARED_WORKSPACE_ID, ts).catch(
+        captureAsyncError
+      );
+    }
   };
 
   const handleClearAllData = () => {
@@ -2275,7 +2367,11 @@ export default function App() {
     });
     const ts = nowTimestamp();
     setLastUpdated(ts);
-    void removeCloudRecord(legalizedDocsRef.current, id, ts).catch(captureAsyncError);
+    const cleanId = sanitizeFirestoreId(id);
+    const cloudId = cleanId.startsWith(DEMANDAS_DIARIAS_ID_PREFIX)
+      ? cleanId
+      : `${DEMANDAS_DIARIAS_ID_PREFIX}${cleanId}`.slice(0, 120);
+    void removeCloudRecord(legalizedDocsRef.current, cloudId, ts).catch(captureAsyncError);
   };
 
   const handleToggleDailyDemandToday = (demand: AgendaDemandaDiariaRecord) => {
@@ -2417,7 +2513,11 @@ export default function App() {
     });
     const ts = nowTimestamp();
     setLastUpdated(ts);
-    void removeCloudRecord(legalizedDocsRef.current, id, ts).catch(captureAsyncError);
+    const cleanId = sanitizeFirestoreId(id);
+    const cloudId = cleanId.startsWith(MANUTENCOES_ID_PREFIX)
+      ? cleanId
+      : `${MANUTENCOES_ID_PREFIX}${cleanId}`.slice(0, 120);
+    void removeCloudRecord(legalizedDocsRef.current, cloudId, ts).catch(captureAsyncError);
   };
 
   const handleChangeManutencaoStatus = (
@@ -2442,6 +2542,81 @@ export default function App() {
     const ts = nowTimestamp();
     setLastUpdated(ts);
     void saveCloudRecord(legalizedDocsRef.current, manutencaoToCloudDoc(updated), ts).catch(
+      captureAsyncError
+    );
+  };
+
+  const handleCreateInventarioItem = (draft: InventarioItemDraft) => {
+    if (!guardWrite()) return;
+    const created = createInventarioItemRecord(draft);
+    setLocalInventario((prev) => {
+      const next = [created, ...prev];
+      saveLocalInventario(next);
+      return next;
+    });
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    void saveCloudRecord(legalizedDocsRef.current, inventarioToCloudDoc(created), ts).catch(
+      captureAsyncError
+    );
+  };
+
+  const handleUpdateInventarioItem = (id: string, draft: InventarioItemDraft) => {
+    if (!guardWrite()) return;
+    const existing = inventarioItems.find((item) => item.id === id);
+    if (!existing) return;
+    const updated: InventarioItemRecord = {
+      ...existing,
+      ...draft,
+      updatedAtIso: new Date().toISOString(),
+    };
+    setLocalInventario((prev) => {
+      const next = prev.map((item) => (item.id === id ? updated : item));
+      saveLocalInventario(next);
+      return next;
+    });
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    void saveCloudRecord(legalizedDocsRef.current, inventarioToCloudDoc(updated), ts).catch(
+      captureAsyncError
+    );
+  };
+
+  const handleDeleteInventarioItem = (id: string) => {
+    if (!guardWrite()) return;
+    setLocalInventario((prev) => {
+      const next = prev.filter((item) => item.id !== id);
+      saveLocalInventario(next);
+      return next;
+    });
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    const cleanId = sanitizeFirestoreId(id);
+    const cloudId = cleanId.startsWith(INVENTARIO_ID_PREFIX)
+      ? cleanId
+      : `${INVENTARIO_ID_PREFIX}${cleanId}`.slice(0, 120);
+    void removeCloudRecord(legalizedDocsRef.current, cloudId, ts).catch(captureAsyncError);
+  };
+
+  const handleAdjustInventarioQuantidade = (id: string, nextQuantidade: number) => {
+    if (!guardWrite()) return;
+    const existing = inventarioItems.find((item) => item.id === id);
+    if (!existing) return;
+    const clamped = Math.max(0, Math.round(nextQuantidade));
+    if (existing.quantidade === clamped) return;
+    const updated: InventarioItemRecord = {
+      ...existing,
+      quantidade: clamped,
+      updatedAtIso: new Date().toISOString(),
+    };
+    setLocalInventario((prev) => {
+      const next = prev.map((item) => (item.id === id ? updated : item));
+      saveLocalInventario(next);
+      return next;
+    });
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    void saveCloudRecord(legalizedDocsRef.current, inventarioToCloudDoc(updated), ts).catch(
       captureAsyncError
     );
   };
@@ -2572,7 +2747,11 @@ export default function App() {
     });
     const ts = nowTimestamp();
     setLastUpdated(ts);
-    void removeCloudRecord(legalizedDocsRef.current, id, ts).catch(captureAsyncError);
+    const cleanId = sanitizeFirestoreId(id);
+    const cloudId = cleanId.startsWith(FOCO_CLIENTE_ID_PREFIX)
+      ? cleanId
+      : `${FOCO_CLIENTE_ID_PREFIX}${cleanId}`.slice(0, 120);
+    void removeCloudRecord(legalizedDocsRef.current, cloudId, ts).catch(captureAsyncError);
   };
 
   const handleCreateAbastecimento = async (draft: AbastecimentoDraft) => {
@@ -2813,7 +2992,11 @@ export default function App() {
     setLocalNotasPostadas((prev) => prev.filter((item) => item.id !== id));
     const ts = nowTimestamp();
     setLastUpdated(ts);
-    void removeCloudRecord(legalizedDocsRef.current, id, ts).catch(captureAsyncError);
+    const cleanId = sanitizeFirestoreId(id);
+    const cloudId = cleanId.startsWith(NOTAS_POSTADAS_ID_PREFIX)
+      ? cleanId
+      : `${NOTAS_POSTADAS_ID_PREFIX}${cleanId}`.slice(0, 120);
+    void removeCloudRecord(legalizedDocsRef.current, cloudId, ts).catch(captureAsyncError);
   };
 
   const handleSaveNotaAlias = useCallback(
@@ -2837,6 +3020,45 @@ export default function App() {
     },
     [notasAliases, captureAsyncError]
   );
+
+  const handleSaveManutencaoCorretivaImport = async (
+    fileName: string,
+    records: InteractiveOsRecord[]
+  ) => {
+    if (!guardWrite()) {
+      throw new Error('Modo Visita: somente leitura.');
+    }
+    const payload: CloudManutencaoCorretivaImport = {
+      fileName,
+      importedAtIso: new Date().toISOString(),
+      records,
+    };
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    await saveCloudRecord(
+      legalizedDocsRef.current,
+      configToCloudDoc(
+        CLOUD_MANUTENCAO_CORRETIVA_IMPORT_ID,
+        payload,
+        `Planilha Corretiva: ${fileName} (${records.length} OS)`
+      ),
+      ts,
+      true
+    );
+  };
+
+  const handleClearManutencaoCorretivaImport = async () => {
+    if (!guardWrite()) {
+      throw new Error('Modo Visita: somente leitura.');
+    }
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    await removeCloudRecord(
+      legalizedDocsRef.current,
+      CLOUD_MANUTENCAO_CORRETIVA_IMPORT_ID,
+      ts
+    );
+  };
 
   const handleAddPreventiveRevision = (rev: PreventiveMaintenanceRecord) => {
     if (!guardWrite()) return;
@@ -2979,34 +3201,35 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex bg-[#EEF3F9] text-slate-900">
-      <Sidebar
-        activeSection={activeSection}
-        onSelectSection={(sec) => {
-          if (sec === 'bloco-1') setBloco1Group(null);
-          if (sec === 'bloco-2') setBloco2Group(null);
-          if (sec === 'bloco-3') setBloco3Group(null);
-          setActiveSection(sec);
-        }}
-        mobileOpen={mobileMenuOpen}
-        onCloseMobile={() => setMobileMenuOpen(false)}
-        onLogout={handleLogout}
-        onOpenSettings={() => setSettingsModalOpen(true)}
-        notasAlertCount={{
-          dueToday: notasDueSummary.dueTodayCount,
-          overdue: notasDueSummary.overdueCount,
-        }}
-        agendaAlertCount={{
-          active: agendaOnlyAlertsSummary.activeCount,
-          overdue: agendaOnlyAlertsSummary.overdueCount,
-        }}
-        dailyAlertCount={{
-          pendingToday: dailyPendingTodayCount,
-          urgent: dailyOnlyAlertsSummary.activeCount + dailyOnlyAlertsSummary.overdueCount,
-        }}
-        manutencoesPendingCount={manutencoesPendingCount}
-      />
+        <Sidebar
+          activeSection={activeSection}
+          onSelectSection={(sec) => {
+            if (sec === 'bloco-1') setBloco1Group(null);
+            if (sec === 'bloco-2') setBloco2Group(null);
+            if (sec === 'bloco-3') setBloco3Group(null);
+            setActiveSection(sec);
+          }}
+          mobileOpen={mobileMenuOpen}
+          onCloseMobile={() => setMobileMenuOpen(false)}
+          onLogout={handleLogout}
+          onOpenSettings={() => setSettingsModalOpen(true)}
+          notasAlertCount={{
+            dueToday: notasDueSummary.dueTodayCount,
+            overdue: notasDueSummary.overdueCount,
+          }}
+          agendaAlertCount={{
+            active: agendaOnlyAlertsSummary.activeCount,
+            overdue: agendaOnlyAlertsSummary.overdueCount,
+          }}
+          dailyAlertCount={{
+            pendingToday: dailyPendingTodayCount,
+            urgent: dailyOnlyAlertsSummary.activeCount + dailyOnlyAlertsSummary.overdueCount,
+          }}
+          manutencoesPendingCount={manutencoesPendingCount}
+          inventarioCount={inventarioItems.length}
+        />
 
-      <div className="flex-1 min-w-0 flex flex-col">
+        <div className="flex-1 min-w-0 flex flex-col">
         <HeaderBar
           activeSection={activeSection}
           lastUpdated={lastUpdated}
@@ -3270,6 +3493,20 @@ export default function App() {
                 />
               )}
 
+              {activeSection === 'inventario' && (
+                <InventarioView
+                  items={inventarioItems}
+                  onCreateItem={handleCreateInventarioItem}
+                  onUpdateItem={handleUpdateInventarioItem}
+                  onDeleteItem={handleDeleteInventarioItem}
+                  onAdjustQuantidade={handleAdjustInventarioQuantidade}
+                  readOnly={currentUserRole === 'visita'}
+                  onReadOnlyBlocked={() => {
+                    guardWrite();
+                  }}
+                />
+              )}
+
               {activeSection === 'documentos-legalizados' && (
                 <LegalizedDocumentsView
                   records={legalized111Docs}
@@ -3404,6 +3641,10 @@ export default function App() {
                   vehicles={vehicles}
                   onAddRecords={handleAddLegalizedDocs}
                   onUpdateRecord={handleUpdateLegalizedDoc}
+                  readOnly={currentUserRole === 'visita'}
+                  onReadOnlyBlocked={() => {
+                    guardWrite();
+                  }}
                 />
               )}
 
@@ -3465,6 +3706,9 @@ export default function App() {
                 <ManutencoesSistemaFrotaView
                   planos={planosAcao}
                   vehicles={vehicles}
+                  persistedImport={cloudManutencaoCorretivaImport}
+                  onSaveImportedSheet={handleSaveManutencaoCorretivaImport}
+                  onClearImportedSheet={handleClearManutencaoCorretivaImport}
                   firestoreError={planosAcaoError}
                   readOnly={currentUserRole === 'visita'}
                   onReadOnlyBlocked={() => {
@@ -3725,6 +3969,10 @@ export default function App() {
                 <EvidencesView
                   evidences={evidences}
                   onToggleEvidenceField={handleToggleEvidenceField}
+                  readOnly={currentUserRole === 'visita'}
+                  onReadOnlyBlocked={() => {
+                    guardWrite();
+                  }}
                 />
               )}
 
@@ -3740,7 +3988,7 @@ export default function App() {
             </>
           )}
         </main>
-      </div>
+        </div>
 
       <VehicleModal
         isOpen={modalOpen}

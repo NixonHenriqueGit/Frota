@@ -4,6 +4,7 @@ import {
   AgendaDemandaDiariaRecord,
   AgendaEventoRecord,
   FocoClienteRecord,
+  InventarioItemRecord,
   LegalizedDocumentRecord,
   LegalizedFolderName,
   ManutencaoSolicitacaoRecord,
@@ -12,6 +13,8 @@ import {
   PreventivePeriodicityConfig,
   SocorroEmRotaRecord,
 } from '../types/fleet';
+import { sanitizeInventarioRecord } from './inventarioStorage';
+import type { InteractiveOsRecord } from '../data/manutencaoCorretivaBaseline';
 import { NotaPostadaRecord } from '../utils/notasPostadasAlert';
 import {
   AGENDA_EVENTOS_ID_PREFIX,
@@ -19,6 +22,7 @@ import {
   DEMANDAS_DIARIAS_ID_PREFIX,
   FOCO_CLIENTE_ID_PREFIX,
   HISTORICO_DIARIO_ID_PREFIX,
+  INVENTARIO_ID_PREFIX,
   LegalizedDocFirestoreDoc,
   MANUTENCOES_ID_PREFIX,
   NOTAS_POSTADAS_ID_PREFIX,
@@ -41,6 +45,13 @@ export const CLOUD_CAMERAS_CONFIG_ID = 'wscfg-cameras';
 export const CLOUD_USERS_CONFIG_ID = 'wscfg-users';
 export const CLOUD_AGENDA_PREFS_ID = 'wscfg-agenda-prefs';
 export const CLOUD_NOTAS_ALIASES_ID = 'wscfg-notas-aliases';
+export const CLOUD_MANUTENCAO_CORRETIVA_IMPORT_ID = 'wscfg-manutencao-corretiva-import';
+
+export interface CloudManutencaoCorretivaImport {
+  fileName: string;
+  importedAtIso: string;
+  records: InteractiveOsRecord[];
+}
 
 export interface CloudCameraConfig {
   statusByVehicle: Record<string, 'online' | 'offline'>;
@@ -326,6 +337,34 @@ export function parseCombustivelFromCloudDocs(
     if (parsed && parsed.id) out.push(parsed);
   }
   return out.sort((a, b) => b.occurredDate.localeCompare(a.occurredDate));
+}
+
+export function inventarioToCloudDoc(rec: InventarioItemRecord): LegalizedDocumentRecord {
+  const id = ensurePrefix(rec.id, INVENTARIO_ID_PREFIX);
+  return buildJsonDoc(
+    id,
+    'INVENTÁRIO',
+    `inventario_${rec.codigo || id}.json`,
+    { ...rec, id },
+    {
+      plate: rec.codigo || 'ESTOQUE',
+      referenceDate: rec.updatedAtIso.slice(0, 10),
+      notes: `${rec.categoria} · ${rec.descricao} · Qtd: ${rec.quantidade} ${rec.unidade}`,
+    }
+  );
+}
+
+export function parseInventarioFromCloudDocs(
+  docs: LegalizedDocFirestoreDoc[]
+): InventarioItemRecord[] {
+  const out: InventarioItemRecord[] = [];
+  for (const d of docs) {
+    if (d.folder !== 'INVENTÁRIO') continue;
+    const raw = safeParseJson<unknown>(d.fileDataUrl);
+    const parsed = sanitizeInventarioRecord(raw);
+    if (parsed) out.push(parsed);
+  }
+  return out.sort((a, b) => (b.updatedAtIso || '').localeCompare(a.updatedAtIso || ''));
 }
 
 export function configToCloudDoc(

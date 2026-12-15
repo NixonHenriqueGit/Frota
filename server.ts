@@ -30,6 +30,23 @@ interface GeneratePlanRequestBody {
   descricao?: unknown;
 }
 
+interface ExtractNotaPdfRequestBody {
+  fileName?: unknown;
+  pdfBase64?: unknown;
+  extractedText?: unknown;
+}
+
+interface RawExtractedNotaPdf {
+  documentoTipo?: unknown;
+  tipoNota?: unknown;
+  numero?: unknown;
+  emissao?: unknown;
+  fornecedor?: unknown;
+  valor?: unknown;
+  vencimento?: unknown;
+  observacao?: unknown;
+}
+
 interface RawAcao5W2H {
   o_que?: unknown;
   por_que?: unknown;
@@ -60,6 +77,61 @@ function cleanText(val: unknown, fallback = 'a confirmar'): string {
   if (typeof val !== 'string') return fallback;
   const trimmed = val.trim();
   return trimmed.length > 0 ? trimmed : fallback;
+}
+
+function normalizeIsoDateString(val: unknown): string {
+  if (typeof val !== 'string') return '';
+  const trimmed = val.trim();
+  if (!trimmed) return '';
+  const isoMatch = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (isoMatch) {
+    const [, y, m, d] = isoMatch;
+    const month = Number(m);
+    const day = Number(d);
+    if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+      return `${y}-${m}-${d}`;
+    }
+  }
+  const brMatch = trimmed.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+  if (brMatch) {
+    const [, d, m, y] = brMatch;
+    const month = Number(m);
+    const day = Number(d);
+    if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+      return `${y}-${m}-${d}`;
+    }
+  }
+  return '';
+}
+
+function normalizeBrCurrency(val: unknown): string {
+  if (typeof val === 'number' && Number.isFinite(val) && val > 0) {
+    return val.toLocaleString('pt-BR', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+  }
+  if (typeof val !== 'string') return '';
+  let cleaned = val.replace(/[^\d,.]/g, '');
+  if (!cleaned) return '';
+  if (cleaned.includes(',')) {
+    cleaned = cleaned.replace(/\./g, '').replace(',', '.');
+  }
+  const parsed = Number.parseFloat(cleaned);
+  if (!Number.isFinite(parsed) || parsed <= 0) return '';
+  return parsed.toLocaleString('pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
+
+function normalizeNotaNumber(val: unknown): string {
+  if (typeof val === 'number' && Number.isFinite(val)) {
+    return String(Math.trunc(val)).replace(/^0+/, '');
+  }
+  if (typeof val !== 'string') return '';
+  const digits = val.replace(/\D/g, '').replace(/^0+/, '');
+  return digits;
 }
 
 function sanitizeJsonText(raw: string): string {
@@ -281,6 +353,7 @@ async function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: str
 async function startServer() {
   const app = express();
   const httpServer = http.createServer(app);
+  app.use('/api/notas-postadas/extrair', express.json({ limit: '16mb' }));
   app.use(express.json({ limit: '1mb' }));
 
   app.use('/api', (req: Request, res: Response, next: express.NextFunction) => {
@@ -509,6 +582,198 @@ Regras obrigatórias:
     }
   });
 
+  app.post('/api/notas-postadas/extrair', async (req: Request, res: Response) => {
+    const body = (req.body ?? {}) as ExtractNotaPdfRequestBody;
+    const fileName =
+      typeof body.fileName === 'string' && body.fileName.trim()
+        ? body.fileName.trim().slice(0, 180)
+        : 'documento.pdf';
+    const rawBase64 = typeof body.pdfBase64 === 'string' ? body.pdfBase64.trim() : '';
+    const extractedText =
+      typeof body.extractedText === 'string' ? body.extractedText.trim().slice(0, 12000) : '';
+
+    if (!rawBase64) {
+      return res.status(400).json({ error: 'Envie o conteúdo do PDF em base64 para leitura.' });
+    }
+
+    const cleanBase64 = rawBase64
+      .replace(/^data:application\/pdf;base64,/i, '')
+      .replace(/\s+/g, '');
+
+    if (!cleanBase64 || cleanBase64.length > 15 * 1024 * 1024) {
+      return res.status(413).json({
+        error: 'O PDF é muito grande para análise automática (limite de 10 MB).',
+      });
+    }
+
+    const apiKey = process.env.GEMINI_API_KEY?.trim();
+    if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
+      return res.status(500).json({
+        error: 'Chave da API Gemini não configurada no servidor (GEMINI_API_KEY).',
+      });
+    }
+
+    const systemInstruction = `Você é um especialista contábil e financeiro brasileiro em leitura de DANFE (NF-e), NFS-e, NFC-e, Faturas e Boletos Bancários.
+Leia o PDF anexado com máxima atenção e extraia os dados estruturados da nota/boleto em JSON.
+Regras críticas:
+1. PRIORIDADE MÁXIMA NA DATA DE VENCIMENTO ("vencimento"): procure cuidadosamente em todo o PDF — campo "Vencimento", "Dt. Venc.", "Vencto.", quadro "Fatura / Duplicata", "Parcelas", "Cobrança", "Dados Adicionais / Informações Complementares" e na linha digitável do boleto (fator de vencimento). Converta sempre para AAAA-MM-DD. Se o documento NÃO informar data de vencimento em nenhum lugar, retorne "" (string vazia). NUNCA invente uma data nem copie a data de emissão como vencimento a menos que esteja escrito explicitamente que o vencimento é naquela data.
+2. FORNECEDOR ("fornecedor"): informe a Razão Social do EMITENTE da nota fiscal ou do BENEFICIÁRIO/CEDENTE do boleto. NUNCA retorne o destinatário/pagador/sacado (por exemplo, se o cliente/destinatário for Pau Brasil Distribuidora, esse NÃO é o fornecedor). Se não houver emitente/beneficiário legível, retorne "".
+3. TIPO DA NOTA ("tipoNota"): use "NFS" para Nota Fiscal de Serviço (NFS-e) ou "NFC" para DANFE / NF-e / NFC-e (compra de mercadorias/peças). Se for apenas boleto sem indicação do tipo de nota, retorne "".
+4. NÚMERO DA NOTA ("numero"): apenas dígitos sem zeros à esquerda (ex.: NF 000.012.345 -> "12345"). Para boleto, use o "Número do Documento" apenas se referenciar a nota fiscal. Se não houver, retorne "".
+5. EMISSÃO ("emissao"): data de emissão no formato AAAA-MM-DD (ou "" se não houver).
+6. VALOR ("valor"): valor total da nota ou valor do documento/cobrança no formato brasileiro com vírgula (ex.: "1.250,40", ou "" se não houver).
+7. OBSERVAÇÃO ("observacao"): frase curta em português informando o que foi encontrado ou avisando caso o PDF não traga data de vencimento ou algum outro campo essencial (ex.: "PDF da NF-e sem quadro de duplicata/vencimento; informe o vencimento ou anexe o boleto.").`;
+
+    const textHint = extractedText
+      ? `Arquivo: ${fileName}\nTexto preliminar extraído localmente (use o PDF visual anexo como fonte principal):\n${extractedText.slice(0, 4000)}`
+      : `Arquivo: ${fileName}\nEste PDF pode ser escaneado ou conter tabelas visuais. Extraia todos os campos visíveis no documento.`;
+
+    try {
+      const ai = new GoogleGenAI({
+        apiKey,
+        httpOptions: {
+          headers: {
+            'User-Agent': 'aistudio-build',
+          },
+        },
+      });
+
+      let interaction: Awaited<ReturnType<typeof ai.interactions.create>> | null = null;
+      let lastError: unknown = null;
+
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          interaction = await withTimeout(
+            ai.interactions.create({
+              model: 'gemini-4-hydrogen',
+              system_instruction: systemInstruction,
+              input: [
+                {
+                  type: 'document',
+                  mime_type: 'application/pdf',
+                  data: cleanBase64,
+                },
+                {
+                  type: 'text',
+                  text: textHint,
+                },
+              ],
+              generation_config: {
+                thinking_level: 'low',
+              },
+              store: false,
+              response_format: {
+                type: 'text',
+                mime_type: 'application/json',
+                schema: {
+                  type: 'object',
+                  properties: {
+                    documentoTipo: {
+                      type: 'string',
+                      description: 'Use: nota, boleto, ambos ou desconhecido',
+                    },
+                    tipoNota: {
+                      type: 'string',
+                      description: 'Use NFC, NFS ou string vazia ""',
+                    },
+                    numero: {
+                      type: 'string',
+                      description: 'Número da nota apenas dígitos sem zeros à esquerda, ou ""',
+                    },
+                    emissao: {
+                      type: 'string',
+                      description: 'Data de emissão no formato AAAA-MM-DD ou ""',
+                    },
+                    fornecedor: {
+                      type: 'string',
+                      description: 'Razão social do fornecedor/emitente/beneficiário ou ""',
+                    },
+                    valor: {
+                      type: 'string',
+                      description: 'Valor total formatado em reais (ex: 1.250,40) ou ""',
+                    },
+                    vencimento: {
+                      type: 'string',
+                      description: 'Data de vencimento no formato AAAA-MM-DD ou "" se não constar no PDF',
+                    },
+                    observacao: {
+                      type: 'string',
+                      description: 'Resumo curto sobre campos encontrados ou ausentes no PDF',
+                    },
+                  },
+                  required: [
+                    'documentoTipo',
+                    'tipoNota',
+                    'numero',
+                    'emissao',
+                    'fornecedor',
+                    'valor',
+                    'vencimento',
+                    'observacao',
+                  ],
+                },
+              },
+            }),
+            32000,
+            'gemini-4-hydrogen (leitura PDF)'
+          );
+          break;
+        } catch (err) {
+          lastError = err;
+          if (attempt === 0 && isTransientGeminiError(err)) {
+            await sleep(600);
+            continue;
+          }
+          throw err;
+        }
+      }
+
+      if (!interaction) {
+        throw lastError ?? new Error('Sem resposta da IA ao ler o PDF.');
+      }
+
+      const rawText = sanitizeJsonText(interaction.output_text ?? '');
+      if (!rawText) {
+        return res.status(502).json({
+          error: 'A IA não retornou dados estruturados ao ler o PDF.',
+        });
+      }
+
+      const parsed = JSON.parse(rawText) as RawExtractedNotaPdf;
+      const rawDocTipo =
+        typeof parsed.documentoTipo === 'string' ? parsed.documentoTipo.trim().toLowerCase() : '';
+      const documentoTipo =
+        rawDocTipo === 'nota' || rawDocTipo === 'boleto' || rawDocTipo === 'ambos'
+          ? rawDocTipo
+          : 'desconhecido';
+
+      const rawTipoNota =
+        typeof parsed.tipoNota === 'string' ? parsed.tipoNota.trim().toUpperCase() : '';
+      const tipoNota = rawTipoNota === 'NFC' || rawTipoNota === 'NFS' ? rawTipoNota : '';
+
+      const rawFornecedor =
+        typeof parsed.fornecedor === 'string' ? parsed.fornecedor.trim() : '';
+
+      const extracted = {
+        documentoTipo,
+        tipoNota,
+        numero: normalizeNotaNumber(parsed.numero),
+        emissao: normalizeIsoDateString(parsed.emissao),
+        fornecedor: rawFornecedor,
+        valor: normalizeBrCurrency(parsed.valor),
+        vencimento: normalizeIsoDateString(parsed.vencimento),
+        observacao:
+          typeof parsed.observacao === 'string' ? parsed.observacao.trim() : '',
+      };
+
+      return res.json({ extracted });
+    } catch (err) {
+      console.error('Erro ao ler PDF de nota via Gemini:', err);
+      const mapped = mapGeminiErrorMessage(err);
+      return res.status(mapped.status).json({ error: mapped.message });
+    }
+  });
+
   app.all('/api/*', (_req: Request, res: Response) => {
     return res.status(404).json({ error: 'Rota de API não encontrada.' });
   });
@@ -535,8 +800,31 @@ Regras obrigatórias:
   );
 
   if (process.env.NODE_ENV !== 'production') {
-    const { createServer: createViteServer } = await import('vite');
     const hmrDisabled = process.env.DISABLE_HMR === 'true';
+
+    app.get('/@vite-plugin-pwa/pwa-entry-point-loaded', (_req: Request, res: Response) => {
+      res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-store');
+      return res.send('export default function registerDevSW() {}\n');
+    });
+
+    app.get(['/dev-sw.js', '/sw.js'], (_req: Request, res: Response) => {
+      res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-store');
+      return res.send(
+        `self.addEventListener('install', () => { self.skipWaiting(); });
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k.includes('workbox')).map((k) => caches.delete(k))))
+      .then(() => self.registration.unregister())
+  );
+});
+`
+      );
+    });
+
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: {
         middlewareMode: true,

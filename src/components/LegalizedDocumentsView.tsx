@@ -284,6 +284,7 @@ export const LegalizedDocumentsView: React.FC<LegalizedDocumentsViewProps> = ({
       'PLANO PREVENTIVO REVISÕES': 0,
       'PLANO PREVENTIVO PALETEIRAS': 0,
       'ABASTECIMENTO COMBUSTÍVEL': 0,
+      'INVENTÁRIO': 0,
       'WORKSPACE CONFIG': 0,
     };
     for (const r of records) {

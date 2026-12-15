@@ -187,6 +187,7 @@ export type LegalizedFolderName =
   | 'PLANO PREVENTIVO REVISÕES'
   | 'PLANO PREVENTIVO PALETEIRAS'
   | 'ABASTECIMENTO COMBUSTÍVEL'
+  | 'INVENTÁRIO'
   | 'WORKSPACE CONFIG';
 
 export type BlitzKind = 'entrega' | 'puxada' | 'empilhadeira';
@@ -437,7 +438,8 @@ export type NavSection =
   | 'checklist-atualizado-ativos'
   | 'descarte-oleo-pneu'
   | 'foco-cliente'
-  | 'acompanhamento-combustivel';
+  | 'acompanhamento-combustivel'
+  | 'inventario';
 
 export type ManagementToolType =
   | 'PDCA'
@@ -999,6 +1001,38 @@ export interface AbastecimentoDraft {
 }
 
 export interface AbastecimentoRecord extends AbastecimentoDraft {
+  id: string;
+  ownerId?: string;
+  createdAtIso: string;
+  updatedAtIso: string;
+}
+
+export type InventarioCategoria =
+  | 'Peças Mecânicas'
+  | 'Pneus e Rodas'
+  | 'Elétrica e Iluminação'
+  | 'Lubrificantes e Fluidos'
+  | 'Ferramentas'
+  | 'EPI e Segurança'
+  | 'Carroceria e Baú'
+  | 'Outros';
+
+export type InventarioUnidade = 'un' | 'cx' | 'kit' | 'par' | 'L' | 'kg' | 'm';
+
+export interface InventarioItemDraft {
+  fotoDataUrl: string;
+  fotoFileName: string;
+  descricao: string;
+  categoria: InventarioCategoria;
+  codigo: string;
+  localizacao: string;
+  quantidade: number;
+  unidade: InventarioUnidade;
+  estoqueMinimo: number;
+  observacoes: string;
+}
+
+export interface InventarioItemRecord extends InventarioItemDraft {
   id: string;
   ownerId?: string;
   createdAtIso: string;

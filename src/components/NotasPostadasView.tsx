@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import {
+  AlertCircle,
   AlertTriangle,
   BellRing,
   CalendarClock,
@@ -9,10 +10,12 @@ import {
   CheckCircle2,
   Copy,
   FileText,
+  Loader2,
   Plus,
   Receipt,
   RotateCcw,
   Search,
+  Sparkles,
   Trash2,
   Upload,
 } from 'lucide-react';
@@ -25,15 +28,25 @@ import {
   getVencimentoAlertInfo,
   summarizeNotasPostadasDue,
 } from '../utils/notasPostadasAlert';
+import { extrairNotaPdfComIA } from '../services/ai';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
 interface ParsedGdFields {
+  tipo?: TipoNotaGd;
   num?: string;
   emi?: string;
   val?: string;
   forn?: string;
   ven?: string;
+  emiFromFallback?: boolean;
+}
+
+interface ImportMetaState {
+  fileNames: string[];
+  aiUsed: boolean;
+  aiObservations: string[];
+  aiUnavailableMsg?: string;
 }
 
 interface LogItem {
@@ -165,13 +178,48 @@ function fatorToDate(f: string): string {
   return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
 }
 
+function extractVencimentoFromText(t: string): string {
+  const labeledMatch =
+    t.match(/(?:Data\s*(?:de|do)\s*)?Vencimento\D{0,30}(\d{2}\/\d{2}\/\d{4})/i) ||
+    t.match(/Vencto\.?\D{0,22}(\d{2}\/\d{2}\/\d{4})/i) ||
+    t.match(/Dt\.?\s*Venc\.?\D{0,22}(\d{2}\/\d{2}\/\d{4})/i) ||
+    t.match(/Venc\.?\s*[:\-]?\s*(\d{2}\/\d{2}\/\d{4})/i) ||
+    t.match(/Data\s*(?:Limite|para\s*Pagamento)\D{0,22}(\d{2}\/\d{2}\/\d{4})/i);
+  if (labeledMatch) {
+    const iso = brToIso(labeledMatch[1]);
+    if (iso) return iso;
+  }
+
+  const cobrancaIdx = t.search(/FATURA|DUPLICATA|COBRAN[ÇC]A|PARCELA/i);
+  if (cobrancaIdx >= 0) {
+    const snippet = t.slice(cobrancaIdx, cobrancaIdx + 500);
+    const dupMatch =
+      snippet.match(/(\d{2}\/\d{2}\/\d{4})\s+(?:R\$\s*)?\d{1,3}(?:\.\d{3})*,\d{2}/) ||
+      snippet.match(/\b\d{1,3}(?:[\/\-]\d{1,3})?\s+(\d{2}\/\d{2}\/\d{4})/);
+    if (dupMatch) {
+      const iso = brToIso(dupMatch[1]);
+      if (iso) return iso;
+    }
+  }
+
+  return '';
+}
+
 function parseNota(t: string): ParsedGdFields {
   const r: ParsedGdFields = {};
   let m: RegExpMatchArray | null;
+
+  if (/NFS-?e|Nota Fiscal de Servi[çc]o|Servi[çc]os Prestados|ISSQN|Tributa[çc][ãa]o Municipal|C[óo]digo de Verifica[çc][ãa]o/i.test(t)) {
+    r.tipo = 'NFS';
+  } else if (/DANFE|NF-e|NFC-e|CHAVE DE ACESSO/i.test(t)) {
+    r.tipo = 'NFC';
+  }
+
   const ch = t.replace(/\s+/g, '').match(/\d{44}/);
   if (ch) {
     r.num = ch[0].slice(25, 34).replace(/^0+/, '');
     r.emi = `20${ch[0].slice(2, 4)}-${ch[0].slice(4, 6)}-01`;
+    r.emiFromFallback = true;
   }
   if (!r.num) {
     m =
@@ -179,11 +227,23 @@ function parseNota(t: string): ParsedGdFields {
       t.match(/N[ÚU]MERO\D{0,12}([\d.]{3,13})/i);
     if (m) r.num = m[1].replace(/\./g, '').replace(/^0+/, '');
   }
+
   m =
     t.match(/DATA (?:DA |DE )?EMISS[ÃA]O\D{0,25}(\d{2}\/\d{2}\/\d{4})/i) ||
-    t.match(/(\d{2}\/\d{2}\/\d{4})/);
-  if (m) r.emi = brToIso(m[1]);
-  m = t.match(/VALOR TOTAL DA NOTA\D{0,15}([\d.]+,\d{2})/i);
+    t.match(/EMISS[ÃA]O\D{0,20}(\d{2}\/\d{2}\/\d{4})/i) ||
+    t.match(/Data e Hora(?: de)? Emiss[ãa]o\D{0,20}(\d{2}\/\d{2}\/\d{4})/i);
+  if (m) {
+    r.emi = brToIso(m[1]);
+    r.emiFromFallback = false;
+  } else {
+    const firstDate = t.match(/(\d{2}\/\d{2}\/\d{4})/);
+    if (firstDate) {
+      r.emi = brToIso(firstDate[1]);
+      r.emiFromFallback = true;
+    }
+  }
+
+  m = t.match(/(?:VALOR TOTAL DA NOTA|VALOR TOTAL DOS SERVI[ÇC]OS|VALOR L[ÍI]QUIDO)\D{0,20}([\d.]+,\d{2})/i);
   if (m) {
     r.val = m[1];
   } else {
@@ -194,49 +254,77 @@ function parseNota(t: string): ParsedGdFields {
     );
     if (v[0]) r.val = v[0];
   }
+
   m =
     t.match(/RECEBEMOS DE (.+?) OS PRODUTOS/i) ||
-    t.match(/Raz[ãa]o Social[:\s]+(.+?)(?: CNPJ| Endere)/i);
+    t.match(/IDENTIFICA[ÇC][ÃA]O DO EMITENTE\s+(.+?)(?:\s+CNPJ|\s+CPF|\s+RUA|\s+AV\.|\s+AVENIDA|\s+ROD|\s+ENDERE|\s+CEP|\s+\d{2}\.\d{3}\.\d{3})/i) ||
+    t.match(/Raz[ãa]o Social[:\s]+(.+?)(?: CNPJ| CPF| Inscri| Endere| Nome Fantasia)/i);
   if (m) r.forn = m[1].trim();
+
+  const ven = extractVencimentoFromText(t);
+  if (ven) r.ven = ven;
+
   return r;
 }
 
 function parseXml(s: string): ParsedGdFields {
   const d = new DOMParser().parseFromString(s, 'text/xml');
-  const g = (tag: string) => d.getElementsByTagName(tag)[0]?.textContent || '';
+  const g = (tag: string) => d.getElementsByTagName(tag)[0]?.textContent?.trim() || '';
   const e = d.getElementsByTagName('emit')[0];
-  const nome = e?.getElementsByTagName('xNome')[0]?.textContent || '';
-  const dh = g('dhEmi') || g('dEmi');
-  const vnf = g('vNF');
+  const prestador = d.getElementsByTagName('PrestadorServico')[0];
+  const nome =
+    e?.getElementsByTagName('xNome')[0]?.textContent?.trim() ||
+    prestador?.getElementsByTagName('RazaoSocial')[0]?.textContent?.trim() ||
+    g('xNome');
+  const dh = g('dhEmi') || g('dEmi') || g('DataEmissao');
+  const vnf = g('vNF') || g('ValorLiquidoNfse') || g('ValorServicos');
+  const numRaw = g('nNF') || g('Numero');
+  const mod = g('mod');
+  const isNfse =
+    Boolean(d.getElementsByTagName('InfNfse')[0]) ||
+    Boolean(d.getElementsByTagName('CompNfse')[0]) ||
+    Boolean(d.getElementsByTagName('Nfse')[0]);
+  const dVenc = g('dVenc') || g('DataVencimento');
+
   return {
-    num: g('nNF').replace(/^0+/, ''),
+    tipo: isNfse ? 'NFS' : mod === '55' || mod === '65' ? 'NFC' : undefined,
+    num: numRaw.replace(/^0+/, ''),
     emi: dh.slice(0, 10),
     val: vnf ? Number(vnf).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '',
     forn: nome,
+    ven: dVenc ? dVenc.slice(0, 10) : '',
   };
 }
 
 function parseBoleto(t: string): ParsedGdFields {
   const r: ParsedGdFields = {};
-  let m = t.match(/Vencimento\D{0,30}(\d{2}\/\d{2}\/\d{4})/i);
-  if (m) r.ven = brToIso(m[1]);
-  m = t.match(/Data (?:do Documento|de Emiss[ãa]o)\D{0,20}(\d{2}\/\d{2}\/\d{4})/i);
+  const venFromText = extractVencimentoFromText(t);
+  if (venFromText) r.ven = venFromText;
+
+  let m = t.match(/Data (?:do Documento|de Emiss[ãa]o)\D{0,25}(\d{2}\/\d{2}\/\d{4})/i);
   if (m) r.emi = brToIso(m[1]);
-  m = t.match(/(?:N[uú]mero|N[º°o]\.?) ?(?:do )?Documento\D{0,10}([\d.]{3,13})/i);
+  m = t.match(/(?:N[uú]mero|N[º°o]\.?) ?(?:do )?Documento\D{0,15}([\d.]{3,13})/i);
   if (m) r.num = m[1].replace(/\./g, '').replace(/^0+/, '');
   m = t.match(
     /(\d{5}[.\s]?\d{5})\s+(\d{5}[.\s]?\d{6})\s+(\d{5}[.\s]?\d{6})\s+\d\s+(\d{14})/
   );
   if (m) {
     if (!r.ven) r.ven = fatorToDate(m[4].slice(0, 4));
-    r.val = (parseInt(m[4].slice(4), 10) / 100).toLocaleString('pt-BR', {
-      minimumFractionDigits: 2,
-    });
+    const parsedFromCode = parseInt(m[4].slice(4), 10);
+    if (Number.isFinite(parsedFromCode) && parsedFromCode > 0) {
+      r.val = (parsedFromCode / 100).toLocaleString('pt-BR', {
+        minimumFractionDigits: 2,
+      });
+    }
   }
   if (!r.val) {
-    m = t.match(/(?:Valor do Documento|Valor Cobrado)\D{0,20}([\d.]+,\d{2})/i);
+    m = t.match(/(?:Valor do Documento|Valor Cobrado|Valor Total|Valor a Pagar|Valor\s*\(=\))\D{0,25}([\d.]+,\d{2})/i);
     if (m) r.val = m[1];
   }
+  m = t.match(
+    /(?:Benefici[áa]rio|Cedente)\s*[:\-]?\s*([A-ZÀ-Ú0-9][A-ZÀ-Ú0-9\s.&,\-\/]{3,65}?)(?:\s+CNPJ|\s+CPF|\s+Ag[êe]ncia|\s+C[óo]digo|\s+\d{2}\.\d{3}\.\d{3})/i
+  );
+  if (m) r.forn = m[1].trim();
   return r;
 }
 
@@ -262,7 +350,9 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
 
   const [dragActive, setDragActive] = useState(false);
   const [processingFiles, setProcessingFiles] = useState(false);
+  const [processingStage, setProcessingStage] = useState<string>('');
   const [logs, setLogs] = useState<LogItem[]>([]);
+  const [importMeta, setImportMeta] = useState<ImportMetaState | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
 
@@ -354,46 +444,86 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
     if (files.length === 0) return;
 
     setProcessingFiles(true);
+    setProcessingStage('Extraindo texto dos arquivos...');
     const nextLogs: LogItem[] = [];
+    const fileNames: string[] = files.map((f) => f.name);
+    const aiObservations: string[] = [];
+    let aiUsed = false;
+    let aiUnavailableMsg: string | undefined;
+
+    let draftTipo: TipoNotaGd = tipo;
     let draftNum = num;
     let draftEmi = emi;
+    let draftEmiFromFallback = false;
     let draftVal = val;
     let draftForn = forn;
     let draftVen = ven;
     let draftFullName = fullName;
 
+    const applyFornecedor = (rawFornecedor: string) => {
+      const cleaned = rawFornecedor.trim();
+      if (!cleaned) return;
+      draftFullName = cleaned;
+      const alias = remoteAliases?.[cleaned] ?? safeGetStorage(`${ALIAS_PREFIX}${cleaned}`);
+      draftForn = alias || shortName(cleaned);
+    };
+
     const applyNotaFields = (r: ParsedGdFields) => {
+      if (r.tipo) draftTipo = r.tipo;
       if (r.num) draftNum = r.num;
-      if (r.emi) draftEmi = r.emi;
-      if (r.val && !draftVal) draftVal = fmtVal(r.val);
-      if (r.forn) {
-        draftFullName = r.forn;
-        const alias = remoteAliases?.[r.forn] ?? safeGetStorage(`${ALIAS_PREFIX}${r.forn}`);
-        draftForn = alias || shortName(r.forn);
+      if (r.emi) {
+        draftEmi = r.emi;
+        draftEmiFromFallback = Boolean(r.emiFromFallback);
       }
+      if (r.val && !draftVal) draftVal = fmtVal(r.val);
+      if (r.forn) applyFornecedor(r.forn);
       if (r.ven) draftVen = r.ven;
     };
 
+    interface PendingPdfCheck {
+      file: File;
+      logId: string;
+      text: string;
+      isScanned: boolean;
+      isBoleto: boolean;
+    }
+
+    const pendingPdfChecks: PendingPdfCheck[] = [];
+
     for (let idx = 0; idx < files.length; idx++) {
       const f = files[idx];
+      const logId = `${f.name}-${idx}`;
       try {
         if (/\.xml$/i.test(f.name)) {
           const parsed = parseXml(await f.text());
           applyNotaFields(parsed);
+          const resumoXml = [
+            parsed.num ? `NF ${parsed.num}` : '',
+            parsed.ven ? `Venc. ${formatIsoToBr(parsed.ven)}` : 'sem vencimento no XML',
+          ]
+            .filter(Boolean)
+            .join(' · ');
           nextLogs.push({
-            id: `${f.name}-${idx}`,
-            kind: 'ok',
-            message: `✓ ${f.name}: nota (XML)`,
+            id: logId,
+            kind: parsed.ven ? 'ok' : 'warn',
+            message: `✓ ${f.name}: XML lido (${resumoXml})`,
           });
           continue;
         }
 
         const t = await pdfText(f);
         if (t.length < 30) {
+          pendingPdfChecks.push({
+            file: f,
+            logId,
+            text: '',
+            isScanned: true,
+            isBoleto: false,
+          });
           nextLogs.push({
-            id: `${f.name}-${idx}`,
+            id: logId,
             kind: 'warn',
-            message: `⚠ ${f.name}: PDF sem texto (escaneado). Preencha os campos manualmente.`,
+            message: `… ${f.name}: PDF escaneado detectado — iniciando leitura inteligente.`,
           });
           continue;
         }
@@ -409,28 +539,119 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
           if (b.emi && !draftEmi) draftEmi = b.emi;
           if (b.num && !draftNum) draftNum = b.num;
           if (b.val && !draftVal) draftVal = fmtVal(b.val);
+          if (b.forn && !draftForn) applyFornecedor(b.forn);
+          pendingPdfChecks.push({
+            file: f,
+            logId,
+            text: t,
+            isScanned: false,
+            isBoleto: true,
+          });
           nextLogs.push({
-            id: `${f.name}-${idx}`,
-            kind: 'ok',
-            message: `✓ ${f.name}: boleto`,
+            id: logId,
+            kind: b.ven ? 'ok' : 'warn',
+            message: b.ven
+              ? `✓ ${f.name}: boleto lido (Venc. ${formatIsoToBr(b.ven)})`
+              : `… ${f.name}: boleto sem vencimento identificado localmente`,
           });
         } else {
-          applyNotaFields(parseNota(t));
+          const n = parseNota(t);
+          applyNotaFields(n);
+          pendingPdfChecks.push({
+            file: f,
+            logId,
+            text: t,
+            isScanned: false,
+            isBoleto: false,
+          });
           nextLogs.push({
-            id: `${f.name}-${idx}`,
-            kind: 'ok',
-            message: `✓ ${f.name}: nota`,
+            id: logId,
+            kind: n.ven ? 'ok' : 'warn',
+            message: n.ven
+              ? `✓ ${f.name}: nota lida (Venc. ${formatIsoToBr(n.ven)})`
+              : `… ${f.name}: nota lida localmente (vencimento não identificado ainda)`,
           });
         }
       } catch {
         nextLogs.push({
-          id: `${f.name}-${idx}`,
+          id: logId,
           kind: 'warn',
-          message: `⚠ ${f.name}: não consegui ler.`,
+          message: `⚠ ${f.name}: não foi possível abrir este arquivo.`,
         });
       }
     }
 
+    const needsAiExtraction = () =>
+      !draftVen || !draftNum || !draftEmi || !draftForn || !draftVal || draftEmiFromFallback;
+
+    for (const pdfItem of pendingPdfChecks) {
+      if (!pdfItem.isScanned && !needsAiExtraction()) {
+        const existingLog = nextLogs.find((l) => l.id === pdfItem.logId);
+        if (existingLog && existingLog.message.startsWith('…')) {
+          existingLog.kind = 'ok';
+          existingLog.message = existingLog.message.replace(/^… /, '✓ ');
+        }
+        continue;
+      }
+
+      try {
+        aiUsed = true;
+        setProcessingStage(
+          `Analisando ${pdfItem.file.name} com leitura inteligente (buscando vencimento e dados da nota)...`
+        );
+        const aiRes = await extrairNotaPdfComIA(pdfItem.file, pdfItem.text);
+
+        if (aiRes.tipoNota) draftTipo = aiRes.tipoNota;
+        if (aiRes.numero && !draftNum) draftNum = aiRes.numero;
+        if (aiRes.emissao && (!draftEmi || draftEmiFromFallback)) {
+          draftEmi = aiRes.emissao;
+          draftEmiFromFallback = false;
+        }
+        if (aiRes.valor && !draftVal) draftVal = fmtVal(aiRes.valor) || aiRes.valor;
+        if (aiRes.fornecedor && !draftForn) applyFornecedor(aiRes.fornecedor);
+        if (aiRes.vencimento && !draftVen) draftVen = aiRes.vencimento;
+        if (aiRes.observacao) aiObservations.push(aiRes.observacao);
+
+        const foundSummary = [
+          aiRes.numero ? `Nº ${aiRes.numero}` : '',
+          aiRes.emissao ? `Emissão ${formatIsoToBr(aiRes.emissao)}` : '',
+          aiRes.vencimento ? `Venc. ${formatIsoToBr(aiRes.vencimento)}` : 'sem vencimento no PDF',
+          aiRes.valor ? `R$ ${aiRes.valor}` : '',
+        ]
+          .filter(Boolean)
+          .join(' · ');
+
+        const logTarget = nextLogs.find((l) => l.id === pdfItem.logId);
+        if (logTarget) {
+          const hasVencAfter = Boolean(draftVen || aiRes.vencimento);
+          logTarget.kind = hasVencAfter ? 'ok' : 'warn';
+          logTarget.message = `${hasVencAfter ? '✓' : '⚠'} ${pdfItem.file.name} (IA): ${foundSummary || 'leitura concluída'}`;
+        }
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (msg === 'HTTP_405_STATIC_PREVIEW') {
+          aiUnavailableMsg =
+            'A leitura avançada com IA requer o servidor ativo. Os campos extraídos diretamente do texto foram mantidos; complete o que faltar manualmente.';
+        } else {
+          aiUnavailableMsg = msg;
+        }
+
+        const logTarget = nextLogs.find((l) => l.id === pdfItem.logId);
+        if (logTarget) {
+          if (pdfItem.isScanned) {
+            logTarget.kind = 'warn';
+            logTarget.message = `⚠ ${pdfItem.file.name}: PDF escaneado e leitura inteligente indisponível (${aiUnavailableMsg}). Preencha manualmente.`;
+          } else {
+            logTarget.kind = draftVen ? 'ok' : 'warn';
+            logTarget.message = draftVen
+              ? `✓ ${pdfItem.file.name}: lido pelo texto do PDF`
+              : `⚠ ${pdfItem.file.name}: vencimento não encontrado no texto do PDF`;
+          }
+        }
+      }
+    }
+
+    setTipo(draftTipo);
     setNum(draftNum);
     setEmi(draftEmi);
     setVal(draftVal);
@@ -438,6 +659,13 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
     setVen(draftVen);
     setFullName(draftFullName);
     setLogs(nextLogs);
+    setImportMeta({
+      fileNames,
+      aiUsed,
+      aiObservations,
+      aiUnavailableMsg,
+    });
+    setProcessingStage('');
     setProcessingFiles(false);
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
@@ -451,6 +679,7 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
     setVen('');
     setFullName('');
     setLogs([]);
+    setImportMeta(null);
   };
 
   const handleRegisterPostedNote = () => {
@@ -517,6 +746,63 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
   const draftVenAlert = useMemo(
     () => (ven ? getVencimentoAlertInfo(ven, false, nowRefDate) : null),
     [ven, nowRefDate]
+  );
+
+  const missingAfterImport = useMemo(() => {
+    if (!importMeta) return [];
+    const missing: Array<{
+      key: 'ven' | 'num' | 'emi' | 'forn' | 'val';
+      label: string;
+      hint: string;
+      priority: boolean;
+    }> = [];
+
+    if (!ven.trim()) {
+      missing.push({
+        key: 'ven',
+        label: 'Data de vencimento',
+        hint: 'Não consta no arquivo importado. Anexe também o boleto em PDF ou preencha a data manualmente.',
+        priority: true,
+      });
+    }
+    if (!num.trim()) {
+      missing.push({
+        key: 'num',
+        label: 'Número da nota',
+        hint: 'Informe o número da nota fiscal.',
+        priority: false,
+      });
+    }
+    if (!emi.trim()) {
+      missing.push({
+        key: 'emi',
+        label: 'Emissão da nota',
+        hint: 'Informe a data de emissão.',
+        priority: false,
+      });
+    }
+    if (!forn.trim()) {
+      missing.push({
+        key: 'forn',
+        label: 'Fornecedor',
+        hint: 'Informe o nome do fornecedor/emitente.',
+        priority: false,
+      });
+    }
+    if (!val.trim()) {
+      missing.push({
+        key: 'val',
+        label: 'Valor',
+        hint: 'Informe o valor total da nota ou boleto.',
+        priority: false,
+      });
+    }
+    return missing;
+  }, [importMeta, ven, num, emi, forn, val]);
+
+  const missingKeysSet = useMemo(
+    () => new Set(missingAfterImport.map((item) => item.key)),
+    [missingAfterImport]
   );
 
   const filteredNotas = useMemo(() => {
@@ -727,14 +1013,18 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
             }}
             className="hidden"
           />
-          <Upload className="w-7 h-7 text-[#0231cc] mx-auto mb-2" />
+          {processingFiles ? (
+            <Loader2 className="w-7 h-7 text-[#0231cc] mx-auto mb-2 animate-spin" />
+          ) : (
+            <Upload className="w-7 h-7 text-[#0231cc] mx-auto mb-2" />
+          )}
           <p className="text-sm font-semibold text-[#012499]">
             {processingFiles
-              ? 'Lendo arquivos...'
+              ? processingStage || 'Lendo arquivos...'
               : 'Arraste os arquivos aqui ou clique para escolher (PDF ou XML)'}
           </p>
           <p className="text-xs text-slate-500 mt-1">
-            Aceita múltiplos arquivos simultaneamente (ex.: NF-e em PDF/XML + Boleto em PDF)
+            Lê notas e boletos automaticamente (inclusive PDF escaneado) e avisa se faltar data de vencimento ou outros dados
           </p>
         </div>
 
@@ -752,6 +1042,69 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
                 {item.message}
               </div>
             ))}
+          </div>
+        )}
+
+        {importMeta && missingAfterImport.length > 0 && (
+          <div
+            role="alert"
+            className="rounded-xl border-2 border-amber-400 bg-amber-50/90 px-4 py-3.5 space-y-2"
+          >
+            <div className="flex items-start gap-2.5">
+              <AlertCircle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+              <div className="space-y-1 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-xs sm:text-sm font-bold text-amber-950">
+                    Atenção: {missingAfterImport.length === 1 ? '1 informação não foi encontrada' : `${missingAfterImport.length} informações não foram encontradas`} no arquivo importado
+                  </p>
+                  {importMeta.aiUsed && !importMeta.aiUnavailableMsg && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-amber-300 text-[10px] font-semibold text-amber-900">
+                      <Sparkles className="w-3 h-3" />
+                      Verificado com leitura inteligente
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-amber-900">
+                  Para concluir corretamente o registro, preencha os campos destacados abaixo ou anexe outro arquivo complementar (ex.: boleto):
+                </p>
+                <ul className="space-y-1 pt-1">
+                  {missingAfterImport.map((item) => (
+                    <li
+                      key={item.key}
+                      className={`text-xs rounded-lg px-2.5 py-1.5 border ${
+                        item.priority
+                          ? 'bg-rose-50 border-rose-300 text-rose-950 font-semibold'
+                          : 'bg-white/80 border-amber-200 text-amber-950'
+                      }`}
+                    >
+                      <span className="font-bold">• {item.label}:</span> {item.hint}
+                    </li>
+                  ))}
+                </ul>
+                {importMeta.aiObservations.length > 0 && (
+                  <p className="text-[11px] text-amber-900/90 pt-0.5">
+                    Obs. da leitura: {importMeta.aiObservations.join(' · ')}
+                  </p>
+                )}
+                {importMeta.aiUnavailableMsg && (
+                  <p className="text-[11px] text-amber-900/90 pt-0.5">
+                    {importMeta.aiUnavailableMsg}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {importMeta && missingAfterImport.length === 0 && (
+          <div
+            role="status"
+            className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 flex items-center gap-2 text-xs font-semibold text-emerald-900"
+          >
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>
+              Leitura completa: todos os campos obrigatórios (incluindo a data de vencimento) foram preenchidos automaticamente. Confira abaixo antes de registrar.
+            </span>
           </div>
         )}
 
@@ -789,8 +1142,15 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
               value={num}
               onChange={(e) => setNum(e.target.value)}
               placeholder="Ex.: 12345"
-              className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm font-mono-tabular text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30 focus:border-[#2455F5]"
+              className={`w-full h-10 px-3 rounded-lg border bg-white text-sm font-mono-tabular text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30 focus:border-[#2455F5] ${
+                missingKeysSet.has('num') ? 'border-amber-500 bg-amber-50/30' : 'border-slate-300'
+              }`}
             />
+            {missingKeysSet.has('num') && (
+              <p className="mt-1 text-[11px] font-semibold text-amber-800">
+                Faltando — preencha o número
+              </p>
+            )}
           </div>
 
           <div>
@@ -809,6 +1169,11 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
                 emi ? 'border-slate-300' : 'border-rose-400'
               }`}
             />
+            {missingKeysSet.has('emi') && (
+              <p className="mt-1 text-[11px] font-semibold text-rose-700">
+                Faltando — informe a data de emissão
+              </p>
+            )}
           </div>
 
           <div>
@@ -824,8 +1189,15 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
               value={forn}
               onChange={(e) => setForn(e.target.value)}
               placeholder="Ex.: AUTO_PECAS"
-              className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30 focus:border-[#2455F5]"
+              className={`w-full h-10 px-3 rounded-lg border bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30 focus:border-[#2455F5] ${
+                missingKeysSet.has('forn') ? 'border-amber-500 bg-amber-50/30' : 'border-slate-300'
+              }`}
             />
+            {missingKeysSet.has('forn') && (
+              <p className="mt-1 text-[11px] font-semibold text-amber-800">
+                Faltando — informe o fornecedor
+              </p>
+            )}
           </div>
 
           <div>
@@ -845,8 +1217,15 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
                 if (formatted) setVal(formatted);
               }}
               placeholder="1.215,28"
-              className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm font-mono-tabular text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30 focus:border-[#2455F5]"
+              className={`w-full h-10 px-3 rounded-lg border bg-white text-sm font-mono-tabular text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30 focus:border-[#2455F5] ${
+                missingKeysSet.has('val') ? 'border-amber-500 bg-amber-50/30' : 'border-slate-300'
+              }`}
             />
+            {missingKeysSet.has('val') && (
+              <p className="mt-1 text-[11px] font-semibold text-amber-800">
+                Faltando — informe o valor
+              </p>
+            )}
           </div>
 
           <div>
@@ -855,14 +1234,20 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
                 htmlFor="gd-ven"
                 className="block text-xs font-semibold text-slate-700"
               >
-                Vencimento do boleto (se houver)
+                Data de Vencimento
               </label>
-              {draftVenAlert && (
+              {draftVenAlert ? (
                 <span
                   className={`inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-bold ${draftVenAlert.badgeClass}`}
                 >
                   {draftVenAlert.label}
                 </span>
+              ) : (
+                missingKeysSet.has('ven') && (
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-md border border-rose-300 bg-rose-100 text-[11px] font-bold text-rose-800">
+                    Não encontrada no PDF
+                  </span>
+                )
               )}
             </div>
             <input
@@ -870,8 +1255,17 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
               type="date"
               value={ven}
               onChange={(e) => setVen(e.target.value)}
-              className="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm font-mono-tabular text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30 focus:border-[#2455F5]"
+              className={`w-full h-10 px-3 rounded-lg border bg-white text-sm font-mono-tabular text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2455F5]/30 focus:border-[#2455F5] ${
+                missingKeysSet.has('ven')
+                  ? 'border-2 border-rose-500 bg-rose-50/40'
+                  : 'border-slate-300'
+              }`}
             />
+            {missingKeysSet.has('ven') && (
+              <p className="mt-1 text-[11px] font-semibold text-rose-700">
+                Importante: informe a data de vencimento ou importe o boleto
+              </p>
+            )}
           </div>
         </div>
 

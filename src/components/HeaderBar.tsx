@@ -55,6 +55,11 @@ const SECTION_HEADERS: Record<NavSection, { context: string; subtitle: string }>
     subtitle:
       'Solicitações de manutenção em todos os carros cadastrados com validação obrigatória por foto (aceita colar Ctrl+V)',
   },
+  inventario: {
+    context: 'Frota Pau Brasil – Brejo',
+    subtitle:
+      'Fluxo guiado (Tirar Foto · Registrar Descrição · Registrar Quantidade) e estoque completo organizado com fotos',
+  },
   'documentos-legalizados': {
     context: 'Frota Pau Brasil – Brejo',
     subtitle:
@@ -249,6 +254,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
     activeSection !== 'agenda' &&
     activeSection !== 'demandas-diarias' &&
     activeSection !== 'manutencoes' &&
+    activeSection !== 'inventario' &&
     activeSection !== 'acompanhamento-socorro-rota';
   const isBloco2Submodule =
     activeSection === 'politica-pecas' ||
@@ -321,7 +327,9 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                             ? 'Demandas Diárias · Rotina e Intervalos'
                             : activeSection === 'manutencoes'
                               ? 'Manutenções · Solicitações da Frota'
-                              : activeSection === 'acompanhamento-socorro-rota'
+                              : activeSection === 'inventario'
+                                ? 'Invetário · Registro e Estoque com Fotos'
+                                : activeSection === 'acompanhamento-socorro-rota'
                                 ? 'Acompanhamento Socorro em Rota'
                       : activeSection === 'documentos-legalizados'
                         ? '1.1 · Item 1 — Documentos Legalizados'
@@ -410,6 +418,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
         activeSection !== 'agenda' &&
         activeSection !== 'demandas-diarias' &&
         activeSection !== 'manutencoes' &&
+        activeSection !== 'inventario' &&
         activeSection !== 'documentos-legalizados' &&
         activeSection !== 'processo-garantia' &&
         activeSection !== 'laudo-vigilancia' &&
