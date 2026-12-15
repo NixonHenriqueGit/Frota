@@ -9,13 +9,13 @@ import {
 
 interface Bloco3HubViewProps {
   onSelectSection: (section: NavSection) => void;
-  activeGroup: '3.1' | null;
-  onSelectGroup: (group: '3.1' | null) => void;
+  activeGroup: '3.1' | '3.2' | null;
+  onSelectGroup: (group: '3.1' | '3.2' | null) => void;
 }
 
 interface Bloco3ModuleCardConfig {
   id: NavSection;
-  group: '3.1';
+  group: '3.1' | '3.2';
   kicker: string;
   title: string;
   subtitle: string;
@@ -25,7 +25,7 @@ interface Bloco3ModuleCardConfig {
 
 interface Bloco3RootCardConfig {
   id: string;
-  group: '3.1';
+  group: '3.1' | '3.2';
   kicker: string;
   title: string;
   subtitle: string;
@@ -36,6 +36,10 @@ interface Bloco3RootCardConfig {
 const GROUP_3_1_TITLE = '3.1 — GESTÃO DE COMBUSTÍVEL';
 const GROUP_3_1_SUBTITLE =
   'Acompanhamento de combustível (3.1.3), custos líquido/bruto, consumo médio (km/l), eficiência e anomalias';
+
+const GROUP_3_2_TITLE = '3.2 — CONTROLE DE ORÇAMENTO/CUSTOS';
+const GROUP_3_2_SUBTITLE =
+  'Relação de custo por veículo (3.2.2) a partir das OS da aba 2.1.2.3, média por OS, ofensores e exportação em CSV';
 
 export const Bloco3HubView: React.FC<Bloco3HubViewProps> = ({
   onSelectSection,
@@ -60,15 +64,35 @@ export const Bloco3HubView: React.FC<Bloco3HubViewProps> = ({
     []
   );
 
-  const allModules = useMemo(() => [...modules31], [modules31]);
+  const modules32: Bloco3ModuleCardConfig[] = useMemo(
+    () => [
+      {
+        id: 'controle-orcamento-custos',
+        group: '3.2',
+        kicker: 'BLOCO 3 · ABA 3.2.2',
+        title: '3.2.2 — RELAÇÃO DE CUSTO POR VEÍCULO',
+        subtitle:
+          'Custo total e mês a mês por placa a partir das OS da aba 2.1.2.3, quantidade de OS, ticket médio, ofensores e CSV completo',
+        countLabel: 'Painel',
+        statusLabel: 'Ativo',
+      },
+    ],
+    []
+  );
+
+  const allModules = useMemo(() => [...modules31, ...modules32], [modules31, modules32]);
   const query = search.trim().toLowerCase();
 
-  const currentGroupModules = activeGroup === '3.1' ? modules31 : allModules;
+  const currentGroupModules =
+    activeGroup === '3.1' ? modules31 : activeGroup === '3.2' ? modules32 : allModules;
 
   const filteredModules = useMemo(() => {
     if (!query) return currentGroupModules;
     if (activeGroup === '3.1' && GROUP_3_1_TITLE.toLowerCase().includes(query)) {
       return modules31;
+    }
+    if (activeGroup === '3.2' && GROUP_3_2_TITLE.toLowerCase().includes(query)) {
+      return modules32;
     }
     return currentGroupModules.filter(
       (m) =>
@@ -80,9 +104,19 @@ export const Bloco3HubView: React.FC<Bloco3HubViewProps> = ({
             '3.1'.includes(query) ||
             'combustivel'.includes(query) ||
             'combustível'.includes(query) ||
-            'abastecimento'.includes(query)))
+            'abastecimento'.includes(query))) ||
+        (m.id === 'controle-orcamento-custos' &&
+          ('3.2.2'.includes(query) ||
+            '3.2'.includes(query) ||
+            'orcamento'.includes(query) ||
+            'orçamento'.includes(query) ||
+            'custo'.includes(query) ||
+            'custos'.includes(query) ||
+            'veiculo'.includes(query) ||
+            'veículo'.includes(query) ||
+            '2.1.2.3'.includes(query)))
     );
-  }, [currentGroupModules, activeGroup, modules31, query]);
+  }, [currentGroupModules, activeGroup, modules31, modules32, query]);
 
   const rootGroupCards: Bloco3RootCardConfig[] = useMemo(
     () => [
@@ -95,8 +129,17 @@ export const Bloco3HubView: React.FC<Bloco3HubViewProps> = ({
         countLabel: `${String(modules31.length).padStart(2, '0')} mód.`,
         statusLabel: 'Módulo ativo',
       },
+      {
+        id: '3.2',
+        group: '3.2',
+        kicker: 'BLOCO 3 · PARTE 3.2',
+        title: GROUP_3_2_TITLE,
+        subtitle: GROUP_3_2_SUBTITLE,
+        countLabel: `${String(modules32.length).padStart(2, '0')} mód.`,
+        statusLabel: 'Módulo ativo',
+      },
     ],
-    [modules31.length]
+    [modules31.length, modules32.length]
   );
 
   const matchingRootGroups = useMemo(() => {
@@ -114,15 +157,25 @@ export const Bloco3HubView: React.FC<Bloco3HubViewProps> = ({
     (query.length === 0 || (matchingRootGroups.length > 0 && filteredModules.length === 0));
 
   const heroTitle =
-    activeGroup === '3.1' ? GROUP_3_1_TITLE : 'BLOCO 3 — GERENCIAMENTO DA FROTA';
+    activeGroup === '3.1'
+      ? GROUP_3_1_TITLE
+      : activeGroup === '3.2'
+        ? GROUP_3_2_TITLE
+        : 'BLOCO 3 — GERENCIAMENTO DA FROTA';
 
   const heroSubtitle =
     activeGroup === '3.1'
       ? 'Selecione um módulo abaixo para acessar o acompanhamento de combustível e eficiência da frota.'
-      : 'Selecione uma aba ou categoria abaixo para abrir os módulos do Bloco 3.';
+      : activeGroup === '3.2'
+        ? 'Selecione a aba 3.2.2 abaixo para consultar a relação completa de custos por veículo.'
+        : 'Selecione uma aba ou categoria abaixo para abrir os módulos do Bloco 3.';
 
   const heroPlaceholder =
-    activeGroup === '3.1' ? 'Filtrar em 3.1...' : 'Filtrar no Bloco 3...';
+    activeGroup === '3.1'
+      ? 'Filtrar em 3.1...'
+      : activeGroup === '3.2'
+        ? 'Filtrar em 3.2...'
+        : 'Filtrar no Bloco 3...';
 
   return (
     <div className="flex-1 flex flex-col gap-4 py-1">

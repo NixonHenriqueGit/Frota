@@ -225,6 +225,11 @@ const SECTION_HEADERS: Record<NavSection, { context: string; subtitle: string }>
     subtitle:
       'Bloco 3 · 3.1.3 — Acompanhamento de Combustível: custos bruto/líquido, média km/l, eficiência, ranking e anomalias',
   },
+  'controle-orcamento-custos': {
+    context: 'Frota Pau Brasil – Brejo',
+    subtitle:
+      'Bloco 3 · 3.2 Controle de Orçamento/Custos · 3.2.2 Relação completa de custo por veículo (OS 2.1.2.3)',
+  },
 };
 
 const SUB_TABS: {
@@ -268,7 +273,9 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
     activeSection === 'plano-manutencao-preventiva-digital' ||
     activeSection === 'acompanhamento-socorro-rota' ||
     activeSection === 'foco-cliente';
-  const isBloco3Submodule = activeSection === 'acompanhamento-combustivel';
+  const isBloco3Submodule =
+    activeSection === 'acompanhamento-combustivel' ||
+    activeSection === 'controle-orcamento-custos';
 
   return (
     <header className="sticky top-0 z-30 bg-gradient-to-b from-white via-white to-[#F7FAFE] border-b border-slate-200/90 shadow-[0_2px_12px_rgba(2,49,204,0.05)] px-4 sm:px-5 pt-2.5 pb-2 no-print">
@@ -383,7 +390,9 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                                                               ? '1.4 · Item 1 — Óleo e Pneu'
                                                               : activeSection === 'acompanhamento-combustivel'
                                                                 ? '3.1.3 — Acompanhamento de Combustível'
-                                                                : '1.1 · Item 2 — Controle de Documentos'}
+                                                                : activeSection === 'controle-orcamento-custos'
+                                                                  ? '3.2 — Controle de Orçamento/Custos · 3.2.2'
+                                                                  : '1.1 · Item 2 — Controle de Documentos'}
               </span>
               <span className="mx-2 text-slate-300 font-normal" aria-hidden="true">
                 |
@@ -444,6 +453,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
         activeSection !== 'acompanhamento-socorro-rota' &&
         activeSection !== 'foco-cliente' &&
         activeSection !== 'acompanhamento-combustivel' &&
+        activeSection !== 'controle-orcamento-custos' &&
         activeSection !== 'conformidade-documental' &&
         activeSection !== 'plano-acao-fora-padrao' &&
         activeSection !== 'descarte-oleo-pneu' && (

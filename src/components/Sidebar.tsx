@@ -140,7 +140,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
     activeSection === 'foco-cliente';
 
   const isBloco3Active =
-    activeSection === 'bloco-3' || activeSection === 'acompanhamento-combustivel';
+    activeSection === 'bloco-3' ||
+    activeSection === 'acompanhamento-combustivel' ||
+    activeSection === 'controle-orcamento-custos';
 
   const sidebarContent = (
     <aside

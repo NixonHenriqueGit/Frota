@@ -251,7 +251,10 @@ function extractErrorDetails(err: unknown): { code?: number; message: string } {
   return { message: String(err) };
 }
 
-function mapGeminiErrorMessage(err: unknown): { status: number; message: string } {
+function mapGeminiErrorMessage(
+  err: unknown,
+  context: 'plano' | 'pdf' = 'plano'
+): { status: number; message: string } {
   const { code, message } = extractErrorDetails(err);
   const lower = message.toLowerCase();
 
@@ -296,7 +299,18 @@ function mapGeminiErrorMessage(err: unknown): { status: number; message: string 
     return {
       status: 502,
       message:
-        'A IA retornou uma estrutura inválida ao montar o 5W2H. Tente gerar novamente.',
+        context === 'pdf'
+          ? 'A IA retornou uma estrutura inválida ao ler o PDF. Tente importar novamente ou preencha manualmente.'
+          : 'A IA retornou uma estrutura inválida ao montar o 5W2H. Tente gerar novamente.',
+    };
+  }
+  if (code === 504 || lower.includes('timeout') || lower.includes('aborted')) {
+    return {
+      status: 504,
+      message:
+        context === 'pdf'
+          ? 'A leitura inteligente do PDF demorou mais que o esperado (tempo esgotado). Os campos encontrados no texto foram mantidos; preencha o restante manualmente ou tente novamente.'
+          : 'A geração com a IA demorou mais que o esperado (tempo esgotado). Tente novamente em instantes.',
     };
   }
   if (code === 503 || lower.includes('unavailable') || lower.includes('overloaded')) {
@@ -308,7 +322,10 @@ function mapGeminiErrorMessage(err: unknown): { status: number; message: string 
   }
   return {
     status: code && code >= 400 && code < 600 ? code : 500,
-    message: `Não foi possível gerar o plano de ação com a IA agora (${code ? `código ${code}` : 'erro interno'}). Tente novamente em instantes.`,
+    message:
+      context === 'pdf'
+        ? `Não foi possível concluir a leitura inteligente do PDF agora (${code ? `código ${code}` : 'erro interno'}). Preencha manualmente ou tente novamente.`
+        : `Não foi possível gerar o plano de ação com a IA agora (${code ? `código ${code}` : 'erro interno'}). Tente novamente em instantes.`,
   };
 }
 
@@ -624,121 +641,59 @@ Regras críticas:
 6. VALOR ("valor"): valor total da nota ou valor do documento/cobrança no formato brasileiro com vírgula (ex.: "1.250,40", ou "" se não houver).
 7. OBSERVAÇÃO ("observacao"): frase curta em português informando o que foi encontrado ou avisando caso o PDF não traga data de vencimento ou algum outro campo essencial (ex.: "PDF da NF-e sem quadro de duplicata/vencimento; informe o vencimento ou anexe o boleto.").`;
 
-    const textHint = extractedText
-      ? `Arquivo: ${fileName}\nTexto preliminar extraído localmente (use o PDF visual anexo como fonte principal):\n${extractedText.slice(0, 4000)}`
-      : `Arquivo: ${fileName}\nEste PDF pode ser escaneado ou conter tabelas visuais. Extraia todos os campos visíveis no documento.`;
-
-    try {
-      const ai = new GoogleGenAI({
-        apiKey,
-        httpOptions: {
-          headers: {
-            'User-Agent': 'aistudio-build',
+    const notaResponseFormat = {
+      type: 'text' as const,
+      mime_type: 'application/json',
+      schema: {
+        type: 'object',
+        properties: {
+          documentoTipo: {
+            type: 'string',
+            description: 'Use: nota, boleto, ambos ou desconhecido',
+          },
+          tipoNota: {
+            type: 'string',
+            description: 'Use NFC, NFS ou string vazia ""',
+          },
+          numero: {
+            type: 'string',
+            description: 'Número da nota apenas dígitos sem zeros à esquerda, ou ""',
+          },
+          emissao: {
+            type: 'string',
+            description: 'Data de emissão no formato AAAA-MM-DD ou ""',
+          },
+          fornecedor: {
+            type: 'string',
+            description: 'Razão social do fornecedor/emitente/beneficiário ou ""',
+          },
+          valor: {
+            type: 'string',
+            description: 'Valor total formatado em reais (ex: 1.250,40) ou ""',
+          },
+          vencimento: {
+            type: 'string',
+            description: 'Data de vencimento no formato AAAA-MM-DD ou "" se não constar no PDF',
+          },
+          observacao: {
+            type: 'string',
+            description: 'Resumo curto sobre campos encontrados ou ausentes no PDF',
           },
         },
-      });
+        required: [
+          'documentoTipo',
+          'tipoNota',
+          'numero',
+          'emissao',
+          'fornecedor',
+          'valor',
+          'vencimento',
+          'observacao',
+        ],
+      },
+    };
 
-      let interaction: Awaited<ReturnType<typeof ai.interactions.create>> | null = null;
-      let lastError: unknown = null;
-
-      for (let attempt = 0; attempt < 2; attempt++) {
-        try {
-          interaction = await withTimeout(
-            ai.interactions.create({
-              model: 'gemini-4-hydrogen',
-              system_instruction: systemInstruction,
-              input: [
-                {
-                  type: 'document',
-                  mime_type: 'application/pdf',
-                  data: cleanBase64,
-                },
-                {
-                  type: 'text',
-                  text: textHint,
-                },
-              ],
-              generation_config: {
-                thinking_level: 'low',
-              },
-              store: false,
-              response_format: {
-                type: 'text',
-                mime_type: 'application/json',
-                schema: {
-                  type: 'object',
-                  properties: {
-                    documentoTipo: {
-                      type: 'string',
-                      description: 'Use: nota, boleto, ambos ou desconhecido',
-                    },
-                    tipoNota: {
-                      type: 'string',
-                      description: 'Use NFC, NFS ou string vazia ""',
-                    },
-                    numero: {
-                      type: 'string',
-                      description: 'Número da nota apenas dígitos sem zeros à esquerda, ou ""',
-                    },
-                    emissao: {
-                      type: 'string',
-                      description: 'Data de emissão no formato AAAA-MM-DD ou ""',
-                    },
-                    fornecedor: {
-                      type: 'string',
-                      description: 'Razão social do fornecedor/emitente/beneficiário ou ""',
-                    },
-                    valor: {
-                      type: 'string',
-                      description: 'Valor total formatado em reais (ex: 1.250,40) ou ""',
-                    },
-                    vencimento: {
-                      type: 'string',
-                      description: 'Data de vencimento no formato AAAA-MM-DD ou "" se não constar no PDF',
-                    },
-                    observacao: {
-                      type: 'string',
-                      description: 'Resumo curto sobre campos encontrados ou ausentes no PDF',
-                    },
-                  },
-                  required: [
-                    'documentoTipo',
-                    'tipoNota',
-                    'numero',
-                    'emissao',
-                    'fornecedor',
-                    'valor',
-                    'vencimento',
-                    'observacao',
-                  ],
-                },
-              },
-            }),
-            32000,
-            'gemini-4-hydrogen (leitura PDF)'
-          );
-          break;
-        } catch (err) {
-          lastError = err;
-          if (attempt === 0 && isTransientGeminiError(err)) {
-            await sleep(600);
-            continue;
-          }
-          throw err;
-        }
-      }
-
-      if (!interaction) {
-        throw lastError ?? new Error('Sem resposta da IA ao ler o PDF.');
-      }
-
-      const rawText = sanitizeJsonText(interaction.output_text ?? '');
-      if (!rawText) {
-        return res.status(502).json({
-          error: 'A IA não retornou dados estruturados ao ler o PDF.',
-        });
-      }
-
+    const normalizeExtracted = (rawText: string) => {
       const parsed = JSON.parse(rawText) as RawExtractedNotaPdf;
       const rawDocTipo =
         typeof parsed.documentoTipo === 'string' ? parsed.documentoTipo.trim().toLowerCase() : '';
@@ -754,7 +709,7 @@ Regras críticas:
       const rawFornecedor =
         typeof parsed.fornecedor === 'string' ? parsed.fornecedor.trim() : '';
 
-      const extracted = {
+      return {
         documentoTipo,
         tipoNota,
         numero: normalizeNotaNumber(parsed.numero),
@@ -765,11 +720,171 @@ Regras críticas:
         observacao:
           typeof parsed.observacao === 'string' ? parsed.observacao.trim() : '',
       };
+    };
 
-      return res.json({ extracted });
+    try {
+      const ai = new GoogleGenAI({
+        apiKey,
+        httpOptions: {
+          headers: {
+            'User-Agent': 'aistudio-build',
+          },
+        },
+      });
+
+      let fastTextExtracted: ReturnType<typeof normalizeExtracted> | null = null;
+
+      // Caminho rápido: quando o PDF já possui texto extraído, analisa o texto primeiro (1-3s)
+      if (extractedText.length >= 80) {
+        const textModels: Array<{
+          model: string;
+          thinkingLevel: 'minimal' | 'low';
+          timeoutMs: number;
+        }> = [
+          { model: 'gemini-3.5-flash-lite', thinkingLevel: 'minimal', timeoutMs: 16000 },
+          { model: 'gemini-4-hydrogen', thinkingLevel: 'low', timeoutMs: 24000 },
+        ];
+
+        for (let i = 0; i < textModels.length; i++) {
+          const candidate = textModels[i];
+          try {
+            const textInteraction = await withTimeout(
+              ai.interactions.create({
+                model: candidate.model,
+                system_instruction: systemInstruction,
+                input: `Arquivo: ${fileName}\nTexto completo extraído do PDF:\n${extractedText}`,
+                generation_config: {
+                  thinking_level: candidate.thinkingLevel,
+                },
+                store: false,
+                response_format: notaResponseFormat,
+              }),
+              candidate.timeoutMs,
+              `${candidate.model} (texto PDF)`
+            );
+            const rawTextFast = sanitizeJsonText(textInteraction.output_text ?? '');
+            if (rawTextFast) {
+              fastTextExtracted = normalizeExtracted(rawTextFast);
+              break;
+            }
+          } catch (err) {
+            if (i < textModels.length - 1 && isTransientGeminiError(err)) {
+              await sleep(350);
+              continue;
+            }
+            console.warn('Falha no caminho rápido por texto do PDF, tentando leitura visual do PDF:', err);
+          }
+        }
+
+        // Se o texto já trouxe todos os dados principais (especialmente vencimento), responde imediatamente
+        if (
+          fastTextExtracted &&
+          fastTextExtracted.vencimento &&
+          fastTextExtracted.fornecedor &&
+          fastTextExtracted.valor &&
+          fastTextExtracted.emissao
+        ) {
+          return res.json({ extracted: fastTextExtracted });
+        }
+      }
+
+      // Caminho visual multimodal (PDF escaneado ou texto sem vencimento/campos completos)
+      const textHint = extractedText
+        ? `Arquivo: ${fileName}\nTexto preliminar extraído localmente (use o PDF visual anexo como fonte principal para conferir tabelas de duplicata/vencimento):\n${extractedText.slice(0, 4000)}`
+        : `Arquivo: ${fileName}\nEste PDF pode ser escaneado ou conter tabelas visuais. Extraia todos os campos visíveis no documento.`;
+
+      const pdfModels: Array<{
+        model: string;
+        thinkingLevel: 'minimal' | 'low';
+        timeoutMs: number;
+      }> = [
+        { model: 'gemini-3.5-flash-lite', thinkingLevel: 'low', timeoutMs: 32000 },
+        { model: 'gemini-4-hydrogen', thinkingLevel: 'low', timeoutMs: 50000 },
+      ];
+
+      let interaction: Awaited<ReturnType<typeof ai.interactions.create>> | null = null;
+      let lastError: unknown = null;
+
+      for (let i = 0; i < pdfModels.length; i++) {
+        const candidate = pdfModels[i];
+        try {
+          interaction = await withTimeout(
+            ai.interactions.create({
+              model: candidate.model,
+              system_instruction: systemInstruction,
+              input: [
+                {
+                  type: 'document',
+                  mime_type: 'application/pdf',
+                  data: cleanBase64,
+                },
+                {
+                  type: 'text',
+                  text: textHint,
+                },
+              ],
+              generation_config: {
+                thinking_level: candidate.thinkingLevel,
+              },
+              store: false,
+              response_format: notaResponseFormat,
+            }),
+            candidate.timeoutMs,
+            `${candidate.model} (leitura PDF)`
+          );
+          break;
+        } catch (err) {
+          lastError = err;
+          if (i < pdfModels.length - 1 && isTransientGeminiError(err)) {
+            await sleep(400);
+            continue;
+          }
+          // Se já temos resultado parcial do texto, devolve o parcial em vez de falhar com timeout
+          if (fastTextExtracted) {
+            return res.json({ extracted: fastTextExtracted });
+          }
+          throw err;
+        }
+      }
+
+      if (!interaction) {
+        if (fastTextExtracted) {
+          return res.json({ extracted: fastTextExtracted });
+        }
+        throw lastError ?? new Error('Sem resposta da IA ao ler o PDF.');
+      }
+
+      const rawText = sanitizeJsonText(interaction.output_text ?? '');
+      if (!rawText) {
+        if (fastTextExtracted) {
+          return res.json({ extracted: fastTextExtracted });
+        }
+        return res.status(502).json({
+          error: 'A IA não retornou dados estruturados ao ler o PDF.',
+        });
+      }
+
+      const visualExtracted = normalizeExtracted(rawText);
+      const merged = fastTextExtracted
+        ? {
+            documentoTipo:
+              visualExtracted.documentoTipo !== 'desconhecido'
+                ? visualExtracted.documentoTipo
+                : fastTextExtracted.documentoTipo,
+            tipoNota: visualExtracted.tipoNota || fastTextExtracted.tipoNota,
+            numero: visualExtracted.numero || fastTextExtracted.numero,
+            emissao: visualExtracted.emissao || fastTextExtracted.emissao,
+            fornecedor: visualExtracted.fornecedor || fastTextExtracted.fornecedor,
+            valor: visualExtracted.valor || fastTextExtracted.valor,
+            vencimento: visualExtracted.vencimento || fastTextExtracted.vencimento,
+            observacao: visualExtracted.observacao || fastTextExtracted.observacao,
+          }
+        : visualExtracted;
+
+      return res.json({ extracted: merged });
     } catch (err) {
       console.error('Erro ao ler PDF de nota via Gemini:', err);
-      const mapped = mapGeminiErrorMessage(err);
+      const mapped = mapGeminiErrorMessage(err, 'pdf');
       return res.status(mapped.status).json({ error: mapped.message });
     }
   });

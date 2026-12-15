@@ -439,6 +439,7 @@ export type NavSection =
   | 'descarte-oleo-pneu'
   | 'foco-cliente'
   | 'acompanhamento-combustivel'
+  | 'controle-orcamento-custos'
   | 'inventario';
 
 export type ManagementToolType =

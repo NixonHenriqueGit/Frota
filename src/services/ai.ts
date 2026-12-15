@@ -178,7 +178,7 @@ export async function extrairNotaPdfComIA(
   const maxAttempts = 2;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 45000);
+    const timeoutId = window.setTimeout(() => controller.abort(), 95000);
 
     let response: Response;
     try {
@@ -193,12 +193,12 @@ export async function extrairNotaPdfComIA(
       });
     } catch (err) {
       window.clearTimeout(timeoutId);
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        throw new Error('A leitura inteligente do PDF demorou mais que o esperado.');
+      }
       if (attempt < maxAttempts) {
         await new Promise((resolve) => setTimeout(resolve, 900));
         continue;
-      }
-      if (err instanceof DOMException && err.name === 'AbortError') {
-        throw new Error('A leitura inteligente do PDF demorou mais que o esperado.');
       }
       throw new Error('Não foi possível conectar ao servidor para leitura inteligente do PDF.');
     } finally {
@@ -218,7 +218,6 @@ export async function extrairNotaPdfComIA(
       const isTransientGateway =
         response.status === 502 ||
         response.status === 503 ||
-        response.status === 504 ||
         rawBody.trim().startsWith('<');
       if (attempt < maxAttempts && isTransientGateway) {
         await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -233,7 +232,7 @@ export async function extrairNotaPdfComIA(
       }
       const shouldRetry =
         attempt < maxAttempts &&
-        (response.status === 502 || response.status === 503 || response.status === 504);
+        (response.status === 502 || response.status === 503);
       if (shouldRetry) {
         await new Promise((resolve) => setTimeout(resolve, 1000));
         continue;

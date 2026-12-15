@@ -101,6 +101,7 @@ import { SanitaryLaudoView } from './components/SanitaryLaudoView';
 import { Bloco1HubView } from './components/Bloco1HubView';
 import { Bloco2HubView } from './components/Bloco2HubView';
 import { Bloco3HubView } from './components/Bloco3HubView';
+import { ControleOrcamentoCustosView } from './components/ControleOrcamentoCustosView';
 import { PlanoAcaoView } from './components/PlanoAcaoView';
 import { NotasPostadasView } from './components/NotasPostadasView';
 import { AgendaView } from './components/AgendaView';
@@ -380,7 +381,7 @@ export default function App() {
   const [activeSection, setActiveSection] = useState<NavSection>('bloco-1');
   const [bloco1Group, setBloco1Group] = useState<'1.1' | '1.2' | '1.3' | '1.4' | null>(null);
   const [bloco2Group, setBloco2Group] = useState<'2.1' | '2.2' | '2.3' | '2.4' | '2.5' | null>(null);
-  const [bloco3Group, setBloco3Group] = useState<'3.1' | null>(null);
+  const [bloco3Group, setBloco3Group] = useState<'3.1' | '3.2' | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>('');
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -3783,6 +3784,14 @@ export default function App() {
                   onReadOnlyBlocked={() => {
                     guardWrite();
                   }}
+                />
+              )}
+
+              {activeSection === 'controle-orcamento-custos' && (
+                <ControleOrcamentoCustosView
+                  vehicles={vehicles}
+                  persistedImport={cloudManutencaoCorretivaImport}
+                  onOpenManutencoes2123={() => setActiveSection('manutencoes-sistema-frota')}
                 />
               )}
 
