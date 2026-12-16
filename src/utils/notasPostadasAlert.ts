@@ -18,6 +18,7 @@ export interface NotaPostadaRecord {
   vencimento: string;
   nomeNota: string;
   nomeBoleto: string;
+  nomeFormulario?: string;
   createdAtIso: string;
   pago?: boolean;
   notaArquivo?: NotaPostadaArquivo;

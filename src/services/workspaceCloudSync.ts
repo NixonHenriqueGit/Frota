@@ -54,9 +54,26 @@ export interface CloudManutencaoCorretivaImport {
   records: InteractiveOsRecord[];
 }
 
+export interface CameraModesState {
+  foto: boolean;
+  video: boolean;
+  aoVivo: boolean;
+}
+
+export type OkNokStatus = 'OK' | 'NOK';
+
+export interface CameraTriCheckState {
+  foto: OkNokStatus;
+  video: OkNokStatus;
+  aoVivo: OkNokStatus;
+}
+
 export interface CloudCameraConfig {
   statusByVehicle: Record<string, 'online' | 'offline'>;
   countByVehicle: Record<string, number>;
+  modesByVehicle?: Record<string, CameraModesState>;
+  mediaCheckByVehicle?: Record<string, 'OK' | 'NOK'>;
+  triCheckByVehicle?: Record<string, CameraTriCheckState>;
 }
 
 export interface CloudUserRecord {

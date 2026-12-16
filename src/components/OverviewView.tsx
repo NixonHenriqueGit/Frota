@@ -44,6 +44,28 @@ import { formatKmOrHours } from '../utils/formatters';
 import { VehicleStatusBadge } from './StatusBadges';
 import { OverviewCharts } from './OverviewCharts';
 import { getDaysToExpiryInfo } from '../utils/expiryCountdown';
+import { CameraTriCheckState, OkNokStatus } from '../services/workspaceCloudSync';
+
+const CAMERA_BASELINE_BY_PLATE: Record<
+  string,
+  { qtd: number; foto: OkNokStatus; video: OkNokStatus; aoVivo: OkNokStatus }
+> = {
+  NPR2601: { qtd: 5, foto: 'OK', video: 'OK', aoVivo: 'OK' },
+  OXO0532: { qtd: 4, foto: 'OK', video: 'OK', aoVivo: 'NOK' },
+  OXO0542: { qtd: 4, foto: 'OK', video: 'OK', aoVivo: 'NOK' },
+  OXO0552: { qtd: 4, foto: 'OK', video: 'OK', aoVivo: 'NOK' },
+  QSK6I01: { qtd: 2, foto: 'OK', video: 'OK', aoVivo: 'NOK' },
+  QSK7D92: { qtd: 2, foto: 'OK', video: 'NOK', aoVivo: 'NOK' },
+  RLR8G79: { qtd: 4, foto: 'OK', video: 'OK', aoVivo: 'NOK' },
+  RLU4H49: { qtd: 4, foto: 'NOK', video: 'OK', aoVivo: 'NOK' },
+  RLW0C17: { qtd: 4, foto: 'OK', video: 'OK', aoVivo: 'NOK' },
+  SLB4A26: { qtd: 2, foto: 'OK', video: 'NOK', aoVivo: 'NOK' },
+  SLB4A56: { qtd: 2, foto: 'OK', video: 'OK', aoVivo: 'NOK' },
+  SLC4B62: { qtd: 2, foto: 'OK', video: 'OK', aoVivo: 'NOK' },
+  TOU7F39: { qtd: 5, foto: 'OK', video: 'OK', aoVivo: 'OK' },
+  TOZ8B20: { qtd: 5, foto: 'OK', video: 'OK', aoVivo: 'OK' },
+  TOZ8B50: { qtd: 5, foto: 'OK', video: 'OK', aoVivo: 'OK' },
+};
 
 interface OverviewViewProps {
   vehicles: Vehicle[];
@@ -62,8 +84,10 @@ interface OverviewViewProps {
   onLoadDefaultFleet?: () => void;
   cameraStatusByVehicle?: Record<string, 'online' | 'offline'>;
   cameraCountByVehicle?: Record<string, number>;
+  cameraTriCheckByVehicle?: Record<string, CameraTriCheckState>;
   onChangeCameraStatus?: (vehicleId: string, nextStatus: 'online' | 'offline') => void;
   onChangeCameraCount?: (vehicleId: string, nextCount: number) => void;
+  onChangeCameraTriCheck?: (vehicleId: string, nextCheck: CameraTriCheckState) => void;
   readOnly?: boolean;
   onReadOnlyBlocked?: () => void;
 }
@@ -81,8 +105,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   onAddVehicle,
   cameraStatusByVehicle: remoteCameraStatus,
   cameraCountByVehicle: remoteCameraCount,
+  cameraTriCheckByVehicle: remoteCameraTriCheck,
   onChangeCameraStatus: onRemoteCameraStatus,
   onChangeCameraCount: onRemoteCameraCount,
+  onChangeCameraTriCheck: onRemoteCameraTriCheck,
   readOnly = false,
   onReadOnlyBlocked,
 }) => {
@@ -114,8 +140,20 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       return {};
     }
   });
+  const [localCameraTriCheckByVehicle, setLocalCameraTriCheckByVehicle] = useState<
+    Record<string, CameraTriCheckState>
+  >(() => {
+    try {
+      const raw = window.localStorage.getItem('pb_camera_tricheck_v1');
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === 'object' ? (parsed as Record<string, CameraTriCheckState>) : {};
+    } catch {
+      return {};
+    }
+  });
   const cameraStatusByVehicle = remoteCameraStatus ?? localCameraStatusByVehicle;
   const cameraCountByVehicle = remoteCameraCount ?? localCameraCountByVehicle;
+  const cameraTriCheckByVehicle = remoteCameraTriCheck ?? localCameraTriCheckByVehicle;
   const photoInputRef = useRef<HTMLInputElement | null>(null);
 
   const getCameraStatus = (vehicle: Vehicle): 'online' | 'offline' => {
@@ -125,11 +163,13 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   };
 
   const getDefaultCameraCount = (vehicle: Vehicle): number => {
+    const baseline = CAMERA_BASELINE_BY_PLATE[vehicle.plate.trim().toUpperCase()];
+    if (baseline) return baseline.qtd;
     if (vehicle.category === 'Caminhão') return 4;
     if (vehicle.category === 'Tração Caminhão Trator') return 3;
-    if (vehicle.category === 'Empilhadeira') return 2;
-    if (vehicle.category === 'Carga Semi-Reboque') return 1;
-    if (vehicle.category === 'Frota Leve') return 1;
+    if (vehicle.category === 'Empilhadeira') return 0;
+    if (vehicle.category === 'Carga Semi-Reboque') return 0;
+    if (vehicle.category === 'Frota Leve') return 2;
     return 2;
   };
 
@@ -177,6 +217,52 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       const updated = { ...prev, [vehicle.id]: clamped };
       try {
         window.localStorage.setItem('pb_camera_quantity_by_vehicle_v1', JSON.stringify(updated));
+      } catch {
+        // Ignore storage error
+      }
+      return updated;
+    });
+  };
+
+  const getCameraTriCheck = (vehicle: Vehicle): CameraTriCheckState => {
+    const plateKey = vehicle.plate.trim().toUpperCase();
+    const saved = cameraTriCheckByVehicle[vehicle.id] ?? cameraTriCheckByVehicle[plateKey];
+    if (
+      saved &&
+      (saved.foto === 'OK' || saved.foto === 'NOK') &&
+      (saved.video === 'OK' || saved.video === 'NOK') &&
+      (saved.aoVivo === 'OK' || saved.aoVivo === 'NOK')
+    ) {
+      return saved;
+    }
+    const baseline = CAMERA_BASELINE_BY_PLATE[plateKey];
+    if (baseline) {
+      return { foto: baseline.foto, video: baseline.video, aoVivo: baseline.aoVivo };
+    }
+    const active = getCameraStatus(vehicle) === 'online' && getCameraCount(vehicle) > 0;
+    return active
+      ? { foto: 'OK', video: 'OK', aoVivo: 'OK' }
+      : { foto: 'NOK', video: 'NOK', aoVivo: 'NOK' };
+  };
+
+  const handleToggleCameraTriCheck = (vehicle: Vehicle, field: keyof CameraTriCheckState) => {
+    if (readOnly) {
+      onReadOnlyBlocked?.();
+      return;
+    }
+    const current = getCameraTriCheck(vehicle);
+    const nextCheck: CameraTriCheckState = {
+      ...current,
+      [field]: current[field] === 'OK' ? 'NOK' : 'OK',
+    };
+    if (onRemoteCameraTriCheck) {
+      onRemoteCameraTriCheck(vehicle.id, nextCheck);
+      return;
+    }
+    setLocalCameraTriCheckByVehicle((prev) => {
+      const updated = { ...prev, [vehicle.id]: nextCheck };
+      try {
+        window.localStorage.setItem('pb_camera_tricheck_v1', JSON.stringify(updated));
       } catch {
         // Ignore storage error
       }
@@ -401,9 +487,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   };
 
   const handleExportReport = () => {
-    const header = ['Placa', 'Tipo', 'Nº do Bem', 'Fabricante', 'Modelo', 'Ano/Mod', 'Km/Horas', 'Setor', 'Sistema de Câmeras', 'Qtd. Câmeras', 'Status'].join(';');
-    const rows = filteredVehicles.map((v) =>
-      [
+    const header = ['Placa', 'Tipo', 'Nº do Bem', 'Fabricante', 'Modelo', 'Ano/Mod', 'Km/Horas', 'Setor', 'Sistema de Câmeras', 'Qtd. Câmeras', 'Foto', 'Vídeo', 'Ao Vivo', 'Status'].join(';');
+    const rows = filteredVehicles.map((v) => {
+      const tri = getCameraTriCheck(v);
+      return [
         v.plate,
         v.category,
         v.fleetNumber || '',
@@ -414,11 +501,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         v.sector,
         getCameraStatus(v) === 'online' ? 'Online' : 'Offline',
         getCameraCount(v),
+        tri.foto,
+        tri.video,
+        tri.aoVivo,
         v.status,
       ]
         .map((cell) => `"${String(cell).replace(/"/g, '""')}"`)
-        .join(';')
-    );
+        .join(';');
+    });
     const csv = '\uFEFF' + [header, ...rows].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -690,29 +780,32 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
           {/* Table */}
           <div className="overflow-x-auto flex-1">
-            <table className="w-full text-left border-collapse text-[11px]">
+            <table className="w-full text-left border-collapse text-[10.5px]">
               <thead>
-                <tr className="bg-slate-100/90 border-b border-slate-200 text-slate-700 font-extrabold uppercase tracking-wider text-[10px]">
-                  <th className="py-2.5 pl-3 pr-2 whitespace-nowrap">Placa</th>
-                  <th className="py-2.5 px-2 whitespace-nowrap">Tipo</th>
-                  <th className="py-2.5 px-2 whitespace-nowrap">Nº Bem</th>
-                  <th className="py-2.5 px-2 whitespace-nowrap">VIN / Série</th>
-                  <th className="py-2.5 px-2 whitespace-nowrap">Fabricante</th>
-                  <th className="py-2.5 px-2 whitespace-nowrap">Ano/Mod</th>
-                  <th className="py-2.5 px-2 whitespace-nowrap">Km / Horas</th>
-                  <th className="py-2.5 px-2 whitespace-nowrap">Capacidade</th>
-                  <th className="py-2.5 px-2 whitespace-nowrap">Localização</th>
-                  <th className="py-2.5 px-2 whitespace-nowrap">Telemetria</th>
-                  <th className="py-2.5 px-2 whitespace-nowrap">Sistema de Câmeras</th>
-                  <th className="py-2.5 px-2 whitespace-nowrap">Qtd. Câmeras</th>
-                  <th className="py-2.5 px-2 whitespace-nowrap">Status Docs</th>
-                  <th className="py-2.5 pl-2 pr-3 text-right whitespace-nowrap">Ações</th>
+                <tr className="bg-slate-100/90 border-b border-slate-200 text-slate-700 font-extrabold uppercase tracking-tight text-[9px]">
+                  <th className="py-2 pl-2 pr-1 whitespace-nowrap">Placa</th>
+                  <th className="py-2 px-1 whitespace-nowrap">Tipo</th>
+                  <th className="py-2 px-1 whitespace-nowrap" title="Número do Bem">Bem</th>
+                  <th className="py-2 px-1 whitespace-nowrap">VIN / Série</th>
+                  <th className="py-2 px-1 whitespace-nowrap">Fabricante</th>
+                  <th className="py-2 px-1 whitespace-nowrap">Ano/Mod</th>
+                  <th className="py-2 px-1 whitespace-nowrap">Km / Horas</th>
+                  <th className="py-2 px-1 whitespace-nowrap" title="Capacidade">Cap.</th>
+                  <th className="py-2 px-1 whitespace-nowrap" title="Localização">Local</th>
+                  <th className="py-2 px-1 whitespace-nowrap" title="Telemetria">Telem.</th>
+                  <th className="py-2 px-1 whitespace-nowrap" title="Sistema de Câmeras">Sist. Câm.</th>
+                  <th className="py-2 px-1 text-center whitespace-nowrap" title="Quantidade de Câmeras">Qtd. Câm.</th>
+                  <th className="py-2 px-0.5 text-center whitespace-nowrap">Foto</th>
+                  <th className="py-2 px-0.5 text-center whitespace-nowrap">Vídeo</th>
+                  <th className="py-2 px-0.5 text-center whitespace-nowrap">Ao Vivo</th>
+                  <th className="py-2 px-1 whitespace-nowrap" title="Status dos Documentos">Docs</th>
+                  <th className="py-2 pl-1 pr-2 text-right whitespace-nowrap">Ações</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-medium">
                 {filteredVehicles.length === 0 ? (
                   <tr>
-                    <td colSpan={14} className="py-12 text-center text-slate-500 text-xs">
+                    <td colSpan={17} className="py-12 text-center text-slate-500 text-xs">
                       Nenhum equipamento encontrado com os filtros atuais.
                     </td>
                   </tr>
@@ -725,6 +818,39 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     const isPendente = documents.some(
                       (d) => d.plate === v.plate && d.status === 'A vencer'
                     );
+                    const triCheck = getCameraTriCheck(v);
+                    const renderOkNokCell = (
+                      field: keyof CameraTriCheckState,
+                      label: string,
+                      value: OkNokStatus
+                    ) => {
+                      const isOk = value === 'OK';
+                      return (
+                        <td
+                          className="py-2 px-0.5 text-center whitespace-nowrap"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => handleToggleCameraTriCheck(v, field)}
+                            title={
+                              readOnly
+                                ? `${label}: ${value}`
+                                : `${label}: clique para alternar entre OK e NOK`
+                            }
+                            className={`inline-flex items-center justify-center min-w-[34px] text-[9.5px] font-extrabold px-1.5 py-0.5 rounded border transition-colors ${
+                              readOnly ? 'cursor-default' : 'cursor-pointer'
+                            } ${
+                              isOk
+                                ? 'text-emerald-800 bg-emerald-50 border-emerald-200 hover:bg-emerald-100'
+                                : 'text-rose-800 bg-rose-50 border-rose-200 hover:bg-rose-100'
+                            }`}
+                          >
+                            {value}
+                          </button>
+                        </td>
+                      );
+                    };
                     return (
                       <tr
                         key={v.id}
@@ -735,46 +861,49 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                             : 'hover:bg-slate-50/80'
                         }`}
                       >
-                        <td className="py-2.5 pl-3 pr-2 font-mono-tabular font-extrabold text-[#012499] whitespace-nowrap">
-                          <div className="flex items-center gap-1.5">
-                            <Truck className="w-3.5 h-3.5 text-[#2455F5] shrink-0" />
+                        <td className="py-2 pl-2 pr-1 font-mono-tabular font-extrabold text-[#012499] whitespace-nowrap">
+                          <div className="flex items-center gap-1">
+                            <Truck className="w-3 h-3 text-[#2455F5] shrink-0" />
                             <span>{v.plate}</span>
                           </div>
                         </td>
-                        <td className="py-2.5 px-2 text-slate-900 font-bold leading-tight max-w-[120px]">
+                        <td className="py-2 px-1 text-slate-900 font-bold leading-tight max-w-[78px]">
                           {v.category}
                         </td>
-                        <td className="py-2.5 px-2 font-mono-tabular text-slate-700 whitespace-nowrap">
+                        <td className="py-2 px-1 font-mono-tabular text-slate-700 whitespace-nowrap">
                           {v.fleetNumber || '10234'}
                         </td>
                         <td
-                          className="py-2.5 px-2 font-mono-tabular text-slate-600 whitespace-nowrap"
+                          className="py-2 px-1 font-mono-tabular text-slate-600 whitespace-nowrap"
                           title={v.chassi || undefined}
                         >
-                          {v.chassi ? v.chassi.slice(0, 9) + '…' : '9BM93356…'}
+                          {v.chassi ? v.chassi.slice(0, 6) + '…' : '9BM933…'}
                         </td>
-                        <td className="py-2.5 px-2 text-slate-800 whitespace-nowrap">
+                        <td
+                          className="py-2 px-1 text-slate-800 whitespace-nowrap max-w-[68px] truncate"
+                          title={v.manufacturer || 'Volvo'}
+                        >
                           {v.manufacturer || 'Volvo'}
                         </td>
-                        <td className="py-2.5 px-2 font-mono-tabular text-slate-700 whitespace-nowrap">
+                        <td className="py-2 px-1 font-mono-tabular text-slate-700 whitespace-nowrap">
                           {v.yearFab}/{v.yearMod}
                         </td>
-                        <td className="py-2.5 px-2 font-mono-tabular text-slate-700 whitespace-nowrap">
+                        <td className="py-2 px-1 font-mono-tabular text-slate-700 whitespace-nowrap">
                           {formatKmOrHours(v.kmOrHours, v.unit)}
                         </td>
-                        <td className="py-2.5 px-2 font-mono-tabular text-slate-700 whitespace-nowrap">
-                          {v.cargoCapacity || v.capacityPallets || '32 ton'}
+                        <td className="py-2 px-1 font-mono-tabular text-slate-700 whitespace-nowrap">
+                          {v.cargoCapacity || v.capacityPallets || '32 t'}
                         </td>
-                        <td className="py-2.5 px-2 text-slate-700 whitespace-nowrap">
+                        <td className="py-2 px-1 text-slate-700 whitespace-nowrap">
                           Guarabira
                         </td>
-                        <td className="py-2.5 px-2 whitespace-nowrap">
-                          <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/50">
+                        <td className="py-2 px-1 whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1 text-[9px] font-extrabold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full border border-emerald-200/50">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
                             Online
                           </span>
                         </td>
-                        <td className="py-2.5 px-2 whitespace-nowrap">
+                        <td className="py-2 px-1 whitespace-nowrap">
                           {(() => {
                             const camOnline = getCameraStatus(v) === 'online';
                             return (
@@ -789,7 +918,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                                     ? `Sistema de Câmeras: ${camOnline ? 'Online' : 'Offline'}`
                                     : 'Clique para alternar entre Online e Offline'
                                 }
-                                className={`inline-flex items-center gap-1.5 text-[10px] font-extrabold px-2.5 py-0.5 rounded-lg border transition-colors ${
+                                className={`inline-flex items-center gap-1 text-[9px] font-extrabold px-1.5 py-0.5 rounded-md border transition-colors ${
                                   readOnly ? 'cursor-default' : 'cursor-pointer'
                                 } ${
                                   camOnline
@@ -798,9 +927,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                                 }`}
                               >
                                 {camOnline ? (
-                                  <Video className="w-3 h-3 shrink-0 text-emerald-600" />
+                                  <Video className="w-2.5 h-2.5 shrink-0 text-emerald-600" />
                                 ) : (
-                                  <VideoOff className="w-3 h-3 shrink-0 text-rose-600" />
+                                  <VideoOff className="w-2.5 h-2.5 shrink-0 text-rose-600" />
                                 )}
                                 <span>{camOnline ? 'Online' : 'Offline'}</span>
                               </button>
@@ -808,37 +937,37 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                           })()}
                         </td>
                         <td
-                          className="py-2.5 px-2 whitespace-nowrap"
+                          className="py-2 px-1 text-center whitespace-nowrap"
                           onClick={(e) => e.stopPropagation()}
                         >
                           {(() => {
                             const camCount = getCameraCount(v);
                             if (readOnly) {
                               return (
-                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg border border-slate-200 bg-slate-50 text-[10px] font-mono-tabular font-extrabold text-[#012499]">
-                                  <Camera className="w-3 h-3 text-[#2455F5]" />
-                                  {camCount} {camCount === 1 ? 'câmera' : 'câmeras'}
+                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border border-slate-200 bg-slate-50 text-[9.5px] font-mono-tabular font-extrabold text-[#012499]">
+                                  <Camera className="w-2.5 h-2.5 text-[#2455F5]" />
+                                  {camCount}
                                 </span>
                               );
                             }
                             return (
-                              <div className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50/90 overflow-hidden">
+                              <div className="inline-flex items-center rounded-md border border-slate-200 bg-slate-50/90 overflow-hidden">
                                 <button
                                   type="button"
                                   disabled={camCount <= 0}
                                   onClick={() => handleChangeCameraCount(v, camCount - 1)}
                                   aria-label={`Diminuir quantidade de câmeras de ${v.plate}`}
-                                  className="px-2 py-0.5 text-[11px] font-extrabold text-slate-600 hover:bg-slate-200/70 disabled:opacity-35 cursor-pointer transition-colors"
+                                  className="px-1 py-0.5 text-[10px] font-extrabold text-slate-600 hover:bg-slate-200/70 disabled:opacity-35 cursor-pointer transition-colors"
                                 >
                                   −
                                 </button>
                                 <span
                                   title={`${camCount} ${camCount === 1 ? 'câmera' : 'câmeras'}`}
-                                  className={`px-2 py-0.5 inline-flex items-center gap-1 text-[10px] font-mono-tabular font-extrabold bg-white border-x border-slate-200 ${
+                                  className={`px-1 py-0.5 inline-flex items-center gap-0.5 text-[9.5px] font-mono-tabular font-extrabold bg-white border-x border-slate-200 ${
                                     camCount === 0 ? 'text-slate-400' : 'text-[#012499]'
                                   }`}
                                 >
-                                  <Camera className="w-3 h-3 text-[#2455F5] shrink-0" />
+                                  <Camera className="w-2.5 h-2.5 text-[#2455F5] shrink-0" />
                                   <span>{camCount}</span>
                                 </span>
                                 <button
@@ -846,7 +975,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                                   disabled={camCount >= 16}
                                   onClick={() => handleChangeCameraCount(v, camCount + 1)}
                                   aria-label={`Aumentar quantidade de câmeras de ${v.plate}`}
-                                  className="px-2 py-0.5 text-[11px] font-extrabold text-slate-600 hover:bg-slate-200/70 disabled:opacity-35 cursor-pointer transition-colors"
+                                  className="px-1 py-0.5 text-[10px] font-extrabold text-slate-600 hover:bg-slate-200/70 disabled:opacity-35 cursor-pointer transition-colors"
                                 >
                                   +
                                 </button>
@@ -854,22 +983,25 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                             );
                           })()}
                         </td>
-                        <td className="py-2.5 px-2 whitespace-nowrap">
+                        {renderOkNokCell('foto', 'Foto', triCheck.foto)}
+                        {renderOkNokCell('video', 'Vídeo', triCheck.video)}
+                        {renderOkNokCell('aoVivo', 'Ao Vivo', triCheck.aoVivo)}
+                        <td className="py-2 px-1 whitespace-nowrap">
                           {!isVencido && !isPendente ? (
-                            <span className="inline-flex items-center text-[10px] font-extrabold text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded-md border border-emerald-200">
+                            <span className="inline-flex items-center text-[9px] font-extrabold text-emerald-800 bg-emerald-100/80 px-1.5 py-0.5 rounded-md border border-emerald-200">
                               Em Dia
                             </span>
                           ) : isPendente ? (
-                            <span className="inline-flex items-center text-[10px] font-extrabold text-amber-900 bg-amber-100 px-2 py-0.5 rounded-md border border-amber-200">
+                            <span className="inline-flex items-center text-[9px] font-extrabold text-amber-900 bg-amber-100 px-1.5 py-0.5 rounded-md border border-amber-200">
                               Pendente
                             </span>
                           ) : (
-                            <span className="inline-flex items-center text-[10px] font-extrabold text-rose-800 bg-rose-100 px-2 py-0.5 rounded-md border border-rose-200">
+                            <span className="inline-flex items-center text-[9px] font-extrabold text-rose-800 bg-rose-100 px-1.5 py-0.5 rounded-md border border-rose-200">
                               Vencido
                             </span>
                           )}
                         </td>
-                        <td className="py-2.5 pl-2 pr-3 text-right whitespace-nowrap">
+                        <td className="py-2 pl-1 pr-2 text-right whitespace-nowrap">
                           <div className="flex items-center justify-end gap-1">
                             <button
                               type="button"
@@ -878,7 +1010,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                                 onSelectVehicle(v.id);
                                 setPhotoPreviewOpen(true);
                               }}
-                              className="p-1.5 rounded-lg bg-blue-50 text-[#2455F5] hover:bg-blue-100 cursor-pointer transition-colors shadow-2xs"
+                              className="p-1 rounded-md bg-blue-50 text-[#2455F5] hover:bg-blue-100 cursor-pointer transition-colors shadow-2xs"
                               title="Visualizar Foto"
                             >
                               <Eye className="w-3.5 h-3.5" />
@@ -890,7 +1022,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                                   e.stopPropagation();
                                   onEditVehicle(v);
                                 }}
-                                className="p-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer transition-colors shadow-2xs"
+                                className="p-1 rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer transition-colors shadow-2xs"
                                 title="Mais Opções"
                               >
                                 <MoreHorizontal className="w-3.5 h-3.5" />

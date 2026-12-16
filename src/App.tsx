@@ -223,6 +223,8 @@ import {
   CLOUD_PREV_PERIODICITY_ID,
   CLOUD_SEED_SENTINEL_ID,
   CLOUD_USERS_CONFIG_ID,
+  CameraModesState,
+  CameraTriCheckState,
   CloudAgendaPrefs,
   CloudCameraConfig,
   CloudManutencaoCorretivaImport,
@@ -326,6 +328,9 @@ function loadRegisteredUsers(): RegisteredUser[] {
 
 const CAMERA_STATUS_STORAGE_KEY = 'pb_camera_system_status_v1';
 const CAMERA_COUNT_STORAGE_KEY = 'pb_camera_quantity_by_vehicle_v1';
+const CAMERA_MODES_STORAGE_KEY = 'pb_camera_modes_by_vehicle_v1';
+const CAMERA_MEDIA_CHECK_STORAGE_KEY = 'pb_camera_media_check_v1';
+const CAMERA_TRICHECK_STORAGE_KEY = 'pb_camera_tricheck_v1';
 const AGENDA_COMPLETED_LOG_STORAGE_KEY = 'pb_agenda_completed_log_v1';
 const NOTAS_ALIAS_STORAGE_PREFIX = 'alias3:';
 
@@ -333,8 +338,14 @@ function loadLocalCameraConfig(): CloudCameraConfig {
   try {
     const rawStatus = window.localStorage.getItem(CAMERA_STATUS_STORAGE_KEY);
     const rawCount = window.localStorage.getItem(CAMERA_COUNT_STORAGE_KEY);
+    const rawModes = window.localStorage.getItem(CAMERA_MODES_STORAGE_KEY);
+    const rawMediaCheck = window.localStorage.getItem(CAMERA_MEDIA_CHECK_STORAGE_KEY);
+    const rawTriCheck = window.localStorage.getItem(CAMERA_TRICHECK_STORAGE_KEY);
     const parsedStatus = rawStatus ? JSON.parse(rawStatus) : {};
     const parsedCount = rawCount ? JSON.parse(rawCount) : {};
+    const parsedModes = rawModes ? JSON.parse(rawModes) : {};
+    const parsedMediaCheck = rawMediaCheck ? JSON.parse(rawMediaCheck) : {};
+    const parsedTriCheck = rawTriCheck ? JSON.parse(rawTriCheck) : {};
     return {
       statusByVehicle:
         parsedStatus && typeof parsedStatus === 'object'
@@ -344,9 +355,27 @@ function loadLocalCameraConfig(): CloudCameraConfig {
         parsedCount && typeof parsedCount === 'object'
           ? (parsedCount as Record<string, number>)
           : {},
+      modesByVehicle:
+        parsedModes && typeof parsedModes === 'object'
+          ? (parsedModes as Record<string, CameraModesState>)
+          : {},
+      mediaCheckByVehicle:
+        parsedMediaCheck && typeof parsedMediaCheck === 'object'
+          ? (parsedMediaCheck as Record<string, 'OK' | 'NOK'>)
+          : {},
+      triCheckByVehicle:
+        parsedTriCheck && typeof parsedTriCheck === 'object'
+          ? (parsedTriCheck as Record<string, CameraTriCheckState>)
+          : {},
     };
   } catch {
-    return { statusByVehicle: {}, countByVehicle: {} };
+    return {
+      statusByVehicle: {},
+      countByVehicle: {},
+      modesByVehicle: {},
+      mediaCheckByVehicle: {},
+      triCheckByVehicle: {},
+    };
   }
 }
 
@@ -834,6 +863,18 @@ export default function App() {
       window.localStorage.setItem(
         CAMERA_COUNT_STORAGE_KEY,
         JSON.stringify(cameraConfig.countByVehicle)
+      );
+      window.localStorage.setItem(
+        CAMERA_MODES_STORAGE_KEY,
+        JSON.stringify(cameraConfig.modesByVehicle ?? {})
+      );
+      window.localStorage.setItem(
+        CAMERA_MEDIA_CHECK_STORAGE_KEY,
+        JSON.stringify(cameraConfig.mediaCheckByVehicle ?? {})
+      );
+      window.localStorage.setItem(
+        CAMERA_TRICHECK_STORAGE_KEY,
+        JSON.stringify(cameraConfig.triCheckByVehicle ?? {})
       );
     } catch {
       // Ignore storage quota errors
@@ -3338,6 +3379,25 @@ export default function App() {
     ).catch(captureAsyncError);
   };
 
+  const handleChangeCameraTriCheck = (vehicleId: string, nextCheck: CameraTriCheckState) => {
+    if (!guardWrite()) return;
+    const nextCfg: CloudCameraConfig = {
+      ...cameraConfig,
+      triCheckByVehicle: {
+        ...(cameraConfig.triCheckByVehicle ?? {}),
+        [vehicleId]: nextCheck,
+      },
+    };
+    setLocalCameraConfig(nextCfg);
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    void saveCloudRecord(
+      legalizedDocsRef.current,
+      configToCloudDoc(CLOUD_CAMERAS_CONFIG_ID, nextCfg, 'Câmeras da frota'),
+      ts
+    ).catch(captureAsyncError);
+  };
+
   const handleLogout = () => {
     setSettingsModalOpen(false);
     setModalOpen(false);
@@ -4124,8 +4184,10 @@ export default function App() {
                   onLoadDefaultFleet={handleLoadDefaultFleet}
                   cameraStatusByVehicle={cameraConfig.statusByVehicle}
                   cameraCountByVehicle={cameraConfig.countByVehicle}
+                  cameraTriCheckByVehicle={cameraConfig.triCheckByVehicle}
                   onChangeCameraStatus={handleChangeCameraStatus}
                   onChangeCameraCount={handleChangeCameraCount}
+                  onChangeCameraTriCheck={handleChangeCameraTriCheck}
                   readOnly={currentUserRole === 'visita'}
                   onReadOnlyBlocked={() => {
                     guardWrite();
