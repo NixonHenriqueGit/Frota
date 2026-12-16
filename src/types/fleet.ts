@@ -401,6 +401,7 @@ export type NavSection =
   | 'bloco-2'
   | 'bloco-3'
   | 'bloco-4'
+  | 'ferramentas'
   | 'plano-acao'
   | 'notas-postadas'
   | 'agenda'

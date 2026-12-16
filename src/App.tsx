@@ -102,6 +102,7 @@ import { Bloco1HubView } from './components/Bloco1HubView';
 import { Bloco2HubView } from './components/Bloco2HubView';
 import { Bloco3HubView } from './components/Bloco3HubView';
 import { Bloco4HubView } from './components/Bloco4HubView';
+import { FerramentasHubView } from './components/FerramentasHubView';
 import { ControleOrcamentoCustosView } from './components/ControleOrcamentoCustosView';
 import { PlanoAcaoView } from './components/PlanoAcaoView';
 import { NotasPostadasView } from './components/NotasPostadasView';
@@ -383,7 +384,6 @@ export default function App() {
   const [bloco1Group, setBloco1Group] = useState<'1.1' | '1.2' | '1.3' | '1.4' | null>(null);
   const [bloco2Group, setBloco2Group] = useState<'2.1' | '2.2' | '2.3' | '2.4' | '2.5' | null>(null);
   const [bloco3Group, setBloco3Group] = useState<'3.1' | '3.2' | null>(null);
-  const [bloco4Group, setBloco4Group] = useState<'4.1' | '4.2' | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>('');
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -3210,7 +3210,6 @@ export default function App() {
             if (sec === 'bloco-1') setBloco1Group(null);
             if (sec === 'bloco-2') setBloco2Group(null);
             if (sec === 'bloco-3') setBloco3Group(null);
-            if (sec === 'bloco-4') setBloco4Group(null);
             setActiveSection(sec);
           }}
           mobileOpen={mobileMenuOpen}
@@ -3230,7 +3229,6 @@ export default function App() {
             urgent: dailyOnlyAlertsSummary.activeCount + dailyOnlyAlertsSummary.overdueCount,
           }}
           manutencoesPendingCount={manutencoesPendingCount}
-          inventarioCount={inventarioItems.length}
         />
 
         <div className="flex-1 min-w-0 flex flex-col">
@@ -3421,6 +3419,29 @@ export default function App() {
               {activeSection === 'bloco-4' && (
                 <Bloco4HubView
                   onSelectSection={setActiveSection}
+                />
+              )}
+
+              {activeSection === 'ferramentas' && (
+                <FerramentasHubView
+                  onSelectSection={setActiveSection}
+                  planosCount={planosAcao.length}
+                  notasCount={notasPostadas.length}
+                  notasAlertCount={{
+                    dueToday: notasDueSummary.dueTodayCount,
+                    overdue: notasDueSummary.overdueCount,
+                  }}
+                  agendaAlertCount={{
+                    active: agendaOnlyAlertsSummary.activeCount,
+                    overdue: agendaOnlyAlertsSummary.overdueCount,
+                  }}
+                  dailyAlertCount={{
+                    pendingToday: dailyPendingTodayCount,
+                    urgent:
+                      dailyOnlyAlertsSummary.activeCount + dailyOnlyAlertsSummary.overdueCount,
+                  }}
+                  manutencoesPendingCount={manutencoesPendingCount}
+                  inventarioCount={inventarioItems.length}
                 />
               )}
 

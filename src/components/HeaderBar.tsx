@@ -34,6 +34,11 @@ const SECTION_HEADERS: Record<NavSection, { context: string; subtitle: string }>
     context: 'Frota Pau Brasil – Brejo',
     subtitle: 'Central de módulos do Bloco 4: gestão avançada e governança',
   },
+  ferramentas: {
+    context: 'Frota Pau Brasil – Brejo',
+    subtitle:
+      'Central de ferramentas: Plano de Ação, Notas Postadas, Agenda, Demandas Diárias, Manutenções e Invetário',
+  },
   'plano-acao': {
     context: 'Frota Pau Brasil – Brejo',
     subtitle:
@@ -259,13 +264,15 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
     activeSection !== 'bloco-2' &&
     activeSection !== 'bloco-3' &&
     activeSection !== 'bloco-4' &&
-    activeSection !== 'plano-acao' &&
-    activeSection !== 'notas-postadas' &&
-    activeSection !== 'agenda' &&
-    activeSection !== 'demandas-diarias' &&
-    activeSection !== 'manutencoes' &&
-    activeSection !== 'inventario' &&
+    activeSection !== 'ferramentas' &&
     activeSection !== 'acompanhamento-socorro-rota';
+  const isFerramentasSubmodule =
+    activeSection === 'plano-acao' ||
+    activeSection === 'notas-postadas' ||
+    activeSection === 'agenda' ||
+    activeSection === 'demandas-diarias' ||
+    activeSection === 'manutencoes' ||
+    activeSection === 'inventario';
   const isBloco2Submodule =
     activeSection === 'politica-pecas' ||
     activeSection === 'politica-inventario' ||
@@ -301,21 +308,35 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
               type="button"
               onClick={() =>
                 onSelectSection(
-                  isBloco3Submodule ? 'bloco-3' : isBloco2Submodule ? 'bloco-2' : 'bloco-1'
+                  isFerramentasSubmodule
+                    ? 'ferramentas'
+                    : isBloco3Submodule
+                      ? 'bloco-3'
+                      : isBloco2Submodule
+                        ? 'bloco-2'
+                        : 'bloco-1'
                 )
               }
               title={
-                isBloco3Submodule
-                  ? 'Voltar aos módulos do Bloco 3'
-                  : isBloco2Submodule
-                    ? 'Voltar aos módulos do Bloco 2'
-                    : 'Voltar aos módulos do Bloco 1'
+                isFerramentasSubmodule
+                  ? 'Voltar às Ferramentas'
+                  : isBloco3Submodule
+                    ? 'Voltar aos módulos do Bloco 3'
+                    : isBloco2Submodule
+                      ? 'Voltar aos módulos do Bloco 2'
+                      : 'Voltar aos módulos do Bloco 1'
               }
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[34px] rounded-xl bg-[#EEF4FC] hover:bg-[#DFEBFB] border border-[#CFE0F5] text-[#0231cc] text-xs font-bold whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2455F5]/50 transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden sm:inline">
-                {isBloco3Submodule ? 'Bloco 3' : isBloco2Submodule ? 'Bloco 2' : 'Bloco 1'}
+                {isFerramentasSubmodule
+                  ? 'Ferramentas'
+                  : isBloco3Submodule
+                    ? 'Bloco 3'
+                    : isBloco2Submodule
+                      ? 'Bloco 2'
+                      : 'Bloco 1'}
               </span>
             </button>
           )}
@@ -329,7 +350,11 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                     ? 'BLOCO 2 · Confiabilidade da Frota'
                     : activeSection === 'bloco-3'
                       ? 'BLOCO 3 · Gerenciamento da Frota'
-                      : activeSection === 'plano-acao'
+                      : activeSection === 'bloco-4'
+                        ? 'BLOCO 4 · Gestão Avançada e Governança'
+                        : activeSection === 'ferramentas'
+                          ? 'FERRAMENTAS · Operação Diária'
+                          : activeSection === 'plano-acao'
                       ? 'Plano de Ação · 5W2H DPO'
                       : activeSection === 'notas-postadas'
                         ? 'Notas Postadas · Nomenclatura GD'
@@ -427,6 +452,8 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
       {activeSection !== 'bloco-1' &&
         activeSection !== 'bloco-2' &&
         activeSection !== 'bloco-3' &&
+        activeSection !== 'bloco-4' &&
+        activeSection !== 'ferramentas' &&
         activeSection !== 'plano-acao' &&
         activeSection !== 'notas-postadas' &&
         activeSection !== 'agenda' &&
