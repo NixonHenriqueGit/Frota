@@ -23,6 +23,7 @@ interface SidebarProps {
   agendaAlertCount?: { active: number; overdue: number };
   dailyAlertCount?: { pendingToday: number; urgent: number };
   manutencoesPendingCount?: number;
+  motosAlertCount?: number;
 }
 
 const MARK_VIEWBOX = '10.2 21.7 209.0 250.7';
@@ -78,6 +79,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   agendaAlertCount,
   dailyAlertCount,
   manutencoesPendingCount = 0,
+  motosAlertCount = 0,
 }) => {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -146,10 +148,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
     activeSection === 'agenda' ||
     activeSection === 'demandas-diarias' ||
     activeSection === 'manutencoes' ||
-    activeSection === 'inventario';
+    activeSection === 'inventario' ||
+    activeSection === 'gestao-motos';
 
   const totalFerramentasAlerts =
-    urgentNotasCount + urgentAgendaCount + dailyUrgentCount + manutencoesPendingCount;
+    urgentNotasCount +
+    urgentAgendaCount +
+    dailyUrgentCount +
+    manutencoesPendingCount +
+    motosAlertCount;
 
   const sidebarContent = (
     <aside

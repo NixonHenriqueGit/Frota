@@ -407,6 +407,7 @@ export type NavSection =
   | 'agenda'
   | 'demandas-diarias'
   | 'manutencoes'
+  | 'gestao-motos'
   | 'documentos-legalizados'
   | 'processo-garantia'
   | 'laudo-vigilancia'
@@ -1041,3 +1042,46 @@ export interface InventarioItemRecord extends InventarioItemDraft {
   createdAtIso: string;
   updatedAtIso: string;
 }
+
+export type MotoServiceType =
+  | 'Troca de Óleo'
+  | 'Revisão'
+  | 'Pneu Traseiro'
+  | 'Kit Tração'
+  | 'Caixa de Direção'
+  | 'Pneu Dianteiro'
+  | 'Pastilhas de Freio'
+  | 'Bateria'
+  | 'Outros Serviços';
+
+export interface MotoManutencaoDraft {
+  motorista: string;
+  placa: string;
+  tipoServico: MotoServiceType;
+  dataServico: string; // YYYY-MM-DD ou ''
+  kmTroca: number | null;
+  kmProximaRevisao: number | null;
+  kmAtual: number | null;
+  observacoes: string;
+}
+
+export interface MotoManutencaoRecord extends MotoManutencaoDraft {
+  id: string;
+  createdAtIso: string;
+  updatedAtIso: string;
+}
+
+export interface MotoMotoristaItem {
+  id: string;
+  motorista: string;
+  placa: string;
+  modelo: string;
+  ativo: boolean;
+}
+
+export interface MotosWorkspaceData {
+  records: MotoManutencaoRecord[];
+  motoristas: MotoMotoristaItem[];
+  updatedAtIso: string;
+}
+

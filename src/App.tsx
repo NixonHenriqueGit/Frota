@@ -28,6 +28,10 @@ import {
   ManutencaoSolicitacaoDraft,
   ManutencaoSolicitacaoRecord,
   ManutencaoSolicitacaoStatus,
+  MotoManutencaoDraft,
+  MotoManutencaoRecord,
+  MotoMotoristaItem,
+  MotosWorkspaceData,
   NavSection,
   PlanoAcaoRecord,
   PreventiveMaintenanceRecord,
@@ -110,12 +114,13 @@ import { AgendaView } from './components/AgendaView';
 import { DailyDemandsView } from './components/DailyDemandsView';
 import { ManutencoesView } from './components/ManutencoesView';
 import { InventarioView } from './components/InventarioView';
+import { GestaoMotosView } from './components/GestaoMotosView';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import {
-  NOTAS_POSTADAS_STORAGE_KEY,
   NOTAS_POSTADAS_UPDATED_EVENT,
   NotaPostadaRecord,
   loadSavedNotasPostadas,
+  saveNotasPostadasLocal,
   summarizeNotasPostadasDue,
 } from './utils/notasPostadasAlert';
 import {
@@ -151,6 +156,13 @@ import {
   loadLocalInventario,
   saveLocalInventario,
 } from './services/inventarioStorage';
+import {
+  computeMotoOverdueAlertCount,
+  createMotoManutencaoRecord,
+  loadLocalMotosData,
+  sanitizeMotosWorkspaceData,
+  saveLocalMotosData,
+} from './services/motosStorage';
 import { mapDocToPlanoAcao } from './services/planosAcaoFirestore';
 import { ComplianceCheckView } from './components/ComplianceCheckView';
 import { EquipmentStandardsView } from './components/EquipmentStandardsView';
@@ -206,6 +218,7 @@ import {
   CLOUD_FUEL_DEC_CLEANUP_ID,
   CLOUD_FUEL_SEED_SENTINEL_ID,
   CLOUD_MANUTENCAO_CORRETIVA_IMPORT_ID,
+  CLOUD_MOTOS_GESTAO_ID,
   CLOUD_NOTAS_ALIASES_ID,
   CLOUD_PREV_PERIODICITY_ID,
   CLOUD_SEED_SENTINEL_ID,
@@ -432,6 +445,9 @@ export default function App() {
   const [localInventario, setLocalInventario] = useState<InventarioItemRecord[]>(() =>
     loadLocalInventario()
   );
+  const [localMotosData, setLocalMotosData] = useState<MotosWorkspaceData>(() =>
+    loadLocalMotosData()
+  );
   const [localSocorrosRota, setLocalSocorrosRota] = useState<SocorroEmRotaRecord[]>(() =>
     loadLocalSocorrosRota()
   );
@@ -602,6 +618,13 @@ export default function App() {
       ),
     [legalizedDocs]
   );
+  const cloudMotosData = useMemo(() => {
+    const raw = parseConfigFromCloudDocs<MotosWorkspaceData>(
+      legalizedDocs,
+      CLOUD_MOTOS_GESTAO_ID
+    );
+    return raw ? sanitizeMotosWorkspaceData(raw) : null;
+  }, [legalizedDocs]);
 
   const registeredUsers: RegisteredUser[] = useMemo(() => {
     if (!cloudUsersConfig || !Array.isArray(cloudUsersConfig)) {
@@ -652,6 +675,16 @@ export default function App() {
   const inventarioItems = useMemo(
     () => (cloudSentinelReady ? cloudInventario : localInventario),
     [cloudSentinelReady, cloudInventario, localInventario]
+  );
+
+  const motosData = useMemo(
+    () => (cloudSentinelReady && cloudMotosData ? cloudMotosData : localMotosData),
+    [cloudSentinelReady, cloudMotosData, localMotosData]
+  );
+
+  const motosAlertCount = useMemo(
+    () => computeMotoOverdueAlertCount(motosData.records),
+    [motosData.records]
   );
 
   const dailyDemands = useMemo(
@@ -760,6 +793,10 @@ export default function App() {
   }, [inventarioItems]);
 
   useEffect(() => {
+    saveLocalMotosData(motosData);
+  }, [motosData]);
+
+  useEffect(() => {
     saveLocalDailyDemands(dailyDemands);
   }, [dailyDemands]);
 
@@ -772,12 +809,8 @@ export default function App() {
   }, [agendaEventos]);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(NOTAS_POSTADAS_STORAGE_KEY, JSON.stringify(notasPostadas));
-      window.dispatchEvent(new CustomEvent(NOTAS_POSTADAS_UPDATED_EVENT));
-    } catch {
-      // Ignore storage quota errors
-    }
+    saveNotasPostadasLocal(notasPostadas);
+    window.dispatchEvent(new CustomEvent(NOTAS_POSTADAS_UPDATED_EVENT));
   }, [notasPostadas]);
 
   useEffect(() => {
@@ -1232,6 +1265,13 @@ export default function App() {
         CLOUD_NOTAS_ALIASES_ID,
         loadLocalNotasAliases(),
         'Apelidos de fornecedores (Notas Postadas)'
+      )
+    );
+    queueDoc(
+      configToCloudDoc(
+        CLOUD_MOTOS_GESTAO_ID,
+        loadLocalMotosData(),
+        'Gestão de Manutenção das Motos RN'
       )
     );
     queueDoc(
@@ -2624,6 +2664,114 @@ export default function App() {
     );
   };
 
+  const persistMotosData = (nextData: MotosWorkspaceData) => {
+    setLocalMotosData(nextData);
+    saveLocalMotosData(nextData);
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    void saveCloudRecord(
+      legalizedDocsRef.current,
+      configToCloudDoc(
+        CLOUD_MOTOS_GESTAO_ID,
+        nextData,
+        `Gestão Motos (${nextData.records.length} reg.)`
+      ),
+      ts
+    ).catch(captureAsyncError);
+  };
+
+  const handleCreateMotoRecord = (draft: MotoManutencaoDraft) => {
+    if (!guardWrite()) return;
+    const created = createMotoManutencaoRecord(draft);
+    persistMotosData({
+      ...motosData,
+      records: [created, ...motosData.records],
+      updatedAtIso: new Date().toISOString(),
+    });
+  };
+
+  const handleUpdateMotoRecord = (id: string, draft: MotoManutencaoDraft) => {
+    if (!guardWrite()) return;
+    const nowIso = new Date().toISOString();
+    persistMotosData({
+      ...motosData,
+      records: motosData.records.map((r) =>
+        r.id === id
+          ? {
+              ...r,
+              motorista: draft.motorista.trim(),
+              placa: draft.placa.trim().toUpperCase(),
+              tipoServico: draft.tipoServico,
+              dataServico: draft.dataServico,
+              kmTroca: draft.kmTroca,
+              kmProximaRevisao: draft.kmProximaRevisao,
+              kmAtual: draft.kmAtual,
+              observacoes: draft.observacoes.trim(),
+              updatedAtIso: nowIso,
+            }
+          : r
+      ),
+      updatedAtIso: nowIso,
+    });
+  };
+
+  const handleDeleteMotoRecord = (id: string) => {
+    if (!guardWrite()) return;
+    persistMotosData({
+      ...motosData,
+      records: motosData.records.filter((r) => r.id !== id),
+      updatedAtIso: new Date().toISOString(),
+    });
+  };
+
+  const handleImportMotoData = (
+    importedRecords: MotoManutencaoRecord[],
+    importedMotoristas: MotoMotoristaItem[],
+    mode: 'merge' | 'replace'
+  ) => {
+    if (!guardWrite()) return;
+    const nowIso = new Date().toISOString();
+    const nextRecords =
+      mode === 'replace' ? importedRecords : [...importedRecords, ...motosData.records];
+
+    const existingMap = new Map<string, MotoMotoristaItem>();
+    if (mode === 'merge') {
+      for (const m of motosData.motoristas) {
+        existingMap.set(`${m.motorista.toLowerCase()}__${m.placa.toUpperCase()}`, m);
+      }
+    }
+    for (const m of importedMotoristas) {
+      const k = `${m.motorista.toLowerCase()}__${m.placa.toUpperCase()}`;
+      if (!existingMap.has(k)) {
+        existingMap.set(k, m);
+      }
+    }
+
+    persistMotosData({
+      records: nextRecords,
+      motoristas: Array.from(existingMap.values()),
+      updatedAtIso: nowIso,
+    });
+  };
+
+  const handleSaveMotoMotoristas = (nextMotoristas: MotoMotoristaItem[]) => {
+    if (!guardWrite()) return;
+    persistMotosData({
+      ...motosData,
+      motoristas: nextMotoristas,
+      updatedAtIso: new Date().toISOString(),
+    });
+  };
+
+  const handleClearMotosRecords = () => {
+    if (!guardWrite()) return;
+    persistMotosData({
+      ...motosData,
+      records: [],
+      updatedAtIso: new Date().toISOString(),
+    });
+  };
+
   const handleCreateSocorroRota = async (draft: SocorroEmRotaDraft) => {
     if (!guardWrite()) return;
     const id = `soc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -2977,6 +3125,18 @@ export default function App() {
     );
   };
 
+  const handleUpdateNotaPostada = (record: NotaPostadaRecord) => {
+    if (!guardWrite()) return;
+    setLocalNotasPostadas((prev) =>
+      prev.map((item) => (item.id === record.id ? record : item))
+    );
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    void saveCloudRecord(legalizedDocsRef.current, notaPostadaToCloudDoc(record), ts).catch(
+      captureAsyncError
+    );
+  };
+
   const handleToggleNotaPostadaPaid = (id: string) => {
     if (!guardWrite()) return;
     const existing = notasPostadas.find((n) => n.id === id);
@@ -3229,6 +3389,7 @@ export default function App() {
             urgent: dailyOnlyAlertsSummary.activeCount + dailyOnlyAlertsSummary.overdueCount,
           }}
           manutencoesPendingCount={manutencoesPendingCount}
+          motosAlertCount={motosAlertCount}
         />
 
         <div className="flex-1 min-w-0 flex flex-col">
@@ -3442,6 +3603,8 @@ export default function App() {
                   }}
                   manutencoesPendingCount={manutencoesPendingCount}
                   inventarioCount={inventarioItems.length}
+                  motosCount={motosData.records.length}
+                  motosAlertCount={motosAlertCount}
                 />
               )}
 
@@ -3462,6 +3625,7 @@ export default function App() {
                   records={notasPostadas}
                   aliases={notasAliases}
                   onCreateRecord={handleCreateNotaPostada}
+                  onUpdateRecord={handleUpdateNotaPostada}
                   onTogglePaidRecord={handleToggleNotaPostadaPaid}
                   onDeleteRecord={handleDeleteNotaPostada}
                   onSaveAlias={handleSaveNotaAlias}
@@ -3531,6 +3695,23 @@ export default function App() {
                   onUpdateItem={handleUpdateInventarioItem}
                   onDeleteItem={handleDeleteInventarioItem}
                   onAdjustQuantidade={handleAdjustInventarioQuantidade}
+                  readOnly={currentUserRole === 'visita'}
+                  onReadOnlyBlocked={() => {
+                    guardWrite();
+                  }}
+                />
+              )}
+
+              {activeSection === 'gestao-motos' && (
+                <GestaoMotosView
+                  records={motosData.records}
+                  motoristas={motosData.motoristas}
+                  onCreateRecord={handleCreateMotoRecord}
+                  onUpdateRecord={handleUpdateMotoRecord}
+                  onDeleteRecord={handleDeleteMotoRecord}
+                  onImportData={handleImportMotoData}
+                  onSaveMotoristas={handleSaveMotoMotoristas}
+                  onClearAllRecords={handleClearMotosRecords}
                   readOnly={currentUserRole === 'visita'}
                   onReadOnlyBlocked={() => {
                     guardWrite();

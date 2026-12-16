@@ -1,5 +1,13 @@
 export type TipoNotaGd = 'NFC' | 'NFS';
 
+export interface NotaPostadaArquivo {
+  kind: 'nota' | 'boleto';
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  dataUrl: string;
+}
+
 export interface NotaPostadaRecord {
   id: string;
   tipo: TipoNotaGd;
@@ -12,10 +20,34 @@ export interface NotaPostadaRecord {
   nomeBoleto: string;
   createdAtIso: string;
   pago?: boolean;
+  notaArquivo?: NotaPostadaArquivo;
+  boletoArquivo?: NotaPostadaArquivo;
 }
 
 export const NOTAS_POSTADAS_STORAGE_KEY = 'pb_notas_postadas_v1';
 export const NOTAS_POSTADAS_UPDATED_EVENT = 'pb-notas-postadas-updated';
+
+export function saveNotasPostadasLocal(items: NotaPostadaRecord[]): void {
+  try {
+    window.localStorage.setItem(NOTAS_POSTADAS_STORAGE_KEY, JSON.stringify(items));
+  } catch {
+    try {
+      // Fallback: preserve all metadata & alerts if binary attachments exceed browser 5MB localStorage quota
+      const compact = items.map((item) => ({
+        ...item,
+        notaArquivo: item.notaArquivo
+          ? { ...item.notaArquivo, dataUrl: '' }
+          : undefined,
+        boletoArquivo: item.boletoArquivo
+          ? { ...item.boletoArquivo, dataUrl: '' }
+          : undefined,
+      }));
+      window.localStorage.setItem(NOTAS_POSTADAS_STORAGE_KEY, JSON.stringify(compact));
+    } catch {
+      // Ignore private-browsing or strict storage quota errors
+    }
+  }
+}
 
 export type VencimentoAlertStatus =
   | 'paid'

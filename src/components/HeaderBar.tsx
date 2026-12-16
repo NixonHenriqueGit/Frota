@@ -37,7 +37,7 @@ const SECTION_HEADERS: Record<NavSection, { context: string; subtitle: string }>
   ferramentas: {
     context: 'Frota Pau Brasil – Brejo',
     subtitle:
-      'Central de ferramentas: Plano de Ação, Notas Postadas, Agenda, Demandas Diárias, Manutenções e Invetário',
+      'Central de ferramentas: Plano de Ação, Notas Postadas, Agenda, Demandas Diárias, Manutenções, Invetário e Gestão das Motos',
   },
   'plano-acao': {
     context: 'Frota Pau Brasil – Brejo',
@@ -68,6 +68,11 @@ const SECTION_HEADERS: Record<NavSection, { context: string; subtitle: string }>
     context: 'Frota Pau Brasil – Brejo',
     subtitle:
       'Fluxo guiado (Tirar Foto · Registrar Descrição · Registrar Quantidade) e estoque completo organizado com fotos',
+  },
+  'gestao-motos': {
+    context: 'Frota Pau Brasil – Brejo',
+    subtitle:
+      'Gestão de manutenção das motos RN: trocas de óleo, revisões, serviços por motorista e controle de KM',
   },
   'documentos-legalizados': {
     context: 'Frota Pau Brasil – Brejo',
@@ -272,7 +277,8 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
     activeSection === 'agenda' ||
     activeSection === 'demandas-diarias' ||
     activeSection === 'manutencoes' ||
-    activeSection === 'inventario';
+    activeSection === 'inventario' ||
+    activeSection === 'gestao-motos';
   const isBloco2Submodule =
     activeSection === 'politica-pecas' ||
     activeSection === 'politica-inventario' ||
@@ -366,7 +372,9 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                               ? 'Manutenções · Solicitações da Frota'
                               : activeSection === 'inventario'
                                 ? 'Invetário · Registro e Estoque com Fotos'
-                                : activeSection === 'acompanhamento-socorro-rota'
+                                : activeSection === 'gestao-motos'
+                                  ? 'Gestão das Motos · Manutenção RN'
+                                  : activeSection === 'acompanhamento-socorro-rota'
                                 ? 'Acompanhamento Socorro em Rota'
                       : activeSection === 'documentos-legalizados'
                         ? '1.1 · Item 1 — Documentos Legalizados'
@@ -460,6 +468,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
         activeSection !== 'demandas-diarias' &&
         activeSection !== 'manutencoes' &&
         activeSection !== 'inventario' &&
+        activeSection !== 'gestao-motos' &&
         activeSection !== 'documentos-legalizados' &&
         activeSection !== 'processo-garantia' &&
         activeSection !== 'laudo-vigilancia' &&

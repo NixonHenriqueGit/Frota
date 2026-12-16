@@ -22,27 +22,7 @@ interface Bloco4ModuleCardConfig {
 export const Bloco4HubView: React.FC<Bloco4HubViewProps> = ({ onSelectSection }) => {
   const [search, setSearch] = useState('');
 
-  const modules4: Bloco4ModuleCardConfig[] = useMemo(
-    () => [
-      {
-        id: 'bloco-4' as NavSection,
-        kicker: 'BLOCO 4 · ABA 4.1',
-        title: '4.1 — INDICADORES ESTRATÉGICOS',
-        subtitle: 'Painéis executivos, consolidados de frota e relatórios gerenciais avançados',
-        countLabel: 'Painel',
-        statusLabel: 'Ativo',
-      },
-      {
-        id: 'bloco-4' as NavSection,
-        kicker: 'BLOCO 4 · ABA 4.2',
-        title: '4.2 — GOVERNANÇA E AUDITORIA',
-        subtitle: 'Controle de conformidade, histórico de auditorias e diretrizes operacionais',
-        countLabel: 'Painel',
-        statusLabel: 'Ativo',
-      },
-    ],
-    []
-  );
+  const modules4: Bloco4ModuleCardConfig[] = useMemo(() => [], []);
 
   const query = search.trim().toLowerCase();
   const filteredModules = useMemo(() => {
@@ -74,7 +54,7 @@ export const Bloco4HubView: React.FC<Bloco4HubViewProps> = ({ onSelectSection })
                 <span>Central de Gestão</span>
                 <span aria-hidden="true" className="text-white/35">·</span>
                 <span className="font-mono-tabular text-blue-100/90">
-                  {modules4.length} {modules4.length === 1 ? 'módulo' : 'módulos'} disponíveis
+                  {modules4.length} {modules4.length === 1 ? 'módulo disponível' : 'módulos disponíveis'}
                 </span>
               </div>
 
@@ -114,23 +94,27 @@ export const Bloco4HubView: React.FC<Bloco4HubViewProps> = ({ onSelectSection })
       </section>
 
       <section className="space-y-3">
-        <div className="text-xs font-bold text-slate-500 uppercase tracking-wider px-1">
-          Módulos do Bloco 4
-        </div>
-
         {filteredModules.length === 0 ? (
-          <div className="rounded-2xl bg-white border border-slate-200/90 py-16 text-center space-y-2.5">
+          <div className="rounded-2xl bg-white border border-slate-200/90 py-16 px-4 text-center space-y-2.5">
             <FolderOpen className="w-9 h-9 text-slate-300 mx-auto" />
             <div className="text-sm font-bold text-slate-700">
-              Nenhum módulo encontrado para "{search}"
+              {query
+                ? `Nenhum módulo encontrado para "${search}"`
+                : 'Nenhum módulo cadastrado no Bloco 4'}
             </div>
-            <button
-              type="button"
-              onClick={() => setSearch('')}
-              className="text-xs font-semibold text-[#0231cc] hover:underline cursor-pointer"
-            >
-              Limpar busca
-            </button>
+            {query ? (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                className="text-xs font-semibold text-[#0231cc] hover:underline cursor-pointer"
+              >
+                Limpar busca
+              </button>
+            ) : (
+              <p className="text-xs text-slate-500">
+                Os módulos adicionados ao Bloco 4 aparecerão aqui.
+              </p>
+            )}
           </div>
         ) : (
           <div className={PLATFORM_CARD_GRID_CLASS}>

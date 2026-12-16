@@ -12,6 +12,8 @@ interface FerramentasHubViewProps {
   dailyAlertCount?: { pendingToday: number; urgent: number };
   manutencoesPendingCount?: number;
   inventarioCount?: number;
+  motosCount?: number;
+  motosAlertCount?: number;
 }
 
 interface FerramentaModuleCardConfig {
@@ -34,6 +36,8 @@ export const FerramentasHubView: React.FC<FerramentasHubViewProps> = ({
   dailyAlertCount,
   manutencoesPendingCount = 0,
   inventarioCount = 0,
+  motosCount = 0,
+  motosAlertCount = 0,
 }) => {
   const [search, setSearch] = useState('');
 
@@ -125,6 +129,17 @@ export const FerramentasHubView: React.FC<FerramentasHubViewProps> = ({
         countLabel: `${String(inventarioCount).padStart(2, '0')} itens`,
         statusLabel: 'Módulo ativo',
       },
+      {
+        id: 'gestao-motos',
+        kicker: 'FERRAMENTAS · 07',
+        title: 'GESTÃO DAS MOTOS',
+        subtitle:
+          'Painel de manutenção das motos RN: trocas de óleo, revisões, serviços por motorista e controle de KM',
+        countLabel: `${String(motosCount).padStart(2, '0')} reg.`,
+        statusLabel: motosAlertCount > 0 ? 'KM de revisão vencido' : 'Módulo ativo',
+        alertCount: motosAlertCount,
+        alertTone: 'rose',
+      },
     ],
     [
       planosCount,
@@ -139,6 +154,8 @@ export const FerramentasHubView: React.FC<FerramentasHubViewProps> = ({
       dailyPendingCount,
       manutencoesPendingCount,
       inventarioCount,
+      motosCount,
+      motosAlertCount,
     ]
   );
 
@@ -183,7 +200,7 @@ export const FerramentasHubView: React.FC<FerramentasHubViewProps> = ({
               </h2>
 
               <p className="text-xs sm:text-[0.82rem] text-blue-100/85 mt-0.5 leading-snug max-w-2xl">
-                Selecione uma ferramenta abaixo para abrir Plano de Ação, Notas Postadas, Agenda, Demandas Diárias, Manutenções ou Invetário.
+                Selecione uma ferramenta abaixo para abrir Plano de Ação, Notas Postadas, Agenda, Demandas Diárias, Manutenções, Invetário ou Gestão das Motos.
               </p>
             </div>
           </div>

@@ -4,11 +4,14 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import {
   AlertCircle,
   AlertTriangle,
+  ArrowLeftRight,
   BellRing,
   CalendarClock,
   Check,
   CheckCircle2,
   Copy,
+  Eye,
+  FileSpreadsheet,
   FileText,
   Loader2,
   Plus,
@@ -18,17 +21,21 @@ import {
   Sparkles,
   Trash2,
   Upload,
+  X,
 } from 'lucide-react';
 import {
   NOTAS_POSTADAS_STORAGE_KEY,
   NOTAS_POSTADAS_UPDATED_EVENT,
+  NotaPostadaArquivo,
   NotaPostadaRecord,
   TipoNotaGd,
   getLocalTodayDateKey,
   getVencimentoAlertInfo,
+  saveNotasPostadasLocal,
   summarizeNotasPostadasDue,
 } from '../utils/notasPostadasAlert';
 import { extrairNotaPdfComIA } from '../services/ai';
+import { NotaArquivoViewerModal } from './NotaArquivoViewerModal';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
@@ -59,6 +66,7 @@ interface NotasPostadasViewProps {
   records?: NotaPostadaRecord[];
   aliases?: Record<string, string>;
   onCreateRecord?: (record: NotaPostadaRecord) => void;
+  onUpdateRecord?: (record: NotaPostadaRecord) => void;
   onTogglePaidRecord?: (id: string) => void;
   onDeleteRecord?: (id: string) => void;
   onSaveAlias?: (fullName: string, alias: string) => void;
@@ -68,8 +76,63 @@ interface NotasPostadasViewProps {
 
 type AlertFilterMode = 'todas' | 'urgentes' | 'proximas' | 'pagas';
 
+interface ActiveViewerState {
+  title: string;
+  subtitle?: string;
+  tipoNota?: TipoNotaGd;
+  nomeNotaGd?: string;
+  nomeBoletoGd?: string;
+  notaArquivo?: NotaPostadaArquivo;
+  boletoArquivo?: NotaPostadaArquivo;
+  initialTab: 'nota' | 'boleto';
+}
+
 const STORAGE_KEY = NOTAS_POSTADAS_STORAGE_KEY;
 const ALIAS_PREFIX = 'alias3:';
+const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+
+function formatFileSize(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '—';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        resolve(reader.result);
+      } else {
+        reject(new Error('Falha ao ler o arquivo.'));
+      }
+    };
+    reader.onerror = () => reject(reader.error || new Error('Erro ao ler arquivo.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function buildNotaAttachment(
+  file: File,
+  kind: 'nota' | 'boleto'
+): Promise<NotaPostadaArquivo> {
+  const dataUrl = await readFileAsDataUrl(file);
+  const inferredMime =
+    file.type ||
+    (/\.xml$/i.test(file.name)
+      ? 'application/xml'
+      : /\.pdf$/i.test(file.name)
+        ? 'application/pdf'
+        : 'application/octet-stream');
+  return {
+    kind,
+    fileName: file.name,
+    mimeType: inferredMime,
+    sizeBytes: file.size,
+    dataUrl,
+  };
+}
 
 function pad2(n: number): string {
   return String(n).padStart(2, '0');
@@ -348,6 +411,10 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
   const [ven, setVen] = useState('');
   const [fullName, setFullName] = useState('');
 
+  const [draftNotaArquivo, setDraftNotaArquivo] = useState<NotaPostadaArquivo | null>(null);
+  const [draftBoletoArquivo, setDraftBoletoArquivo] = useState<NotaPostadaArquivo | null>(null);
+  const [viewerState, setViewerState] = useState<ActiveViewerState | null>(null);
+
   const [dragActive, setDragActive] = useState(false);
   const [processingFiles, setProcessingFiles] = useState(false);
   const [processingStage, setProcessingStage] = useState<string>('');
@@ -387,7 +454,7 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
   }, []);
 
   useEffect(() => {
-    safeSetStorage(STORAGE_KEY, JSON.stringify(savedNotas));
+    saveNotasPostadasLocal(savedNotas);
     window.dispatchEvent(new CustomEvent(NOTAS_POSTADAS_UPDATED_EVENT));
   }, [savedNotas]);
 
@@ -460,6 +527,33 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
     let draftVen = ven;
     let draftFullName = fullName;
 
+    let nextDraftNotaArquivo: NotaPostadaArquivo | null = draftNotaArquivo;
+    let nextDraftBoletoArquivo: NotaPostadaArquivo | null = draftBoletoArquivo;
+
+    const captureAttachment = async (
+      file: File,
+      kind: 'nota' | 'boleto'
+    ): Promise<void> => {
+      if (file.size > MAX_ATTACHMENT_BYTES) {
+        nextLogs.push({
+          id: `size-${file.name}-${Date.now()}`,
+          kind: 'warn',
+          message: `⚠ ${file.name}: arquivo acima de 10 MB — leitura feita, mas a prévia não foi anexada.`,
+        });
+        return;
+      }
+      try {
+        const attachment = await buildNotaAttachment(file, kind);
+        if (kind === 'boleto') {
+          nextDraftBoletoArquivo = attachment;
+        } else {
+          nextDraftNotaArquivo = attachment;
+        }
+      } catch {
+        // Ignore preview read errors
+      }
+    };
+
     const applyFornecedor = (rawFornecedor: string) => {
       const cleaned = rawFornecedor.trim();
       if (!cleaned) return;
@@ -497,6 +591,7 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
         if (/\.xml$/i.test(f.name)) {
           const parsed = parseXml(await f.text());
           applyNotaFields(parsed);
+          await captureAttachment(f, 'nota');
           const resumoXml = [
             parsed.num ? `NF ${parsed.num}` : '',
             parsed.ven ? `Venc. ${formatIsoToBr(parsed.ven)}` : 'sem vencimento no XML',
@@ -512,13 +607,19 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
         }
 
         const t = await pdfText(f);
+        const filenameHintsBoleto = /\bbol(eto)?\b|_bol_|^\d{8}_bol/i.test(f.name);
         if (t.length < 30) {
+          const guessedKind: 'nota' | 'boleto' =
+            filenameHintsBoleto || (Boolean(nextDraftNotaArquivo) && !nextDraftBoletoArquivo)
+              ? 'boleto'
+              : 'nota';
+          await captureAttachment(f, guessedKind);
           pendingPdfChecks.push({
             file: f,
             logId,
             text: '',
             isScanned: true,
-            isBoleto: false,
+            isBoleto: guessedKind === 'boleto',
           });
           nextLogs.push({
             id: logId,
@@ -529,8 +630,8 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
         }
 
         const isBoleto =
-          /linha digit[áa]vel|benefici[áa]rio|cedente/i.test(t) &&
-          /vencimento/i.test(t) &&
+          ((/linha digit[áa]vel|benefici[áa]rio|cedente/i.test(t) && /vencimento/i.test(t)) ||
+            filenameHintsBoleto) &&
           !/DANFE/i.test(t);
 
         if (isBoleto) {
@@ -540,6 +641,7 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
           if (b.num && !draftNum) draftNum = b.num;
           if (b.val && !draftVal) draftVal = fmtVal(b.val);
           if (b.forn && !draftForn) applyFornecedor(b.forn);
+          await captureAttachment(f, 'boleto');
           pendingPdfChecks.push({
             file: f,
             logId,
@@ -557,6 +659,7 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
         } else {
           const n = parseNota(t);
           applyNotaFields(n);
+          await captureAttachment(f, 'nota');
           pendingPdfChecks.push({
             file: f,
             logId,
@@ -658,6 +761,8 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
     setForn(draftForn);
     setVen(draftVen);
     setFullName(draftFullName);
+    setDraftNotaArquivo(nextDraftNotaArquivo);
+    setDraftBoletoArquivo(nextDraftBoletoArquivo);
     setLogs(nextLogs);
     setImportMeta({
       fileNames,
@@ -670,6 +775,43 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
+  const handleSwapDraftAttachments = () => {
+    const prevNota = draftNotaArquivo;
+    const prevBoleto = draftBoletoArquivo;
+    setDraftNotaArquivo(prevBoleto ? { ...prevBoleto, kind: 'nota' } : null);
+    setDraftBoletoArquivo(prevNota ? { ...prevNota, kind: 'boleto' } : null);
+  };
+
+  const handleOpenDraftViewer = (initialTab: 'nota' | 'boleto') => {
+    if (!draftNotaArquivo && !draftBoletoArquivo) return;
+    setViewerState({
+      title: `Prévia do documento importado · ${tipo} ${num.replace(/\D/g, '') || 'S/N'}`,
+      subtitle: `${cleanForn || 'Fornecedor não informado'}${val ? ` · R$ ${val}` : ''}`,
+      tipoNota: tipo,
+      nomeNotaGd: generatedNames.nota,
+      nomeBoletoGd: generatedNames.boleto,
+      notaArquivo: draftNotaArquivo ?? undefined,
+      boletoArquivo: draftBoletoArquivo ?? undefined,
+      initialTab,
+    });
+  };
+
+  const handleOpenRecordViewer = (
+    record: NotaPostadaRecord,
+    initialTab: 'nota' | 'boleto'
+  ) => {
+    setViewerState({
+      title: `${record.tipo} · ${record.numero} — ${record.fornecedor}`,
+      subtitle: `Valor: R$ ${record.valor} · Emissão: ${formatIsoToBr(record.emissao)} · Vencimento: ${formatIsoToBr(record.vencimento)}`,
+      tipoNota: record.tipo,
+      nomeNotaGd: record.nomeNota,
+      nomeBoletoGd: record.nomeBoleto,
+      notaArquivo: record.notaArquivo,
+      boletoArquivo: record.boletoArquivo,
+      initialTab,
+    });
+  };
+
   const handleClearFields = () => {
     setTipo('NFC');
     setNum('');
@@ -678,6 +820,8 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
     setVal('');
     setVen('');
     setFullName('');
+    setDraftNotaArquivo(null);
+    setDraftBoletoArquivo(null);
     setLogs([]);
     setImportMeta(null);
   };
@@ -698,6 +842,8 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
       nomeNota: generatedNames.nota,
       nomeBoleto: generatedNames.boleto,
       createdAtIso: new Date().toISOString(),
+      notaArquivo: draftNotaArquivo ?? undefined,
+      boletoArquivo: draftBoletoArquivo ?? undefined,
     };
     if (onCreateRecord) {
       onCreateRecord(record);
@@ -865,27 +1011,47 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
                 </button>
               </div>
               <div className="flex flex-wrap gap-2">
-                {dueSummary.dueTodayItems.map((item) => (
-                  <div
-                    key={item.id}
-                    className="inline-flex items-center gap-2 rounded-lg bg-white border border-amber-300 px-2.5 py-1.5 text-xs text-amber-950"
-                  >
-                    <span className="font-bold">{item.fornecedor}</span>
-                    <span className="font-mono-tabular text-amber-800">
-                      {item.tipo} {item.numero}
-                    </span>
-                    <span className="font-mono-tabular font-semibold">R$ {item.valor}</span>
-                    {!readOnly && (
-                      <button
-                        type="button"
-                        onClick={() => handleTogglePaid(item.id)}
-                        className="ml-1 px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold cursor-pointer"
-                      >
-                        Marcar pago
-                      </button>
-                    )}
-                  </div>
-                ))}
+                {dueSummary.dueTodayItems.map((item) => {
+                  const hasAttachment = Boolean(
+                    item.boletoArquivo?.dataUrl || item.notaArquivo?.dataUrl
+                  );
+                  return (
+                    <div
+                      key={item.id}
+                      className="inline-flex items-center gap-2 rounded-lg bg-white border border-amber-300 px-2.5 py-1.5 text-xs text-amber-950"
+                    >
+                      <span className="font-bold">{item.fornecedor}</span>
+                      <span className="font-mono-tabular text-amber-800">
+                        {item.tipo} {item.numero}
+                      </span>
+                      <span className="font-mono-tabular font-semibold">R$ {item.valor}</span>
+                      {hasAttachment && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleOpenRecordViewer(
+                              item,
+                              item.boletoArquivo?.dataUrl ? 'boleto' : 'nota'
+                            )
+                          }
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#EEF4FC] hover:bg-blue-100 text-[#012499] text-[11px] font-semibold cursor-pointer"
+                        >
+                          <Eye className="w-3 h-3" />
+                          <span>Ver</span>
+                        </button>
+                      )}
+                      {!readOnly && (
+                        <button
+                          type="button"
+                          onClick={() => handleTogglePaid(item.id)}
+                          className="ml-1 px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold cursor-pointer"
+                        >
+                          Marcar pago
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -1042,6 +1208,101 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
                 {item.message}
               </div>
             ))}
+          </div>
+        )}
+
+        {(draftNotaArquivo || draftBoletoArquivo) && (
+          <div className="rounded-xl border border-blue-200/90 bg-[#EEF4FC]/60 px-3.5 py-3 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#012499]">
+                <Eye className="w-4 h-4 text-[#0231cc]" />
+                <span>Arquivos importados prontos para visualização</span>
+              </div>
+              <button
+                type="button"
+                onClick={handleSwapDraftAttachments}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-blue-200 bg-white hover:bg-blue-50 text-[11px] font-semibold text-[#012499] transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <ArrowLeftRight className="w-3 h-3" />
+                <span>Inverter Nota / Boleto</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              <div className="flex items-center justify-between gap-2 rounded-lg bg-white border border-slate-200 px-3 py-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <FileText className="w-4 h-4 text-[#0231cc] shrink-0" />
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-bold text-[#012499]">
+                      Nota Fiscal ({tipo})
+                    </div>
+                    <div className="text-xs text-slate-700 truncate">
+                      {draftNotaArquivo
+                        ? `${draftNotaArquivo.fileName} · ${formatFileSize(draftNotaArquivo.sizeBytes)}`
+                        : 'Nenhuma nota anexada'}
+                    </div>
+                  </div>
+                </div>
+                {draftNotaArquivo && (
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenDraftViewer('nota')}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0231cc] hover:bg-[#012499] text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>Visualizar</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDraftNotaArquivo(null)}
+                      title="Remover nota anexada"
+                      aria-label="Remover nota anexada"
+                      className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex items-center justify-between gap-2 rounded-lg bg-white border border-slate-200 px-3 py-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <FileSpreadsheet className="w-4 h-4 text-emerald-700 shrink-0" />
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-bold text-slate-800">
+                      Boleto Bancário
+                    </div>
+                    <div className="text-xs text-slate-700 truncate">
+                      {draftBoletoArquivo
+                        ? `${draftBoletoArquivo.fileName} · ${formatFileSize(draftBoletoArquivo.sizeBytes)}`
+                        : 'Nenhum boleto anexado'}
+                    </div>
+                  </div>
+                </div>
+                {draftBoletoArquivo && (
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenDraftViewer('boleto')}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0231cc] hover:bg-[#012499] text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>Visualizar</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDraftBoletoArquivo(null)}
+                      title="Remover boleto anexado"
+                      aria-label="Remover boleto anexado"
+                      className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         )}
 
@@ -1279,6 +1540,17 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
               <code className="flex-1 overflow-x-auto whitespace-nowrap px-3 py-2.5 rounded-lg bg-white border border-slate-200 font-mono-tabular text-xs sm:text-sm font-semibold text-slate-900">
                 {generatedNames.nota}
               </code>
+              {draftNotaArquivo && (
+                <button
+                  type="button"
+                  onClick={() => handleOpenDraftViewer('nota')}
+                  title="Visualizar Nota importada"
+                  className="shrink-0 inline-flex items-center gap-1.5 px-3 h-10 rounded-lg border border-blue-200 bg-[#EEF4FC] hover:bg-blue-100 text-xs font-semibold text-[#012499] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Visualizar</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => void handleCopy('out-nota', generatedNames.nota)}
@@ -1307,6 +1579,17 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
               <code className="flex-1 overflow-x-auto whitespace-nowrap px-3 py-2.5 rounded-lg bg-white border border-slate-200 font-mono-tabular text-xs sm:text-sm font-semibold text-slate-900">
                 {generatedNames.boleto}
               </code>
+              {draftBoletoArquivo && (
+                <button
+                  type="button"
+                  onClick={() => handleOpenDraftViewer('boleto')}
+                  title="Visualizar Boleto importado"
+                  className="shrink-0 inline-flex items-center gap-1.5 px-3 h-10 rounded-lg border border-blue-200 bg-[#EEF4FC] hover:bg-blue-100 text-xs font-semibold text-[#012499] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Visualizar</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => void handleCopy('out-boleto', generatedNames.boleto)}
@@ -1451,6 +1734,8 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
                     Boolean(item.pago),
                     nowRefDate
                   );
+                  const hasNotaDoc = Boolean(item.notaArquivo?.dataUrl);
+                  const hasBoletoDoc = Boolean(item.boletoArquivo?.dataUrl);
                   return (
                     <tr
                       key={item.id}
@@ -1498,6 +1783,16 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
                               <Copy className="w-3 h-3" />
                             )}
                           </button>
+                          {hasNotaDoc && (
+                            <button
+                              type="button"
+                              onClick={() => handleOpenRecordViewer(item, 'nota')}
+                              title={`Visualizar ${item.notaArquivo?.fileName || 'Nota'}`}
+                              className="p-1 rounded border border-blue-200 bg-[#EEF4FC] hover:bg-blue-100 text-[#012499] cursor-pointer shrink-0"
+                            >
+                              <Eye className="w-3 h-3" />
+                            </button>
+                          )}
                         </div>
                       </td>
                       <td className="py-2.5 px-3">
@@ -1517,6 +1812,16 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
                               <Copy className="w-3 h-3" />
                             )}
                           </button>
+                          {hasBoletoDoc && (
+                            <button
+                              type="button"
+                              onClick={() => handleOpenRecordViewer(item, 'boleto')}
+                              title={`Visualizar ${item.boletoArquivo?.fileName || 'Boleto'}`}
+                              className="p-1 rounded border border-blue-200 bg-[#EEF4FC] hover:bg-blue-100 text-[#012499] cursor-pointer shrink-0"
+                            >
+                              <Eye className="w-3 h-3" />
+                            </button>
+                          )}
                         </div>
                       </td>
                       <td className="py-2.5 px-3 text-right whitespace-nowrap">
@@ -1553,6 +1858,19 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
           </div>
         )}
       </section>
+
+      <NotaArquivoViewerModal
+        isOpen={Boolean(viewerState)}
+        onClose={() => setViewerState(null)}
+        title={viewerState?.title || ''}
+        subtitle={viewerState?.subtitle}
+        tipoNota={viewerState?.tipoNota}
+        nomeNotaGd={viewerState?.nomeNotaGd}
+        nomeBoletoGd={viewerState?.nomeBoletoGd}
+        notaArquivo={viewerState?.notaArquivo}
+        boletoArquivo={viewerState?.boletoArquivo}
+        initialTab={viewerState?.initialTab}
+      />
     </div>
   );
 };
