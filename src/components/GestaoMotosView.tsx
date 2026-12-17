@@ -5,6 +5,8 @@ import {
   Bike,
   CheckCircle2,
   ClipboardList,
+  ClipboardPaste,
+  Copy,
   Download,
   Droplets,
   Edit3,
@@ -13,6 +15,7 @@ import {
   Plus,
   Search,
   Trash2,
+  Upload,
   UserCheck,
   Users,
   Wrench,
@@ -25,9 +28,13 @@ import {
   MotoServiceType,
 } from '../types/fleet';
 import {
+  MOTOS_IMPORT_HEADERS,
+  MOTOS_TEXT_TEMPLATE,
   MOTO_SERVICE_TYPES,
   computeKmRestante,
+  downloadMotosTemplateXlsx,
   parseMotosSpreadsheetFile,
+  parseMotosSpreadsheetText,
 } from '../services/motosStorage';
 import { downloadCSV } from '../utils/formatters';
 import { PauBrasilTreeMark } from './Sidebar';
@@ -51,14 +58,14 @@ interface GestaoMotosViewProps {
 
 const SERVICE_COLOR_MAP: Record<MotoServiceType, { hex: string; shortLabel: string }> = {
   'Troca de Óleo': { hex: '#0231cc', shortLabel: 'Troca de Óleo' },
-  Revisão: { hex: '#16A34A', shortLabel: 'Revisão' },
-  'Pneu Traseiro': { hex: '#F59E0B', shortLabel: 'Pneu Traseiro' },
-  'Kit Tração': { hex: '#38BDF8', shortLabel: 'Kit Tração' },
+  Revisão: { hex: '#1D4ED8', shortLabel: 'Revisão' },
+  'Pneu Traseiro': { hex: '#2563EB', shortLabel: 'Pneu Traseiro' },
+  'Kit Tração': { hex: '#3B82F6', shortLabel: 'Kit Tração' },
   'Caixa de Direção': { hex: '#012499', shortLabel: 'Caixa de Direção' },
-  'Pneu Dianteiro': { hex: '#FB923C', shortLabel: 'Pneu Dianteiro' },
-  'Pastilhas de Freio': { hex: '#60A5FA', shortLabel: 'Pastilhas de Freio' },
+  'Pneu Dianteiro': { hex: '#60A5FA', shortLabel: 'Pneu Dianteiro' },
+  'Pastilhas de Freio': { hex: '#38BDF8', shortLabel: 'Pastilhas de Freio' },
   Bateria: { hex: '#1E3A8A', shortLabel: 'Bateria' },
-  'Outros Serviços': { hex: '#22C55E', shortLabel: 'Outros Serviços' },
+  'Outros Serviços': { hex: '#0EA5E9', shortLabel: 'Outros Serviços' },
 };
 
 function formatKm(val: number | null): string {
@@ -164,16 +171,25 @@ export const GestaoMotosView: React.FC<GestaoMotosViewProps> = ({
   const [newDriverModel, setNewDriverModel] = useState('');
 
   const [importModalOpen, setImportModalOpen] = useState(false);
+  const [importTab, setImportTab] = useState<'write' | 'file'>('write');
+  const [importRnName, setImportRnName] = useState('');
+  const [importPasteText, setImportPasteText] = useState('');
+  const [importError, setImportError] = useState<string | null>(null);
+  const [copiedTemplate, setCopiedTemplate] = useState(false);
+  const [dragActive, setDragActive] = useState(false);
+  const [lastImportedFile, setLastImportedFile] = useState<File | null>(null);
   const [pendingImport, setPendingImport] = useState<{
-    fileName: string;
+    sourceLabel: string;
     records: MotoManutencaoRecord[];
     motoristas: MotoMotoristaItem[];
+    skippedRows: number;
   } | null>(null);
   const [importMode, setImportMode] = useState<'merge' | 'replace'>('replace');
   const [importing, setImporting] = useState(false);
 
   const [confirmClear, setConfirmClear] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [recordsModalOpen, setRecordsModalOpen] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -221,11 +237,19 @@ export const GestaoMotosView: React.FC<GestaoMotosViewProps> = ({
     });
   }, [records, driverFilter, serviceFilter, plateFilter, tableSearch]);
 
+  const modalRecords = useMemo(() => {
+    const q = tableSearch.trim().toLowerCase();
+    if (!q) return records;
+    return records.filter((r) => {
+      const hay = `${r.motorista} ${r.placa} ${r.tipoServico} ${r.observacoes}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }, [records, tableSearch]);
+
   const hasActiveFilters =
     driverFilter !== 'ALL' ||
     serviceFilter !== 'ALL' ||
-    plateFilter !== 'ALL' ||
-    tableSearch.trim() !== '';
+    plateFilter !== 'ALL';
 
   const resetFilters = () => {
     setDriverFilter('ALL');
@@ -335,14 +359,14 @@ export const GestaoMotosView: React.FC<GestaoMotosViewProps> = ({
     if (comManutencao > 0) {
       arcs.push({
         label: 'Com Manutenção',
-        color: '#1445EB',
+        color: '#0231cc',
         path: describeDonutArc(64, 64, 54, 34, 0, comAngle),
       });
     }
     if (semManutencao > 0) {
       arcs.push({
         label: 'Sem Manutenção',
-        color: '#16A34A',
+        color: '#60A5FA',
         path: describeDonutArc(64, 64, 54, 34, comAngle, comAngle + semAngle),
       });
     }
@@ -355,8 +379,8 @@ export const GestaoMotosView: React.FC<GestaoMotosViewProps> = ({
     if (total === 0) return [];
     const segments = [
       { label: 'Troca de Óleo', count: kpis.trocasOleo, color: '#012499' },
-      { label: 'Revisão', count: kpis.revisoes, color: '#16A34A' },
-      { label: 'Demais Serviços', count: kpis.demaisServicos, color: '#F59E0B' },
+      { label: 'Revisão', count: kpis.revisoes, color: '#2563EB' },
+      { label: 'Demais Serviços', count: kpis.demaisServicos, color: '#60A5FA' },
     ];
     let cursor = 0;
     const arcs: { label: string; count: number; color: string; path: string }[] = [];
@@ -437,43 +461,161 @@ export const GestaoMotosView: React.FC<GestaoMotosViewProps> = ({
     setEditingId(null);
   };
 
-  const handleFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
+  const openImportModal = (tab: 'write' | 'file' = 'write') => {
     if (readOnly) {
       onReadOnlyBlocked?.();
       return;
     }
+    setImportTab(tab);
+    setImportRnName(driverFilter !== 'ALL' ? driverFilter : '');
+    setImportError(null);
+    setLastImportedFile(null);
+    setPendingImport(null);
+    setImportMode(records.length === 0 ? 'replace' : 'merge');
+    setImportModalOpen(true);
+  };
+
+  const attachKnownPlatesToImport = (
+    importedRecords: MotoManutencaoRecord[],
+    importedMotoristas: MotoMotoristaItem[]
+  ) => {
+    const plateByDriver = new Map<string, string>();
+    for (const m of motoristas) {
+      if (m.motorista.trim() && m.placa.trim()) {
+        plateByDriver.set(m.motorista.trim().toLowerCase(), m.placa.trim().toUpperCase());
+      }
+    }
+    for (const r of records) {
+      if (r.motorista.trim() && r.placa.trim() && !plateByDriver.has(r.motorista.trim().toLowerCase())) {
+        plateByDriver.set(r.motorista.trim().toLowerCase(), r.placa.trim().toUpperCase());
+      }
+    }
+
+    const enrichedRecords = importedRecords.map((rec) => {
+      if (rec.placa) return rec;
+      const linkedPlate = plateByDriver.get(rec.motorista.trim().toLowerCase()) ?? '';
+      return linkedPlate ? { ...rec, placa: linkedPlate } : rec;
+    });
+
+    const enrichedMotoristas = importedMotoristas.map((drv) => {
+      if (drv.placa) return drv;
+      const linkedPlate = plateByDriver.get(drv.motorista.trim().toLowerCase()) ?? '';
+      return linkedPlate ? { ...drv, placa: linkedPlate } : drv;
+    });
+
+    return { records: enrichedRecords, motoristas: enrichedMotoristas };
+  };
+
+  const processSpreadsheetFile = async (file: File, rnOverride?: string) => {
+    if (readOnly) {
+      onReadOnlyBlocked?.();
+      return;
+    }
+    const defaultRn = (rnOverride ?? importRnName).trim();
+    setLastImportedFile(file);
     setImporting(true);
+    setImportError(null);
     try {
-      const parsed = await parseMotosSpreadsheetFile(file);
+      const parsed = await parseMotosSpreadsheetFile(file, { defaultMotorista: defaultRn });
       if (parsed.records.length === 0 && parsed.motoristas.length === 0) {
-        setFeedback('Nenhuma linha válida encontrada na planilha. Verifique as colunas (Motorista, Serviço, Placa).');
+        setPendingImport(null);
+        setImportError(
+          !defaultRn && parsed.skippedRows > 0
+            ? 'Informe o Nome do RN no campo acima (ou inclua a coluna NOME DO RN na planilha) para vincular os registros.'
+            : 'Nenhuma linha válida encontrada na planilha. Verifique as colunas (TIPO DE SERVIÇO, KM DA TROCA, KM DA PRÓXIMA REVISÃO, KM ATUAL, KM RESTANTE).'
+        );
         return;
       }
+      const enriched = attachKnownPlatesToImport(parsed.records, parsed.motoristas);
       setPendingImport({
-        fileName: file.name,
-        records: parsed.records,
-        motoristas: parsed.motoristas,
+        sourceLabel: file.name,
+        records: enriched.records,
+        motoristas: enriched.motoristas,
+        skippedRows: parsed.skippedRows,
       });
       setImportMode(records.length === 0 ? 'replace' : 'merge');
-      setImportModalOpen(true);
     } catch {
-      setFeedback('Não foi possível ler a planilha. Utilize arquivos .xlsx, .xls ou .csv válidos.');
+      setPendingImport(null);
+      setImportError(
+        'Não foi possível ler a planilha. Utilize arquivos .xlsx, .xls ou .csv válidos.'
+      );
     } finally {
       setImporting(false);
     }
+  };
+
+  const handleFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    await processSpreadsheetFile(file);
+  };
+
+  const handleAnalyzeImportText = (textOverride?: string, rnOverride?: string) => {
+    setImportError(null);
+    const raw = textOverride ?? importPasteText;
+    const defaultRn = (rnOverride ?? importRnName).trim();
+    if (!raw.trim()) {
+      setPendingImport(null);
+      setImportError('Cole ou digite os dados conforme o modelo antes de processar.');
+      return;
+    }
+    const parsed = parseMotosSpreadsheetText(raw, { defaultMotorista: defaultRn });
+    if (parsed.records.length === 0 && parsed.motoristas.length === 0) {
+      setPendingImport(null);
+      setImportError(
+        !defaultRn && parsed.skippedRows > 0
+          ? 'Informe o Nome do RN no campo acima (ou inclua a coluna NOME DO RN no texto) para vincular os registros.'
+          : 'Nenhum registro válido foi reconhecido. Verifique o Nome do RN e as colunas (TIPO DE SERVIÇO, KM DA TROCA, KM DA PRÓXIMA REVISÃO, KM ATUAL, KM RESTANTE).'
+      );
+      return;
+    }
+    const enriched = attachKnownPlatesToImport(parsed.records, parsed.motoristas);
+    setPendingImport({
+      sourceLabel: 'Importação por escrito',
+      records: enriched.records,
+      motoristas: enriched.motoristas,
+      skippedRows: parsed.skippedRows,
+    });
+    setImportMode(records.length === 0 ? 'replace' : 'merge');
+  };
+
+  const handleImportRnChange = (nextRn: string) => {
+    setImportRnName(nextRn);
+    if (importTab === 'write' && importPasteText.trim() && (pendingImport || importError)) {
+      handleAnalyzeImportText(importPasteText, nextRn);
+    } else if (importTab === 'file' && lastImportedFile) {
+      void processSpreadsheetFile(lastImportedFile, nextRn);
+    }
+  };
+
+  const handleCopyTextTemplate = async () => {
+    try {
+      await navigator.clipboard.writeText(MOTOS_TEXT_TEMPLATE);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = MOTOS_TEXT_TEMPLATE;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    setCopiedTemplate(true);
+    window.setTimeout(() => setCopiedTemplate(false), 2500);
   };
 
   const handleConfirmImport = () => {
     if (!pendingImport) return;
     onImportData(pendingImport.records, pendingImport.motoristas, importMode);
     setFeedback(
-      `Planilha importada: ${pendingImport.records.length} registro(s) e ${pendingImport.motoristas.length} motorista(s).`
+      `Importação concluída: ${pendingImport.records.length} registro(s) e ${pendingImport.motoristas.length} RN(s)/motorista(s).`
     );
     setImportModalOpen(false);
     setPendingImport(null);
+    setImportPasteText('');
+    setImportError(null);
   };
 
   const handleAddRosterDriver = (e: React.FormEvent) => {
@@ -611,13 +753,7 @@ export const GestaoMotosView: React.FC<GestaoMotosViewProps> = ({
 
             <button
               type="button"
-              onClick={() => {
-                if (readOnly) {
-                  onReadOnlyBlocked?.();
-                  return;
-                }
-                fileInputRef.current?.click();
-              }}
+              onClick={() => openImportModal('write')}
               disabled={importing}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-xl bg-white/12 hover:bg-white/20 border border-white/25 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
             >
@@ -632,6 +768,20 @@ export const GestaoMotosView: React.FC<GestaoMotosViewProps> = ({
             >
               <Users className="w-4 h-4 shrink-0 text-[#93C5FD]" />
               <span>Motoristas ({allDriverOptions.length})</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setTableSearch('');
+                setConfirmClear(false);
+                setConfirmDeleteId(null);
+                setRecordsModalOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] rounded-xl bg-white/12 hover:bg-white/20 border border-white/25 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <ClipboardList className="w-4 h-4 shrink-0 text-[#93C5FD]" />
+              <span>Ver todos os registros ({records.length})</span>
             </button>
 
             <button
@@ -995,7 +1145,7 @@ export const GestaoMotosView: React.FC<GestaoMotosViewProps> = ({
               <div className="flex-1 space-y-2 text-xs">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#1445EB] shrink-0" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#0231cc] shrink-0" />
                     <span className="text-slate-700 font-medium truncate">Com Manutenção</span>
                   </div>
                   <span className="font-mono-tabular font-bold text-slate-900 shrink-0">
@@ -1004,7 +1154,7 @@ export const GestaoMotosView: React.FC<GestaoMotosViewProps> = ({
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#16A34A] shrink-0" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#60A5FA] shrink-0" />
                     <span className="text-slate-700 font-medium truncate">Sem Manutenção</span>
                   </div>
                   <span className="font-mono-tabular font-bold text-slate-900 shrink-0">
@@ -1052,7 +1202,7 @@ export const GestaoMotosView: React.FC<GestaoMotosViewProps> = ({
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#16A34A] shrink-0" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB] shrink-0" />
                     <span className="text-slate-700 font-medium truncate">Revisão</span>
                   </div>
                   <span className="font-mono-tabular font-bold text-slate-900 shrink-0">
@@ -1061,7 +1211,7 @@ export const GestaoMotosView: React.FC<GestaoMotosViewProps> = ({
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B] shrink-0" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#60A5FA] shrink-0" />
                     <span className="text-slate-700 font-medium truncate">Demais Serviços</span>
                   </div>
                   <span className="font-mono-tabular font-bold text-slate-900 shrink-0">
@@ -1074,252 +1224,266 @@ export const GestaoMotosView: React.FC<GestaoMotosViewProps> = ({
         </div>
       </section>
 
-      {/* Bottom Table: Detalhamento das Manutenções */}
-      <section className="rounded-2xl bg-white border border-slate-200/90 shadow-[0_2px_12px_rgba(2,49,204,0.05)] overflow-hidden">
-        <div className="bg-[#012499] text-white px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <ClipboardList className="w-4 h-4 text-[#93C5FD] shrink-0" />
-            <span className="text-xs sm:text-sm font-bold tracking-wide">
-              Detalhamento das Manutenções
-            </span>
-            <span className="font-mono-tabular text-[11px] font-semibold text-blue-200">
-              · {filteredRecords.length} registro{filteredRecords.length === 1 ? '' : 's'}
-            </span>
-          </div>
+      {/* Modal: Detalhamento das Manutenções (Todos os Registros) */}
+      {recordsModalOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-[1px] flex items-center justify-center p-4">
+          <div className="w-full max-w-5xl max-h-[90vh] rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden flex flex-col">
+            <div className="bg-[#012499] text-white px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-2">
+                <ClipboardList className="w-4 h-4 text-[#93C5FD] shrink-0" />
+                <span className="text-xs sm:text-sm font-bold tracking-wide">
+                  Detalhamento das Manutenções
+                </span>
+                <span className="font-mono-tabular text-[11px] font-semibold text-blue-200">
+                  · {modalRecords.length} registro{modalRecords.length === 1 ? '' : 's'}
+                </span>
+              </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative flex-1 sm:w-64">
-              <Search className="w-3.5 h-3.5 text-white/60 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={tableSearch}
-                onChange={(e) => setTableSearch(e.target.value)}
-                placeholder="Buscar motorista, placa ou serviço..."
-                className="w-full h-8 pl-8 pr-7 rounded-lg bg-white/12 border border-white/20 text-xs text-white placeholder:text-white/65 focus:outline-none focus:ring-2 focus:ring-white/35"
-              />
-              {tableSearch && (
-                <button
-                  type="button"
-                  onClick={() => setTableSearch('')}
-                  aria-label="Limpar busca na tabela"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-white/70 hover:text-white cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-
-            {records.length > 0 && !readOnly && (
-              confirmClear ? (
-                <div className="flex items-center gap-1.5 bg-rose-600/90 px-2.5 py-1 rounded-lg text-[11px]">
-                  <span>Limpar tudo?</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onClearAllRecords();
-                      setConfirmClear(false);
-                      setFeedback('Base de manutenções das motos limpa.');
-                    }}
-                    className="font-bold underline cursor-pointer"
-                  >
-                    Confirmar
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmClear(false)}
-                    className="opacity-80 hover:opacity-100 cursor-pointer"
-                  >
-                    Cancelar
-                  </button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setConfirmClear(true)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-rose-500/30 border border-white/20 text-[11px] font-semibold text-white cursor-pointer"
-                >
-                  <Trash2 className="w-3 h-3" />
-                  <span>Limpar Base</span>
-                </button>
-              )
-            )}
-          </div>
-        </div>
-
-        {filteredRecords.length === 0 ? (
-          <div className="py-14 px-6 text-center space-y-3">
-            <Bike className="w-10 h-10 text-slate-300 mx-auto" />
-            <div className="text-sm font-bold text-slate-700">
-              {records.length === 0
-                ? 'Nenhum registro de manutenção de moto cadastrado ainda'
-                : 'Nenhum registro corresponde aos filtros selecionados'}
-            </div>
-            <p className="text-xs text-slate-500 max-w-md mx-auto">
-              {records.length === 0
-                ? 'Cadastre um novo atendimento manualmente ou importe sua planilha de manutenção das motos (.xlsx / .csv).'
-                : 'Ajuste os filtros acima ou limpe a busca para visualizar os registros.'}
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-              {records.length === 0 ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={openNewRecordModal}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0231cc] hover:bg-[#012499] text-white text-xs font-bold cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Novo Registro</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer"
-                  >
-                    <FileSpreadsheet className="w-3.5 h-3.5" />
-                    <span>Importar Planilha</span>
-                  </button>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0231cc] hover:bg-[#012499] text-white text-xs font-bold cursor-pointer"
-                >
-                  <FilterX className="w-3.5 h-3.5" />
-                  <span>Limpar Filtros</span>
-                </button>
-              )}
-            </div>
-          </div>
-        ) : (
-          <div className="overflow-x-auto max-h-[420px]">
-            <table className="w-full text-left border-collapse min-w-[780px]">
-              <thead className="sticky top-0 z-10 bg-[#0A2E9C] text-white text-[11px] font-bold uppercase tracking-wider">
-                <tr>
-                  <th className="px-4 py-2.5">Motorista</th>
-                  <th className="px-3 py-2.5">Placa</th>
-                  <th className="px-3 py-2.5">Tipo de Serviço</th>
-                  <th className="px-3 py-2.5 text-right">KM da Troca</th>
-                  <th className="px-3 py-2.5 text-right">KM da Próxima Revisão</th>
-                  <th className="px-3 py-2.5 text-right">KM Atual</th>
-                  <th className="px-3 py-2.5 text-right">KM Restante</th>
-                  {!readOnly && <th className="px-3 py-2.5 text-center">Ações</th>}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-xs">
-                {filteredRecords.map((rec, idx) => {
-                  const kmRestante = computeKmRestante(rec);
-                  const kmRestanteClass =
-                    kmRestante === null
-                      ? 'text-slate-400'
-                      : kmRestante <= 0
-                        ? 'text-rose-700 font-bold'
-                        : kmRestante <= 500
-                          ? 'text-amber-700 font-bold'
-                          : 'text-emerald-700 font-bold';
-
-                  return (
-                    <tr
-                      key={rec.id}
-                      className={`${
-                        idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/70'
-                      } hover:bg-blue-50/50 transition-colors`}
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="relative flex-1 sm:w-64">
+                  <Search className="w-3.5 h-3.5 text-white/60 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={tableSearch}
+                    onChange={(e) => setTableSearch(e.target.value)}
+                    placeholder="Buscar motorista, placa ou serviço..."
+                    className="w-full h-8 pl-8 pr-7 rounded-lg bg-white/12 border border-white/20 text-xs text-white placeholder:text-white/65 focus:outline-none focus:ring-2 focus:ring-white/35"
+                  />
+                  {tableSearch && (
+                    <button
+                      type="button"
+                      onClick={() => setTableSearch('')}
+                      aria-label="Limpar busca na tabela"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-white/70 hover:text-white cursor-pointer"
                     >
-                      <td className="px-4 py-2.5 font-semibold text-slate-800 whitespace-nowrap">
-                        <div>{rec.motorista}</div>
-                        {rec.dataServico && (
-                          <div className="text-[10px] font-normal text-slate-400">
-                            {formatBrDate(rec.dataServico)}
-                          </div>
-                        )}
-                      </td>
-                      <td className="px-3 py-2.5 font-mono-tabular font-semibold text-slate-700 whitespace-nowrap">
-                        {rec.placa || '---'}
-                      </td>
-                      <td className="px-3 py-2.5 text-slate-700 whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1.5 font-medium">
-                          <svg viewBox="0 0 8 8" className="w-2 h-2 shrink-0" aria-hidden="true">
-                            <circle cx="4" cy="4" r="4" fill={SERVICE_COLOR_MAP[rec.tipoServico].hex} />
-                          </svg>
-                          <span>{rec.tipoServico}</span>
-                        </span>
-                      </td>
-                      <td className="px-3 py-2.5 text-right font-mono-tabular text-slate-700 whitespace-nowrap">
-                        {formatKm(rec.kmTroca)}
-                      </td>
-                      <td className="px-3 py-2.5 text-right font-mono-tabular text-slate-700 whitespace-nowrap">
-                        {formatKm(rec.kmProximaRevisao)}
-                      </td>
-                      <td className="px-3 py-2.5 text-right font-mono-tabular text-slate-700 whitespace-nowrap">
-                        {formatKm(rec.kmAtual)}
-                      </td>
-                      <td className={`px-3 py-2.5 text-right font-mono-tabular whitespace-nowrap ${kmRestanteClass}`}>
-                        {kmRestante === null ? '---' : `${kmRestante.toLocaleString('pt-BR')} km`}
-                      </td>
-                      {!readOnly && (
-                        <td className="px-3 py-2.5 text-center whitespace-nowrap">
-                          {confirmDeleteId === rec.id ? (
-                            <span className="inline-flex items-center gap-1.5 text-[11px]">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  onDeleteRecord(rec.id);
-                                  setConfirmDeleteId(null);
-                                }}
-                                className="font-bold text-rose-600 hover:underline cursor-pointer"
-                              >
-                                Excluir
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setConfirmDeleteId(null)}
-                                className="text-slate-500 hover:text-slate-800 cursor-pointer"
-                              >
-                                Não
-                              </button>
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1">
-                              <button
-                                type="button"
-                                onClick={() => openEditRecordModal(rec)}
-                                title="Editar registro"
-                                className="p-1.5 rounded-lg text-slate-500 hover:text-[#0231cc] hover:bg-blue-50 cursor-pointer"
-                              >
-                                <Edit3 className="w-3.5 h-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setConfirmDeleteId(rec.id)}
-                                title="Excluir registro"
-                                className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            </span>
-                          )}
-                        </td>
-                      )}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
 
-        {/* Footer adapted to Pau Brasil */}
-        <div className="border-t border-slate-200 bg-slate-50 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
-          <div className="flex items-center gap-2 font-semibold">
-            <FileSpreadsheet className="w-4 h-4 text-[#012499]" />
-            <span>Base: Planilha / Registros de manutenção das motos RN</span>
-          </div>
-          <div className="flex items-center gap-1.5 font-display font-bold text-[#012499]">
-            <PauBrasilTreeMark className="w-4 h-4" fill="#16A34A" />
-            <span>Pau Brasil</span>
+                {records.length > 0 && !readOnly && (
+                  confirmClear ? (
+                    <div className="flex items-center gap-1.5 bg-rose-600/90 px-2.5 py-1 rounded-lg text-[11px]">
+                      <span>Limpar tudo?</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onClearAllRecords();
+                          setConfirmClear(false);
+                          setFeedback('Base de manutenções das motos limpa.');
+                        }}
+                        className="font-bold underline cursor-pointer"
+                      >
+                        Confirmar
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmClear(false)}
+                        className="opacity-80 hover:opacity-100 cursor-pointer"
+                      >
+                        Cancelar
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmClear(true)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-rose-500/30 border border-white/20 text-[11px] font-semibold text-white cursor-pointer"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      <span>Limpar Base</span>
+                    </button>
+                  )
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setRecordsModalOpen(false)}
+                  aria-label="Fechar janela de registros"
+                  className="p-1.5 rounded-lg text-white/75 hover:text-white hover:bg-white/10 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {modalRecords.length === 0 ? (
+              <div className="py-14 px-6 text-center space-y-3 overflow-y-auto">
+                <Bike className="w-10 h-10 text-slate-300 mx-auto" />
+                <div className="text-sm font-bold text-slate-700">
+                  {records.length === 0
+                    ? 'Nenhum registro de manutenção de moto cadastrado ainda'
+                    : 'Nenhum registro corresponde à busca digitada'}
+                </div>
+                <p className="text-xs text-slate-500 max-w-md mx-auto">
+                  {records.length === 0
+                    ? 'Cadastre um novo atendimento manualmente ou importe sua planilha de manutenção das motos (.xlsx / .csv).'
+                    : 'Limpe o campo de busca para visualizar todos os registros.'}
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                  {records.length === 0 ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRecordsModalOpen(false);
+                          openNewRecordModal();
+                        }}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0231cc] hover:bg-[#012499] text-white text-xs font-bold cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Novo Registro</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRecordsModalOpen(false);
+                          openImportModal('write');
+                        }}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer"
+                      >
+                        <FileSpreadsheet className="w-3.5 h-3.5" />
+                        <span>Importar Planilha / Por Escrito</span>
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setTableSearch('')}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0231cc] hover:bg-[#012499] text-white text-xs font-bold cursor-pointer"
+                    >
+                      <FilterX className="w-3.5 h-3.5" />
+                      <span>Limpar Busca</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="overflow-auto flex-1">
+                <table className="w-full text-left border-collapse min-w-[760px]">
+                  <thead className="sticky top-0 z-10 bg-[#0A2E9C] text-white text-[11px] font-bold uppercase tracking-wider">
+                    <tr>
+                      <th className="px-4 py-2.5">Motorista</th>
+                      <th className="px-3 py-2.5">Tipo de Serviço</th>
+                      <th className="px-3 py-2.5 text-right">KM da Troca</th>
+                      <th className="px-3 py-2.5 text-right">KM da Próxima Revisão</th>
+                      <th className="px-3 py-2.5 text-right">KM Atual</th>
+                      <th className="px-3 py-2.5 text-right">KM Restante</th>
+                      {!readOnly && <th className="px-3 py-2.5 text-center">Ações</th>}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-xs">
+                    {modalRecords.map((rec, idx) => {
+                      const kmRestante = computeKmRestante(rec);
+                      const kmRestanteClass =
+                        kmRestante === null
+                          ? 'text-slate-400'
+                          : kmRestante <= 0
+                            ? 'text-rose-700 font-bold'
+                            : kmRestante <= 500
+                              ? 'text-amber-700 font-bold'
+                              : 'text-emerald-700 font-bold';
+
+                      return (
+                        <tr
+                          key={rec.id}
+                          className={`${
+                            idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/70'
+                          } hover:bg-blue-50/50 transition-colors`}
+                        >
+                          <td className="px-4 py-2.5 font-semibold text-slate-800 whitespace-nowrap">
+                            <div>{rec.motorista}</div>
+                            {rec.dataServico && (
+                              <div className="text-[10px] font-normal text-slate-400">
+                                {formatBrDate(rec.dataServico)}
+                              </div>
+                            )}
+                          </td>
+                          <td className="px-3 py-2.5 text-slate-700 whitespace-nowrap">
+                            <span className="inline-flex items-center gap-1.5 font-medium">
+                              <svg viewBox="0 0 8 8" className="w-2 h-2 shrink-0" aria-hidden="true">
+                                <circle cx="4" cy="4" r="4" fill={SERVICE_COLOR_MAP[rec.tipoServico].hex} />
+                              </svg>
+                              <span>{rec.tipoServico}</span>
+                            </span>
+                          </td>
+                          <td className="px-3 py-2.5 text-right font-mono-tabular text-slate-700 whitespace-nowrap">
+                            {formatKm(rec.kmTroca)}
+                          </td>
+                          <td className="px-3 py-2.5 text-right font-mono-tabular text-slate-700 whitespace-nowrap">
+                            {formatKm(rec.kmProximaRevisao)}
+                          </td>
+                          <td className="px-3 py-2.5 text-right font-mono-tabular text-slate-700 whitespace-nowrap">
+                            {formatKm(rec.kmAtual)}
+                          </td>
+                          <td className={`px-3 py-2.5 text-right font-mono-tabular whitespace-nowrap ${kmRestanteClass}`}>
+                            {kmRestante === null ? '---' : `${kmRestante.toLocaleString('pt-BR')} km`}
+                          </td>
+                          {!readOnly && (
+                            <td className="px-3 py-2.5 text-center whitespace-nowrap">
+                              {confirmDeleteId === rec.id ? (
+                                <span className="inline-flex items-center gap-1.5 text-[11px]">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      onDeleteRecord(rec.id);
+                                      setConfirmDeleteId(null);
+                                    }}
+                                    className="font-bold text-rose-600 hover:underline cursor-pointer"
+                                  >
+                                    Excluir
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmDeleteId(null)}
+                                    className="text-slate-500 hover:text-slate-800 cursor-pointer"
+                                  >
+                                    Não
+                                  </button>
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center gap-1">
+                                  <button
+                                    type="button"
+                                    onClick={() => openEditRecordModal(rec)}
+                                    title="Editar registro"
+                                    className="p-1.5 rounded-lg text-slate-500 hover:text-[#0231cc] hover:bg-blue-50 cursor-pointer"
+                                  >
+                                    <Edit3 className="w-3.5 h-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmDeleteId(rec.id)}
+                                    title="Excluir registro"
+                                    className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </span>
+                              )}
+                            </td>
+                          )}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            <div className="border-t border-slate-200 bg-slate-50 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 shrink-0">
+              <div className="flex items-center gap-2 font-semibold">
+                <FileSpreadsheet className="w-4 h-4 text-[#012499]" />
+                <span>Base: Planilha / Registros de manutenção das motos RN</span>
+              </div>
+              <div className="flex items-center gap-1.5 font-display font-bold text-[#012499]">
+                <PauBrasilTreeMark className="w-4 h-4" fill="#16A34A" />
+                <span>Pau Brasil</span>
+              </div>
+            </div>
           </div>
         </div>
-      </section>
+      )}
 
       {/* Modal: Novo / Editar Registro */}
       {formModalOpen && (
@@ -1638,89 +1802,402 @@ export const GestaoMotosView: React.FC<GestaoMotosViewProps> = ({
         </div>
       )}
 
-      {/* Modal: Import Spreadsheet Confirmation */}
-      {importModalOpen && pendingImport && (
+      {/* Modal: Import Spreadsheet / Por Escrito */}
+      {importModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-[1px] flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
-            <div className="bg-[#012499] text-white px-5 py-3.5 flex items-center justify-between">
-              <div className="flex items-center gap-2 text-sm font-bold">
-                <FileSpreadsheet className="w-4 h-4 text-[#93C5FD]" />
-                <span>Importar Planilha das Motos</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setImportModalOpen(false)}
-                className="p-1 rounded-lg text-white/70 hover:text-white hover:bg-white/10 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="p-5 space-y-4 text-xs">
-              <div className="rounded-xl bg-blue-50 border border-blue-200 p-3 space-y-1">
-                <div className="font-bold text-[#012499] truncate">
-                  Arquivo: {pendingImport.fileName}
-                </div>
-                <div className="text-slate-700">
-                  Encontrados{' '}
-                  <strong className="font-mono-tabular">{pendingImport.records.length}</strong>{' '}
-                  registro(s) de manutenção e{' '}
-                  <strong className="font-mono-tabular">{pendingImport.motoristas.length}</strong>{' '}
-                  motorista(s).
+          <div className="w-full max-w-4xl max-h-[92vh] rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
+            <div className="bg-[#012499] text-white px-5 py-3.5 flex items-center justify-between gap-2 shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <FileSpreadsheet className="w-5 h-5 text-[#93C5FD] shrink-0" />
+                <div className="min-w-0">
+                  <h3 className="text-sm font-bold leading-tight truncate">
+                    Importar Manutenções — Motos RN
+                  </h3>
+                  <p className="text-[11px] text-blue-100 truncate">
+                    Importe por escrito (colando do Excel/texto) ou enviando arquivo (.xlsx, .xls, .csv)
+                  </p>
                 </div>
               </div>
-
-              <div className="space-y-2">
-                <div className="font-bold text-slate-700">Como deseja importar?</div>
-                <label className="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
-                  <input
-                    type="radio"
-                    name="moto-import-mode"
-                    checked={importMode === 'replace'}
-                    onChange={() => setImportMode('replace')}
-                    className="mt-0.5"
-                  />
-                  <div>
-                    <div className="font-bold text-slate-800">Substituir base atual</div>
-                    <div className="text-slate-500">
-                      Substitui os registros existentes pelos dados desta planilha.
-                    </div>
-                  </div>
-                </label>
-
-                <label className="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
-                  <input
-                    type="radio"
-                    name="moto-import-mode"
-                    checked={importMode === 'merge'}
-                    onChange={() => setImportMode('merge')}
-                    className="mt-0.5"
-                  />
-                  <div>
-                    <div className="font-bold text-slate-800">Adicionar aos registros atuais</div>
-                    <div className="text-slate-500">
-                      Mantém os registros já lançados e acrescenta os da planilha.
-                    </div>
-                  </div>
-                </label>
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={downloadMotosTemplateXlsx}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold text-white cursor-pointer whitespace-nowrap"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Baixar Modelo (.xlsx)</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => setImportModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-slate-200 font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  aria-label="Fechar modal de importação"
+                  className="p-1.5 rounded-lg text-white/75 hover:text-white hover:bg-white/10 cursor-pointer"
                 >
-                  Cancelar
-                </button>
-                <button
-                  type="button"
-                  onClick={handleConfirmImport}
-                  className="px-5 py-2 rounded-xl bg-[#0231cc] hover:bg-[#012499] text-white font-bold cursor-pointer"
-                >
-                  Confirmar Importação
+                  <X className="w-4 h-4" />
                 </button>
               </div>
+            </div>
+
+            <div className="p-5 space-y-4 text-xs overflow-y-auto flex-1">
+              {/* Tabs */}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setImportTab('write');
+                      setImportError(null);
+                    }}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${
+                      importTab === 'write'
+                        ? 'bg-white text-[#012499] shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <ClipboardPaste className="w-3.5 h-3.5" />
+                    <span>Importar por Escrito</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setImportTab('file');
+                      setImportError(null);
+                    }}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${
+                      importTab === 'file'
+                        ? 'bg-white text-[#012499] shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>Enviar Planilha (.xlsx / .csv)</span>
+                  </button>
+                </div>
+
+                {pendingImport && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPendingImport(null);
+                      setImportError(null);
+                    }}
+                    className="text-xs font-semibold text-[#0231cc] hover:underline cursor-pointer"
+                  >
+                    Limpar pré-visualização
+                  </button>
+                )}
+              </div>
+
+              {/* Nome do RN selector/input */}
+              <div className="rounded-xl border border-slate-200 bg-slate-50/90 p-3 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label
+                    htmlFor="motos-import-rn-input"
+                    className="flex items-center gap-1.5 font-bold text-[#012499]"
+                  >
+                    <UserCheck className="w-3.5 h-3.5 shrink-0" />
+                    <span>Nome do RN</span>
+                  </label>
+                  <span className="text-[11px] text-slate-500">
+                    Aplicado automaticamente às linhas importadas quando não houver coluna NOME DO RN
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <input
+                    id="motos-import-rn-input"
+                    type="text"
+                    value={importRnName}
+                    onChange={(e) => handleImportRnChange(e.target.value)}
+                    placeholder="Digite o nome do RN (ex.: Jean Regis)"
+                    className="sm:col-span-7 h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0231cc]/30"
+                  />
+                  <select
+                    aria-label="Selecionar RN já cadastrado"
+                    value={allDriverOptions.includes(importRnName) ? importRnName : ''}
+                    onChange={(e) => {
+                      if (e.target.value) handleImportRnChange(e.target.value);
+                    }}
+                    className="sm:col-span-5 h-9 px-2.5 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#0231cc]/30 cursor-pointer"
+                  >
+                    <option value="">Selecionar RN cadastrado...</option>
+                    {allDriverOptions.map((rn) => (
+                      <option key={rn} value={rn}>
+                        {rn}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {importTab === 'write' ? (
+                <div className="space-y-3">
+                  {/* Column model banner */}
+                  <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-3 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-bold text-[#012499]">
+                        Modelo das colunas da planilha:
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={handleCopyTextTemplate}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-blue-200 text-[#012499] hover:bg-blue-50 font-bold text-[11px] cursor-pointer"
+                        >
+                          <Copy className="w-3 h-3" />
+                          <span>{copiedTemplate ? 'Modelo copiado!' : 'Copiar Modelo'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setImportPasteText(MOTOS_TEXT_TEMPLATE);
+                            setImportError(null);
+                          }}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0231cc] text-white hover:bg-[#012499] font-bold text-[11px] cursor-pointer"
+                        >
+                          <span>Preencher Exemplo</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left border-collapse text-[10.5px] bg-white rounded-lg overflow-hidden border border-blue-200/80">
+                        <thead>
+                          <tr className="bg-slate-600 text-white font-bold">
+                            {MOTOS_IMPORT_HEADERS.map((col) => (
+                              <th key={col} className="px-2.5 py-1.5 whitespace-nowrap border-r border-slate-500 last:border-r-0">
+                                {col}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr className="text-slate-600">
+                            <td className="px-2.5 py-1 whitespace-nowrap border-r border-slate-200">
+                              Troca de Óleo
+                            </td>
+                            <td className="px-2.5 py-1 whitespace-nowrap border-r border-slate-200 font-mono-tabular">
+                              14000
+                            </td>
+                            <td className="px-2.5 py-1 whitespace-nowrap border-r border-slate-200 font-mono-tabular">
+                              15000
+                            </td>
+                            <td className="px-2.5 py-1 whitespace-nowrap border-r border-slate-200 font-mono-tabular">
+                              14500
+                            </td>
+                            <td className="px-2.5 py-1 whitespace-nowrap font-mono-tabular">
+                              500
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <p className="text-[11px] text-slate-600">
+                      Cole diretamente do Excel (TAB) ou escreva separando por <strong>;</strong> ou <strong>|</strong>. Se preferir importar vários RNs de uma vez, inclua a coluna <strong>NOME DO RN</strong>.
+                    </p>
+                  </div>
+
+                  <textarea
+                    rows={6}
+                    value={importPasteText}
+                    onChange={(e) => setImportPasteText(e.target.value)}
+                    placeholder={`Cole as linhas aqui seguindo o modelo:\nTIPO DE SERVIÇO\tKM DA TROCA\tKM DA PRÓXIMA REVISÃO\tKM ATUAL\tKM RESTANTE\nTroca de Óleo\t14000\t15000\t14500\t500`}
+                    className="w-full rounded-xl border border-slate-300 p-3 font-mono-tabular text-[11px] text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0231cc]/30"
+                  />
+
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => handleAnalyzeImportText()}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0231cc] hover:bg-[#012499] text-white font-bold cursor-pointer"
+                    >
+                      <ClipboardPaste className="w-3.5 h-3.5" />
+                      <span>Processar Texto</span>
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => fileInputRef.current?.click()}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      fileInputRef.current?.click();
+                    }
+                  }}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setDragActive(true);
+                  }}
+                  onDragLeave={() => setDragActive(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setDragActive(false);
+                    const dropped = e.dataTransfer.files?.[0];
+                    if (dropped) void processSpreadsheetFile(dropped);
+                  }}
+                  className={`rounded-xl border-2 border-dashed p-6 text-center cursor-pointer transition-colors ${
+                    dragActive
+                      ? 'border-[#0231cc] bg-blue-50/70'
+                      : 'border-slate-300 bg-slate-50/70 hover:border-[#0231cc]/60 hover:bg-blue-50/30'
+                  }`}
+                >
+                  <Upload className="w-8 h-8 text-[#0231cc] mx-auto mb-2" />
+                  <p className="text-sm font-bold text-[#012499]">
+                    {importing
+                      ? 'Lendo planilha...'
+                      : 'Clique para selecionar ou arraste sua planilha (.xlsx, .xls, .csv)'}
+                  </p>
+                  <p className="text-[11px] text-slate-500 mt-1">
+                    Colunas reconhecidas: TIPO DE SERVIÇO, KM DA TROCA, KM DA PRÓXIMA REVISÃO, KM ATUAL, KM RESTANTE (e NOME DO RN, se houver).
+                  </p>
+                </div>
+              )}
+
+              {importError && (
+                <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-rose-800 font-semibold">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
+                  <span>{importError}</span>
+                </div>
+              )}
+
+              {pendingImport && (
+                <div className="space-y-3 pt-1">
+                  <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-emerald-900 font-bold">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span>
+                        {pendingImport.sourceLabel}:{' '}
+                        <span className="font-mono-tabular">{pendingImport.records.length}</span>{' '}
+                        registro(s) e{' '}
+                        <span className="font-mono-tabular">{pendingImport.motoristas.length}</span>{' '}
+                        RN(s)/motorista(s)
+                      </span>
+                    </div>
+                    {pendingImport.skippedRows > 0 && (
+                      <span className="text-[11px] font-semibold text-amber-800">
+                        {pendingImport.skippedRows} linha(s) sem Nome do RN ignorada(s)
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Preview Table */}
+                  <div className="rounded-xl border border-slate-200 overflow-hidden">
+                    <div className="bg-slate-50 px-3 py-1.5 border-b border-slate-200 text-[11px] font-bold text-slate-600">
+                      Pré-visualização ({Math.min(pendingImport.records.length, 8)} de{' '}
+                      {pendingImport.records.length} linhas)
+                    </div>
+                    <div className="overflow-x-auto max-h-48">
+                      <table className="w-full text-left border-collapse text-[11px]">
+                        <thead>
+                          <tr className="bg-slate-100 border-b border-slate-200 text-slate-700 font-bold">
+                            <th className="py-1.5 px-2.5 whitespace-nowrap">NOME DO RN</th>
+                            <th className="py-1.5 px-2.5 whitespace-nowrap">TIPO DE SERVIÇO</th>
+                            <th className="py-1.5 px-2.5 whitespace-nowrap text-right">KM DA TROCA</th>
+                            <th className="py-1.5 px-2.5 whitespace-nowrap text-right">KM DA PRÓXIMA REVISÃO</th>
+                            <th className="py-1.5 px-2.5 whitespace-nowrap text-right">KM ATUAL</th>
+                            <th className="py-1.5 px-2.5 whitespace-nowrap text-right">KM RESTANTE</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {pendingImport.records.slice(0, 8).map((r) => {
+                            const rem = computeKmRestante(r);
+                            return (
+                              <tr key={r.id} className="hover:bg-slate-50">
+                                <td className="py-1.5 px-2.5 font-semibold text-slate-900 whitespace-nowrap">
+                                  {r.motorista}
+                                </td>
+                                <td className="py-1.5 px-2.5 text-slate-700 whitespace-nowrap">
+                                  {r.tipoServico}
+                                </td>
+                                <td className="py-1.5 px-2.5 text-right font-mono-tabular text-slate-700 whitespace-nowrap">
+                                  {formatKm(r.kmTroca)}
+                                </td>
+                                <td className="py-1.5 px-2.5 text-right font-mono-tabular text-slate-700 whitespace-nowrap">
+                                  {formatKm(r.kmProximaRevisao)}
+                                </td>
+                                <td className="py-1.5 px-2.5 text-right font-mono-tabular text-slate-700 whitespace-nowrap">
+                                  {formatKm(r.kmAtual)}
+                                </td>
+                                <td className="py-1.5 px-2.5 text-right font-mono-tabular font-bold text-[#012499] whitespace-nowrap">
+                                  {rem === null ? '---' : rem.toLocaleString('pt-BR')}
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {/* Mode selector */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <label
+                      className={`flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-colors ${
+                        importMode === 'replace'
+                          ? 'border-[#0231cc] bg-blue-50/50'
+                          : 'border-slate-200 hover:bg-slate-50'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="moto-import-mode"
+                        checked={importMode === 'replace'}
+                        onChange={() => setImportMode('replace')}
+                        className="mt-0.5 accent-[#0231cc]"
+                      />
+                      <div>
+                        <div className="font-bold text-slate-800">Substituir base atual</div>
+                        <div className="text-slate-500">
+                          Substitui os registros existentes pelos dados importados.
+                        </div>
+                      </div>
+                    </label>
+
+                    <label
+                      className={`flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-colors ${
+                        importMode === 'merge'
+                          ? 'border-[#0231cc] bg-blue-50/50'
+                          : 'border-slate-200 hover:bg-slate-50'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="moto-import-mode"
+                        checked={importMode === 'merge'}
+                        onChange={() => setImportMode('merge')}
+                        className="mt-0.5 accent-[#0231cc]"
+                      />
+                      <div>
+                        <div className="font-bold text-slate-800">Adicionar aos registros atuais</div>
+                        <div className="text-slate-500">
+                          Mantém os registros já lançados e acrescenta os novos.
+                        </div>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center justify-end gap-2 px-5 py-3.5 border-t border-slate-100 bg-slate-50 shrink-0">
+              <button
+                type="button"
+                onClick={() => setImportModalOpen(false)}
+                className="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={!pendingImport || pendingImport.records.length === 0}
+                onClick={handleConfirmImport}
+                className="px-5 py-2 rounded-xl bg-[#0231cc] hover:bg-[#012499] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold cursor-pointer"
+              >
+                Confirmar Importação
+              </button>
             </div>
           </div>
         </div>

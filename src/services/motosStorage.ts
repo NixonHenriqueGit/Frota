@@ -207,14 +207,301 @@ function normalizeHeaderKey(header: string): string {
     .replace(/^_|_$/g, '');
 }
 
+export const MOTOS_IMPORT_HEADERS = [
+  'TIPO DE SERVIÇO',
+  'KM DA TROCA',
+  'KM DA PRÓXIMA REVISÃO',
+  'KM ATUAL',
+  'KM RESTANTE',
+] as const;
+
+export const MOTOS_TEXT_TEMPLATE = [
+  MOTOS_IMPORT_HEADERS.join('\t'),
+  ['Troca de Óleo', '14000', '15000', '14500', '500'].join('\t'),
+].join('\n');
+
+const KNOWN_MOTO_HEADER_KEYS = new Set<string>([
+  'nome_do_rn',
+  'nome_rn',
+  'rn',
+  'motorista',
+  'condutor',
+  'entregador',
+  'nome',
+  'colaborador',
+  'placa_da_moto',
+  'placa_moto',
+  'placa',
+  'moto',
+  'veiculo',
+  'tipo_de_servico',
+  'tipo_servico',
+  'servico',
+  'manutencao',
+  'tipo',
+  'km_da_troca',
+  'km_troca',
+  'km_servico',
+  'km_realizacao',
+  'km_da_proxima_revisao',
+  'km_proxima_revisao',
+  'proxima_revisao',
+  'km_revisao',
+  'km_atual',
+  'hodometro',
+  'odometro',
+  'km_hoje',
+  'km_restante',
+  'restante',
+]);
+
+function extractMotosFromNormalizedRows(
+  normalizedRows: Record<string, unknown>[],
+  nowIso: string,
+  records: MotoManutencaoRecord[],
+  motoristaMap: Map<string, MotoMotoristaItem>,
+  defaultMotorista?: string
+): number {
+  let skippedRows = 0;
+  const fallbackRn = (defaultMotorista ?? '').trim();
+
+  normalizedRows.forEach((normalizedRow, idx) => {
+    const pick = (...candidates: string[]): unknown => {
+      for (const c of candidates) {
+        if (normalizedRow[c] !== undefined && String(normalizedRow[c]).trim() !== '') {
+          return normalizedRow[c];
+        }
+      }
+      return '';
+    };
+
+    const rowMotorista = String(
+      pick(
+        'nome_do_rn',
+        'nome_rn',
+        'rn',
+        'motorista',
+        'condutor',
+        'entregador',
+        'nome',
+        'colaborador'
+      )
+    ).trim();
+    const motorista = rowMotorista || fallbackRn;
+    const placa = String(
+      pick('placa_da_moto', 'placa_moto', 'placa', 'moto', 'veiculo')
+    )
+      .trim()
+      .toUpperCase();
+    const rawServico = String(
+      pick('tipo_de_servico', 'tipo_servico', 'servico', 'manutencao', 'tipo')
+    ).trim();
+
+    if (!motorista) {
+      const hasAnyValue = Object.values(normalizedRow).some(
+        (v) => v !== undefined && String(v).trim() !== ''
+      );
+      if (hasAnyValue) skippedRows += 1;
+      return;
+    }
+
+    const modelo = String(pick('modelo', 'moto_modelo')).trim();
+    const mapKey = `${motorista.toLowerCase()}__${placa}`;
+    if (!motoristaMap.has(mapKey)) {
+      motoristaMap.set(mapKey, {
+        id: `motdrv-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 5)}`,
+        motorista,
+        placa: placa === '---' ? '' : placa,
+        modelo,
+        ativo: true,
+      });
+    }
+
+    const kmTroca = parseOptionalNumber(
+      pick('km_da_troca', 'km_troca', 'km_servico', 'km_realizacao')
+    );
+    const kmProximaRevisao = parseOptionalNumber(
+      pick('km_da_proxima_revisao', 'km_proxima_revisao', 'proxima_revisao', 'km_revisao')
+    );
+    const kmAtual = parseOptionalNumber(
+      pick('km_atual', 'hodometro', 'odometro', 'km_hoje')
+    );
+    const dataServico = normalizeIsoDate(
+      pick('data', 'data_servico', 'data_da_troca', 'data_manutencao')
+    );
+    const observacoes = String(pick('observacoes', 'obs', 'detalhes', 'descricao')).trim();
+
+    if (
+      rawServico ||
+      placa ||
+      kmTroca !== null ||
+      kmProximaRevisao !== null ||
+      kmAtual !== null ||
+      dataServico
+    ) {
+      records.push({
+        id: `mot-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 5)}`,
+        motorista,
+        placa: placa === '---' ? '' : placa,
+        tipoServico: normalizeMotoServiceType(rawServico),
+        dataServico,
+        kmTroca,
+        kmProximaRevisao,
+        kmAtual,
+        observacoes,
+        createdAtIso: nowIso,
+        updatedAtIso: nowIso,
+      });
+    }
+  });
+
+  return skippedRows;
+}
+
+function splitDelimitedLine(line: string, delimiter: string): string[] {
+  const result: string[] = [];
+  let current = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < line.length; i += 1) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuotes && line[i + 1] === '"') {
+        current += '"';
+        i += 1;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (ch === delimiter && !inQuotes) {
+      result.push(current.trim());
+      current = '';
+    } else {
+      current += ch;
+    }
+  }
+  result.push(current.trim());
+  return result;
+}
+
+function detectTextDelimiter(lines: string[]): string {
+  const sample = lines.slice(0, 10).join('\n');
+  if (sample.includes('\t')) return '\t';
+  if (sample.includes(';')) return ';';
+  if (sample.includes('|')) return '|';
+  return ',';
+}
+
+function looksLikePlate(value: string): boolean {
+  const clean = value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return /^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(clean);
+}
+
+export function parseMotosSpreadsheetText(
+  rawText: string,
+  options?: { defaultMotorista?: string }
+): {
+  records: MotoManutencaoRecord[];
+  motoristas: MotoMotoristaItem[];
+  skippedRows: number;
+  usedHeaderRow: boolean;
+} {
+  const lines = rawText
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l.length > 0);
+
+  if (lines.length === 0) {
+    return { records: [], motoristas: [], skippedRows: 0, usedHeaderRow: false };
+  }
+
+  const delimiter = detectTextDelimiter(lines);
+  const matrix = lines.map((line) => splitDelimitedLine(line, delimiter));
+  const firstRowNormalized = matrix[0].map((cell) => normalizeHeaderKey(cell));
+  const recognizedHeaderCount = firstRowNormalized.filter((key) =>
+    KNOWN_MOTO_HEADER_KEYS.has(key)
+  ).length;
+  const usedHeaderRow = recognizedHeaderCount >= 2;
+
+  const fiveColumnKeys = [
+    'tipo_de_servico',
+    'km_da_troca',
+    'km_da_proxima_revisao',
+    'km_atual',
+    'km_restante',
+  ];
+
+  const firstCellLooksLikePlate = looksLikePlate(matrix[0][0] ?? '');
+  const colCount = matrix[0].length;
+  const fallbackKeys =
+    colCount >= 7
+      ? ['nome_do_rn', 'placa_da_moto', ...fiveColumnKeys]
+      : colCount === 6
+        ? [firstCellLooksLikePlate ? 'placa_da_moto' : 'nome_do_rn', ...fiveColumnKeys]
+        : fiveColumnKeys;
+
+  const headerKeys = usedHeaderRow
+    ? firstRowNormalized.map((k, idx) => k || fallbackKeys[idx] || `col_${idx}`)
+    : fallbackKeys;
+
+  const dataRows = usedHeaderRow ? matrix.slice(1) : matrix;
+  const normalizedRows: Record<string, unknown>[] = dataRows.map((cells) => {
+    const rowObj: Record<string, unknown> = {};
+    headerKeys.forEach((key, idx) => {
+      if (idx < cells.length) {
+        rowObj[key] = cells[idx];
+      }
+    });
+    return rowObj;
+  });
+
+  const nowIso = new Date().toISOString();
+  const records: MotoManutencaoRecord[] = [];
+  const motoristaMap = new Map<string, MotoMotoristaItem>();
+  const skippedRows = extractMotosFromNormalizedRows(
+    normalizedRows,
+    nowIso,
+    records,
+    motoristaMap,
+    options?.defaultMotorista
+  );
+
+  return {
+    records,
+    motoristas: Array.from(motoristaMap.values()),
+    skippedRows,
+    usedHeaderRow,
+  };
+}
+
+export function downloadMotosTemplateXlsx(): void {
+  const wsData = [
+    ['NOME DO RN', ...MOTOS_IMPORT_HEADERS],
+    ['Jean Regis', 'Troca de Óleo', 14000, 15000, 14500, 500],
+  ];
+  const ws = XLSX.utils.aoa_to_sheet(wsData);
+  ws['!cols'] = [
+    { wch: 24 },
+    { wch: 20 },
+    { wch: 14 },
+    { wch: 22 },
+    { wch: 14 },
+    { wch: 14 },
+  ];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Motos_RN');
+  XLSX.writeFile(wb, 'modelo_manutencao_motos_rn.xlsx');
+}
+
 export async function parseMotosSpreadsheetFile(
-  file: File
-): Promise<{ records: MotoManutencaoRecord[]; motoristas: MotoMotoristaItem[] }> {
+  file: File,
+  options?: { defaultMotorista?: string }
+): Promise<{ records: MotoManutencaoRecord[]; motoristas: MotoMotoristaItem[]; skippedRows: number }> {
   const buffer = await file.arrayBuffer();
   const workbook = XLSX.read(buffer, { type: 'array' });
   const nowIso = new Date().toISOString();
   const records: MotoManutencaoRecord[] = [];
   const motoristaMap = new Map<string, MotoMotoristaItem>();
+  let skippedRows = 0;
 
   for (const sheetName of workbook.SheetNames) {
     const sheet = workbook.Sheets[sheetName];
@@ -222,82 +509,26 @@ export async function parseMotosSpreadsheetFile(
     const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: '' });
     if (rows.length === 0) continue;
 
-    rows.forEach((rawRow, idx) => {
+    const normalizedRows = rows.map((rawRow) => {
       const normalizedRow: Record<string, unknown> = {};
       for (const [key, value] of Object.entries(rawRow)) {
         normalizedRow[normalizeHeaderKey(key)] = value;
       }
-
-      const pick = (...candidates: string[]): unknown => {
-        for (const c of candidates) {
-          if (normalizedRow[c] !== undefined && String(normalizedRow[c]).trim() !== '') {
-            return normalizedRow[c];
-          }
-        }
-        return '';
-      };
-
-      const motorista = String(
-        pick('motorista', 'condutor', 'entregador', 'nome', 'colaborador')
-      ).trim();
-      const placa = String(
-        pick('placa', 'moto', 'veiculo', 'placa_moto')
-      )
-        .trim()
-        .toUpperCase();
-      const rawServico = String(
-        pick('tipo_de_servico', 'tipo_servico', 'servico', 'manutencao', 'tipo')
-      ).trim();
-
-      if (!motorista) return;
-
-      const modelo = String(pick('modelo', 'moto_modelo')).trim();
-      const mapKey = `${motorista.toLowerCase()}__${placa}`;
-      if (!motoristaMap.has(mapKey)) {
-        motoristaMap.set(mapKey, {
-          id: `motdrv-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 5)}`,
-          motorista,
-          placa: placa === '---' ? '' : placa,
-          modelo,
-          ativo: true,
-        });
-      }
-
-      // If this sheet has a service column or maintenance data, add maintenance record
-      const kmTroca = parseOptionalNumber(
-        pick('km_da_troca', 'km_troca', 'km_servico', 'km_realizacao')
-      );
-      const kmProximaRevisao = parseOptionalNumber(
-        pick('km_da_proxima_revisao', 'km_proxima_revisao', 'proxima_revisao', 'km_revisao')
-      );
-      const kmAtual = parseOptionalNumber(
-        pick('km_atual', 'hodometro', 'odometro', 'km_hoje')
-      );
-      const dataServico = normalizeIsoDate(
-        pick('data', 'data_servico', 'data_da_troca', 'data_manutencao')
-      );
-      const observacoes = String(pick('observacoes', 'obs', 'detalhes', 'descricao')).trim();
-
-      if (rawServico || kmTroca !== null || kmProximaRevisao !== null || dataServico) {
-        records.push({
-          id: `mot-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 5)}`,
-          motorista,
-          placa: placa === '---' ? '' : placa,
-          tipoServico: normalizeMotoServiceType(rawServico),
-          dataServico,
-          kmTroca,
-          kmProximaRevisao,
-          kmAtual,
-          observacoes,
-          createdAtIso: nowIso,
-          updatedAtIso: nowIso,
-        });
-      }
+      return normalizedRow;
     });
+
+    skippedRows += extractMotosFromNormalizedRows(
+      normalizedRows,
+      nowIso,
+      records,
+      motoristaMap,
+      options?.defaultMotorista
+    );
   }
 
   return {
     records,
     motoristas: Array.from(motoristaMap.values()),
+    skippedRows,
   };
 }

@@ -11,6 +11,7 @@ import {
   Download,
   Edit3,
   Eye,
+  FileText,
   FolderOpen,
   ImagePlus,
   Layers,
@@ -23,6 +24,7 @@ import {
   Plus,
   RefreshCw,
   RotateCcw,
+  Save,
   Search,
   Trash2,
   VideoOff,
@@ -45,6 +47,11 @@ import {
   extractImagesFromClipboardData,
 } from '../services/manutencoesStorage';
 import { downloadCSV } from '../utils/formatters';
+import {
+  generateInventarioPdf,
+  InventarioPdfItem,
+  InventarioPdfReportConfig,
+} from '../utils/inventarioPdf';
 
 interface InventarioViewProps {
   items: InventarioItemRecord[];
@@ -130,7 +137,11 @@ export const InventarioView: React.FC<InventarioViewProps> = ({
   const [groupByCategory, setGroupByCategory] = useState(true);
   const [viewLayout, setViewLayout] = useState<'grid' | 'table'>('grid');
 
-  // Modals (Stock tab)
+  // Modals & Inline Edit (Stock tab)
+  const [quickEditMode, setQuickEditMode] = useState(false);
+  const [inlineDrafts, setInlineDrafts] = useState<
+    Record<string, { descricao: string; codigo: string; localizacao: string; observacoes: string }>
+  >({});
   const [lightboxItem, setLightboxItem] = useState<InventarioItemRecord | null>(null);
   const [editingItem, setEditingItem] = useState<InventarioItemRecord | null>(null);
   const [editDraft, setEditDraft] = useState<InventarioItemDraft>(EMPTY_DRAFT);
@@ -139,6 +150,145 @@ export const InventarioView: React.FC<InventarioViewProps> = ({
   const editFileInputRef = useRef<HTMLInputElement | null>(null);
   const editCameraInputRef = useRef<HTMLInputElement | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<InventarioItemRecord | null>(null);
+
+  // Levantamento em PDF Modal state
+  interface EditablePdfRow extends InventarioPdfItem {
+    included: boolean;
+    dirty: boolean;
+  }
+  const DEFAULT_PDF_RESUMO_INICIAL = [
+    'Sensor 3',
+    'Suporte 6',
+    'Central 3',
+    'Câmera com visão aos motoristas 3',
+    'Câmera separada 3',
+    'Conjunto de câmera 9',
+  ].join('\n');
+  const BOX_SUMMARIES_STORAGE_KEY = 'pb_inventario_box_summaries_v1';
+  const BOX_TITLES_STORAGE_KEY = 'pb_inventario_box_titles_v1';
+  const [pdfModalOpen, setPdfModalOpen] = useState(false);
+  const [pdfScope, setPdfScope] = useState<'filtered' | 'all'>('filtered');
+  const [pdfResumoMode, setPdfResumoMode] = useState<'por_caixa' | 'custom'>('por_caixa');
+  const [boxSummariesMap, setBoxSummariesMap] = useState<Record<string, string>>(() => {
+    try {
+      const raw = window.localStorage.getItem('pb_inventario_box_summaries_v1');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return parsed as Record<string, string>;
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return {};
+  });
+  const [boxTitlesMap, setBoxTitlesMap] = useState<Record<string, string>>(() => {
+    try {
+      const raw = window.localStorage.getItem('pb_inventario_box_titles_v1');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return parsed as Record<string, string>;
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return {};
+  });
+  const [pdfConfig, setPdfConfig] = useState<InventarioPdfReportConfig>({
+    titulo: 'Levantamento de Estoque e Inventário',
+    responsavel: '',
+    unidadeFilial: 'Frota Pau Brasil — Oficina',
+    dataLevantamento: new Date().toISOString().slice(0, 10),
+    observacoesGerais: '',
+    resumoTitulo: 'RESUMO POR CAIXA:',
+    resumoInicial: DEFAULT_PDF_RESUMO_INICIAL,
+    incluirFotos: true,
+    agruparPorCategoria: true,
+  });
+  const [pdfRows, setPdfRows] = useState<EditablePdfRow[]>([]);
+  const [pdfGenerating, setPdfGenerating] = useState(false);
+  const [pdfFeedback, setPdfFeedback] = useState<string | null>(null);
+
+  const updateBoxSummaryText = (boxKey: string, text: string) => {
+    setBoxSummariesMap((prev) => {
+      const next = { ...prev, [boxKey]: text };
+      try {
+        window.localStorage.setItem(BOX_SUMMARIES_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const updateBoxTitle = (boxKey: string, title: string) => {
+    setBoxTitlesMap((prev) => {
+      const next = { ...prev, [boxKey]: title };
+      try {
+        window.localStorage.setItem(BOX_TITLES_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const detectedBoxGroups = useMemo(() => {
+    const groups = new Map<
+      string,
+      { key: string; totalItens: number; totalUnidades: number; autoDetails: string[] }
+    >();
+
+    for (const r of pdfRows) {
+      if (!r.included) continue;
+      const desc = r.descricao.trim();
+      const loc = r.localizacao.trim();
+      const caixaMatch = /\bcaixa\s*(\d+)\b/i.exec(desc) || /\bcaixa\s*(\d+)\b/i.exec(loc);
+      const boxName = caixaMatch
+        ? `Caixa ${Number(caixaMatch[1])}`
+        : loc || desc || 'Itens Gerais';
+
+      const existing = groups.get(boxName) ?? {
+        key: boxName,
+        totalItens: 0,
+        totalUnidades: 0,
+        autoDetails: [],
+      };
+      existing.totalItens += 1;
+      existing.totalUnidades += Number(r.quantidade) || 0;
+
+      const obs = r.observacoes.trim();
+      const isGenericBoxName = /^caixa\s*\d+$/i.test(desc);
+      if (obs) {
+        existing.autoDetails.push(obs);
+      } else if (!isGenericBoxName && desc && desc.toLowerCase() !== boxName.toLowerCase()) {
+        existing.autoDetails.push(desc);
+      }
+
+      groups.set(boxName, existing);
+    }
+
+    return Array.from(groups.values())
+      .sort((a, b) => a.key.localeCompare(b.key, 'pt-BR', { numeric: true }))
+      .map((g) => ({
+        key: g.key,
+        nome: boxTitlesMap[g.key] !== undefined ? boxTitlesMap[g.key] : g.key,
+        totalItens: g.totalItens,
+        totalUnidades: g.totalUnidades,
+        autoResumo: g.autoDetails.join(' · '),
+        resumo:
+          boxSummariesMap[g.key] !== undefined
+            ? boxSummariesMap[g.key]
+            : g.autoDetails.join('\n'),
+      }));
+  }, [pdfRows, boxSummariesMap, boxTitlesMap]);
+
+  const activeResumoLines = useMemo(() => {
+    if (pdfResumoMode === 'por_caixa') return [];
+    return (pdfConfig.resumoInicial ?? '')
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+  }, [pdfResumoMode, pdfConfig.resumoInicial]);
 
   const stopCameraStream = useCallback(() => {
     if (streamRef.current) {
@@ -475,6 +625,266 @@ export const InventarioView: React.FC<InventarioViewProps> = ({
     );
   };
 
+  const commitInlineCardField = (item: InventarioItemRecord) => {
+    if (readOnly) return;
+    const edited = inlineDrafts[item.id];
+    if (!edited) return;
+    const nextDesc = edited.descricao.trim() || item.descricao;
+    const nextCode = edited.codigo.trim().toUpperCase();
+    const nextLoc = edited.localizacao.trim();
+    const nextObs = edited.observacoes.trim();
+    if (
+      nextDesc === item.descricao &&
+      nextCode === item.codigo &&
+      nextLoc === item.localizacao &&
+      nextObs === item.observacoes
+    ) {
+      return;
+    }
+    onUpdateItem(item.id, {
+      fotoDataUrl: item.fotoDataUrl,
+      fotoFileName: item.fotoFileName,
+      descricao: nextDesc,
+      categoria: item.categoria,
+      codigo: nextCode,
+      localizacao: nextLoc,
+      quantidade: item.quantidade,
+      unidade: item.unidade,
+      estoqueMinimo: item.estoqueMinimo,
+      observacoes: nextObs,
+    });
+  };
+
+  const getInlineValue = (item: InventarioItemRecord) =>
+    inlineDrafts[item.id] ?? {
+      descricao: item.descricao,
+      codigo: item.codigo,
+      localizacao: item.localizacao,
+      observacoes: item.observacoes,
+    };
+
+  const updateInlineValue = (
+    item: InventarioItemRecord,
+    field: 'descricao' | 'codigo' | 'localizacao' | 'observacoes',
+    value: string
+  ) => {
+    setInlineDrafts((prev) => ({
+      ...prev,
+      [item.id]: {
+        ...(prev[item.id] ?? {
+          descricao: item.descricao,
+          codigo: item.codigo,
+          localizacao: item.localizacao,
+          observacoes: item.observacoes,
+        }),
+        [field]: value,
+      },
+    }));
+  };
+
+  const buildPdfRowsFromSource = (sourceItems: InventarioItemRecord[]) =>
+    sourceItems.map((item) => ({
+      id: item.id,
+      descricao: item.descricao,
+      categoria: item.categoria,
+      codigo: item.codigo,
+      localizacao: item.localizacao,
+      quantidade: item.quantidade,
+      unidade: item.unidade,
+      estoqueMinimo: item.estoqueMinimo,
+      observacoes: item.observacoes,
+      fotoDataUrl: item.fotoDataUrl,
+      updatedAtIso: item.updatedAtIso,
+      included: true,
+      dirty: false,
+    }));
+
+  const openPdfModal = (scopeOverride?: 'filtered' | 'all') => {
+    const hasFilterActive =
+      search.trim() !== '' || categoryFilter !== 'Todas' || statusFilter !== 'Todos';
+    const nextScope =
+      scopeOverride ?? (hasFilterActive && filteredItems.length > 0 ? 'filtered' : 'all');
+    const source = nextScope === 'filtered' ? filteredItems : items;
+
+    setPdfScope(nextScope);
+    setPdfConfig((prev) => ({
+      ...prev,
+      titulo:
+        nextScope === 'filtered' && categoryFilter !== 'Todas'
+          ? `Levantamento de Estoque — ${categoryFilter}`
+          : 'Levantamento de Estoque e Inventário',
+      dataLevantamento: prev.dataLevantamento || new Date().toISOString().slice(0, 10),
+      agruparPorCategoria: groupByCategory,
+    }));
+    setPdfRows(buildPdfRowsFromSource(source));
+    setPdfFeedback(null);
+    setPdfModalOpen(true);
+  };
+
+  const handleSwitchPdfScope = (nextScope: 'filtered' | 'all') => {
+    setPdfScope(nextScope);
+    const source = nextScope === 'filtered' ? filteredItems : items;
+    setPdfRows(buildPdfRowsFromSource(source));
+    setPdfConfig((prev) => ({
+      ...prev,
+      titulo:
+        nextScope === 'filtered' && categoryFilter !== 'Todas'
+          ? `Levantamento de Estoque — ${categoryFilter}`
+          : 'Levantamento de Estoque e Inventário',
+    }));
+    setPdfFeedback(null);
+  };
+
+  const updatePdfRowField = <K extends keyof EditablePdfRow>(
+    id: string,
+    field: K,
+    value: EditablePdfRow[K]
+  ) => {
+    setPdfRows((prev) =>
+      prev.map((row) =>
+        row.id === id
+          ? {
+              ...row,
+              [field]: value,
+              dirty: field === 'included' ? row.dirty : true,
+            }
+          : row
+      )
+    );
+  };
+
+  const revertPdfRow = (id: string) => {
+    const original = items.find((i) => i.id === id);
+    if (!original) return;
+    setPdfRows((prev) =>
+      prev.map((row) =>
+        row.id === id
+          ? {
+              ...row,
+              descricao: original.descricao,
+              categoria: original.categoria,
+              codigo: original.codigo,
+              localizacao: original.localizacao,
+              quantidade: original.quantidade,
+              unidade: original.unidade,
+              estoqueMinimo: original.estoqueMinimo,
+              observacoes: original.observacoes,
+              dirty: false,
+            }
+          : row
+      )
+    );
+  };
+
+  const saveSinglePdfRowToStock = (row: EditablePdfRow) => {
+    if (readOnly) {
+      onReadOnlyBlocked?.();
+      return;
+    }
+    const original = items.find((i) => i.id === row.id);
+    if (!original) return;
+    onUpdateItem(row.id, {
+      fotoDataUrl: original.fotoDataUrl,
+      fotoFileName: original.fotoFileName,
+      descricao: row.descricao.trim() || original.descricao,
+      categoria: row.categoria,
+      codigo: row.codigo.trim().toUpperCase(),
+      localizacao: row.localizacao.trim(),
+      quantidade: Math.max(0, Math.round(Number(row.quantidade) || 0)),
+      unidade: row.unidade,
+      estoqueMinimo: Math.max(0, Math.round(Number(row.estoqueMinimo) || 0)),
+      observacoes: row.observacoes.trim(),
+    });
+    setPdfRows((prev) =>
+      prev.map((r) =>
+        r.id === row.id
+          ? {
+              ...r,
+              descricao: r.descricao.trim() || original.descricao,
+              codigo: r.codigo.trim().toUpperCase(),
+              localizacao: r.localizacao.trim(),
+              observacoes: r.observacoes.trim(),
+              dirty: false,
+            }
+          : r
+      )
+    );
+    setPdfFeedback(`"${row.descricao.trim() || original.descricao}" salvo no estoque.`);
+  };
+
+  const saveAllDirtyPdfRowsToStock = () => {
+    if (readOnly) {
+      onReadOnlyBlocked?.();
+      return;
+    }
+    const dirtyRows = pdfRows.filter((r) => r.dirty);
+    if (dirtyRows.length === 0) return;
+    dirtyRows.forEach((row) => {
+      const original = items.find((i) => i.id === row.id);
+      if (!original) return;
+      onUpdateItem(row.id, {
+        fotoDataUrl: original.fotoDataUrl,
+        fotoFileName: original.fotoFileName,
+        descricao: row.descricao.trim() || original.descricao,
+        categoria: row.categoria,
+        codigo: row.codigo.trim().toUpperCase(),
+        localizacao: row.localizacao.trim(),
+        quantidade: Math.max(0, Math.round(Number(row.quantidade) || 0)),
+        unidade: row.unidade,
+        estoqueMinimo: Math.max(0, Math.round(Number(row.estoqueMinimo) || 0)),
+        observacoes: row.observacoes.trim(),
+      });
+    });
+    setPdfRows((prev) =>
+      prev.map((r) => ({
+        ...r,
+        descricao: r.descricao.trim() || r.descricao,
+        codigo: r.codigo.trim().toUpperCase(),
+        localizacao: r.localizacao.trim(),
+        observacoes: r.observacoes.trim(),
+        dirty: false,
+      }))
+    );
+    setPdfFeedback(`${dirtyRows.length} alteração(ões) salva(s) diretamente no estoque.`);
+  };
+
+  const handleDownloadPdf = async () => {
+    const selected = pdfRows.filter((r) => r.included);
+    if (selected.length === 0) {
+      setPdfFeedback('Selecione ao menos um item para gerar o levantamento em PDF.');
+      return;
+    }
+    setPdfGenerating(true);
+    setPdfFeedback(null);
+    try {
+      if (pdfResumoMode === 'por_caixa') {
+        await generateInventarioPdf(selected, {
+          ...pdfConfig,
+          resumoTitulo: 'RESUMO POR CAIXA:',
+          boxSummaries: detectedBoxGroups.map((g) => ({
+            nome: g.nome.trim() || g.key,
+            resumo: g.resumo,
+            totalItens: g.totalItens,
+            totalUnidades: g.totalUnidades,
+          })),
+          resumoInicial: '',
+        });
+      } else {
+        await generateInventarioPdf(selected, {
+          ...pdfConfig,
+          resumoTitulo: 'RESUMO DO LEVANTAMENTO:',
+          boxSummaries: undefined,
+          resumoInicial: pdfConfig.resumoInicial ?? '',
+        });
+      }
+      setPdfFeedback(`PDF gerado com ${selected.length} item(ns).`);
+    } catch {
+      setPdfFeedback('Não foi possível gerar o PDF. Tente novamente.');
+    } finally {
+      setPdfGenerating(false);
+    }
+  };
+
   const openEditModal = (item: InventarioItemRecord) => {
     if (readOnly) {
       onReadOnlyBlocked?.();
@@ -559,35 +969,86 @@ export const InventarioView: React.FC<InventarioViewProps> = ({
 
           {/* Info */}
           <div className="p-4 space-y-2">
-            <h3 className="font-display text-sm font-bold text-[#012499] leading-snug line-clamp-2">
-              {item.descricao}
-            </h3>
+            {quickEditMode && !readOnly ? (
+              <div className="space-y-2">
+                <input
+                  type="text"
+                  value={getInlineValue(item).descricao}
+                  onChange={(e) => updateInlineValue(item, 'descricao', e.target.value)}
+                  onBlur={() => commitInlineCardField(item)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.currentTarget.blur();
+                    }
+                  }}
+                  aria-label="Descrição do item"
+                  className="w-full rounded-lg border border-blue-200 bg-blue-50/40 px-2.5 py-1.5 font-display text-sm font-bold text-[#012499] focus:border-[#0231cc] focus:bg-white focus:outline-none"
+                />
 
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
-              <span>{item.categoria}</span>
-              {item.codigo && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="font-mono-tabular font-semibold text-slate-700">
-                    {item.codigo}
-                  </span>
-                </>
-              )}
-              {item.localizacao && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="inline-flex items-center gap-1 text-slate-600">
-                    <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
-                    {item.localizacao}
-                  </span>
-                </>
-              )}
-            </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <input
+                    type="text"
+                    value={getInlineValue(item).codigo}
+                    onChange={(e) => updateInlineValue(item, 'codigo', e.target.value.toUpperCase())}
+                    onBlur={() => commitInlineCardField(item)}
+                    placeholder="Código"
+                    aria-label="Código do item"
+                    className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-mono-tabular text-slate-800 uppercase focus:border-[#0231cc] focus:bg-white focus:outline-none"
+                  />
+                  <input
+                    type="text"
+                    value={getInlineValue(item).localizacao}
+                    onChange={(e) => updateInlineValue(item, 'localizacao', e.target.value)}
+                    onBlur={() => commitInlineCardField(item)}
+                    placeholder="Localização"
+                    aria-label="Localização do item"
+                    className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] text-slate-800 focus:border-[#0231cc] focus:bg-white focus:outline-none"
+                  />
+                </div>
 
-            {item.observacoes && (
-              <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                {item.observacoes}
-              </p>
+                <textarea
+                  rows={2}
+                  value={getInlineValue(item).observacoes}
+                  onChange={(e) => updateInlineValue(item, 'observacoes', e.target.value)}
+                  onBlur={() => commitInlineCardField(item)}
+                  placeholder="Observações (opcional)..."
+                  aria-label="Observações do item"
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] text-slate-700 focus:border-[#0231cc] focus:bg-white focus:outline-none"
+                />
+              </div>
+            ) : (
+              <>
+                <h3 className="font-display text-sm font-bold text-[#012499] leading-snug line-clamp-2">
+                  {item.descricao}
+                </h3>
+
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+                  <span>{item.categoria}</span>
+                  {item.codigo && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono-tabular font-semibold text-slate-700">
+                        {item.codigo}
+                      </span>
+                    </>
+                  )}
+                  {item.localizacao && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="inline-flex items-center gap-1 text-slate-600">
+                        <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
+                        {item.localizacao}
+                      </span>
+                    </>
+                  )}
+                </div>
+
+                {item.observacoes && (
+                  <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                    {item.observacoes}
+                  </p>
+                )}
+              </>
             )}
           </div>
         </div>
@@ -1519,6 +1980,36 @@ export const InventarioView: React.FC<InventarioViewProps> = ({
                 </button>
               </div>
 
+              {!readOnly && viewLayout === 'grid' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (quickEditMode) {
+                      setInlineDrafts({});
+                    }
+                    setQuickEditMode((prev) => !prev);
+                  }}
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
+                    quickEditMode
+                      ? 'border-[#0231cc] bg-[#EEF4FC] text-[#0231cc]'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                  <span>{quickEditMode ? 'Concluir Edição' : 'Alterar Digitações'}</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => openPdfModal()}
+                disabled={items.length === 0}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#0231cc]/30 bg-[#EEF4FC] hover:bg-blue-100 text-[#012499] text-xs font-bold cursor-pointer disabled:opacity-50 transition-colors"
+              >
+                <FileText className="w-3.5 h-3.5 text-[#0231cc]" />
+                <span>Levantamento PDF</span>
+              </button>
+
               <button
                 type="button"
                 onClick={handleExportCsv}
@@ -1544,6 +2035,27 @@ export const InventarioView: React.FC<InventarioViewProps> = ({
               )}
             </div>
           </div>
+
+          {quickEditMode && !readOnly && (
+            <div className="rounded-xl border border-blue-200 bg-[#EEF4FC] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#012499]">
+              <div className="flex items-center gap-2 font-semibold">
+                <Edit3 className="w-4 h-4 text-[#0231cc] shrink-0" />
+                <span>
+                  Edição direta ativada: altere as descrições, códigos, localizações ou observações nos cartões abaixo — ao sair do campo, a alteração já é salva automaticamente.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setInlineDrafts({});
+                  setQuickEditMode(false);
+                }}
+                className="px-3 py-1 rounded-lg bg-[#0231cc] text-white font-bold hover:bg-[#012499] cursor-pointer"
+              >
+                Concluir
+              </button>
+            </div>
+          )}
 
           {/* Empty State */}
           {items.length === 0 ? (
@@ -2007,6 +2519,647 @@ export const InventarioView: React.FC<InventarioViewProps> = ({
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {/* Levantamento em PDF (Editável) Modal */}
+      {pdfModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-[1px] flex items-center justify-center p-3 sm:p-4"
+          onClick={() => setPdfModalOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-2xl max-w-6xl w-full border border-slate-200 shadow-2xl overflow-hidden max-h-[94vh] flex flex-col"
+          >
+            {/* Top Blue Header */}
+            <div className="bg-[#012499] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <FileText className="w-5 h-5 text-[#93C5FD] shrink-0" />
+                <div className="min-w-0">
+                  <h4 className="font-display text-sm font-bold text-white leading-tight">
+                    Levantamento em PDF — Conferência e Edição
+                  </h4>
+                  <p className="text-[11px] text-blue-100 truncate">
+                    {pdfRows.filter((r) => r.included).length} de {pdfRows.length} item(ns) incluído(s) · Edite qualquer digitação abaixo antes de gerar o PDF
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {!readOnly && pdfRows.some((r) => r.dirty) && (
+                  <button
+                    type="button"
+                    onClick={saveAllDirtyPdfRowsToStock}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold cursor-pointer transition-colors"
+                  >
+                    <Save className="w-3.5 h-3.5" />
+                    <span>
+                      Salvar Digitações no Estoque ({pdfRows.filter((r) => r.dirty).length})
+                    </span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => void handleDownloadPdf()}
+                  disabled={pdfGenerating || pdfRows.filter((r) => r.included).length === 0}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white text-[#012499] hover:bg-blue-50 text-xs font-bold shadow-sm cursor-pointer disabled:opacity-50 transition-colors"
+                >
+                  {pdfGenerating ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Download className="w-3.5 h-3.5" />
+                  )}
+                  <span>{pdfGenerating ? 'Gerando PDF...' : 'Baixar PDF'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setPdfModalOpen(false)}
+                  aria-label="Fechar levantamento PDF"
+                  className="p-1.5 rounded-lg text-white/75 hover:text-white hover:bg-white/10 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Config Controls */}
+            <div className="border-b border-slate-200 bg-slate-50 px-5 py-3.5 space-y-3 shrink-0">
+              {pdfFeedback && (
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 flex items-center justify-between gap-2 text-xs font-semibold text-emerald-800">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span>{pdfFeedback}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setPdfFeedback(null)}
+                    className="text-emerald-700 hover:text-emerald-950 cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+                <div className="lg:col-span-2">
+                  <label className="block text-[11px] font-bold text-[#012499] mb-1">
+                    Título do Levantamento
+                  </label>
+                  <input
+                    type="text"
+                    value={pdfConfig.titulo}
+                    onChange={(e) =>
+                      setPdfConfig((prev) => ({ ...prev, titulo: e.target.value }))
+                    }
+                    className="w-full h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-900 focus:border-[#0231cc] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-[#012499] mb-1">
+                    Unidade / Filial
+                  </label>
+                  <input
+                    type="text"
+                    value={pdfConfig.unidadeFilial}
+                    onChange={(e) =>
+                      setPdfConfig((prev) => ({ ...prev, unidadeFilial: e.target.value }))
+                    }
+                    placeholder="Ex.: Oficina Guarabira"
+                    className="w-full h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-900 focus:border-[#0231cc] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-[#012499] mb-1">
+                    Responsável / Conferente
+                  </label>
+                  <input
+                    type="text"
+                    value={pdfConfig.responsavel}
+                    onChange={(e) =>
+                      setPdfConfig((prev) => ({ ...prev, responsavel: e.target.value }))
+                    }
+                    placeholder="Seu nome"
+                    className="w-full h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-900 focus:border-[#0231cc] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-end text-xs">
+                <div className="lg:col-span-2">
+                  <label className="block text-[11px] font-bold text-[#012499] mb-1">
+                    Data do Levantamento
+                  </label>
+                  <input
+                    type="date"
+                    value={pdfConfig.dataLevantamento}
+                    onChange={(e) =>
+                      setPdfConfig((prev) => ({ ...prev, dataLevantamento: e.target.value }))
+                    }
+                    className="w-full h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-900 focus:border-[#0231cc] focus:outline-none"
+                  />
+                </div>
+
+                <div className="lg:col-span-5">
+                  <label className="block text-[11px] font-bold text-[#012499] mb-1">
+                    Observações Gerais do Relatório (opcional)
+                  </label>
+                  <input
+                    type="text"
+                    value={pdfConfig.observacoesGerais}
+                    onChange={(e) =>
+                      setPdfConfig((prev) => ({
+                        ...prev,
+                        observacoesGerais: e.target.value,
+                      }))
+                    }
+                    placeholder="Ex.: Conferência física mensal de peças e câmeras..."
+                    className="w-full h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-900 focus:border-[#0231cc] focus:outline-none"
+                  />
+                </div>
+
+                <div className="lg:col-span-5 flex flex-wrap items-center justify-between lg:justify-end gap-3 h-9">
+                  <div className="inline-flex rounded-lg bg-slate-200/80 p-0.5 text-[11px] font-semibold">
+                    <button
+                      type="button"
+                      onClick={() => handleSwitchPdfScope('filtered')}
+                      className={`px-2.5 py-1 rounded-md cursor-pointer transition-colors ${
+                        pdfScope === 'filtered'
+                          ? 'bg-white text-[#012499] shadow-2xs'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      Filtro Atual ({filteredItems.length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSwitchPdfScope('all')}
+                      className={`px-2.5 py-1 rounded-md cursor-pointer transition-colors ${
+                        pdfScope === 'all'
+                          ? 'bg-white text-[#012499] shadow-2xs'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      Todos ({items.length})
+                    </button>
+                  </div>
+
+                  <label className="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={pdfConfig.incluirFotos}
+                      onChange={(e) =>
+                        setPdfConfig((prev) => ({ ...prev, incluirFotos: e.target.checked }))
+                      }
+                      className="accent-[#0231cc] rounded"
+                    />
+                    <span>Com fotos</span>
+                  </label>
+
+                  <label className="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={pdfConfig.agruparPorCategoria}
+                      onChange={(e) =>
+                        setPdfConfig((prev) => ({
+                          ...prev,
+                          agruparPorCategoria: e.target.checked,
+                        }))
+                      }
+                      className="accent-[#0231cc] rounded"
+                    />
+                    <span>Por categoria</span>
+                  </label>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold text-[#012499]">
+                    Resumo no início do PDF:
+                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="inline-flex rounded-lg bg-slate-200/80 p-0.5 text-[11px] font-semibold">
+                      <button
+                        type="button"
+                        onClick={() => setPdfResumoMode('por_caixa')}
+                        className={`px-2.5 py-1 rounded-md cursor-pointer transition-colors ${
+                          pdfResumoMode === 'por_caixa'
+                            ? 'bg-white text-[#012499] shadow-2xs'
+                            : 'text-slate-600 hover:text-slate-900'
+                        }`}
+                      >
+                        Por Caixa (Resumo por escrito)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPdfResumoMode('custom')}
+                        className={`px-2.5 py-1 rounded-md cursor-pointer transition-colors ${
+                          pdfResumoMode === 'custom'
+                            ? 'bg-white text-[#012499] shadow-2xs'
+                            : 'text-slate-600 hover:text-slate-900'
+                        }`}
+                      >
+                        Texto livre geral
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {pdfResumoMode === 'custom' && (
+                  <textarea
+                    rows={2}
+                    value={pdfConfig.resumoInicial ?? ''}
+                    onChange={(e) =>
+                      setPdfConfig((prev) => ({
+                        ...prev,
+                        resumoInicial: e.target.value,
+                      }))
+                    }
+                    placeholder="Ex.: Sensor 3&#10;Suporte 6"
+                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-[#0231cc] focus:outline-none"
+                  />
+                )}
+              </div>
+            </div>
+
+            {/* Editable A4 Document Preview */}
+            <div className="flex-1 overflow-y-auto bg-slate-200/75 p-4 sm:p-6">
+              <div className="max-w-[880px] mx-auto bg-white rounded-xl border border-slate-200 shadow-lg p-5 sm:p-7 space-y-5">
+                {/* Simulated PDF Header */}
+                <div className="rounded-xl bg-[#012499] text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div className="text-[10px] font-bold tracking-wider text-[#93C5FD]">
+                      PAU BRASIL — GESTÃO DE FROTAS E OFICINA
+                    </div>
+                    <h3 className="font-display text-base sm:text-lg font-bold text-white mt-0.5">
+                      {pdfConfig.titulo.trim() || 'Levantamento de Estoque e Inventário'}
+                    </h3>
+                    <div className="text-[11px] text-blue-100 mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
+                      {pdfConfig.unidadeFilial.trim() && (
+                        <span>Unidade: {pdfConfig.unidadeFilial}</span>
+                      )}
+                      {pdfConfig.responsavel.trim() && (
+                        <>
+                          {pdfConfig.unidadeFilial.trim() && <span>·</span>}
+                          <span>Responsável: {pdfConfig.responsavel}</span>
+                        </>
+                      )}
+                      {(pdfConfig.unidadeFilial.trim() || pdfConfig.responsavel.trim()) && (
+                        <span>·</span>
+                      )}
+                      <span>
+                        Data:{' '}
+                        {pdfConfig.dataLevantamento
+                          ? pdfConfig.dataLevantamento.split('-').reverse().join('/')
+                          : new Date().toLocaleDateString('pt-BR')}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="text-right font-mono-tabular">
+                    <div className="text-lg font-extrabold text-white leading-none">
+                      {pdfRows.filter((r) => r.included).length} itens
+                    </div>
+                    <div className="text-[11px] text-blue-200 mt-1">
+                      {pdfRows
+                        .filter((r) => r.included)
+                        .reduce((s, r) => s + (Number(r.quantidade) || 0), 0)}{' '}
+                      unidade(s)
+                    </div>
+                  </div>
+                </div>
+
+                {/* Simulated Info + Resumo por Caixa (Editável por Escrito) */}
+                {(pdfConfig.unidadeFilial.trim() ||
+                  pdfConfig.responsavel.trim() ||
+                  (pdfResumoMode === 'por_caixa' && detectedBoxGroups.length > 0) ||
+                  activeResumoLines.length > 0 ||
+                  pdfConfig.observacoesGerais.trim()) && (
+                  <div className="rounded-xl bg-[#EEF4FC] border border-slate-300/80 px-4 py-3 space-y-3 text-xs">
+                    {(pdfConfig.unidadeFilial.trim() || pdfConfig.responsavel.trim()) && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 font-bold text-[#012499]">
+                        {pdfConfig.unidadeFilial.trim() && (
+                          <div>Unidade: {pdfConfig.unidadeFilial}</div>
+                        )}
+                        {pdfConfig.responsavel.trim() && (
+                          <div>Responsável: {pdfConfig.responsavel}</div>
+                        )}
+                      </div>
+                    )}
+
+                    {pdfResumoMode === 'por_caixa' && detectedBoxGroups.length > 0 && (
+                      <div
+                        className={`${
+                          pdfConfig.unidadeFilial.trim() || pdfConfig.responsavel.trim()
+                            ? 'pt-2.5 border-t border-slate-300/70'
+                            : ''
+                        } space-y-2.5`}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-[10.5px] font-bold uppercase tracking-wide text-[#0231cc]">
+                            Resumo por Caixa (digite o que tem em cada caixa):
+                          </span>
+                          <span className="text-[10.5px] font-semibold text-slate-600">
+                            Salvo automaticamente para os próximos PDFs
+                          </span>
+                        </div>
+
+                        <div className="space-y-2.5">
+                          {detectedBoxGroups.map((box) => (
+                            <div
+                              key={box.key}
+                              className="rounded-lg border border-slate-300/80 bg-white overflow-hidden"
+                            >
+                              <div className="px-3 py-1.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+                                <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                                  <Edit3 className="w-3.5 h-3.5 text-[#0231cc]/70 shrink-0" />
+                                  <input
+                                    type="text"
+                                    value={box.nome}
+                                    onChange={(e) => updateBoxTitle(box.key, e.target.value)}
+                                    placeholder={box.key}
+                                    aria-label={`Nome da ${box.key}`}
+                                    className="w-full max-w-[260px] rounded border border-slate-300/80 focus:border-[#0231cc] bg-white px-2 py-0.5 font-bold text-[#012499] text-xs focus:outline-none"
+                                  />
+                                </div>
+                                <span className="font-mono-tabular text-[11px] font-bold text-[#0231cc] shrink-0">
+                                  {box.totalItens} foto(s)/item(ns) · {box.totalUnidades} un
+                                </span>
+                              </div>
+                              <div className="p-2">
+                                <textarea
+                                  rows={2}
+                                  value={box.resumo}
+                                  onChange={(e) =>
+                                    updateBoxSummaryText(box.key, e.target.value)
+                                  }
+                                  placeholder={`Escreva tudo que tem em ${box.nome || box.key} (ex.: 1 Sensor, 2 Suportes, 1 Central, 1 Câmera com visão ao motorista, 1 Câmera separada, 3 Conjuntos de câmera)...`}
+                                  aria-label={`Resumo por escrito de ${box.nome || box.key}`}
+                                  className="w-full rounded-md border border-slate-200 focus:border-[#0231cc] bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none leading-relaxed"
+                                />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {pdfResumoMode === 'custom' && activeResumoLines.length > 0 && (
+                      <div
+                        className={`${
+                          pdfConfig.unidadeFilial.trim() || pdfConfig.responsavel.trim()
+                            ? 'pt-2 border-t border-slate-300/70'
+                            : ''
+                        } space-y-1.5`}
+                      >
+                        <div className="text-[10.5px] font-bold uppercase tracking-wide text-[#0231cc]">
+                          Resumo do Levantamento:
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1">
+                          {activeResumoLines.map((line, i) => {
+                            const pipeIdx = line.lastIndexOf('|');
+                            let labelPart = line;
+                            let qtyPart: string | null = null;
+                            if (pipeIdx > 0) {
+                              labelPart = line.slice(0, pipeIdx).trim();
+                              qtyPart = line.slice(pipeIdx + 1).trim();
+                            } else {
+                              const m = /^(.*?)\s+(\d+)\s*$/.exec(line);
+                              if (m) {
+                                labelPart = m[1].trim();
+                                qtyPart = m[2];
+                              }
+                            }
+                            return (
+                              <div
+                                key={`${line}-${i}`}
+                                className="flex items-center justify-between gap-2 text-slate-800 min-w-0"
+                              >
+                                <span className="truncate">• {labelPart}</span>
+                                {qtyPart && (
+                                  <span className="font-mono-tabular font-extrabold text-[#012499] shrink-0">
+                                    {qtyPart}
+                                  </span>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {pdfConfig.observacoesGerais.trim() && (
+                      <div className="pt-1.5 border-t border-slate-300/60 text-slate-800">
+                        <span className="font-bold text-[#012499]">Observações: </span>
+                        {pdfConfig.observacoesGerais}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {pdfRows.length === 0 ? (
+                  <div className="py-12 text-center text-xs text-slate-500">
+                    Nenhum item disponível neste filtro. Alterne para &quot;Todos&quot; acima para incluir todo o estoque.
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {pdfRows.map((row, idx) => (
+                      <div
+                        key={row.id}
+                        className={`rounded-xl border p-3 transition-colors ${
+                          !row.included
+                            ? 'border-slate-200 bg-slate-50/70 opacity-55'
+                            : row.dirty
+                              ? 'border-amber-300 bg-amber-50/30'
+                              : 'border-slate-200 bg-white hover:border-blue-200'
+                        }`}
+                      >
+                        <div className="flex flex-col sm:flex-row gap-3 items-start">
+                          {/* Checkbox + Index + Thumbnail */}
+                          <div className="flex items-center gap-2.5 shrink-0">
+                            <label
+                              className="inline-flex items-center gap-1.5 cursor-pointer select-none"
+                              title="Incluir este item no PDF"
+                            >
+                              <input
+                                type="checkbox"
+                                checked={row.included}
+                                onChange={(e) =>
+                                  updatePdfRowField(row.id, 'included', e.target.checked)
+                                }
+                                className="accent-[#0231cc] w-4 h-4 cursor-pointer"
+                              />
+                              <span className="font-mono-tabular text-[11px] font-bold text-[#012499] w-6">
+                                #{idx + 1}
+                              </span>
+                            </label>
+
+                            {pdfConfig.incluirFotos && (
+                              <div className="w-24 h-18 rounded-lg border border-slate-200 bg-slate-100 overflow-hidden shrink-0 flex items-center justify-center">
+                                {row.fotoDataUrl ? (
+                                  <img
+                                    src={row.fotoDataUrl}
+                                    alt={row.descricao}
+                                    referrerPolicy="no-referrer"
+                                    className="w-full h-full object-cover"
+                                  />
+                                ) : (
+                                  <Package className="w-5 h-5 text-slate-300" />
+                                )}
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Editable Text Fields */}
+                          <div className="flex-1 min-w-0 w-full space-y-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <input
+                                type="text"
+                                value={row.descricao}
+                                onChange={(e) =>
+                                  updatePdfRowField(row.id, 'descricao', e.target.value)
+                                }
+                                placeholder="Descrição do item"
+                                aria-label={`Descrição do item ${idx + 1}`}
+                                className="flex-1 min-w-[200px] rounded-lg border border-slate-200 hover:border-blue-300 focus:border-[#0231cc] bg-white px-2.5 py-1.5 text-xs sm:text-sm font-bold text-[#012499] focus:outline-none"
+                              />
+
+                              {row.dirty && (
+                                <div className="inline-flex items-center gap-1.5 shrink-0">
+                                  <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">
+                                    Alterado
+                                  </span>
+                                  {!readOnly && (
+                                    <button
+                                      type="button"
+                                      onClick={() => saveSinglePdfRowToStock(row)}
+                                      className="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold cursor-pointer"
+                                    >
+                                      Salvar no estoque
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() => revertPdfRow(row.id)}
+                                    className="text-[10px] font-semibold text-slate-500 hover:text-slate-800 underline cursor-pointer"
+                                  >
+                                    Desfazer
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+
+                            <div className="grid grid-cols-2 sm:grid-cols-12 gap-2 text-xs">
+                              <div className="col-span-2 sm:col-span-4">
+                                <select
+                                  value={row.categoria}
+                                  onChange={(e) =>
+                                    updatePdfRowField(
+                                      row.id,
+                                      'categoria',
+                                      e.target.value as InventarioCategoria
+                                    )
+                                  }
+                                  aria-label={`Categoria do item ${idx + 1}`}
+                                  className="w-full h-8 rounded-lg border border-slate-200 bg-slate-50/70 px-2 text-[11px] font-medium text-slate-800 focus:border-[#0231cc] focus:bg-white focus:outline-none"
+                                >
+                                  {INVENTARIO_CATEGORIAS.map((cat) => (
+                                    <option key={cat} value={cat}>
+                                      {cat}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+
+                              <div className="col-span-1 sm:col-span-2">
+                                <input
+                                  type="text"
+                                  value={row.codigo}
+                                  onChange={(e) =>
+                                    updatePdfRowField(
+                                      row.id,
+                                      'codigo',
+                                      e.target.value.toUpperCase()
+                                    )
+                                  }
+                                  placeholder="Código"
+                                  aria-label={`Código do item ${idx + 1}`}
+                                  className="w-full h-8 rounded-lg border border-slate-200 bg-slate-50/70 px-2 text-[11px] font-mono-tabular uppercase text-slate-800 focus:border-[#0231cc] focus:bg-white focus:outline-none"
+                                />
+                              </div>
+
+                              <div className="col-span-1 sm:col-span-3">
+                                <input
+                                  type="text"
+                                  value={row.localizacao}
+                                  onChange={(e) =>
+                                    updatePdfRowField(row.id, 'localizacao', e.target.value)
+                                  }
+                                  placeholder="Localização"
+                                  aria-label={`Localização do item ${idx + 1}`}
+                                  className="w-full h-8 rounded-lg border border-slate-200 bg-slate-50/70 px-2 text-[11px] text-slate-800 focus:border-[#0231cc] focus:bg-white focus:outline-none"
+                                />
+                              </div>
+
+                              <div className="col-span-2 sm:col-span-3 flex items-center gap-1">
+                                <input
+                                  type="number"
+                                  min={0}
+                                  value={row.quantidade}
+                                  onChange={(e) =>
+                                    updatePdfRowField(
+                                      row.id,
+                                      'quantidade',
+                                      Math.max(0, Math.round(Number(e.target.value) || 0))
+                                    )
+                                  }
+                                  aria-label={`Quantidade do item ${idx + 1}`}
+                                  className="w-16 h-8 rounded-lg border border-slate-200 bg-white px-2 text-right font-mono-tabular text-xs font-extrabold text-[#0231cc] focus:border-[#0231cc] focus:outline-none"
+                                />
+                                <select
+                                  value={row.unidade}
+                                  onChange={(e) =>
+                                    updatePdfRowField(
+                                      row.id,
+                                      'unidade',
+                                      e.target.value as InventarioUnidade
+                                    )
+                                  }
+                                  aria-label={`Unidade do item ${idx + 1}`}
+                                  className="flex-1 h-8 rounded-lg border border-slate-200 bg-slate-50/70 px-1.5 text-[11px] font-semibold text-slate-700 focus:border-[#0231cc] focus:bg-white focus:outline-none"
+                                >
+                                  {INVENTARIO_UNIDADES.map((u) => (
+                                    <option key={u.value} value={u.value}>
+                                      {u.value}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                            </div>
+
+                            <input
+                              type="text"
+                              value={row.observacoes}
+                              onChange={(e) =>
+                                updatePdfRowField(row.id, 'observacoes', e.target.value)
+                              }
+                              placeholder="Observações / aplicação / detalhamento (aparece no PDF)..."
+                              aria-label={`Observações do item ${idx + 1}`}
+                              className="w-full h-8 rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 text-[11px] text-slate-700 focus:border-[#0231cc] focus:bg-white focus:outline-none"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
       )}
 

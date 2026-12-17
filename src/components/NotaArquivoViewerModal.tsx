@@ -4,6 +4,7 @@ import {
   Code2,
   Copy,
   Download,
+  FileCheck2,
   FileSpreadsheet,
   FileText,
   Receipt,
@@ -22,7 +23,8 @@ export interface NotaArquivoViewerModalProps {
   nomeBoletoGd?: string;
   notaArquivo?: NotaPostadaArquivo;
   boletoArquivo?: NotaPostadaArquivo;
-  initialTab?: 'nota' | 'boleto';
+  evidenciaArquivo?: NotaPostadaArquivo;
+  initialTab?: 'nota' | 'boleto' | 'evidencia';
 }
 
 function formatBytes(bytes: number): string {
@@ -134,12 +136,24 @@ function extractXmlSummary(xmlText: string): XmlSummary | null {
 
 function buildDownloadFilename(
   arquivo: NotaPostadaArquivo,
-  tab: 'nota' | 'boleto',
+  tab: 'nota' | 'boleto' | 'evidencia',
   nomeNotaGd?: string,
   nomeBoletoGd?: string
 ): string {
   const extMatch = arquivo.fileName.match(/\.([a-z0-9]+)$/i);
-  const ext = extMatch ? `.${extMatch[1].toLowerCase()}` : arquivo.mimeType.includes('xml') ? '.xml' : '.pdf';
+  const ext = extMatch
+    ? `.${extMatch[1].toLowerCase()}`
+    : arquivo.mimeType.includes('xml')
+      ? '.xml'
+      : arquivo.mimeType.startsWith('image/')
+        ? '.jpg'
+        : '.pdf';
+  if (tab === 'evidencia') {
+    if (nomeNotaGd && !nomeNotaGd.includes('NUMERO') && !nomeNotaGd.includes('FORNECEDOR')) {
+      return `EVIDENCIA_${nomeNotaGd}${ext}`;
+    }
+    return arquivo.fileName || `evidencia_postagem${ext}`;
+  }
   const gdBase = tab === 'boleto' ? nomeBoletoGd : nomeNotaGd;
   if (gdBase && !gdBase.includes('NUMERO') && !gdBase.includes('FORNECEDOR')) {
     return `${gdBase}${ext}`;
@@ -157,14 +171,17 @@ export const NotaArquivoViewerModal: React.FC<NotaArquivoViewerModalProps> = ({
   nomeBoletoGd,
   notaArquivo,
   boletoArquivo,
+  evidenciaArquivo,
   initialTab = 'nota',
 }) => {
-  const [activeTab, setActiveTab] = useState<'nota' | 'boleto'>(initialTab);
+  const [activeTab, setActiveTab] = useState<'nota' | 'boleto' | 'evidencia'>(initialTab);
   const [copiedXml, setCopiedXml] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
-    if (initialTab === 'boleto' && boletoArquivo) {
+    if (initialTab === 'evidencia' && evidenciaArquivo) {
+      setActiveTab('evidencia');
+    } else if (initialTab === 'boleto' && boletoArquivo) {
       setActiveTab('boleto');
     } else if (initialTab === 'nota' && notaArquivo) {
       setActiveTab('nota');
@@ -172,8 +189,10 @@ export const NotaArquivoViewerModal: React.FC<NotaArquivoViewerModalProps> = ({
       setActiveTab('nota');
     } else if (boletoArquivo) {
       setActiveTab('boleto');
+    } else if (evidenciaArquivo) {
+      setActiveTab('evidencia');
     }
-  }, [isOpen, initialTab, notaArquivo, boletoArquivo]);
+  }, [isOpen, initialTab, notaArquivo, boletoArquivo, evidenciaArquivo]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -184,7 +203,12 @@ export const NotaArquivoViewerModal: React.FC<NotaArquivoViewerModalProps> = ({
     return () => window.removeEventListener('keydown', handleKey);
   }, [isOpen, onClose]);
 
-  const activeFile = activeTab === 'boleto' ? boletoArquivo : notaArquivo;
+  const activeFile =
+    activeTab === 'boleto'
+      ? boletoArquivo
+      : activeTab === 'evidencia'
+        ? evidenciaArquivo
+        : notaArquivo;
 
   const isXml = Boolean(
     activeFile &&
@@ -318,6 +342,20 @@ export const NotaArquivoViewerModal: React.FC<NotaArquivoViewerModalProps> = ({
               >
                 <FileSpreadsheet className="w-3.5 h-3.5" />
                 <span>Boleto Bancário</span>
+              </button>
+            )}
+            {evidenciaArquivo && (
+              <button
+                type="button"
+                onClick={() => setActiveTab('evidencia')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  activeTab === 'evidencia'
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : 'text-slate-700 hover:text-slate-900 hover:bg-white/70'
+                }`}
+              >
+                <FileCheck2 className="w-3.5 h-3.5" />
+                <span>Evidência de Postagem</span>
               </button>
             )}
           </div>

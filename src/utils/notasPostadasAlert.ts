@@ -1,7 +1,7 @@
 export type TipoNotaGd = 'NFC' | 'NFS';
 
 export interface NotaPostadaArquivo {
-  kind: 'nota' | 'boleto';
+  kind: 'nota' | 'boleto' | 'evidencia';
   fileName: string;
   mimeType: string;
   sizeBytes: number;
@@ -23,6 +23,7 @@ export interface NotaPostadaRecord {
   pago?: boolean;
   notaArquivo?: NotaPostadaArquivo;
   boletoArquivo?: NotaPostadaArquivo;
+  evidenciaPostagem?: NotaPostadaArquivo;
 }
 
 export const NOTAS_POSTADAS_STORAGE_KEY = 'pb_notas_postadas_v1';
@@ -41,6 +42,9 @@ export function saveNotasPostadasLocal(items: NotaPostadaRecord[]): void {
           : undefined,
         boletoArquivo: item.boletoArquivo
           ? { ...item.boletoArquivo, dataUrl: '' }
+          : undefined,
+        evidenciaPostagem: item.evidenciaPostagem
+          ? { ...item.evidenciaPostagem, dataUrl: '' }
           : undefined,
       }));
       window.localStorage.setItem(NOTAS_POSTADAS_STORAGE_KEY, JSON.stringify(compact));

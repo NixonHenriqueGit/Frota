@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   Copy,
   Eye,
+  FileCheck2,
   FileSpreadsheet,
   FileText,
   Loader2,
@@ -84,7 +85,8 @@ interface ActiveViewerState {
   nomeBoletoGd?: string;
   notaArquivo?: NotaPostadaArquivo;
   boletoArquivo?: NotaPostadaArquivo;
-  initialTab: 'nota' | 'boleto';
+  evidenciaArquivo?: NotaPostadaArquivo;
+  initialTab: 'nota' | 'boleto' | 'evidencia';
 }
 
 const STORAGE_KEY = NOTAS_POSTADAS_STORAGE_KEY;
@@ -113,18 +115,58 @@ function readFileAsDataUrl(file: File): Promise<string> {
   });
 }
 
+async function compressImageToDataUrl(file: File): Promise<string> {
+  const rawDataUrl = await readFileAsDataUrl(file);
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const w = img.naturalWidth || 1200;
+        const h = img.naturalHeight || 900;
+        const maxDim = 1400;
+        const scale = Math.min(1, maxDim / Math.max(w, h));
+        const targetW = Math.max(1, Math.round(w * scale));
+        const targetH = Math.max(1, Math.round(h * scale));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(rawDataUrl);
+          return;
+        }
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, targetW, targetH);
+        ctx.drawImage(img, 0, 0, targetW, targetH);
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      } catch {
+        resolve(rawDataUrl);
+      }
+    };
+    img.onerror = () => resolve(rawDataUrl);
+    img.src = rawDataUrl;
+  });
+}
+
 async function buildNotaAttachment(
   file: File,
-  kind: 'nota' | 'boleto'
+  kind: 'nota' | 'boleto' | 'evidencia'
 ): Promise<NotaPostadaArquivo> {
-  const dataUrl = await readFileAsDataUrl(file);
+  const isImage = file.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp)$/i.test(file.name);
+  const dataUrl =
+    kind === 'evidencia' && isImage
+      ? await compressImageToDataUrl(file)
+      : await readFileAsDataUrl(file);
   const inferredMime =
-    file.type ||
-    (/\.xml$/i.test(file.name)
-      ? 'application/xml'
-      : /\.pdf$/i.test(file.name)
-        ? 'application/pdf'
-        : 'application/octet-stream');
+    kind === 'evidencia' && isImage
+      ? 'image/jpeg'
+      : file.type ||
+        (/\.xml$/i.test(file.name)
+          ? 'application/xml'
+          : /\.pdf$/i.test(file.name)
+            ? 'application/pdf'
+            : 'application/octet-stream');
   return {
     kind,
     fileName: file.name,
@@ -395,6 +437,7 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
   records: remoteNotas,
   aliases: remoteAliases,
   onCreateRecord,
+  onUpdateRecord,
   onTogglePaidRecord,
   onDeleteRecord,
   onSaveAlias,
@@ -402,6 +445,8 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
   onReadOnlyBlocked,
 }) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const evidenciaInputRef = useRef<HTMLInputElement | null>(null);
+  const pendingEvidenciaRecordIdRef = useRef<string | null>(null);
 
   const [tipo, setTipo] = useState<TipoNotaGd>('NFC');
   const [num, setNum] = useState('');
@@ -418,6 +463,7 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
   const [dragActive, setDragActive] = useState(false);
   const [processingFiles, setProcessingFiles] = useState(false);
   const [processingStage, setProcessingStage] = useState<string>('');
+  const [uploadingEvidenciaId, setUploadingEvidenciaId] = useState<string | null>(null);
   const [logs, setLogs] = useState<LogItem[]>([]);
   const [importMeta, setImportMeta] = useState<ImportMetaState | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -799,7 +845,7 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
 
   const handleOpenRecordViewer = (
     record: NotaPostadaRecord,
-    initialTab: 'nota' | 'boleto'
+    initialTab: 'nota' | 'boleto' | 'evidencia'
   ) => {
     setViewerState({
       title: `${record.tipo} · ${record.numero} — ${record.fornecedor}`,
@@ -809,6 +855,7 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
       nomeBoletoGd: record.nomeBoleto,
       notaArquivo: record.notaArquivo,
       boletoArquivo: record.boletoArquivo,
+      evidenciaArquivo: record.evidenciaPostagem,
       initialTab,
     });
   };
@@ -879,6 +926,70 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
       return;
     }
     setLocalSavedNotas((prev) => prev.filter((item) => item.id !== id));
+  };
+
+  const handleTriggerEvidenciaUpload = (recordId: string) => {
+    if (readOnly) {
+      onReadOnlyBlocked?.();
+      return;
+    }
+    pendingEvidenciaRecordIdRef.current = recordId;
+    evidenciaInputRef.current?.click();
+  };
+
+  const handleEvidenciaFileSelected = async (file: File) => {
+    const recordId = pendingEvidenciaRecordIdRef.current;
+    pendingEvidenciaRecordIdRef.current = null;
+    if (evidenciaInputRef.current) evidenciaInputRef.current.value = '';
+    if (!recordId) return;
+
+    if (file.size > MAX_ATTACHMENT_BYTES) {
+      setFeedback('Arquivo acima de 10 MB. Reduza o tamanho antes de anexar a evidência.');
+      return;
+    }
+
+    const target = savedNotas.find((n) => n.id === recordId);
+    if (!target) return;
+
+    setUploadingEvidenciaId(recordId);
+    try {
+      const attachment = await buildNotaAttachment(file, 'evidencia');
+      const updated: NotaPostadaRecord = {
+        ...target,
+        evidenciaPostagem: attachment,
+      };
+      if (onUpdateRecord) {
+        onUpdateRecord(updated);
+      } else {
+        setLocalSavedNotas((prev) =>
+          prev.map((item) => (item.id === recordId ? updated : item))
+        );
+      }
+      setFeedback(`Evidência de postagem anexada em ${target.tipo} ${target.numero}.`);
+    } catch {
+      setFeedback('Não foi possível ler o arquivo da evidência. Tente novamente.');
+    } finally {
+      setUploadingEvidenciaId(null);
+    }
+  };
+
+  const handleRemoveEvidencia = (record: NotaPostadaRecord) => {
+    if (readOnly) {
+      onReadOnlyBlocked?.();
+      return;
+    }
+    const updated: NotaPostadaRecord = {
+      ...record,
+      evidenciaPostagem: undefined,
+    };
+    if (onUpdateRecord) {
+      onUpdateRecord(updated);
+    } else {
+      setLocalSavedNotas((prev) =>
+        prev.map((item) => (item.id === record.id ? updated : item))
+      );
+    }
+    setFeedback(`Evidência removida de ${record.tipo} ${record.numero}.`);
   };
 
   const nowRefDate = useMemo(() => {
@@ -972,6 +1083,7 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
         n.numero.toLowerCase().includes(q) ||
         n.nomeNota.toLowerCase().includes(q) ||
         n.nomeBoleto.toLowerCase().includes(q) ||
+        (n.evidenciaPostagem?.fileName || '').toLowerCase().includes(q) ||
         info.label.toLowerCase().includes(q)
       );
     });
@@ -1742,19 +1854,30 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto border border-slate-200 rounded-xl">
-            <table className="w-full min-w-[1060px] text-left border-collapse text-xs">
+          <div className="overflow-x-auto lg:overflow-x-visible border border-slate-200 rounded-xl">
+            <input
+              ref={evidenciaInputRef}
+              type="file"
+              accept="image/*,.pdf"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void handleEvidenciaFileSelected(file);
+              }}
+              className="hidden"
+            />
+            <table className="w-full min-w-[960px] lg:min-w-0 lg:table-fixed text-left border-collapse text-[11px]">
               <thead className="bg-[#EEF4FC] text-[#012499] font-bold border-b border-blue-200/80">
                 <tr>
-                  <th className="py-2.5 px-3">Tipo / Nº</th>
-                  <th className="py-2.5 px-3">Emissão</th>
-                  <th className="py-2.5 px-3">Fornecedor</th>
-                  <th className="py-2.5 px-3">Valor</th>
-                  <th className="py-2.5 px-3">Vencimento</th>
-                  <th className="py-2.5 px-3">Alerta (Dias)</th>
-                  <th className="py-2.5 px-3">Nomenclatura NOTA</th>
-                  <th className="py-2.5 px-3">Nomenclatura BOLETO</th>
-                  <th className="py-2.5 px-3 text-right">Ações</th>
+                  <th className="py-2.5 px-2 w-[8.5%]">Tipo / Nº</th>
+                  <th className="py-2.5 px-1.5 w-[7%]">Emissão</th>
+                  <th className="py-2.5 px-2 w-[9.5%]">Fornecedor</th>
+                  <th className="py-2.5 px-1.5 w-[7.5%]">Valor</th>
+                  <th className="py-2.5 px-1.5 w-[7%]">Vencim.</th>
+                  <th className="py-2.5 px-1.5 w-[13.5%]">Alerta (Dias)</th>
+                  <th className="py-2.5 px-2 w-[12.5%]">Nomenclatura NOTA</th>
+                  <th className="py-2.5 px-2 w-[12.5%]">Nomenclatura BOLETO</th>
+                  <th className="py-2.5 px-2 w-[12.5%]">Evidência de Postagens</th>
+                  <th className="py-2.5 px-2 w-[9.5%] text-right">Ações</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -1766,39 +1889,51 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
                   );
                   const hasNotaDoc = Boolean(item.notaArquivo?.dataUrl);
                   const hasBoletoDoc = Boolean(item.boletoArquivo?.dataUrl);
+                  const hasEvidenciaDoc = Boolean(item.evidenciaPostagem?.dataUrl);
+                  const isUploadingEvidencia = uploadingEvidenciaId === item.id;
                   return (
                     <tr
                       key={item.id}
                       className={`hover:bg-blue-50/35 align-middle ${alertInfo.rowClass}`}
                     >
-                      <td className="py-2.5 px-3 whitespace-nowrap font-mono-tabular font-bold text-[#012499]">
+                      <td
+                        title={`${item.tipo} · ${item.numero}`}
+                        className="py-2 px-2 truncate font-mono-tabular font-bold text-[#012499]"
+                      >
                         {item.tipo} · {item.numero}
                       </td>
-                      <td className="py-2.5 px-3 whitespace-nowrap font-mono-tabular text-slate-700">
+                      <td className="py-2 px-1.5 whitespace-nowrap font-mono-tabular text-slate-700">
                         {formatIsoToBr(item.emissao)}
                       </td>
-                      <td className="py-2.5 px-3 font-semibold text-slate-900">
+                      <td
+                        title={item.fornecedor}
+                        className="py-2 px-2 truncate font-semibold text-slate-900"
+                      >
                         {item.fornecedor}
                       </td>
-                      <td className="py-2.5 px-3 whitespace-nowrap font-mono-tabular font-semibold text-slate-900">
+                      <td className="py-2 px-1.5 whitespace-nowrap font-mono-tabular font-semibold text-slate-900">
                         R$ {item.valor}
                       </td>
-                      <td className="py-2.5 px-3 whitespace-nowrap font-mono-tabular text-slate-700">
+                      <td className="py-2 px-1.5 whitespace-nowrap font-mono-tabular text-slate-700">
                         {formatIsoToBr(item.vencimento)}
                       </td>
-                      <td className="py-2.5 px-3 whitespace-nowrap">
+                      <td className="py-2 px-1.5">
                         <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-bold ${alertInfo.badgeClass}`}
+                          title={alertInfo.label}
+                          className={`inline-flex items-center gap-1 max-w-full px-2 py-0.5 rounded-md border text-[10.5px] font-bold ${alertInfo.badgeClass}`}
                         >
                           {alertInfo.status === 'due-today' && <BellRing className="w-3 h-3 shrink-0" />}
                           {alertInfo.status === 'overdue' && <AlertTriangle className="w-3 h-3 shrink-0" />}
                           {alertInfo.status === 'paid' && <CheckCircle2 className="w-3 h-3 shrink-0" />}
-                          <span>{alertInfo.label}</span>
+                          <span className="truncate">{alertInfo.label}</span>
                         </span>
                       </td>
-                      <td className="py-2.5 px-3">
-                        <div className="flex items-center gap-1.5">
-                          <code className="max-w-[180px] truncate text-[11px] font-mono-tabular bg-slate-50 border border-slate-200 rounded px-2 py-1 text-slate-800">
+                      <td className="py-2 px-2">
+                        <div className="flex items-center gap-1 min-w-0">
+                          <code
+                            title={item.nomeNota}
+                            className="min-w-0 flex-1 truncate text-[10.5px] font-mono-tabular bg-slate-50 border border-slate-200 rounded px-1.5 py-0.5 text-slate-800"
+                          >
                             {item.nomeNota}
                           </code>
                           <button
@@ -1825,9 +1960,12 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
                           )}
                         </div>
                       </td>
-                      <td className="py-2.5 px-3">
-                        <div className="flex items-center gap-1.5">
-                          <code className="max-w-[200px] truncate text-[11px] font-mono-tabular bg-slate-50 border border-slate-200 rounded px-2 py-1 text-slate-800">
+                      <td className="py-2 px-2">
+                        <div className="flex items-center gap-1 min-w-0">
+                          <code
+                            title={item.nomeBoleto}
+                            className="min-w-0 flex-1 truncate text-[10.5px] font-mono-tabular bg-slate-50 border border-slate-200 rounded px-1.5 py-0.5 text-slate-800"
+                          >
                             {item.nomeBoleto}
                           </code>
                           <button
@@ -1854,14 +1992,79 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
                           )}
                         </div>
                       </td>
-                      <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                      <td className="py-2 px-2">
+                        {hasEvidenciaDoc ? (
+                          <div className="flex items-center gap-1 min-w-0">
+                            <span
+                              title={item.evidenciaPostagem?.fileName || 'Evidência anexada'}
+                              className="inline-flex items-center gap-1 min-w-0 flex-1 px-1.5 py-0.5 rounded border border-emerald-200 bg-emerald-50 text-[10.5px] font-semibold text-emerald-800"
+                            >
+                              <FileCheck2 className="w-3 h-3 text-emerald-600 shrink-0" />
+                              <span className="truncate">
+                                {item.evidenciaPostagem?.fileName || 'Anexada'}
+                              </span>
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleOpenRecordViewer(item, 'evidencia')}
+                              title={`Visualizar evidência: ${item.evidenciaPostagem?.fileName || 'Postagem'}`}
+                              className="p-1 rounded border border-blue-200 bg-[#EEF4FC] hover:bg-blue-100 text-[#012499] cursor-pointer shrink-0"
+                            >
+                              <Eye className="w-3 h-3" />
+                            </button>
+                            {!readOnly && (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => handleTriggerEvidenciaUpload(item.id)}
+                                  disabled={isUploadingEvidencia}
+                                  title="Substituir evidência de postagem"
+                                  className="p-1 rounded border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 cursor-pointer shrink-0 disabled:opacity-50"
+                                >
+                                  {isUploadingEvidencia ? (
+                                    <Loader2 className="w-3 h-3 animate-spin" />
+                                  ) : (
+                                    <Upload className="w-3 h-3" />
+                                  )}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemoveEvidencia(item)}
+                                  title="Remover evidência"
+                                  className="p-1 rounded border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 text-slate-500 hover:text-rose-600 cursor-pointer shrink-0"
+                                >
+                                  <X className="w-3 h-3" />
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        ) : !readOnly ? (
+                          <button
+                            type="button"
+                            onClick={() => handleTriggerEvidenciaUpload(item.id)}
+                            disabled={isUploadingEvidencia}
+                            title="Anexar evidência de postagem"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-dashed border-blue-300 bg-[#EEF4FC]/70 hover:bg-[#EEF4FC] text-[10.5px] font-semibold text-[#012499] transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                          >
+                            {isUploadingEvidencia ? (
+                              <Loader2 className="w-3 h-3 animate-spin" />
+                            ) : (
+                              <Upload className="w-3 h-3" />
+                            )}
+                            <span>{isUploadingEvidencia ? 'Enviando...' : 'Anexar'}</span>
+                          </button>
+                        ) : (
+                          <span className="text-[10.5px] text-slate-400">Sem evidência</span>
+                        )}
+                      </td>
+                      <td className="py-2 px-2 text-right whitespace-nowrap">
                         {!readOnly && (
-                          <div className="inline-flex items-center gap-1.5">
+                          <div className="inline-flex items-center gap-1">
                             <button
                               type="button"
                               onClick={() => handleTogglePaid(item.id)}
                               title={item.pago ? 'Desmarcar pagamento' : 'Marcar como pago'}
-                              className={`px-2 py-1.5 rounded-lg border text-[11px] font-semibold transition-colors cursor-pointer ${
+                              className={`px-2 py-1 rounded-md border text-[10.5px] font-semibold transition-colors cursor-pointer ${
                                 item.pago
                                   ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
                                   : 'border-slate-200 bg-white text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-300'
@@ -1873,7 +2076,7 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
                               type="button"
                               onClick={() => handleDeleteSaved(item.id)}
                               title="Remover registro"
-                              className="p-1.5 rounded-lg border border-rose-200 bg-white text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer"
+                              className="p-1 rounded-md border border-rose-200 bg-white text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -1899,6 +2102,7 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
         nomeBoletoGd={viewerState?.nomeBoletoGd}
         notaArquivo={viewerState?.notaArquivo}
         boletoArquivo={viewerState?.boletoArquivo}
+        evidenciaArquivo={viewerState?.evidenciaArquivo}
         initialTab={viewerState?.initialTab}
       />
     </div>
