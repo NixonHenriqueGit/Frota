@@ -443,7 +443,8 @@ export type NavSection =
   | 'foco-cliente'
   | 'acompanhamento-combustivel'
   | 'controle-orcamento-custos'
-  | 'inventario';
+  | 'inventario'
+  | 'gestao-documentos';
 
 export type ManagementToolType =
   | 'PDCA'
@@ -1084,4 +1085,71 @@ export interface MotosWorkspaceData {
   motoristas: MotoMotoristaItem[];
   updatedAtIso: string;
 }
+
+export type GestaoChecklistStatus = 'OK' | 'NOK' | 'N/A';
+
+export type GestaoChecklistKey =
+  | 'macaco'
+  | 'chaveRoda'
+  | 'caboForca'
+  | 'pinoCambao'
+  | 'triangulo'
+  | 'extintor'
+  | 'cone'
+  | 'tacografo'
+  | 'step'
+  | 'pneus'
+  | 'plataforma'
+  | 'estribo'
+  | 'kitErgonomico'
+  | 'sensorCinto';
+
+export interface GestaoDocumentoRow {
+  id: string;
+  placa: string;
+  empresa: string;
+  numeroFrota: string;
+  codTipo: string;
+  statusOperacional: string;
+  setor: string;
+  tipo: string;
+  modelo: string;
+  numeroEixos: string;
+  proprioOuTerceiro: string;
+  fabricante: string;
+  anoFabricacao: string;
+  anoModelo: string;
+  cor: string;
+  logomarca: string;
+  anoOperacao: string;
+  kmHorasAtual: number;
+  carroceria: string;
+  tara: string;
+  pbt: string;
+  renavam: string;
+  chassis: string;
+  vencimentoCrlv: string;
+  vencimentoIpva: string;
+  vencimentoCnt: string;
+  vencimentoAlvaraSanitario: string;
+  vencimentoExtintor: string;
+  numeroSerieExtintor: string;
+  valorTabelaFipeNovo: number;
+  valorAtual: number;
+  capacidadeTanqueComb: string;
+  combustivel: string;
+  capacidadePallets: string;
+  capacidadeCaixasPeso: string;
+  status2: string;
+  checklist: Record<GestaoChecklistKey, GestaoChecklistStatus>;
+  idadeFrotaAnos: string;
+  prazoTrocaAnos: string;
+  prazoTrocaKmHora: string;
+  mesAnoPrevistoTroca: string;
+  anoCompra: string;
+  idadeFrotaAnoMeses: string;
+  codFipe: string;
+  statusFinal: 'Liberado' | 'Bloqueado' | string;
+}
+
 

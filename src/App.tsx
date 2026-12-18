@@ -19,8 +19,10 @@ import {
   CrlvSubfolderName,
   DashboardFilters,
   DocumentStatus,
+  DocumentType,
   FocoClienteDraft,
   FocoClienteRecord,
+  GestaoDocumentoRow,
   InventarioItemDraft,
   InventarioItemRecord,
   LegalizedDocumentRecord,
@@ -83,6 +85,7 @@ import {
   reassembleLegalizedDocs,
   saveVehicleBundle,
   saveVehiclePhotoInFirestore,
+  setVehicleDocsStatusInFirestore,
   setVehicleLockStatusInFirestore,
   toggleEvidenceFieldInFirestore,
   toggleVehicleStatusInFirestore,
@@ -115,6 +118,7 @@ import { DailyDemandsView } from './components/DailyDemandsView';
 import { ManutencoesView } from './components/ManutencoesView';
 import { InventarioView } from './components/InventarioView';
 import { GestaoMotosView } from './components/GestaoMotosView';
+import { GestaoDocumentosView } from './components/GestaoDocumentosView';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import {
   NOTAS_POSTADAS_UPDATED_EVENT,
@@ -132,6 +136,7 @@ import {
   playSoftAgendaChime,
   summarizeAgendaAlerts,
 } from './utils/agendaAlerts';
+import { buildAutoAgendaEventos } from './utils/autoAgendaReminders';
 import {
   deleteAgendaEventoInFirestore,
   loadLocalAgendaEventos,
@@ -211,12 +216,17 @@ import {
   savePreventivePaleteiras,
   savePreventiveRevisions,
 } from './services/preventiveMaintenanceStorage';
+import {
+  loadLocalGestaoDocumentos,
+  saveLocalGestaoDocumentos,
+} from './data/gestaoDocumentosSeed';
 import type { InteractiveOsRecord } from './data/manutencaoCorretivaBaseline';
 import {
   CLOUD_AGENDA_PREFS_ID,
   CLOUD_CAMERAS_CONFIG_ID,
   CLOUD_FUEL_DEC_CLEANUP_ID,
   CLOUD_FUEL_SEED_SENTINEL_ID,
+  CLOUD_GESTAO_DOCUMENTOS_ID,
   CLOUD_MANUTENCAO_CORRETIVA_IMPORT_ID,
   CLOUD_MOTOS_GESTAO_ID,
   CLOUD_NOTAS_ALIASES_ID,
@@ -280,6 +290,7 @@ import {
   VehicleBlockView,
 } from './components/VehicleBlockView';
 import {
+  ExpiredFleetAlert,
   parseVehicleBlockRecords,
   serializeVehicleBlockNotes,
 } from './data/vehicleBlock';
@@ -477,6 +488,9 @@ export default function App() {
   const [localMotosData, setLocalMotosData] = useState<MotosWorkspaceData>(() =>
     loadLocalMotosData()
   );
+  const [localGestaoDocumentos, setLocalGestaoDocumentos] = useState<GestaoDocumentoRow[]>(() =>
+    loadLocalGestaoDocumentos()
+  );
   const [localSocorrosRota, setLocalSocorrosRota] = useState<SocorroEmRotaRecord[]>(() =>
     loadLocalSocorrosRota()
   );
@@ -654,6 +668,10 @@ export default function App() {
     );
     return raw ? sanitizeMotosWorkspaceData(raw) : null;
   }, [legalizedDocs]);
+  const cloudGestaoDocumentos = useMemo(
+    () => parseConfigFromCloudDocs<GestaoDocumentoRow[]>(legalizedDocs, CLOUD_GESTAO_DOCUMENTOS_ID),
+    [legalizedDocs]
+  );
 
   const registeredUsers: RegisteredUser[] = useMemo(() => {
     if (!cloudUsersConfig || !Array.isArray(cloudUsersConfig)) {
@@ -709,6 +727,11 @@ export default function App() {
   const motosData = useMemo(
     () => (cloudSentinelReady && cloudMotosData ? cloudMotosData : localMotosData),
     [cloudSentinelReady, cloudMotosData, localMotosData]
+  );
+
+  const gestaoDocumentosRows = useMemo(
+    () => (Array.isArray(cloudGestaoDocumentos) ? cloudGestaoDocumentos : localGestaoDocumentos),
+    [cloudGestaoDocumentos, localGestaoDocumentos]
   );
 
   const motosAlertCount = useMemo(
@@ -824,6 +847,10 @@ export default function App() {
   useEffect(() => {
     saveLocalMotosData(motosData);
   }, [motosData]);
+
+  useEffect(() => {
+    saveLocalGestaoDocumentos(gestaoDocumentosRows);
+  }, [gestaoDocumentosRows]);
 
   useEffect(() => {
     saveLocalDailyDemands(dailyDemands);
@@ -1317,6 +1344,13 @@ export default function App() {
     );
     queueDoc(
       configToCloudDoc(
+        CLOUD_GESTAO_DOCUMENTOS_ID,
+        loadLocalGestaoDocumentos(),
+        'Gestão de Documentos da Frota'
+      )
+    );
+    queueDoc(
+      configToCloudDoc(
         CLOUD_SEED_SENTINEL_ID,
         { migratedAtIso: new Date().toISOString(), version: 1 },
         'Workspace Cloud Sync v1'
@@ -1684,7 +1718,11 @@ export default function App() {
     }
   }, [vehicles, selectedVehicleId]);
 
-  const handleSaveVehicle = (vehicle: Vehicle, isEdit: boolean) => {
+  const handleSaveVehicle = (
+    vehicle: Vehicle,
+    isEdit: boolean,
+    docStatusChoice?: 'Em Dia' | 'Vencido'
+  ) => {
     if (!guardWrite()) return;
     const ts = nowTimestamp();
     setLastUpdated(ts);
@@ -1694,6 +1732,9 @@ export default function App() {
       setSelectedVehicleId(vehicle.id);
     }
 
+    const initialDocStatus: DocumentStatus =
+      docStatusChoice === 'Vencido' ? 'Vencido' : 'Regular';
+
     void saveVehicleBundle(
       vehicle,
       SHARED_WORKSPACE_ID,
@@ -1701,7 +1742,55 @@ export default function App() {
       existingVeh,
       documents,
       existingEv,
-      ts
+      ts,
+      initialDocStatus
+    )
+      .then(() => {
+        if (!isEdit || !docStatusChoice) return;
+        const targetEmDia = docStatusChoice === 'Em Dia';
+        const cleanPlate = vehicle.plate.trim().toUpperCase();
+        const matchingDocs = documents.filter(
+          (d) =>
+            d.vehicleId === vehicle.id ||
+            d.plate.trim().toUpperCase() === cleanPlate
+        );
+        const needsSync = targetEmDia
+          ? matchingDocs.some((d) => d.status !== 'Regular')
+          : !matchingDocs.some((d) => d.status === 'Vencido');
+        if (!needsSync) return;
+        const vehDoc: VehicleFirestoreDoc = existingVeh ?? {
+          ...vehicle,
+          ownerId: SHARED_WORKSPACE_ID,
+        };
+        return setVehicleDocsStatusInFirestore(
+          vehDoc,
+          targetEmDia,
+          documents,
+          SHARED_WORKSPACE_ID,
+          ts,
+          false
+        );
+      })
+      .catch(captureAsyncError);
+  };
+
+  const handleToggleVehicleDocStatus = (vehicle: Vehicle, nextEmDia: boolean) => {
+    if (!guardWrite()) return;
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    const existingVeh = rawVehicles.find((v) => v.id === vehicle.id);
+    const targetVeh: VehicleFirestoreDoc = existingVeh ?? {
+      ...vehicle,
+      ownerId: SHARED_WORKSPACE_ID,
+    };
+
+    void setVehicleDocsStatusInFirestore(
+      targetVeh,
+      nextEmDia,
+      documents,
+      SHARED_WORKSPACE_ID,
+      ts,
+      true
     ).catch(captureAsyncError);
   };
 
@@ -1789,6 +1878,66 @@ export default function App() {
         ts
       ).catch(captureAsyncError);
     }
+  };
+
+  const handleMarkBlockAlertRegular = (alert: ExpiredFleetAlert) => {
+    if (!guardWrite()) return;
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+
+    const cleanPlate = alert.plate.trim().toUpperCase();
+    const existingDoc =
+      (alert.documentRecordId
+        ? documents.find((d) => d.id === alert.documentRecordId)
+        : undefined) ??
+      documents.find(
+        (d) =>
+          (d.vehicleId === alert.vehicleId ||
+            d.plate.trim().toUpperCase() === cleanPlate) &&
+          d.type.toLowerCase() === alert.docType.toLowerCase()
+      );
+
+    if (existingDoc) {
+      void updateDocumentInFirestore(
+        existingDoc.id,
+        'Regular',
+        existingDoc.expiryDate,
+        SHARED_WORKSPACE_ID,
+        ts
+      ).catch(captureAsyncError);
+      return;
+    }
+
+    const targetVehicle = rawVehicles.find((v) => v.id === alert.vehicleId);
+    const docOwnerId = targetVehicle?.ownerId || SHARED_WORKSPACE_ID;
+    const allowedDocTypes: DocumentType[] = [
+      'CRLV',
+      'IPVA',
+      'Cronotacógrafo',
+      'ANTT',
+      'Alvará Vigilância Sanitária',
+      'Extintor',
+    ];
+    const resolvedType: DocumentType = allowedDocTypes.includes(
+      alert.docType as DocumentType
+    )
+      ? (alert.docType as DocumentType)
+      : 'CRLV';
+
+    const newDoc: VehicleDocumentRecord = {
+      id: `doc-${Date.now()}`,
+      vehicleId: alert.vehicleId,
+      plate: cleanPlate || 'SEM-PLACA',
+      model: alert.model || targetVehicle?.manufacturerModel || 'Não informado',
+      sector: targetVehicle?.sector ?? 'Distribuição',
+      type: resolvedType,
+      status: 'Regular',
+      expiryDate: alert.expiryDate || '-',
+      protocol: `REG-${cleanPlate.replace(/[^A-Z0-9]/g, '')}`,
+      responsible: 'Gestão Brejo',
+    };
+
+    void addDocumentInFirestore(newDoc, docOwnerId, ts).catch(captureAsyncError);
   };
 
   const handleUnlockVehicle = ({
@@ -2226,9 +2375,25 @@ export default function App() {
     }
   };
 
+  const autoAgendaEventos = useMemo(
+    () =>
+      buildAutoAgendaEventos({
+        gestaoDocumentosRows,
+        vehicleBlocks: parsedBlockRecords,
+        notasPostadas,
+        nowMs: agendaNowMs,
+      }),
+    [gestaoDocumentosRows, parsedBlockRecords, notasPostadas, agendaNowMs]
+  );
+
+  const allAgendaEventos = useMemo(
+    () => [...autoAgendaEventos, ...agendaEventos],
+    [autoAgendaEventos, agendaEventos]
+  );
+
   const agendaOnlyAlertsSummary = useMemo(
-    () => summarizeAgendaAlerts(agendaEventos, agendaNowMs),
-    [agendaEventos, agendaNowMs]
+    () => summarizeAgendaAlerts(allAgendaEventos, agendaNowMs),
+    [allAgendaEventos, agendaNowMs]
   );
 
   const dailyOnlyAlertsSummary = useMemo(() => {
@@ -2243,8 +2408,8 @@ export default function App() {
 
   const agendaAlertsSummary = useMemo(() => {
     const virtualDailyEventos = buildTodayDailyVirtualEventos(dailyDemands, agendaNowMs);
-    return summarizeAgendaAlerts([...agendaEventos, ...virtualDailyEventos], agendaNowMs);
-  }, [agendaEventos, dailyDemands, agendaNowMs]);
+    return summarizeAgendaAlerts([...allAgendaEventos, ...virtualDailyEventos], agendaNowMs);
+  }, [allAgendaEventos, dailyDemands, agendaNowMs]);
 
   const visibleAgendaBannerAlerts = useMemo(
     () =>
@@ -2716,6 +2881,23 @@ export default function App() {
         CLOUD_MOTOS_GESTAO_ID,
         nextData,
         `Gestão Motos (${nextData.records.length} reg.)`
+      ),
+      ts
+    ).catch(captureAsyncError);
+  };
+
+  const handleSaveGestaoDocumentos = (nextRows: GestaoDocumentoRow[]) => {
+    if (!guardWrite()) return;
+    setLocalGestaoDocumentos(nextRows);
+    saveLocalGestaoDocumentos(nextRows);
+    const ts = nowTimestamp();
+    setLastUpdated(ts);
+    void saveCloudRecord(
+      legalizedDocsRef.current,
+      configToCloudDoc(
+        CLOUD_GESTAO_DOCUMENTOS_ID,
+        nextRows,
+        `Gestão Documentos (${nextRows.length} placas)`
       ),
       ts
     ).catch(captureAsyncError);
@@ -3602,6 +3784,7 @@ export default function App() {
                 <Bloco1HubView
                   onSelectSection={setActiveSection}
                   vehiclesCount={vehicles.length}
+                  gestaoDocumentosCount={gestaoDocumentosRows.length}
                   complianceCount={complianceChecks.length}
                   visualStandardsCount={visualStandardDocs.length}
                   safetyChecksCount={
@@ -3698,7 +3881,7 @@ export default function App() {
 
               {activeSection === 'agenda' && (
                 <AgendaView
-                  eventos={agendaEventos}
+                  eventos={allAgendaEventos}
                   nowMs={agendaNowMs}
                   soundEnabled={agendaSoundEnabled}
                   onToggleSound={handleToggleAgendaSound}
@@ -3707,6 +3890,7 @@ export default function App() {
                   onDeleteEvento={handleDeleteAgendaEvento}
                   completedLog={agendaCompletedLog}
                   onUpdateCompletedLog={handleUpdateAgendaCompletedLog}
+                  onNavigateSection={setActiveSection}
                   readOnly={currentUserRole === 'visita'}
                   onReadOnlyBlocked={() => {
                     guardWrite();
@@ -3772,6 +3956,17 @@ export default function App() {
                   onImportData={handleImportMotoData}
                   onSaveMotoristas={handleSaveMotoMotoristas}
                   onClearAllRecords={handleClearMotosRecords}
+                  readOnly={currentUserRole === 'visita'}
+                  onReadOnlyBlocked={() => {
+                    guardWrite();
+                  }}
+                />
+              )}
+
+              {activeSection === 'gestao-documentos' && (
+                <GestaoDocumentosView
+                  rows={gestaoDocumentosRows}
+                  onSaveRows={handleSaveGestaoDocumentos}
                   readOnly={currentUserRole === 'visita'}
                   onReadOnlyBlocked={() => {
                     guardWrite();
@@ -4188,6 +4383,7 @@ export default function App() {
                   onChangeCameraStatus={handleChangeCameraStatus}
                   onChangeCameraCount={handleChangeCameraCount}
                   onChangeCameraTriCheck={handleChangeCameraTriCheck}
+                  onToggleDocStatus={handleToggleVehicleDocStatus}
                   readOnly={currentUserRole === 'visita'}
                   onReadOnlyBlocked={() => {
                     guardWrite();
@@ -4231,6 +4427,7 @@ export default function App() {
                   onLockVehicle={handleLockVehicle}
                   onUnlockVehicle={handleUnlockVehicle}
                   onDeleteBlockRecord={handleDeleteBlockRecord}
+                  onMarkAlertRegular={handleMarkBlockAlertRegular}
                   readOnly={currentUserRole === 'visita'}
                   onReadOnlyBlocked={() => {
                     guardWrite();
@@ -4275,6 +4472,7 @@ export default function App() {
       <VehicleModal
         isOpen={modalOpen}
         editingVehicle={editingVehicle}
+        documents={documents}
         onClose={() => {
           setModalOpen(false);
           setEditingVehicle(null);

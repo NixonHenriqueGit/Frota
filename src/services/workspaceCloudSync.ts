@@ -47,6 +47,7 @@ export const CLOUD_AGENDA_PREFS_ID = 'wscfg-agenda-prefs';
 export const CLOUD_NOTAS_ALIASES_ID = 'wscfg-notas-aliases';
 export const CLOUD_MANUTENCAO_CORRETIVA_IMPORT_ID = 'wscfg-manutencao-corretiva-import';
 export const CLOUD_MOTOS_GESTAO_ID = 'wscfg-motos-gestao';
+export const CLOUD_GESTAO_DOCUMENTOS_ID = 'wscfg-gestao-documentos';
 
 export interface CloudManutencaoCorretivaImport {
   fileName: string;

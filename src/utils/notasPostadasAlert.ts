@@ -232,3 +232,73 @@ export function summarizeNotasPostadasDue(
 export function getNotasPostadasDueSummary(now: Date = new Date()): NotasPostadasDueSummary {
   return summarizeNotasPostadasDue(loadSavedNotasPostadas(), now);
 }
+
+function dataUrlToBlob(dataUrl: string, fallbackMime = 'application/pdf'): Blob {
+  const commaIdx = dataUrl.indexOf(',');
+  if (commaIdx === -1) {
+    return new Blob([dataUrl], { type: fallbackMime });
+  }
+  const header = dataUrl.slice(0, commaIdx);
+  const body = dataUrl.slice(commaIdx + 1);
+  const mimeMatch = /^data:([^;]+)/i.exec(header);
+  const mimeType =
+    mimeMatch?.[1] && mimeMatch[1] !== 'application/octet-stream'
+      ? mimeMatch[1]
+      : fallbackMime;
+  if (/;base64/i.test(header)) {
+    const binary = atob(body);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return new Blob([bytes], { type: mimeType });
+  }
+  return new Blob([decodeURIComponent(body)], { type: mimeType });
+}
+
+export function openArquivoInNewTab(arquivo?: NotaPostadaArquivo): boolean {
+  if (!arquivo?.dataUrl) return false;
+  try {
+    let targetUrl = arquivo.dataUrl;
+    let shouldRevoke = false;
+
+    if (arquivo.dataUrl.startsWith('data:')) {
+      const lowerName = (arquivo.fileName || '').toLowerCase();
+      const fallbackMime =
+        arquivo.mimeType && arquivo.mimeType !== 'application/octet-stream'
+          ? arquivo.mimeType
+          : lowerName.endsWith('.pdf')
+            ? 'application/pdf'
+            : lowerName.endsWith('.xml')
+              ? 'text/xml'
+              : lowerName.endsWith('.png')
+                ? 'image/png'
+                : lowerName.endsWith('.webp')
+                  ? 'image/webp'
+                  : /\.(jpe?g)$/i.test(lowerName)
+                    ? 'image/jpeg'
+                    : 'application/pdf';
+      const blob = dataUrlToBlob(arquivo.dataUrl, fallbackMime);
+      targetUrl = URL.createObjectURL(blob);
+      shouldRevoke = true;
+    }
+
+    const link = document.createElement('a');
+    link.href = targetUrl;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.className = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    if (shouldRevoke) {
+      window.setTimeout(() => {
+        URL.revokeObjectURL(targetUrl);
+      }, 60_000);
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}

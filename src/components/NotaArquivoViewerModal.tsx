@@ -4,13 +4,18 @@ import {
   Code2,
   Copy,
   Download,
+  ExternalLink,
   FileCheck2,
   FileSpreadsheet,
   FileText,
   Receipt,
   X,
 } from 'lucide-react';
-import { NotaPostadaArquivo, TipoNotaGd } from '../utils/notasPostadasAlert';
+import {
+  NotaPostadaArquivo,
+  TipoNotaGd,
+  openArquivoInNewTab,
+} from '../utils/notasPostadasAlert';
 import { PdfCanvasPreview } from './PdfCanvasPreview';
 
 export interface NotaArquivoViewerModalProps {
@@ -293,14 +298,24 @@ export const NotaArquivoViewerModal: React.FC<NotaArquivoViewerModalProps> = ({
 
           <div className="flex items-center gap-2 shrink-0">
             {activeFile?.dataUrl && (
-              <button
-                type="button"
-                onClick={handleDownload}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0231cc] hover:bg-[#012499] text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Baixar</span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => openArquivoInNewTab(activeFile)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-blue-200 bg-[#EEF4FC] hover:bg-blue-100 text-[#012499] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>Abrir em nova aba</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownload}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0231cc] hover:bg-[#012499] text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Baixar</span>
+                </button>
+              </>
             )}
             <button
               type="button"

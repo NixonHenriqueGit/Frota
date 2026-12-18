@@ -65,6 +65,7 @@ interface VehicleBlockViewProps {
   onLockVehicle: (payload: LockVehiclePayload) => void;
   onUnlockVehicle: (payload: UnlockVehiclePayload) => void;
   onDeleteBlockRecord: (block: VehicleBlockRecord) => void;
+  onMarkAlertRegular?: (alert: ExpiredFleetAlert) => void;
   readOnly?: boolean;
   onReadOnlyBlocked?: () => void;
 }
@@ -110,6 +111,7 @@ export const VehicleBlockView: React.FC<VehicleBlockViewProps> = ({
   onLockVehicle,
   onUnlockVehicle,
   onDeleteBlockRecord,
+  onMarkAlertRegular,
   readOnly = false,
   onReadOnlyBlocked,
 }) => {
@@ -376,8 +378,8 @@ export const VehicleBlockView: React.FC<VehicleBlockViewProps> = ({
   return (
     <div className="flex-1 flex flex-col gap-4">
       {/* Process Rule Header Banner */}
-      <div className="rounded-2xl bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#2455F5] text-white p-5 shadow-sm">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="rounded-2xl bg-gradient-to-r from-[#022BB0] via-[#0231cc] to-[#2455F5] text-white px-5 py-4 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 text-blue-200 text-xs font-bold uppercase tracking-wider mb-1">
               <ShieldAlert className="w-4 h-4 text-amber-300" />
@@ -386,12 +388,6 @@ export const VehicleBlockView: React.FC<VehicleBlockViewProps> = ({
             <h2 className="font-display text-lg sm:text-xl font-bold tracking-[0.01em]">
               Bloqueio de Veículos por Documento Vencido, Perdido ou Roubado
             </h2>
-            <p className="text-xs text-blue-100/95 mt-1 leading-relaxed">
-              Processo que mantém o veículo <strong>bloqueado (Parado)</strong> na
-              operação até a comprovação e regularização de qualquer documento{' '}
-              <strong>Vencido</strong>, <strong>Perdido</strong> ou{' '}
-              <strong>Roubado</strong>.
-            </p>
           </div>
 
           <button
@@ -402,38 +398,6 @@ export const VehicleBlockView: React.FC<VehicleBlockViewProps> = ({
             <Plus className="w-4 h-4 text-[#2455F5]" />
             <span>Registrar Bloqueio</span>
           </button>
-        </div>
-
-        {/* 3-Step Rule Strip */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 mt-4">
-          <div className="rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5 backdrop-blur-sm">
-            <div className="text-[11px] font-bold text-amber-300 uppercase tracking-wider">
-              1. Identificação do Desvio
-            </div>
-            <p className="text-xs text-blue-50 mt-0.5">
-              Documento obrigatório <strong>Vencido</strong>,{' '}
-              <strong>Perdido</strong> ou <strong>Roubado</strong> (CRLV, ANTT,
-              Cronotacógrafo, IPVA, Alvará ou Extintor).
-            </p>
-          </div>
-          <div className="rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5 backdrop-blur-sm">
-            <div className="text-[11px] font-bold text-rose-300 uppercase tracking-wider">
-              2. Bloqueio Imediato
-            </div>
-            <p className="text-xs text-blue-50 mt-0.5">
-              Veículo é alterado automaticamente para <strong>Parado / Bloqueado</strong>{' '}
-              no cadastro da frota, impedindo despacho operacional.
-            </p>
-          </div>
-          <div className="rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5 backdrop-blur-sm">
-            <div className="text-[11px] font-bold text-emerald-300 uppercase tracking-wider">
-              3. Regularização e Liberação
-            </div>
-            <p className="text-xs text-blue-50 mt-0.5">
-              Somente após regularizar o documento (nova via, renovação ou protocolo
-              validado) o veículo retorna para <strong>Ativo</strong>.
-            </p>
-          </div>
         </div>
       </div>
 
@@ -517,8 +481,8 @@ export const VehicleBlockView: React.FC<VehicleBlockViewProps> = ({
               Aplique o bloqueio documental até a renovação
             </span>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
-            {expiredAlerts.slice(0, 6).map((alert) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 max-h-72 overflow-y-auto pr-1">
+            {expiredAlerts.map((alert) => (
               <div
                 key={alert.key}
                 className="flex items-center justify-between gap-3 rounded-xl bg-white border border-amber-200/80 px-3 py-2.5 shadow-2xs"
@@ -547,14 +511,33 @@ export const VehicleBlockView: React.FC<VehicleBlockViewProps> = ({
                     })()}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleOpenCreateModal(alert)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold shrink-0 transition-colors cursor-pointer"
-                >
-                  <Lock className="w-3 h-3" />
-                  <span>Bloquear</span>
-                </button>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {onMarkAlertRegular && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (readOnly) {
+                          onReadOnlyBlocked?.();
+                          return;
+                        }
+                        onMarkAlertRegular(alert);
+                      }}
+                      title="Confirmar documento como Em Dia e remover alerta"
+                      className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold transition-colors cursor-pointer"
+                    >
+                      <CheckCircle2 className="w-3 h-3" />
+                      <span>Em Dia</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleOpenCreateModal(alert)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold transition-colors cursor-pointer"
+                  >
+                    <Lock className="w-3 h-3" />
+                    <span>Bloquear</span>
+                  </button>
+                </div>
               </div>
             ))}
           </div>

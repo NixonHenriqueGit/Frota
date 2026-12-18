@@ -32,6 +32,7 @@ import {
   TipoNotaGd,
   getLocalTodayDateKey,
   getVencimentoAlertInfo,
+  openArquivoInNewTab,
   saveNotasPostadasLocal,
   summarizeNotasPostadasDue,
 } from '../utils/notasPostadasAlert';
@@ -831,6 +832,8 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
 
   const handleOpenDraftViewer = (initialTab: 'nota' | 'boleto') => {
     if (!draftNotaArquivo && !draftBoletoArquivo) return;
+    const targetFile = initialTab === 'boleto' ? draftBoletoArquivo : draftNotaArquivo;
+    if (openArquivoInNewTab(targetFile ?? undefined)) return;
     setViewerState({
       title: `Prévia do documento importado · ${tipo} ${num.replace(/\D/g, '') || 'S/N'}`,
       subtitle: `${cleanForn || 'Fornecedor não informado'}${val ? ` · R$ ${val}` : ''}`,
@@ -847,6 +850,13 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
     record: NotaPostadaRecord,
     initialTab: 'nota' | 'boleto' | 'evidencia'
   ) => {
+    const targetFile =
+      initialTab === 'boleto'
+        ? record.boletoArquivo
+        : initialTab === 'evidencia'
+          ? record.evidenciaPostagem
+          : record.notaArquivo;
+    if (openArquivoInNewTab(targetFile)) return;
     setViewerState({
       title: `${record.tipo} · ${record.numero} — ${record.fornecedor}`,
       subtitle: `Valor: R$ ${record.valor} · Emissão: ${formatIsoToBr(record.emissao)} · Vencimento: ${formatIsoToBr(record.vencimento)}`,
@@ -1952,7 +1962,7 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
                             <button
                               type="button"
                               onClick={() => handleOpenRecordViewer(item, 'nota')}
-                              title={`Visualizar ${item.notaArquivo?.fileName || 'Nota'}`}
+                              title={`Abrir em nova aba: ${item.notaArquivo?.fileName || 'Nota'}`}
                               className="p-1 rounded border border-blue-200 bg-[#EEF4FC] hover:bg-blue-100 text-[#012499] cursor-pointer shrink-0"
                             >
                               <Eye className="w-3 h-3" />
@@ -1984,7 +1994,7 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
                             <button
                               type="button"
                               onClick={() => handleOpenRecordViewer(item, 'boleto')}
-                              title={`Visualizar ${item.boletoArquivo?.fileName || 'Boleto'}`}
+                              title={`Abrir em nova aba: ${item.boletoArquivo?.fileName || 'Boleto'}`}
                               className="p-1 rounded border border-blue-200 bg-[#EEF4FC] hover:bg-blue-100 text-[#012499] cursor-pointer shrink-0"
                             >
                               <Eye className="w-3 h-3" />
@@ -2007,7 +2017,7 @@ export const NotasPostadasView: React.FC<NotasPostadasViewProps> = ({
                             <button
                               type="button"
                               onClick={() => handleOpenRecordViewer(item, 'evidencia')}
-                              title={`Visualizar evidência: ${item.evidenciaPostagem?.fileName || 'Postagem'}`}
+                              title={`Abrir evidência em nova aba: ${item.evidenciaPostagem?.fileName || 'Postagem'}`}
                               className="p-1 rounded border border-blue-200 bg-[#EEF4FC] hover:bg-blue-100 text-[#012499] cursor-pointer shrink-0"
                             >
                               <Eye className="w-3 h-3" />

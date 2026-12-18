@@ -898,7 +898,8 @@ export async function saveVehicleBundle(
   existingVehicle?: VehicleFirestoreDoc,
   existingDocs: DocumentFirestoreDoc[] = [],
   existingEvidence?: EvidenceFirestoreDoc,
-  lastUpdatedDisplay?: string
+  lastUpdatedDisplay?: string,
+  initialDocStatus: DocumentStatus = 'Regular'
 ): Promise<void> {
   const safeId = sanitizeFirestoreId(vehicle.id);
   let activePath = `vehicles/${safeId}`;
@@ -974,7 +975,7 @@ export async function saveVehicleBundle(
         model: vehicle.manufacturerModel,
         sector: vehicle.sector,
         type: 'CRLV',
-        status: 'Regular',
+        status: VALID_DOC_STATUS.has(initialDocStatus) ? initialDocStatus : 'Regular',
         expiryDate: vehicle.expiryDates.crlv,
         protocol: `CRLV-${Math.floor(10000 + Math.random() * 90000)}`,
         responsible: 'Gestão Brejo',
@@ -988,6 +989,101 @@ export async function saveVehicleBundle(
     if (childOps.length > 0) {
       activePath = `documents/evidences (${safeId})`;
       await commitGroupedBatches([childOps], { maxOpsPerBatch: 2, concurrency: 4 });
+    }
+
+    if (lastUpdatedDisplay) {
+      await upsertFleetMeta(ownerId, lastUpdatedDisplay, true);
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, activePath);
+  }
+}
+
+export async function setVehicleDocsStatusInFirestore(
+  vehicle: VehicleFirestoreDoc,
+  targetEmDia: boolean,
+  existingDocs: DocumentFirestoreDoc[],
+  ownerId: string,
+  lastUpdatedDisplay: string,
+  updateVehicleFinalStatus = true
+): Promise<void> {
+  const safeVehicleId = sanitizeFirestoreId(vehicle.id);
+  const cleanPlate = vehicle.plate.trim().toUpperCase();
+  const targetOwnerId = vehicle.ownerId || ownerId;
+  let activePath = `vehicles/${safeVehicleId}`;
+  try {
+    const matchingDocs = existingDocs.filter(
+      (d) =>
+        d.vehicleId === safeVehicleId ||
+        d.plate.trim().toUpperCase() === cleanPlate
+    );
+
+    const ops: BatchAction[] = [];
+
+    if (targetEmDia) {
+      for (const d of matchingDocs) {
+        if (d.status !== 'Regular') {
+          ops.push((batch) =>
+            batch.update(doc(db, 'documents', d.id), {
+              status: 'Regular',
+              expiryDate: clampStr(d.expiryDate, 40),
+              updatedAt: serverTimestamp(),
+            })
+          );
+        }
+      }
+    } else {
+      const hasExpired = matchingDocs.some((d) => d.status === 'Vencido');
+      if (!hasExpired) {
+        const primaryDoc =
+          matchingDocs.find((d) => d.type === 'CRLV') ?? matchingDocs[0];
+        if (primaryDoc) {
+          ops.push((batch) =>
+            batch.update(doc(db, 'documents', primaryDoc.id), {
+              status: 'Vencido',
+              expiryDate: clampStr(primaryDoc.expiryDate, 40),
+              updatedAt: serverTimestamp(),
+            })
+          );
+        } else {
+          const docId = `doc-${Date.now()}`;
+          const newDoc: VehicleDocumentRecord = {
+            id: docId,
+            vehicleId: safeVehicleId,
+            plate: cleanPlate || 'SEM-PLACA',
+            model: vehicle.manufacturerModel || vehicle.model || 'Não informado',
+            sector: VALID_SECTORS.has(vehicle.sector) ? vehicle.sector : 'Distribuição',
+            type: 'CRLV',
+            status: 'Vencido',
+            expiryDate: vehicle.expiryDates?.crlv || '-',
+            protocol: `CRLV-${Math.floor(10000 + Math.random() * 90000)}`,
+            responsible: 'Gestão Brejo',
+          };
+          ops.push((batch) =>
+            batch.set(
+              doc(db, 'documents', docId),
+              sanitizeDocumentForFirestore(newDoc, targetOwnerId)
+            )
+          );
+        }
+      }
+    }
+
+    if (updateVehicleFinalStatus) {
+      ops.push((batch) =>
+        batch.update(doc(db, 'vehicles', safeVehicleId), {
+          status: VALID_STATUS.has(vehicle.status) ? vehicle.status : 'Ativo',
+          status2: clampStr(vehicle.status2, 60),
+          finalStatus: targetEmDia ? 'Em Dia' : 'Vencido',
+          lastUpdated: clampStr(lastUpdatedDisplay, 40),
+          updatedAt: serverTimestamp(),
+        })
+      );
+    }
+
+    if (ops.length > 0) {
+      activePath = `documents (${safeVehicleId})`;
+      await commitGroupedBatches([ops], { maxOpsPerBatch: 2, concurrency: 4 });
     }
 
     if (lastUpdatedDisplay) {

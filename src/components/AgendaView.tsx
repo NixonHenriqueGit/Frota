@@ -27,6 +27,7 @@ import {
   AgendaCategoria,
   AgendaEventoDraft,
   AgendaEventoRecord,
+  NavSection,
 } from '../types/fleet';
 import { AGENDA_CATEGORIAS } from '../services/agendaFirestore';
 import {
@@ -41,6 +42,10 @@ import {
   playSoftAgendaChime,
   summarizeAgendaAlerts,
 } from '../utils/agendaAlerts';
+import {
+  getAutoReminderTargetSection,
+  isAutoAgendaReminderId,
+} from '../utils/autoAgendaReminders';
 
 interface AgendaViewProps {
   eventos: AgendaEventoRecord[];
@@ -52,6 +57,7 @@ interface AgendaViewProps {
   onDeleteEvento: (id: string) => Promise<void>;
   completedLog?: Record<string, string>;
   onUpdateCompletedLog?: (nextLog: Record<string, string>) => void;
+  onNavigateSection?: (section: NavSection) => void;
   firestoreNotice?: string | null;
   readOnly?: boolean;
   onReadOnlyBlocked?: () => void;
@@ -142,6 +148,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
   onDeleteEvento,
   completedLog: remoteCompletedLog,
   onUpdateCompletedLog,
+  onNavigateSection,
   firestoreNotice,
   readOnly = false,
   onReadOnlyBlocked,
@@ -490,6 +497,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
   };
 
   const handleEdit = (evento: AgendaEventoRecord) => {
+    if (isAutoAgendaReminderId(evento.id)) return;
     if (readOnly) {
       onReadOnlyBlocked?.();
       return;
@@ -509,6 +517,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
   };
 
   const handleToggleConcluido = async (evento: AgendaEventoRecord) => {
+    if (isAutoAgendaReminderId(evento.id)) return;
     if (readOnly) {
       onReadOnlyBlocked?.();
       return;
@@ -546,6 +555,7 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
   };
 
   const handleDelete = async (id: string) => {
+    if (isAutoAgendaReminderId(id)) return;
     if (readOnly) {
       onReadOnlyBlocked?.();
       return;
@@ -1330,108 +1340,6 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
         </div>
       )}
 
-      {/* Alertas Ativos no Momento */}
-      {alertsSummary.activeAlerts.length > 0 && (
-        <div className="space-y-2.5">
-          {alertsSummary.nowOrPreAlerts.length > 0 && (
-            <div
-              role="alert"
-              className="rounded-2xl border-2 border-amber-400 bg-amber-50 px-4 py-3.5 shadow-xs space-y-2.5"
-            >
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                <div className="flex items-start sm:items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
-                    <BellRing className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold text-amber-950">
-                      {alertsSummary.nowOrPreAlerts.length}{' '}
-                      {alertsSummary.nowOrPreAlerts.length === 1
-                        ? 'alerta programado ativo neste momento!'
-                        : 'alertas programados ativos neste momento!'}
-                    </p>
-                    <p className="text-xs text-amber-900/90">
-                      Compromissos que entraram na janela de aviso antecipado ou estão acontecendo agora.
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setFilterTab((prev) => (prev === 'alertas' ? 'proximos' : 'alertas'))}
-                  className="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition-colors cursor-pointer shrink-0"
-                >
-                  {filterTab === 'alertas' ? 'Ver todos próximos' : 'Filtrar alertas'}
-                </button>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {alertsSummary.nowOrPreAlerts.map(({ evento, evaluation }) => (
-                  <div
-                    key={evento.id}
-                    className="inline-flex flex-wrap items-center gap-2 rounded-lg bg-white border border-amber-300 px-3 py-1.5 text-xs text-amber-950"
-                  >
-                    <span className="font-bold">{evento.titulo}</span>
-                    <span className="font-mono-tabular text-amber-800">
-                      {formatIsoDateBr(evento.data)} às {evento.hora}
-                    </span>
-                    <span className="px-2 py-0.5 rounded bg-amber-100 border border-amber-300 font-bold text-[11px]">
-                      {evaluation.countdownLabel} · {evaluation.activeLeadLabel}
-                    </span>
-                    {!readOnly && (
-                      <button
-                        type="button"
-                        onClick={() => void handleToggleConcluido(evento)}
-                        className="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold cursor-pointer"
-                      >
-                        Concluir
-                      </button>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {alertsSummary.overdueAlerts.length > 0 && (
-            <div
-              role="alert"
-              className="rounded-2xl border border-rose-300 bg-rose-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5"
-            >
-              <div className="flex items-start sm:items-center gap-2.5">
-                <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5 sm:mt-0" />
-                <div className="text-xs text-rose-900">
-                  <span className="font-bold">
-                    {alertsSummary.overdueAlerts.length}{' '}
-                    {alertsSummary.overdueAlerts.length === 1
-                      ? 'compromisso com horário ultrapassado:'
-                      : 'compromissos com horário ultrapassado:'}
-                  </span>{' '}
-                  {alertsSummary.overdueAlerts
-                    .slice(0, 3)
-                    .map(
-                      ({ evento, evaluation }) =>
-                        `${evento.titulo} (${formatIsoDateBr(evento.data)} ${evento.hora} · ${evaluation.countdownLabel})`
-                    )
-                    .join(' · ')}
-                  {alertsSummary.overdueAlerts.length > 3
-                    ? ` (+${alertsSummary.overdueAlerts.length - 3})`
-                    : ''}
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedDayIso(null);
-                  setFilterTab('alertas');
-                }}
-                className="self-start sm:self-auto px-3 py-1.5 rounded-lg border border-rose-300 bg-white hover:bg-rose-100 text-rose-800 text-xs font-semibold transition-colors cursor-pointer shrink-0"
-              >
-                Ver atrasados
-              </button>
-            </div>
-          )}
-        </div>
-      )}
-
       {/* Cartão de Início da Agenda com Botão "Iniciar Agendamento" */}
       <section className="rounded-2xl bg-white border border-slate-200/90 p-5 shadow-xs space-y-4">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -1814,7 +1722,10 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
             </div>
           ) : (
             <div className="space-y-2.5">
-              {filteredEvents.map(({ evento, evaluation }) => (
+              {filteredEvents.map(({ evento, evaluation }) => {
+                const isAuto = isAutoAgendaReminderId(evento.id);
+                const autoTarget = isAuto ? getAutoReminderTargetSection(evento.id) : null;
+                return (
                 <article
                   key={evento.id}
                   className={`rounded-xl border p-3.5 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${evaluation.cardClass}`}
@@ -1851,6 +1762,12 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                       >
                         {evento.categoria}
                       </span>
+
+                      {isAuto && (
+                        <span className="px-2 py-0.5 rounded-md border border-blue-300 bg-[#EEF4FC] text-[#012499] text-[10px] font-bold uppercase tracking-wide">
+                          Automático · Até solucionar
+                        </span>
+                      )}
                     </div>
 
                     <h4 className="text-sm font-bold text-slate-900">{evento.titulo}</h4>
@@ -1879,38 +1796,55 @@ export const AgendaView: React.FC<AgendaViewProps> = ({
                     </div>
                   </div>
 
-                  {!readOnly && (
-                    <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
-                      <button
-                        type="button"
-                        onClick={() => void handleToggleConcluido(evento)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-300 text-xs font-semibold transition-colors cursor-pointer"
-                      >
-                        <Check className="w-3.5 h-3.5" />
-                        <span>Concluir</span>
-                      </button>
+                  {isAuto ? (
+                    autoTarget &&
+                    onNavigateSection && (
+                      <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
+                        <button
+                          type="button"
+                          onClick={() => onNavigateSection(autoTarget.section)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0231cc] hover:bg-[#012499] text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
+                        >
+                          <span>{autoTarget.buttonLabel}</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    )
+                  ) : (
+                    !readOnly && (
+                      <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
+                        <button
+                          type="button"
+                          onClick={() => void handleToggleConcluido(evento)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-300 text-xs font-semibold transition-colors cursor-pointer"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                          <span>Concluir</span>
+                        </button>
 
-                      <button
-                        type="button"
-                        onClick={() => handleEdit(evento)}
-                        title="Editar compromisso"
-                        className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-[#012499] transition-colors cursor-pointer"
-                      >
-                        <Edit3 className="w-3.5 h-3.5" />
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => handleEdit(evento)}
+                          title="Editar compromisso"
+                          className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-[#012499] transition-colors cursor-pointer"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                        </button>
 
-                      <button
-                        type="button"
-                        onClick={() => void handleDelete(evento.id)}
-                        title="Excluir compromisso"
-                        className="p-1.5 rounded-lg border border-rose-200 bg-white text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
+                        <button
+                          type="button"
+                          onClick={() => void handleDelete(evento.id)}
+                          title="Excluir compromisso"
+                          className="p-1.5 rounded-lg border border-rose-200 bg-white text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    )
                   )}
                 </article>
-              ))}
+                );
+              })}
             </div>
           )}
         </section>

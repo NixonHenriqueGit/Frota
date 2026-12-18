@@ -88,6 +88,7 @@ interface OverviewViewProps {
   onChangeCameraStatus?: (vehicleId: string, nextStatus: 'online' | 'offline') => void;
   onChangeCameraCount?: (vehicleId: string, nextCount: number) => void;
   onChangeCameraTriCheck?: (vehicleId: string, nextCheck: CameraTriCheckState) => void;
+  onToggleDocStatus?: (vehicle: Vehicle, nextEmDia: boolean) => void;
   readOnly?: boolean;
   onReadOnlyBlocked?: () => void;
 }
@@ -109,6 +110,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   onChangeCameraStatus: onRemoteCameraStatus,
   onChangeCameraCount: onRemoteCameraCount,
   onChangeCameraTriCheck: onRemoteCameraTriCheck,
+  onToggleDocStatus,
   readOnly = false,
   onReadOnlyBlocked,
 }) => {
@@ -336,7 +338,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         return false;
       }
       if (selectedDocStatusFilter !== 'Todos') {
-        const isVencido = documents.some((d) => d.plate === v.plate && d.status === 'Vencido');
+        const isVencido = documents.some(
+          (d) =>
+            (d.vehicleId === v.id || d.plate === v.plate) &&
+            d.status === 'Vencido'
+        );
         if (selectedDocStatusFilter === 'Em Dia' && isVencido) return false;
         if (selectedDocStatusFilter === 'Vencido' && !isVencido) return false;
       }
@@ -790,8 +796,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   <th className="py-2 px-1 whitespace-nowrap">Fabricante</th>
                   <th className="py-2 px-1 whitespace-nowrap">Ano/Mod</th>
                   <th className="py-2 px-1 whitespace-nowrap">Km / Horas</th>
-                  <th className="py-2 px-1 whitespace-nowrap" title="Capacidade">Cap.</th>
-                  <th className="py-2 px-1 whitespace-nowrap" title="Localização">Local</th>
                   <th className="py-2 px-1 whitespace-nowrap" title="Telemetria">Telem.</th>
                   <th className="py-2 px-1 whitespace-nowrap" title="Sistema de Câmeras">Sist. Câm.</th>
                   <th className="py-2 px-1 text-center whitespace-nowrap" title="Quantidade de Câmeras">Qtd. Câm.</th>
@@ -805,7 +809,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <tbody className="divide-y divide-slate-100 font-medium">
                 {filteredVehicles.length === 0 ? (
                   <tr>
-                    <td colSpan={17} className="py-12 text-center text-slate-500 text-xs">
+                    <td colSpan={15} className="py-12 text-center text-slate-500 text-xs">
                       Nenhum equipamento encontrado com os filtros atuais.
                     </td>
                   </tr>
@@ -813,10 +817,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   filteredVehicles.map((v) => {
                     const isSelected = selectedVehicle?.id === v.id;
                     const isVencido = documents.some(
-                      (d) => d.plate === v.plate && d.status === 'Vencido'
+                      (d) =>
+                        (d.vehicleId === v.id || d.plate === v.plate) &&
+                        d.status === 'Vencido'
                     );
                     const isPendente = documents.some(
-                      (d) => d.plate === v.plate && d.status === 'A vencer'
+                      (d) =>
+                        (d.vehicleId === v.id || d.plate === v.plate) &&
+                        d.status === 'A vencer'
                     );
                     const triCheck = getCameraTriCheck(v);
                     const renderOkNokCell = (
@@ -890,12 +898,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                         </td>
                         <td className="py-2 px-1 font-mono-tabular text-slate-700 whitespace-nowrap">
                           {formatKmOrHours(v.kmOrHours, v.unit)}
-                        </td>
-                        <td className="py-2 px-1 font-mono-tabular text-slate-700 whitespace-nowrap">
-                          {v.cargoCapacity || v.capacityPallets || '32 t'}
-                        </td>
-                        <td className="py-2 px-1 text-slate-700 whitespace-nowrap">
-                          Guarabira
                         </td>
                         <td className="py-2 px-1 whitespace-nowrap">
                           <span className="inline-flex items-center gap-1 text-[9px] font-extrabold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full border border-emerald-200/50">
@@ -986,20 +988,59 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                         {renderOkNokCell('foto', 'Foto', triCheck.foto)}
                         {renderOkNokCell('video', 'Vídeo', triCheck.video)}
                         {renderOkNokCell('aoVivo', 'Ao Vivo', triCheck.aoVivo)}
-                        <td className="py-2 px-1 whitespace-nowrap">
-                          {!isVencido && !isPendente ? (
-                            <span className="inline-flex items-center text-[9px] font-extrabold text-emerald-800 bg-emerald-100/80 px-1.5 py-0.5 rounded-md border border-emerald-200">
-                              Em Dia
-                            </span>
-                          ) : isPendente ? (
-                            <span className="inline-flex items-center text-[9px] font-extrabold text-amber-900 bg-amber-100 px-1.5 py-0.5 rounded-md border border-amber-200">
-                              Pendente
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center text-[9px] font-extrabold text-rose-800 bg-rose-100 px-1.5 py-0.5 rounded-md border border-rose-200">
-                              Vencido
-                            </span>
-                          )}
+                        <td
+                          className="py-2 px-1 whitespace-nowrap"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {(() => {
+                            const isEmDia = !isVencido && !isPendente;
+                            const nextEmDia = !isEmDia;
+                            if (!onToggleDocStatus) {
+                              return (
+                                <span
+                                  className={`inline-flex items-center text-[9px] font-extrabold px-1.5 py-0.5 rounded-md border ${
+                                    isEmDia
+                                      ? 'text-emerald-800 bg-emerald-100/80 border-emerald-200'
+                                      : isPendente
+                                        ? 'text-amber-900 bg-amber-100 border-amber-200'
+                                        : 'text-rose-800 bg-rose-100 border-rose-200'
+                                  }`}
+                                >
+                                  {isEmDia ? 'Em Dia' : isPendente ? 'Pendente' : 'Vencido'}
+                                </span>
+                              );
+                            }
+                            return (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (readOnly) {
+                                    onReadOnlyBlocked?.();
+                                    return;
+                                  }
+                                  onToggleDocStatus(v, nextEmDia);
+                                }}
+                                title={
+                                  readOnly
+                                    ? `Documentos: ${isEmDia ? 'Em Dia' : isPendente ? 'Pendente' : 'Vencido'}`
+                                    : isEmDia
+                                      ? 'Clique para marcar como Vencido'
+                                      : 'Clique para colocar Em Dia'
+                                }
+                                className={`inline-flex items-center text-[9px] font-extrabold px-1.5 py-0.5 rounded-md border transition-colors ${
+                                  readOnly ? 'cursor-default' : 'cursor-pointer'
+                                } ${
+                                  isEmDia
+                                    ? 'text-emerald-800 bg-emerald-100/80 border-emerald-200 hover:bg-emerald-200/80'
+                                    : isPendente
+                                      ? 'text-amber-900 bg-amber-100 border-amber-200 hover:bg-amber-200/80'
+                                      : 'text-rose-800 bg-rose-100 border-rose-200 hover:bg-rose-200/80'
+                                }`}
+                              >
+                                {isEmDia ? 'Em Dia' : isPendente ? 'Pendente' : 'Vencido'}
+                              </button>
+                            );
+                          })()}
                         </td>
                         <td className="py-2 pl-1 pr-2 text-right whitespace-nowrap">
                           <div className="flex items-center justify-end gap-1">

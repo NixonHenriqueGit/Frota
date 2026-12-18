@@ -7,6 +7,7 @@ import {
   Sector,
   Vehicle,
   VehicleCategory,
+  VehicleDocumentRecord,
   VehicleStatus,
 } from '../types/fleet';
 import {
@@ -18,8 +19,13 @@ import {
 interface VehicleModalProps {
   isOpen: boolean;
   editingVehicle: Vehicle | null;
+  documents?: VehicleDocumentRecord[];
   onClose: () => void;
-  onSave: (vehicle: Vehicle, isEdit: boolean) => void;
+  onSave: (
+    vehicle: Vehicle,
+    isEdit: boolean,
+    docStatusChoice?: 'Em Dia' | 'Vencido'
+  ) => void;
 }
 
 const CATEGORIES: VehicleCategory[] = [
@@ -46,11 +52,13 @@ const TABS: { id: FormTab; label: string }[] = [
 export const VehicleModal: React.FC<VehicleModalProps> = ({
   isOpen,
   editingVehicle,
+  documents = [],
   onClose,
   onSave,
 }) => {
   const [activeTab, setActiveTab] = useState<FormTab>('identificacao');
   const [error, setError] = useState('');
+  const [docStatusEmDia, setDocStatusEmDia] = useState(true);
 
   // 1. Identificação
   const [plate, setPlate] = useState('');
@@ -169,6 +177,20 @@ export const VehicleModal: React.FC<VehicleModalProps> = ({
       setFleetAgeYearMonths(editingVehicle.fleetAgeYearMonths);
       setFinalStatus(editingVehicle.finalStatus);
 
+      const cleanPlate = editingVehicle.plate.trim().toUpperCase();
+      const matchingDocs = documents.filter(
+        (d) =>
+          d.vehicleId === editingVehicle.id ||
+          d.plate.trim().toUpperCase() === cleanPlate
+      );
+      const hasExpiredOrPending = matchingDocs.some(
+        (d) => d.status === 'Vencido' || d.status === 'A vencer'
+      );
+      const inferredFromFinal =
+        matchingDocs.length === 0 &&
+        editingVehicle.finalStatus?.trim().toLowerCase().includes('vencid');
+      setDocStatusEmDia(!hasExpiredOrPending && !inferredFromFinal);
+
       setChecklist({ ...editingVehicle.checklist });
     } else {
       setPlate('');
@@ -220,6 +242,7 @@ export const VehicleModal: React.FC<VehicleModalProps> = ({
       setPurchaseYear('2025');
       setFleetAgeYearMonths('0a 0m');
       setFinalStatus('Dentro do Prazo');
+      setDocStatusEmDia(true);
 
       setChecklist(
         Object.fromEntries(CHECKLIST_ITEMS.map((item) => [item.key, true])) as Record<
@@ -306,7 +329,7 @@ export const VehicleModal: React.FC<VehicleModalProps> = ({
       lastUpdated: new Date().toLocaleDateString('pt-BR'),
     };
 
-    onSave(vehicleData, Boolean(editingVehicle));
+    onSave(vehicleData, Boolean(editingVehicle), docStatusEmDia ? 'Em Dia' : 'Vencido');
     onClose();
   };
 
@@ -693,6 +716,62 @@ export const VehicleModal: React.FC<VehicleModalProps> = ({
 
           {activeTab === 'documentos' && (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="sm:col-span-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5">
+                <div>
+                  <p className="text-xs font-bold text-slate-800">
+                    Situação dos Documentos (Visão Geral)
+                  </p>
+                  <p className="text-[11px] text-slate-500">
+                    Alterna a coluna DOCS deste veículo entre Vencido e Em Dia.
+                  </p>
+                </div>
+                <div className="inline-flex items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDocStatusEmDia(false);
+                      setFinalStatus('Vencido');
+                    }}
+                    className={`text-xs font-bold cursor-pointer transition-colors ${
+                      !docStatusEmDia ? 'text-rose-700' : 'text-slate-400 hover:text-slate-600'
+                    }`}
+                  >
+                    Vencido
+                  </button>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={docStatusEmDia}
+                    aria-label="Alternar documentação entre Vencido e Em Dia"
+                    onClick={() => {
+                      const next = !docStatusEmDia;
+                      setDocStatusEmDia(next);
+                      setFinalStatus(next ? 'Em Dia' : 'Vencido');
+                    }}
+                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0231cc]/30 ${
+                      docStatusEmDia ? 'bg-emerald-600' : 'bg-rose-600'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
+                        docStatusEmDia ? 'translate-x-6' : 'translate-x-1'
+                      }`}
+                    />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDocStatusEmDia(true);
+                      setFinalStatus('Em Dia');
+                    }}
+                    className={`text-xs font-bold cursor-pointer transition-colors ${
+                      docStatusEmDia ? 'text-emerald-700' : 'text-slate-400 hover:text-slate-600'
+                    }`}
+                  >
+                    Em Dia
+                  </button>
+                </div>
+              </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   RENAVAM
@@ -917,17 +996,76 @@ export const VehicleModal: React.FC<VehicleModalProps> = ({
                   className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 />
               </div>
-              <div className="sm:col-span-3">
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  STATUS (TROCA / SITUAÇÃO FINAL)
-                </label>
-                <input
-                  type="text"
-                  value={finalStatus}
-                  onChange={(e) => setFinalStatus(e.target.value)}
-                  placeholder="Ex: Dentro do Prazo / Troca Prevista"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                />
+              <div className="sm:col-span-3 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="block text-xs font-semibold text-slate-700">
+                    STATUS (TROCA / SITUAÇÃO FINAL)
+                  </label>
+                  <span
+                    className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold border ${
+                      docStatusEmDia
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-rose-50 text-rose-700 border-rose-200'
+                    }`}
+                  >
+                    DOCS: {docStatusEmDia ? 'Em Dia' : 'Vencido'}
+                  </span>
+                </div>
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                  <div className="inline-flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDocStatusEmDia(false);
+                        setFinalStatus('Vencido');
+                      }}
+                      className={`text-xs font-bold cursor-pointer transition-colors ${
+                        !docStatusEmDia ? 'text-rose-700' : 'text-slate-400 hover:text-slate-600'
+                      }`}
+                    >
+                      Vencido
+                    </button>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={docStatusEmDia}
+                      aria-label="Alternar situação entre Vencido e Em Dia"
+                      onClick={() => {
+                        const next = !docStatusEmDia;
+                        setDocStatusEmDia(next);
+                        setFinalStatus(next ? 'Em Dia' : 'Vencido');
+                      }}
+                      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0231cc]/30 ${
+                        docStatusEmDia ? 'bg-emerald-600' : 'bg-rose-600'
+                      }`}
+                    >
+                      <span
+                        className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
+                          docStatusEmDia ? 'translate-x-6' : 'translate-x-1'
+                        }`}
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDocStatusEmDia(true);
+                        setFinalStatus('Em Dia');
+                      }}
+                      className={`text-xs font-bold cursor-pointer transition-colors ${
+                        docStatusEmDia ? 'text-emerald-700' : 'text-slate-400 hover:text-slate-600'
+                      }`}
+                    >
+                      Em Dia
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    value={finalStatus}
+                    onChange={(e) => setFinalStatus(e.target.value)}
+                    placeholder="Ex: Em Dia / Dentro do Prazo / Troca Prevista"
+                    className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  />
+                </div>
               </div>
             </div>
           )}

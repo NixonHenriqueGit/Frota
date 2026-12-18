@@ -175,11 +175,20 @@ export function detectExpiredFleetDocs(
   const alerts = new Map<string, ExpiredFleetAlert>();
   const vehicleById = new Map(vehicles.map((v) => [v.id, v]));
   const vehicleByPlate = new Map(vehicles.map((v) => [v.plate.toUpperCase(), v]));
+  const docsByPairKey = new Map<string, VehicleDocumentRecord>();
+  const docsByPlate = new Map<string, VehicleDocumentRecord[]>();
 
   for (const d of documents) {
-    if (d.status !== 'Vencido') continue;
     const plate = d.plate.toUpperCase();
     const pairKey = `${plate}::${d.type.toLowerCase()}`;
+    if (!docsByPairKey.has(pairKey)) {
+      docsByPairKey.set(pairKey, d);
+    }
+    const list = docsByPlate.get(plate) ?? [];
+    list.push(d);
+    docsByPlate.set(plate, list);
+
+    if (d.status !== 'Vencido') continue;
     if (blockedKeys.has(pairKey) || alerts.has(pairKey)) continue;
     const veh = vehicleById.get(d.vehicleId) || vehicleByPlate.get(plate);
     if (!veh) continue;
@@ -209,12 +218,20 @@ export function detectExpiredFleetDocs(
   ];
 
   for (const veh of vehicles) {
+    const plate = veh.plate.toUpperCase();
+    const vehDocs = docsByPlate.get(plate) ?? [];
+    const vehicleMarkedEmDia =
+      veh.finalStatus?.trim().toLowerCase() === 'em dia' ||
+      (vehDocs.length > 0 && vehDocs.every((d) => d.status === 'Regular'));
+    if (vehicleMarkedEmDia) continue;
+
     for (const { field, docType } of expiryMapFields) {
       const rawDate = veh.expiryDates?.[field] || '';
       const parsedDate = parseBrOrIsoDate(rawDate);
       if (!parsedDate || parsedDate >= today) continue;
-      const plate = veh.plate.toUpperCase();
       const pairKey = `${plate}::${docType.toLowerCase()}`;
+      const existingDoc = docsByPairKey.get(pairKey);
+      if (existingDoc && existingDoc.status !== 'Vencido') continue;
       if (blockedKeys.has(pairKey) || alerts.has(pairKey)) continue;
       alerts.set(pairKey, {
         key: pairKey,

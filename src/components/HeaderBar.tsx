@@ -79,6 +79,11 @@ const SECTION_HEADERS: Record<NavSection, { context: string; subtitle: string }>
     subtitle:
       'Bloco 1 · Parte 1.1 · Item 1 — Pastas oficiais da frota: ANTT, Contrato de Locação Veicular, CRLV e Cronotacógrafos',
   },
+  'gestao-documentos': {
+    context: 'Frota Pau Brasil – Brejo',
+    subtitle:
+      'Bloco 1 · Gestão de Documentos — Planilha completa da frota: identificação, vencimentos legais, FIPE, troca e checklist de 14 itens',
+  },
   'processo-garantia': {
     context: 'Frota Pau Brasil – Brejo',
     subtitle:
@@ -430,7 +435,9 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                                                                 ? '3.1.3 — Acompanhamento de Combustível'
                                                                 : activeSection === 'controle-orcamento-custos'
                                                                   ? '3.2 — Controle de Orçamento/Custos · 3.2.2'
-                                                                  : '1.1 · Item 2 — Controle de Documentos'}
+                                                                  : activeSection === 'gestao-documentos'
+                                                                    ? 'Bloco 1 — Gestão de Documentos'
+                                                                    : '1.1 · Item 2 — Controle de Documentos'}
               </span>
               <span className="mx-2 text-slate-300 font-normal" aria-hidden="true">
                 |
@@ -497,7 +504,8 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
         activeSection !== 'controle-orcamento-custos' &&
         activeSection !== 'conformidade-documental' &&
         activeSection !== 'plano-acao-fora-padrao' &&
-        activeSection !== 'descarte-oleo-pneu' && (
+        activeSection !== 'descarte-oleo-pneu' &&
+        activeSection !== 'gestao-documentos' && (
         <div className="pt-1.5 border-t border-slate-200/70">
           <nav
             aria-label="Subseções de 1.1 · Item 2 — Controle de Documentos"

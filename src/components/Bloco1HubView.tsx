@@ -10,6 +10,7 @@ import {
 interface Bloco1HubViewProps {
   onSelectSection: (section: NavSection) => void;
   vehiclesCount: number;
+  gestaoDocumentosCount?: number;
   complianceCount: number;
   visualStandardsCount: number;
   safetyChecksCount: number;
@@ -65,7 +66,7 @@ const GROUP_1_4_SUBTITLE =
 
 export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
   onSelectSection,
-  vehiclesCount,
+  gestaoDocumentosCount = 15,
   complianceCount,
   visualStandardsCount,
   safetyChecksCount,
@@ -84,13 +85,13 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
   const modules11: ModuleCardConfig[] = useMemo(
     () => [
       {
-        id: 'visao-geral',
+        id: 'gestao-documentos',
         group: '1.1',
-        kicker: '1.1 · ITEM 2',
-        title: 'CONTROLE DE DOCUMENTOS',
+        kicker: '1.1 · ITEM 1',
+        title: 'GESTÃO DE DOCUMENTOS',
         subtitle:
-          'Visão geral, cadastro de frota e bloqueio de veículos por documento vencido, perdido ou roubado',
-        countLabel: `${String(vehiclesCount).padStart(2, '0')} veíc.`,
+          'Planilha completa da frota com todas as linhas e colunas: identificação, vencimentos, FIPE, troca e checklist de 14 itens',
+        countLabel: `${String(gestaoDocumentosCount).padStart(2, '0')} placas`,
       },
       {
         id: 'check-conformidade',
@@ -102,7 +103,7 @@ export const Bloco1HubView: React.FC<Bloco1HubViewProps> = ({
         countLabel: `${String(complianceCount).padStart(2, '0')} checks`,
       },
     ],
-    [vehiclesCount, complianceCount]
+    [gestaoDocumentosCount, complianceCount]
   );
 
   const modules12: ModuleCardConfig[] = useMemo(

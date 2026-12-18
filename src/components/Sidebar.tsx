@@ -118,7 +118,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
     activeSection === 'dto' ||
     activeSection === 'conformidade-documental' ||
     activeSection === 'plano-acao-fora-padrao' ||
-    activeSection === 'descarte-oleo-pneu';
+    activeSection === 'descarte-oleo-pneu' ||
+    activeSection === 'gestao-documentos';
 
   const isBloco2Active =
     activeSection === 'bloco-2' ||
